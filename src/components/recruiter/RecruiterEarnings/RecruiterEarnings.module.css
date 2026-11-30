@@ -215,7 +215,7 @@
 
 .summaryGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-4x);
 }
 
@@ -521,6 +521,38 @@
   user-select: none;
 }
 
+.barTooltipWrap {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.barTooltipContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-x-2);
+  text-align: center;
+}
+
+.barTooltipTitle {
+  color: var(--semantics-text-inverse);
+  opacity: 0.8;
+}
+
+.barTooltipValue {
+  color: var(--semantics-text-inverse);
+  font-variant-numeric: tabular-nums;
+}
+
+.barTooltipMeta {
+  color: var(--semantics-text-inverse);
+  opacity: 0.72;
+}
+
 .barsArea {
   position: relative;
   height: 192px;
@@ -717,11 +749,11 @@
 }
 
 .modelMetricsRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
-  gap: var(--space-4x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1x);
   padding-top: var(--space-3x);
-  border-top: 1px solid var(--semantics-border-default);
+  border-top: var(--border-width-thin) solid var(--semantics-border-default);
 }
 
 .modelVerticalDivider {
@@ -776,7 +808,7 @@
   gap: var(--space-4x);
   flex-wrap: wrap;
   padding: var(--space-4x) var(--space-5x);
-  border-bottom: 1px solid var(--semantics-border-default);
+  border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
 }
 
 .ledgerRightControls {
@@ -787,7 +819,7 @@
 }
 
 .ledgerSearch {
-  width: 260px;
+  width: 296px;
 }
 
 @media (max-width: 640px) {
@@ -955,13 +987,13 @@
   height: var(--space-8x);
   border-radius: var(--radius-pill);
   background: var(--semantics-surface-secondary);
-  border: 1px solid var(--semantics-border-default);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
   color: var(--semantics-text-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: var(--font-size-12);
-  line-height: 1;
+  line-height: var(--line-height-12);
   font-weight: var(--font-weight-semibold);
   flex-shrink: 0;
 }
@@ -997,8 +1029,8 @@
 }
 
 .rowPrimaryBtn:focus-visible {
-  outline: 2px solid var(--semantics-border-focus);
-  outline-offset: 2px;
+  outline: var(--border-width-thick) solid var(--semantics-border-focus);
+  outline-offset: var(--space-x-2);
   border-radius: var(--radius-4);
 }
 
@@ -1016,9 +1048,7 @@
 }
 
 .roleTitleTruncate {
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  font-weight: var(--font-weight-medium);
+  max-width: 100%;
   color: var(--semantics-text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1032,6 +1062,21 @@
   font-size: var(--font-size-12);
   line-height: var(--line-height-12);
   color: var(--semantics-text-tertiary);
+}
+
+.roleCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3x);
+  min-width: 0;
+}
+
+.companyLogoMd {
+  width: var(--space-8x);
+  height: var(--space-8x);
+  border-radius: var(--radius-4);
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .companyLogoXs {
@@ -1059,16 +1104,11 @@
 }
 
 .amountCellText {
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  font-weight: var(--font-weight-semibold);
   color: var(--semantics-text-primary);
   font-variant-numeric: tabular-nums;
 }
 
 .updatedText {
-  font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
   color: var(--semantics-text-tertiary);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;

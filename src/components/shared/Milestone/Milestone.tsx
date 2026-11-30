@@ -133,7 +133,7 @@ export const Milestone = forwardRef<HTMLLIElement, MilestoneProps>(
           {/* Header (Title + Date/Badge) */}
           <div className={styles.header}>
             <span className={styles.titleArea}>
-              <span className={titleClass}>
+              <span className={`${titleClass} text-style-label-2`}>
                 {step !== undefined && `${step}. `}
                 {title}
               </span>

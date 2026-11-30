@@ -898,16 +898,16 @@
   height: var(--space-8x);
   border-radius: var(--radius-pill);
   background: var(--semantics-surface-secondary);
-  border: 1px solid var(--semantics-border-default);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
   color: var(--semantics-text-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-family-sans);
   font-size: var(--font-size-12);
-  line-height: 1;
+  line-height: var(--line-height-12);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--letter-spacing-tightest);
   flex-shrink: 0;
   user-select: none;
 }
@@ -1042,7 +1042,7 @@
   align-items: center;
   padding: var(--space-1x) var(--space-3x);
   border-radius: var(--radius-pill);
-  border: 1px solid var(--semantics-border-default);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
   background: var(--semantics-surface-primary);
   color: var(--semantics-text-secondary);
   font-family: var(--font-family-sans);
@@ -1052,8 +1052,8 @@
   letter-spacing: var(--letter-spacing-none);
   white-space: nowrap;
   transition:
-    border-color 120ms ease,
-    background-color 120ms ease;
+    border-color var(--duration-fast) var(--easing-out),
+    background-color var(--duration-fast) var(--easing-out);
 }
 
 /* ---- Compact Table (My Active Roles) ---- */
@@ -1124,7 +1124,7 @@
   font-weight: var(--font-weight-medium);
   color: var(--semantics-text-secondary);
   background: var(--semantics-surface-secondary);
-  border: 1px solid var(--semantics-border-default);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
   padding: var(--space-1x) var(--space-2x);
   border-radius: var(--radius-sm);
   white-space: nowrap;

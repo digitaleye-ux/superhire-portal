@@ -62,7 +62,7 @@ export const PipelineFunnel: React.FC<PipelineFunnelProps> = ({
             </span>
           )}
           {!loading && isClickable && (
-            <ArrowRightIcon size="xs" className={styles.arrow} aria-hidden="true" />
+            <ArrowRightIcon size="sm" className={styles.arrow} aria-hidden="true" />
           )}
         </div>
 

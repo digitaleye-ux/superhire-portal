@@ -1,10 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Badge } from "@/components/shared/Badge";
 import { Button } from "@/components/shared/Button";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { IconButton } from "@/components/shared/IconButton";
+import { KpiCard } from "@/components/shared/KpiCard";
 import { SearchInput } from "@/components/shared/SearchInput";
-import { SegmentedControl } from "@/components/shared/SegmentedControl";
+import { Table } from "@/components/shared/Table";
+import { Tag, type TagSize } from "@/components/shared/Tag";
+import { Tooltip } from "@/components/shared/Tooltip";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -64,23 +66,35 @@ const PAYOUT_STATUS_LABELS: Record<PayoutRecordStatus, string> = {
   reversed: "Reversed",
 };
 
-function EarningStatusBadge({ status }: { status: EarningEligibilityStatus }) {
-  const type =
+function EarningStatusBadge({
+  status,
+  size = "md",
+}: {
+  status: EarningEligibilityStatus;
+  size?: TagSize;
+}) {
+  const variant =
     status === "earned"
       ? "success"
       : status === "potential"
-        ? "spotlight"
+        ? "brand"
         : "neutral";
 
   return (
-    <Badge type={type} dot>
+    <Tag variant={variant} size={size}>
       {EARNING_STATUS_LABELS[status]}
-    </Badge>
+    </Tag>
   );
 }
 
-function PaymentStatusBadge({ status }: { status: CommissionPaymentStatus }) {
-  const type =
+function PaymentStatusBadge({
+  status,
+  size = "md",
+}: {
+  status: CommissionPaymentStatus;
+  size?: TagSize;
+}) {
+  const variant =
     status === "paid"
       ? "success"
       : status === "pending"
@@ -88,31 +102,48 @@ function PaymentStatusBadge({ status }: { status: CommissionPaymentStatus }) {
         : status === "processing"
           ? "info"
           : status === "failed"
-            ? "error"
+            ? "danger"
             : "neutral";
 
-  return <Badge type={type}>{PAYMENT_STATUS_LABELS[status]}</Badge>;
+  return (
+    <Tag variant={variant} size={size}>
+      {PAYMENT_STATUS_LABELS[status]}
+    </Tag>
+  );
 }
 
-function PayoutStatusBadge({ status }: { status: PayoutRecordStatus }) {
-  const type =
+function PayoutStatusBadge({
+  status,
+  size = "md",
+}: {
+  status: PayoutRecordStatus;
+  size?: TagSize;
+}) {
+  const variant =
     status === "paid"
       ? "success"
       : status === "scheduled" || status === "processing"
         ? "info"
-        : "error";
+        : "danger";
 
-  return <Badge type={type}>{PAYOUT_STATUS_LABELS[status]}</Badge>;
+  return (
+    <Tag variant={variant} size={size}>
+      {PAYOUT_STATUS_LABELS[status]}
+    </Tag>
+  );
 }
 
 /* -------------------------------------------------------------------------- */
 /* Filter Option Definitions                                                  */
 /* -------------------------------------------------------------------------- */
 
-const DATE_RANGE_OPTIONS: { value: EarningsDateRangePreset; label: string }[] = [
-  { value: "this-year", label: "This year (2026)" },
-  { value: "this-month", label: "This month (Nov 2026)" },
-  { value: "last-month", label: "Last month (Oct 2026)" },
+type ChartPeriodOption = EarningsDateRangePreset | "quarterly";
+
+const DATE_RANGE_OPTIONS: { value: ChartPeriodOption; label: string }[] = [
+  { value: "this-year", label: "This year" },
+  { value: "quarterly", label: "Quarterly" },
+  { value: "this-month", label: "This month" },
+  { value: "last-month", label: "Last month" },
   { value: "all-time", label: "All time" },
   { value: "custom", label: "Custom range" },
 ];
@@ -123,18 +154,16 @@ const MODEL_FILTER_OPTIONS = [
   { value: "closure", label: "Earn per closure" },
 ];
 
-const PAYMENT_FILTER_OPTIONS: {
-  value: CommissionPaymentStatus;
-  label: string;
-}[] = [
+const LEDGER_PAYMENT_OPTIONS = [
+  { value: "all", label: "All status" },
+  { value: "paid", label: "Paid" },
   { value: "pending", label: "Pending" },
   { value: "processing", label: "Processing" },
-  { value: "paid", label: "Paid" },
-  { value: "not-payable", label: "Not payable yet" },
   { value: "failed", label: "Failed" },
 ];
 
 const LEDGER_MODEL_OPTIONS = [
+  { value: "all", label: "All models" },
   { value: "shortlist", label: "Earn per shortlist" },
   { value: "closure", label: "Earn per closure" },
 ];
@@ -575,10 +604,7 @@ export function RecruiterEarnings({
   >("all");
   const [hoveredBucketKey, setHoveredBucketKey] = useState<string | null>(null);
 
-  // Ledger filter & search state (PRD §7.5, §12)
-  const [ledgerEarningTab, setLedgerEarningTab] = useState<
-    "all" | EarningEligibilityStatus
-  >("all");
+  // Ledger filter & search state (Commission Ledger displays Earned commissions only)
   const [ledgerPaymentFilter, setLedgerPaymentFilter] = useState<
     CommissionPaymentStatus[]
   >([]);
@@ -610,9 +636,6 @@ export function RecruiterEarnings({
   // Apply cross-navigation preset when arriving from Overview
   useEffect(() => {
     if (!initialPreset) return;
-    if (initialPreset.earningStatus) {
-      setLedgerEarningTab(initialPreset.earningStatus);
-    }
     if (initialPreset.paymentStatus) {
       setLedgerPaymentFilter(initialPreset.paymentStatus);
     }
@@ -671,28 +694,17 @@ export function RecruiterEarnings({
     return Math.ceil(rawMax / step) * step;
   }, [chartBuckets]);
 
-  // Counts for segmented Earning Status tabs
-  const statusCounts = useMemo(() => {
-    const counts = {
-      all: records.length,
-      earned: 0,
-      potential: 0,
-      ineligible: 0,
-    };
-    records.forEach((r) => {
-      counts[r.earningStatus] += 1;
-    });
-    return counts;
-  }, [records]);
+  // Earned commission records only for the Commission Ledger
+  const earnedRecords = useMemo(
+    () => records.filter((r) => r.earningStatus === "earned"),
+    [records]
+  );
 
-  // Filtered Commission Ledger rows (PRD §12)
+  // Filtered Commission Ledger rows (Earned commissions only)
   const filteredLedgerRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
-    return records.filter((r) => {
-      if (ledgerEarningTab !== "all" && r.earningStatus !== ledgerEarningTab) {
-        return false;
-      }
+    return earnedRecords.filter((r) => {
       if (
         ledgerPaymentFilter.length > 0 &&
         !ledgerPaymentFilter.includes(r.paymentStatus)
@@ -721,8 +733,7 @@ export function RecruiterEarnings({
       return true;
     });
   }, [
-    records,
-    ledgerEarningTab,
+    earnedRecords,
     ledgerPaymentFilter,
     ledgerModelFilter,
     applyDateToLedger,
@@ -732,15 +743,7 @@ export function RecruiterEarnings({
     searchQuery,
   ]);
 
-  const hasActiveLedgerFilters =
-    ledgerEarningTab !== "all" ||
-    ledgerPaymentFilter.length > 0 ||
-    ledgerModelFilter.length > 0 ||
-    applyDateToLedger ||
-    searchQuery.trim().length > 0;
-
   const clearAllLedgerFilters = () => {
-    setLedgerEarningTab("all");
     setLedgerPaymentFilter([]);
     setLedgerModelFilter([]);
     setApplyDateToLedger(false);
@@ -755,11 +758,6 @@ export function RecruiterEarnings({
         p.status === "paid" && p.paidDateIso?.startsWith(CURRENT_MONTH_PREFIX)
     );
   }, [payouts, payoutMonthOnly]);
-
-  const isPendingFilterActive =
-    ledgerEarningTab === "earned" &&
-    ledgerPaymentFilter.length === 1 &&
-    ledgerPaymentFilter[0] === "pending";
 
   const selectedCommission =
     activeDrawer?.kind === "commission"
@@ -776,13 +774,10 @@ export function RecruiterEarnings({
       ? payouts.find((p) => p.id === activeDrawer.id) ?? null
       : null;
 
-  const activeBucket =
-    chartBuckets.find((b) => b.key === hoveredBucketKey) ?? null;
-
-  const showGranularityControl =
-    datePreset === "this-year" ||
-    datePreset === "all-time" ||
-    datePreset === "custom";
+  const activePeriodOption: ChartPeriodOption =
+    datePreset === "this-year" && granularity === "quarterly"
+      ? "quarterly"
+      : datePreset;
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -795,7 +790,7 @@ export function RecruiterEarnings({
       <div className={s.pageScroll}>
         <div className={s.container}>
           {/* ================================================================
-              1. Page Header & Lifetime Total Earned (PRD §6.3, §7.1, §8.1)
+              1. Page Header
              ================================================================ */}
           <header className={s.pageHeader}>
             <div className={s.headerTitleBlock}>
@@ -804,136 +799,118 @@ export function RecruiterEarnings({
                 Your commission earnings and payout history.
               </p>
             </div>
-
-            <div className={s.lifetimeBox}>
-              <div className={s.lifetimeLabelRow}>
-                <span className={s.overlineLabel}>Total earned to date</span>
-                <Badge type="spotlight">Lifetime</Badge>
-              </div>
-              <span className={s.lifetimeValue}>
-                {formatInr(summary.lifetimeEarned)}
-              </span>
-              <span className={s.lifetimeBreakdown}>
-                {formatInr(summary.lifetimePaid)} paid ·{" "}
-                {formatInr(summary.paymentPending)} pending
-                {summary.paymentProcessing > 0
-                  ? ` · ${formatInr(summary.paymentProcessing)} processing`
-                  : ""}
-              </span>
-            </div>
           </header>
 
           {/* ================================================================
-              2. Payout Summary Cards (PRD §6.3, §7.2, §8.2)
+              2. Earnings Summary KPI Cards
              ================================================================ */}
-          <section aria-label="Payout summary" className={s.section}>
+          <section aria-label="Earnings summary" className={s.section}>
             <div className={s.summaryGrid}>
-              {/* Card 1: Payment pending */}
-              <button
-                type="button"
-                className={`${s.summaryCard} ${
-                  isPendingFilterActive ? s.summaryCardActive : ""
-                }`}
-                onClick={() => {
-                  setLedgerEarningTab("earned");
-                  setLedgerPaymentFilter(["pending"]);
-                  scrollToSection("er-sec-ledger");
-                }}
-              >
-                <div className={s.cardTopRow}>
-                  <span className={s.overlineLabel}>Payment pending</span>
-                  <ArrowRightIcon size="sm" className={s.cardArrow} />
-                </div>
-                <span className={s.summaryValue}>
-                  {formatInr(summary.paymentPending)}
-                </span>
-                <span className={s.summaryMeta}>
-                  {summary.paymentPending > 0
-                    ? `Earned across ${summary.pendingSubmissionsCount} ${
-                        summary.pendingSubmissionsCount === 1
+              {(() => {
+                const shortlistModel = summary.models.find(
+                  (m) => m.model === "shortlist"
+                );
+                const closureModel = summary.models.find(
+                  (m) => m.model === "closure"
+                );
+                const isShortlistSelected =
+                  ledgerModelFilter.length === 1 &&
+                  ledgerModelFilter[0] === "shortlist";
+                const isClosureSelected =
+                  ledgerModelFilter.length === 1 &&
+                  ledgerModelFilter[0] === "closure";
+
+                return (
+                  <>
+                    {/* 1. Total earnings */}
+                    <KpiCard
+                      label="Total earnings"
+                      value={formatInr(summary.lifetimeEarned)}
+                      subtext={`${formatInr(summary.lifetimePaid)} paid`}
+                      title={`${formatInr(summary.lifetimePaid)} paid · ${formatInr(summary.paymentPending)} pending`}
+                      onClick={() => {
+                        clearAllLedgerFilters();
+                        scrollToSection("er-sec-ledger");
+                      }}
+                    />
+
+                    {/* 2. Earn per shortlist */}
+                    <KpiCard
+                      label="Earn per shortlist"
+                      value={formatInr(shortlistModel?.earnedAmount ?? 0)}
+                      subtext={`${shortlistModel?.earnedCount ?? 0} ${
+                        (shortlistModel?.earnedCount ?? 0) === 1
                           ? "submission"
                           : "submissions"
-                      }, awaiting payment`
-                    : "All earned commissions disbursed"}
-                </span>
-              </button>
+                      }`}
+                      title={shortlistModel?.conditionText}
+                      isSelected={isShortlistSelected}
+                      onClick={() => {
+                        if (isShortlistSelected) {
+                          setLedgerModelFilter([]);
+                        } else {
+                          setLedgerModelFilter(["shortlist"]);
+                          scrollToSection("er-sec-ledger");
+                        }
+                      }}
+                    />
 
-              {/* Card 2: Next payout (confirmed scheduled only — never invent dates) */}
-              {summary.nextScheduledPayout ? (
-                <button
-                  type="button"
-                  className={`${s.summaryCard} ${
-                    activeDrawer?.kind === "payout" &&
-                    activeDrawer.id === summary.nextScheduledPayout.id
-                      ? s.summaryCardActive
-                      : ""
-                  }`}
-                  onClick={() =>
-                    setActiveDrawer({
-                      kind: "payout",
-                      id: summary.nextScheduledPayout!.id,
-                    })
-                  }
-                >
-                  <div className={s.cardTopRow}>
-                    <span className={s.overlineLabel}>Next payout</span>
-                    <div className={s.cardTopRight}>
-                      <PayoutStatusBadge
-                        status={summary.nextScheduledPayout.status}
+                    {/* 3. Earn per closure */}
+                    <KpiCard
+                      label="Earn per closure"
+                      value={formatInr(closureModel?.earnedAmount ?? 0)}
+                      subtext={`${closureModel?.earnedCount ?? 0} ${
+                        (closureModel?.earnedCount ?? 0) === 1
+                          ? "submission"
+                          : "submissions"
+                      }`}
+                      title={closureModel?.conditionText}
+                      isSelected={isClosureSelected}
+                      onClick={() => {
+                        if (isClosureSelected) {
+                          setLedgerModelFilter([]);
+                        } else {
+                          setLedgerModelFilter(["closure"]);
+                          scrollToSection("er-sec-ledger");
+                        }
+                      }}
+                    />
+
+                    {/* 4. Next payout */}
+                    {summary.nextScheduledPayout ? (
+                      <KpiCard
+                        label="Next payout"
+                        value={formatInr(summary.nextScheduledPayout.amount)}
+                        badge={
+                          <PayoutStatusBadge
+                            status={summary.nextScheduledPayout.status}
+                            size="sm"
+                          />
+                        }
+                        subtext={`Expected ${summary.nextScheduledPayout.scheduledDateLabel}`}
+                        title={`Expected ${summary.nextScheduledPayout.scheduledDateLabel} · ${summary.nextScheduledPayout.reference}`}
+                        isSelected={
+                          activeDrawer?.kind === "payout" &&
+                          activeDrawer.id === summary.nextScheduledPayout.id
+                        }
+                        onClick={() =>
+                          setActiveDrawer({
+                            kind: "payout",
+                            id: summary.nextScheduledPayout!.id,
+                          })
+                        }
                       />
-                      <ArrowUpRightIcon size="sm" className={s.cardArrow} />
-                    </div>
-                  </div>
-                  <span className={s.summaryValue}>
-                    {formatInr(summary.nextScheduledPayout.amount)}
-                  </span>
-                  <span className={s.summaryMeta}>
-                    Expected {summary.nextScheduledPayout.scheduledDateLabel} ·{" "}
-                    {summary.nextScheduledPayout.reference}
-                  </span>
-                </button>
-              ) : (
-                <div className={`${s.summaryCard} ${s.summaryCardStatic}`}>
-                  <div className={s.cardTopRow}>
-                    <span className={s.overlineLabel}>Next payout</span>
-                  </div>
-                  <span className={s.summaryEmptyTitle}>
-                    No payout scheduled
-                  </span>
-                  <span className={s.summaryMeta}>
-                    Scheduled once pending commissions are batched
-                  </span>
-                </div>
-              )}
-
-              {/* Card 3: Paid this month */}
-              <button
-                type="button"
-                className={`${s.summaryCard} ${
-                  payoutMonthOnly ? s.summaryCardActive : ""
-                }`}
-                onClick={() => {
-                  setPayoutMonthOnly(true);
-                  scrollToSection("er-sec-payouts");
-                }}
-              >
-                <div className={s.cardTopRow}>
-                  <span className={s.overlineLabel}>Paid this month</span>
-                  <ArrowRightIcon size="sm" className={s.cardArrow} />
-                </div>
-                <span className={s.summaryValue}>
-                  {formatInr(summary.paidThisMonth)}
-                </span>
-                <span className={s.summaryMeta}>
-                  {summary.paidThisMonthPayoutCount > 0
-                    ? `${summary.paidThisMonthPayoutCount} ${
-                        summary.paidThisMonthPayoutCount === 1
-                          ? "payout"
-                          : "payouts"
-                      } settled in Nov 2026`
-                    : "No payouts settled this month yet"}
-                </span>
-              </button>
+                    ) : (
+                      <KpiCard
+                        label="Next payout"
+                        value="—"
+                        subtext="No payout scheduled"
+                        title="Scheduled once pending commissions are batched"
+                      />
+                    )}
+                  </>
+                );
+              })()}
             </div>
           </section>
 
@@ -958,19 +935,6 @@ export function RecruiterEarnings({
                 </div>
 
                 <div className={s.chartControls}>
-                  {showGranularityControl && (
-                    <SegmentedControl<ChartGranularity>
-                      size="sm"
-                      ariaLabel="Chart grouping"
-                      value={granularity}
-                      onChange={(next) => setGranularity(next)}
-                      options={[
-                        { value: "monthly", label: "Monthly" },
-                        { value: "quarterly", label: "Quarterly" },
-                      ]}
-                    />
-                  )}
-
                   <Dropdown
                     variant="filter"
                     size="sm"
@@ -993,18 +957,24 @@ export function RecruiterEarnings({
                     size="sm"
                     label="Period"
                     options={DATE_RANGE_OPTIONS}
-                    selected={[datePreset]}
+                    selected={[activePeriodOption]}
                     multiple={false}
                     singleShowsValue
                     defaultValue="all-time"
                     align="right"
                     onChange={(vals) => {
-                      const next =
-                        (vals[0] as EarningsDateRangePreset) || "this-year";
-                      setDatePreset(next);
-                      setApplyDateToLedger(
-                        next !== "this-year" && next !== "all-time"
-                      );
+                      const next = (vals[0] as ChartPeriodOption) || "this-year";
+                      if (next === "quarterly") {
+                        setDatePreset("this-year");
+                        setGranularity("quarterly");
+                        setApplyDateToLedger(false);
+                      } else {
+                        setGranularity("monthly");
+                        setDatePreset(next);
+                        setApplyDateToLedger(
+                          next !== "this-year" && next !== "all-time"
+                        );
+                      }
                     }}
                   />
                 </div>
@@ -1052,7 +1022,7 @@ export function RecruiterEarnings({
                   </p>
                   <p className={s.emptyStateBody}>
                     Only commissions whose earning condition has been verified
-                    appear here. Potential commissions are excluded.
+                    appear here.
                   </p>
                   <Button
                     variant="secondary"
@@ -1068,27 +1038,6 @@ export function RecruiterEarnings({
                 </div>
               ) : (
                 <figure className={s.chartFigure}>
-                  {/* Interactive Hover/Focus Readout Pill */}
-                  <div className={s.chartReadoutRow} aria-live="polite">
-                    {activeBucket ? (
-                      <span className={s.chartTooltipInline}>
-                        <strong>{activeBucket.label}:</strong>{" "}
-                        {formatInr(activeBucket.earnedAmount)} earned
-                        {activeBucket.earnedCount > 0
-                          ? ` (${activeBucket.earnedCount} ${
-                              activeBucket.earnedCount === 1
-                                ? "commission"
-                                : "commissions"
-                            })`
-                          : " (No earned commissions)"}
-                      </span>
-                    ) : (
-                      <span className={s.chartHintText}>
-                        Hover or focus a period bar to inspect earned commission
-                      </span>
-                    )}
-                  </div>
-
                   <div className={s.chartPlotGrid}>
                     {/* Y-axis ticks */}
                     <div className={s.yAxisCol} aria-hidden="true">
@@ -1138,7 +1087,6 @@ export function RecruiterEarnings({
                               onFocus={() => setHoveredBucketKey(bucket.key)}
                               onBlur={() => setHoveredBucketKey(null)}
                               onClick={() => {
-                                setLedgerEarningTab("earned");
                                 scrollToSection("er-sec-ledger");
                               }}
                               aria-label={`${bucket.label}: ${formatInr(
@@ -1149,16 +1097,40 @@ export function RecruiterEarnings({
                                   : "commissions"
                               })`}
                             >
-                              <div className={s.barTrack}>
-                                {bucket.earnedAmount > 0 ? (
-                                  <div
-                                    className={s.barFill}
-                                    style={{ height: `${heightPct}%` }}
-                                  />
-                                ) : (
-                                  <div className={s.barZeroTick} />
-                                )}
-                              </div>
+                              <Tooltip
+                                open={isHovered}
+                                className={s.barTooltipWrap}
+                                content={
+                                  <div className={s.barTooltipContent}>
+                                    <span className={`${s.barTooltipTitle} text-style-label-3`}>
+                                      {bucket.label}
+                                    </span>
+                                    <span className={`${s.barTooltipValue} text-style-label-2`}>
+                                      {formatInr(bucket.earnedAmount)}
+                                    </span>
+                                    <span className={`${s.barTooltipMeta} text-style-caption`}>
+                                      {bucket.earnedCount > 0
+                                        ? `${bucket.earnedCount} ${
+                                            bucket.earnedCount === 1
+                                              ? "commission"
+                                              : "commissions"
+                                          }`
+                                        : "No earned commissions"}
+                                    </span>
+                                  </div>
+                                }
+                              >
+                                <div className={s.barTrack}>
+                                  {bucket.earnedAmount > 0 ? (
+                                    <div
+                                      className={s.barFill}
+                                      style={{ height: `${heightPct}%` }}
+                                    />
+                                  ) : (
+                                    <div className={s.barZeroTick} />
+                                  )}
+                                </div>
+                              </Tooltip>
                               <span className={s.xAxisLabel}>
                                 {bucket.shortLabel}
                               </span>
@@ -1191,179 +1163,63 @@ export function RecruiterEarnings({
                       ))}
                     </tbody>
                   </table>
-
-                  <figcaption className={s.chartFooterCaption}>
-                    <span>
-                      Grouped by verified commission earned date · Excludes{" "}
-                      {formatInr(summary.potentialTotal)} potential commission
-                    </span>
-                  </figcaption>
                 </figure>
               )}
             </div>
           </section>
 
           {/* ================================================================
-              4. Commission Breakdown by Model (PRD §6.3, §7.4, §8.4)
-             ================================================================ */}
-          <section
-            className={s.section}
-            aria-labelledby="er-sec-models"
-          >
-            <div className={s.sectionHeader}>
-              <h2 id="er-sec-models" className={s.sectionTitle}>
-                Commission breakdown by model
-              </h2>
-            </div>
-
-            <div className={s.modelsGrid}>
-              {summary.models.map((m) => {
-                const isModelFiltered =
-                  ledgerModelFilter.length === 1 &&
-                  ledgerModelFilter[0] === m.model;
-
-                return (
-                  <div
-                    key={m.model}
-                    className={`${s.surfaceCard} ${s.modelCard} ${
-                      isModelFiltered ? s.modelCardSelected : ""
-                    }`}
-                  >
-                    <div className={s.modelCardHeader}>
-                      <div className={s.modelHeaderText}>
-                        <h3 className={s.modelTitle}>{m.label}</h3>
-                        <p className={s.modelCondition}>{m.conditionText}</p>
-                      </div>
-
-                      <button
-                        type="button"
-                        className={s.textActionBtn}
-                        onClick={() => {
-                          if (isModelFiltered) {
-                            setLedgerModelFilter([]);
-                          } else {
-                            setLedgerModelFilter([m.model]);
-                            scrollToSection("er-sec-ledger");
-                          }
-                        }}
-                      >
-                        <span>
-                          {isModelFiltered ? "Showing in ledger" : "Filter ledger"}
-                        </span>
-                        <ArrowRightIcon size="xs" />
-                      </button>
-                    </div>
-
-                    <div className={s.modelMetricsRow}>
-                      <div className={s.modelMetricCol}>
-                        <span className={s.overlineLabel}>Earned</span>
-                        <span className={s.modelAmountEarned}>
-                          {formatInr(m.earnedAmount)}
-                        </span>
-                        <span className={s.modelSubCount}>
-                          {m.earnedCount}{" "}
-                          {m.earnedCount === 1
-                            ? "earned submission"
-                            : "earned submissions"}
-                        </span>
-                      </div>
-
-                      <div className={s.modelVerticalDivider} />
-
-                      <div className={s.modelMetricCol}>
-                        <span className={s.overlineLabel}>Potential</span>
-                        <span className={s.modelAmountPotential}>
-                          {formatInr(m.potentialAmount)}
-                        </span>
-                        <span className={s.modelSubCount}>
-                          {m.potentialCount}{" "}
-                          {m.potentialCount === 1
-                            ? "progressing submission"
-                            : "progressing submissions"}
-                        </span>
-                      </div>
-                    </div>
-
-                    {m.footnote && (
-                      <p className={s.modelFootnote}>{m.footnote}</p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* ================================================================
-              5. Commission Ledger (PRD §6.3, §7.5, §8.5, §12)
+              4. Commission Ledger (PRD §6.3, §7.5, §8.5, §12)
              ================================================================ */}
           <section
             id="er-sec-ledger"
             className={s.section}
             aria-labelledby="er-ledger-heading"
           >
-            <div className={s.sectionHeader}>
-              <h2 id="er-ledger-heading" className={s.sectionTitle}>
-                Commission ledger
-              </h2>
-
-              {hasActiveLedgerFilters && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={clearAllLedgerFilters}
-                >
-                  Clear filters
-                </Button>
-              )}
-            </div>
-
             <div className={s.surfaceCard}>
-              {/* Compact Ledger Filter & Search Bar */}
+              {/* Compact Ledger Title, Filter & Search Bar */}
               <div className={s.ledgerToolbar}>
-                <SegmentedControl<"all" | EarningEligibilityStatus>
-                  size="sm"
-                  ariaLabel="Filter by earning eligibility"
-                  value={ledgerEarningTab}
-                  onChange={(tab) => setLedgerEarningTab(tab)}
-                  options={[
-                    { value: "all", label: "All", count: statusCounts.all },
-                    {
-                      value: "earned",
-                      label: "Earned",
-                      count: statusCounts.earned,
-                    },
-                    {
-                      value: "potential",
-                      label: "Potential",
-                      count: statusCounts.potential,
-                    },
-                    {
-                      value: "ineligible",
-                      label: "Ineligible",
-                      count: statusCounts.ineligible,
-                    },
-                  ]}
-                />
+                <h2 id="er-ledger-heading" className={s.sectionTitle}>
+                  Commission ledger
+                </h2>
 
                 <div className={s.ledgerRightControls}>
                   <Dropdown
                     variant="filter"
                     size="sm"
-                    label="Payment status"
-                    options={PAYMENT_FILTER_OPTIONS}
-                    selected={ledgerPaymentFilter}
-                    onChange={(next) =>
-                      setLedgerPaymentFilter(next as CommissionPaymentStatus[])
-                    }
+                    label="All status"
+                    options={LEDGER_PAYMENT_OPTIONS}
+                    selected={[ledgerPaymentFilter[0] ?? "all"]}
+                    multiple={false}
+                    singleShowsValue
+                    allowDeselect
+                    defaultValue="all"
+                    align="right"
+                    onChange={(vals) => {
+                      const next = vals[0];
+                      setLedgerPaymentFilter(
+                        !next || next === "all"
+                          ? []
+                          : [next as CommissionPaymentStatus]
+                      );
+                    }}
                   />
 
                   <Dropdown
                     variant="filter"
                     size="sm"
-                    label="Model"
+                    label="All models"
                     options={LEDGER_MODEL_OPTIONS}
-                    selected={ledgerModelFilter}
-                    onChange={setLedgerModelFilter}
+                    selected={[ledgerModelFilter[0] ?? "all"]}
+                    multiple={false}
+                    singleShowsValue
+                    allowDeselect
+                    defaultValue="all"
+                    align="right"
+                    onChange={(vals) => {
+                      const next = vals[0];
+                      setLedgerModelFilter(!next || next === "all" ? [] : [next]);
+                    }}
                   />
 
                   <SearchInput
@@ -1395,152 +1251,100 @@ export function RecruiterEarnings({
                   </Button>
                 </div>
               ) : (
-                <div
-                  tabIndex={0}
-                  role="region"
-                  aria-labelledby="er-ledger-heading"
-                  className={s.tableRegion}
-                >
-                  <table className={`${s.dataTable} ${s.ledgerTable}`}>
-                    <caption className={s.visuallyHidden}>
-                      Candidate-job submission commission records
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col" className={s.colCandidate}>
-                          Candidate
-                        </th>
-                        <th scope="col" className={s.colRole}>
-                          Role / Employer
-                        </th>
-                        <th scope="col" className={s.colModel}>
-                          Commission model
-                        </th>
-                        <th
-                          scope="col"
-                          className={`${s.colAmount} ${s.alignRight}`}
-                        >
-                          Commission amount
-                        </th>
-                        <th scope="col" className={s.colEarning}>
-                          Earning status
-                        </th>
-                        <th scope="col" className={s.colPayment}>
-                          Payment status
-                        </th>
-                        <th
-                          scope="col"
-                          className={`${s.colUpdated} ${s.alignRight}`}
-                        >
-                          Updated
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredLedgerRows.map((row) => {
-                        const isSelected =
-                          activeDrawer?.kind === "commission" &&
-                          activeDrawer.id === row.id;
-
-                        return (
-                          <tr
-                            key={row.id}
-                            className={`${s.interactiveRow} ${
-                              isSelected ? s.rowSelected : ""
-                            }`}
-                            onClick={() =>
-                              setActiveDrawer({
-                                kind: "commission",
-                                id: row.id,
-                              })
-                            }
-                          >
-                            <th scope="row" className={s.colCandidate}>
-                              <div className={s.candidateCell}>
-                                <span
-                                  className={s.avatarCircle}
-                                  aria-hidden="true"
-                                >
-                                  {row.initials}
-                                </span>
-                                <div className={s.candidateTextStack}>
-                                  <button
-                                    type="button"
-                                    className={s.rowPrimaryBtn}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setActiveDrawer({
-                                        kind: "commission",
-                                        id: row.id,
-                                      });
-                                    }}
-                                  >
-                                    {row.candidateName}
-                                  </button>
-                                  <span className={s.stageHintText}>
-                                    {row.hiringStageLabel}
-                                  </span>
-                                </div>
-                              </div>
-                            </th>
-
-                            <td className={s.colRole}>
-                              <div className={s.roleEmployerCell}>
-                                <span
-                                  className={s.roleTitleTruncate}
-                                  title={row.roleTitle}
-                                >
-                                  {row.roleTitle}
-                                </span>
-                                <span className={s.employerLine}>
-                                  <img
-                                    src={companyLogoUrl(row.domain)}
-                                    alt=""
-                                    width={14}
-                                    height={14}
-                                    className={s.companyLogoXs}
-                                  />
-                                  <span>{row.employer}</span>
-                                </span>
-                              </div>
-                            </td>
-
-                            <td className={s.colModel}>
-                              <span className={s.modelInlineText}>
-                                {row.commissionModel === "closure"
-                                  ? "Earn per closure"
-                                  : "Earn per shortlist"}
-                              </span>
-                            </td>
-
-                            <td className={`${s.colAmount} ${s.alignRight}`}>
-                              <span className={s.amountCellText}>
-                                {formatInr(row.commissionAmount)}
-                              </span>
-                            </td>
-
-                            <td className={s.colEarning}>
-                              <EarningStatusBadge status={row.earningStatus} />
-                            </td>
-
-                            <td className={s.colPayment}>
-                              <PaymentStatusBadge status={row.paymentStatus} />
-                            </td>
-
-                            <td className={`${s.colUpdated} ${s.alignRight}`}>
-                              <span
-                                className={s.updatedText}
-                                title={row.updatedDateLabel}
-                              >
-                                {row.updatedRelativeLabel}
-                              </span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <Table<CommissionRecord>
+                  embedded
+                  ariaLabel="Candidate-job submission commission records"
+                  minWidth="880px"
+                  data={filteredLedgerRows}
+                  getRowKey={(row) => row.id}
+                  selectedRowKey={
+                    activeDrawer?.kind === "commission" ? activeDrawer.id : null
+                  }
+                  onRowClick={(row) =>
+                    setActiveDrawer({ kind: "commission", id: row.id })
+                  }
+                  columns={[
+                    {
+                      key: "candidate",
+                      header: "Candidate",
+                      width: "28%",
+                      render: (row) => (
+                        <div className={s.candidateCell}>
+                          <span className={s.avatarCircle} aria-hidden="true">
+                            {row.initials}
+                          </span>
+                          <div className={s.candidateTextStack}>
+                            <span className={`${s.rowPrimaryBtn} text-style-label-2`}>
+                              {row.candidateName}
+                            </span>
+                            <span className={`${s.stageHintText} text-style-label-3`}>
+                              {row.hiringStageLabel}
+                            </span>
+                          </div>
+                        </div>
+                      ),
+                    },
+                    {
+                      key: "role",
+                      header: "Role",
+                      width: "28%",
+                      render: (row) => (
+                        <div className={s.roleCell}>
+                          <img
+                            src={companyLogoUrl(row.domain)}
+                            alt=""
+                            className={s.companyLogoMd}
+                          />
+                          <div className={s.candidateTextStack}>
+                            <span
+                              className={`${s.roleTitleTruncate} text-style-label-2`}
+                              title={row.roleTitle}
+                            >
+                              {row.roleTitle}
+                            </span>
+                            <span
+                              className={`${s.stageHintText} text-style-label-3`}
+                              title={row.employer}
+                            >
+                              {row.employer}
+                            </span>
+                          </div>
+                        </div>
+                      ),
+                    },
+                    {
+                      key: "model",
+                      header: "Commission model",
+                      width: "16%",
+                      render: (row) => (
+                        <Tag variant="neutral" size="md">
+                          {row.commissionModel === "closure"
+                            ? "Earn per closure"
+                            : "Earn per shortlist"}
+                        </Tag>
+                      ),
+                    },
+                    {
+                      key: "amount",
+                      header: "Commission",
+                      width: "14%",
+                      numeric: true,
+                      render: (row) => (
+                        <span className={`${s.amountCellText} text-style-label-2`}>
+                          {formatInr(row.commissionAmount)}
+                        </span>
+                      ),
+                    },
+                    {
+                      key: "paymentStatus",
+                      header: "Payment status",
+                      width: "14%",
+                      render: (row) => (
+                        <PaymentStatusBadge status={row.paymentStatus} />
+                      ),
+                    },
+                  ]}
+                />
               )}
             </div>
           </section>
@@ -1584,100 +1388,71 @@ export function RecruiterEarnings({
                   </p>
                 </div>
               ) : (
-                <div
-                  tabIndex={0}
-                  role="region"
-                  aria-labelledby="er-payouts-heading"
-                  className={s.tableRegion}
-                >
-                  <table className={`${s.dataTable} ${s.payoutsTable}`}>
-                    <caption className={s.visuallyHidden}>
-                      Scheduled and completed recruiter payouts
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col" className={s.pColDate}>
-                          Payout date
-                        </th>
-                        <th scope="col" className={s.pColRef}>
-                          Payout reference
-                        </th>
-                        <th scope="col" className={s.pColCount}>
-                          Commissions included
-                        </th>
-                        <th
-                          scope="col"
-                          className={`${s.pColAmount} ${s.alignRight}`}
-                        >
-                          Amount
-                        </th>
-                        <th scope="col" className={s.pColStatus}>
-                          Status
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {visiblePayouts.map((po) => {
-                        const isSelected =
-                          activeDrawer?.kind === "payout" &&
-                          activeDrawer.id === po.id;
+                <Table<PayoutRecord>
+                  embedded
+                  ariaLabel="Scheduled and completed recruiter payouts"
+                  minWidth="680px"
+                  data={visiblePayouts}
+                  getRowKey={(po) => po.id}
+                  selectedRowKey={
+                    activeDrawer?.kind === "payout" ? activeDrawer.id : null
+                  }
+                  onRowClick={(po) =>
+                    setActiveDrawer({ kind: "payout", id: po.id })
+                  }
+                  columns={[
+                    {
+                      key: "date",
+                      header: "Payout date",
+                      width: "26%",
+                      render: (po) => (
+                        <span className={s.rowPrimaryBtn}>
+                          {po.paidDateLabel ??
+                            `${po.scheduledDateLabel} (Expected)`}
+                        </span>
+                      ),
+                    },
+                    {
+                      key: "reference",
+                      header: "Payout reference",
+                      width: "24%",
+                      render: (po) => (
+                        <span className={s.monoRefText}>{po.reference}</span>
+                      ),
+                    },
+                    {
+                      key: "count",
+                      header: "Commissions included",
+                      width: "20%",
+                      render: (po) => {
                         const count = po.includedCommissionIds.length;
-
                         return (
-                          <tr
-                            key={po.id}
-                            className={`${s.interactiveRow} ${
-                              isSelected ? s.rowSelected : ""
-                            }`}
-                            onClick={() =>
-                              setActiveDrawer({ kind: "payout", id: po.id })
-                            }
-                          >
-                            <th scope="row" className={s.pColDate}>
-                              <button
-                                type="button"
-                                className={s.rowPrimaryBtn}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setActiveDrawer({
-                                    kind: "payout",
-                                    id: po.id,
-                                  });
-                                }}
-                              >
-                                {po.paidDateLabel ??
-                                  `${po.scheduledDateLabel} (Expected)`}
-                              </button>
-                            </th>
-
-                            <td className={s.pColRef}>
-                              <span className={s.monoRefText}>
-                                {po.reference}
-                              </span>
-                            </td>
-
-                            <td className={s.pColCount}>
-                              <span className={s.countInlineText}>
-                                {count}{" "}
-                                {count === 1 ? "commission" : "commissions"}
-                              </span>
-                            </td>
-
-                            <td className={`${s.pColAmount} ${s.alignRight}`}>
-                              <span className={s.amountCellText}>
-                                {formatInr(po.amount)}
-                              </span>
-                            </td>
-
-                            <td className={s.pColStatus}>
-                              <PayoutStatusBadge status={po.status} />
-                            </td>
-                          </tr>
+                          <span className={s.countInlineText}>
+                            {count}{" "}
+                            {count === 1 ? "commission" : "commissions"}
+                          </span>
                         );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                      },
+                    },
+                    {
+                      key: "amount",
+                      header: "Amount",
+                      width: "16%",
+                      numeric: true,
+                      render: (po) => (
+                        <span className={s.amountCellText}>
+                          {formatInr(po.amount)}
+                        </span>
+                      ),
+                    },
+                    {
+                      key: "status",
+                      header: "Status",
+                      width: "14%",
+                      render: (po) => <PayoutStatusBadge status={po.status} />,
+                    },
+                  ]}
+                />
               )}
             </div>
           </section>

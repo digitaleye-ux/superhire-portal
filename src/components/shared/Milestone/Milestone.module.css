@@ -149,49 +149,24 @@
   min-width: 0;
 }
 
-/* Title Typography Variants */
+/* Title Color Variants (typography handled by .text-style-label-2) */
 .titleCompleted {
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-none);
   color: var(--semantics-text-primary);
 }
 
 .titleCurrent {
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-heading);
   color: var(--semantics-text-primary);
 }
 
 .titleUpcoming {
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: var(--letter-spacing-none);
   color: var(--semantics-text-placeholder);
 }
 
 .titleWarning {
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-none);
   color: var(--semantics-text-warning);
 }
 
 .titleDanger {
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-none);
   color: var(--semantics-text-danger);
 }
 

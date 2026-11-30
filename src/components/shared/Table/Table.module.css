@@ -1,0 +1,240 @@
+/* ==========================================================================
+   Table Component — Bolt Design System
+   Zero hardcoded values: strictly consumes semantic, spacing, radius,
+   border, typography, icon, and motion tokens.
+   ========================================================================== */
+
+.container {
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
+  background: var(--semantics-surface-primary);
+  overflow: hidden;
+  font-family: var(--font-family-sans);
+}
+
+.variantSubtle {
+  background: var(--semantics-surface-secondary);
+}
+
+.embedded {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+/* ------------------------------------------------------------------ */
+/* Header Cells                                                       */
+/* ------------------------------------------------------------------ */
+
+.th {
+  padding: var(--space-3x) var(--space-4x);
+  background: var(--semantics-surface-secondary);
+  border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-12);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-overline);
+  text-transform: uppercase;
+  color: var(--semantics-text-tertiary);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.stickyHeader .th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.variantBordered .th,
+.variantBordered .td {
+  border-right: var(--border-width-thin) solid var(--semantics-divider-subtle);
+}
+
+.variantBordered .th:last-child,
+.variantBordered .td:last-child {
+  border-right: 0;
+}
+
+.sortBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1x);
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--duration-fast) var(--easing-out);
+}
+
+.sortBtn:focus-visible {
+  outline: var(--border-width-thick) solid var(--semantics-border-focus);
+  outline-offset: var(--space-x-2);
+  border-radius: var(--radius-xs);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sortBtn:hover {
+    color: var(--semantics-text-primary);
+  }
+}
+
+.sortIcon {
+  width: var(--size-icon-xs);
+  height: var(--size-icon-xs);
+  color: var(--semantics-text-tertiary);
+  flex-shrink: 0;
+}
+
+.sortIconActive {
+  color: var(--semantics-text-link);
+}
+
+/* ------------------------------------------------------------------ */
+/* Body Cells & Density                                               */
+/* ------------------------------------------------------------------ */
+
+.tr {
+  vertical-align: middle;
+}
+
+.td {
+  border-bottom: var(--border-width-thin) solid var(--semantics-divider-default);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  color: var(--semantics-text-secondary);
+  vertical-align: middle;
+}
+
+.densityCompact .td {
+  padding: var(--space-2x) var(--space-4x);
+}
+
+.densityDefault .td {
+  padding: var(--space-3x) var(--space-4x);
+}
+
+.densityComfortable .td {
+  padding: var(--space-4x) var(--space-4x);
+}
+
+.tbody .tr:last-child .td {
+  border-bottom: 0;
+}
+
+/* Alignment & Numerics */
+.alignLeft {
+  text-align: left;
+}
+
+.alignCenter {
+  text-align: center;
+}
+
+.alignRight {
+  text-align: right;
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ */
+/* Interactive Row States                                             */
+/* ------------------------------------------------------------------ */
+
+.rowInteractive {
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--duration-fast) var(--easing-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rowInteractive:hover {
+    background-color: var(--semantics-surface-secondary);
+  }
+}
+
+.rowInteractive:active {
+  background-color: var(--semantics-surface-tertiary);
+}
+
+.rowInteractive:focus-visible {
+  outline: var(--border-width-thick) solid var(--semantics-border-focus);
+  outline-offset: calc(-1 * var(--border-width-thick));
+}
+
+.rowSelected {
+  background-color: var(--semantics-surface-brand-subtle);
+}
+
+/* ------------------------------------------------------------------ */
+/* Skeleton & Empty States                                            */
+/* ------------------------------------------------------------------ */
+
+.skeletonBar {
+  display: block;
+  width: 75%;
+  height: var(--font-size-14);
+  border-radius: var(--radius-xs);
+  background: var(--semantics-surface-tertiary);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.alignRight .skeletonBar {
+  margin-left: auto;
+  width: 55%;
+}
+
+.alignCenter .skeletonBar {
+  margin: 0 auto;
+  width: 40%;
+}
+
+.emptyCell {
+  padding: var(--space-10x) var(--space-6x);
+  text-align: center;
+  color: var(--semantics-text-tertiary);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rowInteractive,
+  .sortBtn,
+  .skeletonBar {
+    transition: none;
+    animation: none;
+  }
+}

@@ -22,14 +22,14 @@
 
 /* Size Variants */
 .sizeSm {
-  height: 20px;
+  height: var(--space-5x);
   padding: var(--space-x-2) var(--space-2x);
-  font-size: var(--font-size-10, 10px);
-  line-height: 1;
+  font-size: var(--font-size-10);
+  line-height: var(--line-height-10);
 }
 
 .sizeMd {
-  height: 24px;
+  height: var(--space-6x);
   padding: var(--space-x-2) var(--space-2x);
   font-size: var(--font-size-12);
   line-height: var(--line-height-12);

@@ -44,7 +44,7 @@
 }
 
 .sizeMd .stageCell {
-  padding: var(--space-4x) var(--space-4x);
+  padding: var(--space-4x) var(--space-3x);
   gap: var(--space-3x);
 }
 
@@ -69,17 +69,20 @@
 
 .stagesGrid {
   display: grid;
-  grid-template-columns: repeat(var(--stage-count, 6), minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
   width: 100%;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .stagesGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+    grid-auto-columns: initial;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .stagesGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -113,10 +116,22 @@
   border-right: 0;
 }
 
-/* Hover state */
+/* Hover state (matches KpiCard: crisp brand border + arrow glide, zero shadow) */
 @media (hover: hover) and (pointer: fine) {
   .stageCell:not(.disabled):hover {
-    background-color: var(--semantics-surface-secondary);
+    outline: var(--border-width-thin) solid var(--semantics-border-focus);
+    outline-offset: calc(-1 * var(--border-width-thin));
+    z-index: 2;
+  }
+
+  .stageCell:first-child:not(.disabled):hover {
+    border-top-left-radius: var(--radius-lg);
+    border-bottom-left-radius: var(--radius-lg);
+  }
+
+  .stageCell:last-child:not(.disabled):hover {
+    border-top-right-radius: var(--radius-lg);
+    border-bottom-right-radius: var(--radius-lg);
   }
 
   .stageCell:not(.disabled):hover .arrow {
@@ -195,8 +210,8 @@
 }
 
 .arrow {
-  width: var(--size-icon-xs);
-  height: var(--size-icon-xs);
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
   color: var(--semantics-text-tertiary);
   flex-shrink: 0;
   transition:

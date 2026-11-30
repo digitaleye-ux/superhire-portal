@@ -19,7 +19,7 @@ import type { TagVariant } from "@/components/shared/Tag";
 import type { CandidateCardProps, CandidateStatus } from "./CandidateCard.types";
 import styles from "./CandidateCard.module.css";
 
-const STATUS_LABEL: Record<CandidateStatus, string> = {
+export const STATUS_LABEL: Record<CandidateStatus, string> = {
   submitted: "Submitted",
   "superhire-review": "SuperHire review",
   "employer-review": "Employer review",
@@ -32,7 +32,7 @@ const STATUS_LABEL: Record<CandidateStatus, string> = {
   rejected: "Rejected",
 };
 
-const STATUS_TAG_VARIANT: Record<CandidateStatus, TagVariant> = {
+export const STATUS_TAG_VARIANT: Record<CandidateStatus, TagVariant> = {
   submitted: "neutral",
   "superhire-review": "brand",
   "employer-review": "info",
