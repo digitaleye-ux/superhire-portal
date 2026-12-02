@@ -33,6 +33,8 @@ export function Table<T>({
   getRowKey,
   onRowClick,
   selectedRowKey,
+  expandedRowKey,
+  renderExpandedRow,
   variant = "default",
   embedded = false,
   density = "default",
@@ -174,46 +176,60 @@ export function Table<T>({
               data.map((row, rowIndex) => {
                 const key = getRowKey(row, rowIndex);
                 const isSelected = selectedRowKey != null && selectedRowKey === key;
+                const isExpanded =
+                  Boolean(renderExpandedRow) &&
+                  expandedRowKey != null &&
+                  expandedRowKey === key;
                 const isInteractive = Boolean(onRowClick);
 
                 const rowClasses = [
                   s.tr,
                   isInteractive ? s.rowInteractive : "",
                   isSelected ? s.rowSelected : "",
+                  isExpanded ? s.rowExpanded : "",
                 ]
                   .filter(Boolean)
                   .join(" ");
 
                 return (
-                  <tr
-                    key={key}
-                    className={rowClasses}
-                    tabIndex={isInteractive ? 0 : undefined}
-                    aria-selected={isInteractive && isSelected ? "true" : undefined}
-                    onClick={isInteractive ? () => onRowClick!(row) : undefined}
-                    onKeyDown={
-                      isInteractive ? (e) => handleRowKeyDown(e, row) : undefined
-                    }
-                  >
-                    {columns.map((col) => {
-                      const align = resolveAlign(col);
-                      const tdClasses = [
-                        s.td,
-                        "text-style-body-2",
-                        ALIGN_CLASS_MAP[align],
-                        col.numeric ? s.numeric : "",
-                        col.cellClassName ?? "",
-                      ]
-                        .filter(Boolean)
-                        .join(" ");
+                  <React.Fragment key={key}>
+                    <tr
+                      className={rowClasses}
+                      tabIndex={isInteractive ? 0 : undefined}
+                      aria-selected={isInteractive && isSelected ? "true" : undefined}
+                      aria-expanded={renderExpandedRow ? isExpanded : undefined}
+                      onClick={isInteractive ? () => onRowClick!(row) : undefined}
+                      onKeyDown={
+                        isInteractive ? (e) => handleRowKeyDown(e, row) : undefined
+                      }
+                    >
+                      {columns.map((col) => {
+                        const align = resolveAlign(col);
+                        const tdClasses = [
+                          s.td,
+                          "text-style-body-2",
+                          ALIGN_CLASS_MAP[align],
+                          col.numeric ? s.numeric : "",
+                          col.cellClassName ?? "",
+                        ]
+                          .filter(Boolean)
+                          .join(" ");
 
-                      return (
-                        <td key={col.key} className={tdClasses}>
-                          {col.render(row, rowIndex)}
+                        return (
+                          <td key={col.key} className={tdClasses}>
+                            {col.render(row, rowIndex)}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                    {isExpanded && renderExpandedRow && (
+                      <tr className={s.expandedRow}>
+                        <td colSpan={columns.length} className={s.expandedCell}>
+                          {renderExpandedRow(row, rowIndex)}
                         </td>
-                      );
-                    })}
-                  </tr>
+                      </tr>
+                    )}
+                  </React.Fragment>
                 );
               })
             )}

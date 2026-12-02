@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { ArrowRightIcon } from "@/components/shared/Icon";
 import type {
   PipelineFunnelProps,
@@ -7,6 +7,21 @@ import type {
 } from "./PipelineFunnel.types";
 import styles from "./PipelineFunnel.module.css";
 
+const STAGE_SEGMENT_COLORS = [
+  "var(--semantics-border-strong)",
+  "var(--semantics-text-tertiary)",
+  "var(--semantics-border-brand-muted)",
+  "var(--semantics-text-link)",
+  "var(--semantics-interactive-primary)",
+  "var(--semantics-border-warning)",
+  "var(--semantics-border-success)",
+];
+
+const toCount = (count: string | number): number => {
+  const n = typeof count === "number" ? count : Number(count);
+  return Number.isFinite(n) ? Math.max(0, n) : 0;
+};
+
 export const PipelineFunnel: React.FC<PipelineFunnelProps> = ({
   stages,
   selectedStageId,
@@ -14,11 +29,14 @@ export const PipelineFunnel: React.FC<PipelineFunnelProps> = ({
   footerItems,
   footerNode,
   variant = "default",
+  layout = "grid",
   size = "md",
   loading = false,
   className = "",
   ariaLabel = "Candidate pipeline stages",
 }) => {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const totalCount = stages.reduce((sum, st) => sum + toCount(st.count), 0);
   const containerClasses = [
     styles.container,
     variant === "subtle" ? styles.variantSubtle : styles.variantDefault,
@@ -57,8 +75,21 @@ export const PipelineFunnel: React.FC<PipelineFunnelProps> = ({
           {loading ? (
             <div className={styles.skeletonLabel} aria-hidden="true" />
           ) : (
-            <span className={styles.stageLabel} title={stage.label}>
-              {stage.label}
+            <span className={styles.stageLabelGroup}>
+              {layout === "chart" && (
+                <span
+                  className={styles.stageColorDot}
+                  style={{
+                    background:
+                      stage.color ??
+                      STAGE_SEGMENT_COLORS[index % STAGE_SEGMENT_COLORS.length],
+                  }}
+                  aria-hidden="true"
+                />
+              )}
+              <span className={styles.stageLabel} title={stage.label}>
+                {stage.label}
+              </span>
             </span>
           )}
           {!loading && isClickable && (
@@ -69,7 +100,14 @@ export const PipelineFunnel: React.FC<PipelineFunnelProps> = ({
         {loading ? (
           <div className={styles.skeletonCount} aria-hidden="true" />
         ) : (
-          <span className={styles.stageCount}>{stage.count}</span>
+          <div className={styles.stageMetricRow}>
+            <span className={styles.stageCount}>{stage.count}</span>
+            {layout === "chart" && totalCount > 0 && (
+              <span className={`${styles.stagePct} text-style-label-3`}>
+                {Math.round((toCount(stage.count) / totalCount) * 100)}%
+              </span>
+            )}
+          </div>
         )}
       </>
     );
@@ -94,8 +132,15 @@ export const PipelineFunnel: React.FC<PipelineFunnelProps> = ({
         <button
           key={stage.id || index}
           type="button"
-          className={cellClasses}
+          className={[
+            cellClasses,
+            hoveredIdx === index ? styles.stageCellHovered : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           onClick={() => handleStageClick(stage)}
+          onMouseEnter={() => setHoveredIdx(index)}
+          onMouseLeave={() => setHoveredIdx(null)}
           title={stage.description || stage.label}
           disabled={stage.disabled}
           aria-label={stage.ariaLabel || `${stage.label}: ${stage.count}`}
@@ -173,10 +218,70 @@ export const PipelineFunnel: React.FC<PipelineFunnelProps> = ({
       aria-label={ariaLabel}
       style={{ "--stage-count": stages.length } as React.CSSProperties}
     >
-      {/* Top connected stage cells */}
-      <div className={styles.stagesGrid}>
-        {stages.map((stage, idx) => renderStageCell(stage, idx))}
-      </div>
+      {layout === "chart" ? (
+        <>
+          {/* 100% Stacked Pipeline Bar (Top) */}
+          {!loading && totalCount > 0 && (
+            <div
+              className={styles.stackedBarWrap}
+              onMouseLeave={() => setHoveredIdx(null)}
+            >
+              <div
+                className={styles.stackedBarTrack}
+                role="img"
+                aria-label={ariaLabel}
+              >
+                {stages.map((stage, idx) => {
+                  const count = toCount(stage.count);
+                  if (count <= 0) return null;
+                  const pct = Math.round((count / totalCount) * 100);
+                  const isHovered = hoveredIdx === idx;
+                  const isDimmed = hoveredIdx !== null && hoveredIdx !== idx;
+                  const isClickable = Boolean(
+                    !stage.disabled && (stage.onClick || onStageSelect),
+                  );
+                  const color =
+                    stage.color ??
+                    STAGE_SEGMENT_COLORS[idx % STAGE_SEGMENT_COLORS.length];
+
+                  return (
+                    <button
+                      key={stage.id || idx}
+                      type="button"
+                      disabled={!isClickable}
+                      title={`${stage.label}: ${count} (${pct}%)`}
+                      aria-label={`${stage.label}: ${count} (${pct}%)`}
+                      className={[
+                        styles.stackedBarSegment,
+                        isClickable ? styles.stackedBarSegmentClickable : "",
+                        isHovered ? styles.stackedBarSegmentHovered : "",
+                        isDimmed ? styles.stackedBarSegmentDimmed : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                      style={{
+                        flexGrow: count,
+                        background: color,
+                      }}
+                      onMouseEnter={() => setHoveredIdx(idx)}
+                      onClick={() => handleStageClick(stage)}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Spacious 4-Column Stage Grid */}
+          <div className={styles.chartStagesGrid}>
+            {stages.map((stage, idx) => renderStageCell(stage, idx))}
+          </div>
+        </>
+      ) : (
+        <div className={styles.stagesGrid}>
+          {stages.map((stage, idx) => renderStageCell(stage, idx))}
+        </div>
+      )}
 
       {/* Optional bottom meta row */}
       {footerNode ? (

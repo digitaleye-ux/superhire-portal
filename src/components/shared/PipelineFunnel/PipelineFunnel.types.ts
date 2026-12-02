@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 export type PipelineFunnelVariant = "default" | "subtle";
 export type PipelineFunnelSize = "sm" | "md" | "lg";
+export type PipelineFunnelLayout = "grid" | "chart";
 
 export interface PipelineFunnelStage {
   /** Unique stage identifier (e.g. 'submitted', 'interview', 'joined') */
@@ -29,6 +30,8 @@ export interface PipelineFunnelStage {
   icon?: ReactNode;
   /** Optional aria-label */
   ariaLabel?: string;
+  /** Optional semantic color for chart mode */
+  color?: string;
 }
 
 export interface PipelineFunnelFooterItem {
@@ -61,6 +64,8 @@ export interface PipelineFunnelProps {
   footerNode?: ReactNode;
   /** Visual surface variant (default: 'default') */
   variant?: PipelineFunnelVariant;
+  /** Display layout: 'grid' (stat cells) or 'chart' (horizontal tapered funnel). */
+  layout?: PipelineFunnelLayout;
   /** Sizing mode (default: 'md') */
   size?: PipelineFunnelSize;
   /** Loading skeleton state */

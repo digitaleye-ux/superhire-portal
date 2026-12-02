@@ -20,6 +20,7 @@ export {
   CircleHelpIcon,
   CloseIcon,
   CommissionIcon,
+  CopyIcon,
   DownloadIcon,
   EditIcon,
   ExternalLinkIcon,

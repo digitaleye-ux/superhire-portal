@@ -1,19 +1,19 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { Button } from "@/components/shared/Button";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { IconButton } from "@/components/shared/IconButton";
 import { KpiCard } from "@/components/shared/KpiCard";
+import { LinkButton } from "@/components/shared/LinkButton";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { Table } from "@/components/shared/Table";
-import { Tag, type TagSize } from "@/components/shared/Tag";
+import { Tag, type TagSize, type TagVariant } from "@/components/shared/Tag";
 import { Tooltip } from "@/components/shared/Tooltip";
 import {
-  ArrowLeftIcon,
   ArrowRightIcon,
-  ArrowUpRightIcon,
   CheckIcon,
-  ExternalLinkIcon,
-  XIcon,
+  ChevronDownIcon,
+  CopyIcon,
 } from "@/components/shared/Icon";
 import {
   BASE_PAYOUT_RECORDS,
@@ -30,7 +30,6 @@ import type {
   ChartGranularity,
   CommissionPaymentStatus,
   CommissionRecord,
-  EarningEligibilityStatus,
   EarningsCommissionModel,
   EarningsDateRangePreset,
   PayoutRecord,
@@ -43,12 +42,6 @@ import s from "./RecruiterEarnings.module.css";
 /* Distinct Status Badges (Never combine Earning & Payment dimensions)        */
 /* Reuses standard Bolt Design System <Badge> component with semantic tokens  */
 /* -------------------------------------------------------------------------- */
-
-const EARNING_STATUS_LABELS: Record<EarningEligibilityStatus, string> = {
-  earned: "Earned",
-  potential: "Potential",
-  ineligible: "Ineligible",
-};
 
 const PAYMENT_STATUS_LABELS: Record<CommissionPaymentStatus, string> = {
   "not-payable": "Not payable yet",
@@ -66,26 +59,17 @@ const PAYOUT_STATUS_LABELS: Record<PayoutRecordStatus, string> = {
   reversed: "Reversed",
 };
 
-function EarningStatusBadge({
-  status,
-  size = "md",
-}: {
-  status: EarningEligibilityStatus;
-  size?: TagSize;
-}) {
-  const variant =
-    status === "earned"
-      ? "success"
-      : status === "potential"
-        ? "brand"
-        : "neutral";
-
-  return (
-    <Tag variant={variant} size={size}>
-      {EARNING_STATUS_LABELS[status]}
-    </Tag>
-  );
-}
+const HIRING_STAGE_TAG_VARIANT: Record<string, TagVariant> = {
+  Submitted: "neutral",
+  "SuperHire review": "brand",
+  "Employer review": "info",
+  Shortlisted: "info",
+  Interview: "info",
+  Offer: "success",
+  Joined: "success",
+  "On hold": "warning",
+  Rejected: "danger",
+};
 
 function PaymentStatusBadge({
   status,
@@ -97,13 +81,11 @@ function PaymentStatusBadge({
   const variant =
     status === "paid"
       ? "success"
-      : status === "pending"
+      : status === "processing"
         ? "warning"
-        : status === "processing"
-          ? "info"
-          : status === "failed"
-            ? "danger"
-            : "neutral";
+        : status === "failed"
+          ? "danger"
+          : "neutral";
 
   return (
     <Tag variant={variant} size={size}>
@@ -122,9 +104,11 @@ function PayoutStatusBadge({
   const variant =
     status === "paid"
       ? "success"
-      : status === "scheduled" || status === "processing"
+      : status === "scheduled"
         ? "info"
-        : "danger";
+        : status === "processing"
+          ? "warning"
+          : "danger";
 
   return (
     <Tag variant={variant} size={size}>
@@ -169,247 +153,33 @@ const LEDGER_MODEL_OPTIONS = [
 ];
 
 /* -------------------------------------------------------------------------- */
-/* Commission Detail Drawer (PRD §7.6 & §8.6)                                 */
+/* Payout Accordion Panel (Inline Row Expansion)                              */
 /* -------------------------------------------------------------------------- */
 
-function CommissionDetailDrawer({
-  record,
-  returnPayout,
-  onBackToPayout,
-  onOpenPayout,
-  onNavigateToCandidate,
-  onClose,
-}: {
-  record: CommissionRecord;
-  returnPayout: PayoutRecord | null;
-  onBackToPayout: () => void;
-  onOpenPayout: (payoutId: string) => void;
-  onNavigateToCandidate: (candidateId: number) => void;
-  onClose: () => void;
-}) {
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    closeBtnRef.current?.focus();
-  }, [record.id]);
-
-  return (
-    <div className={s.drawerInner}>
-      {/* Sticky Drawer Header */}
-      <div className={s.drawerHeader}>
-        {returnPayout && (
-          <Button
-            variant="tertiary"
-            size="sm"
-            leadingIcon={<ArrowLeftIcon size="xs" />}
-            onClick={onBackToPayout}
-          >
-            Back to payout {returnPayout.reference}
-          </Button>
-        )}
-
-        <div className={s.drawerTopRow}>
-          <div className={s.drawerTitleGroup}>
-            <span className={s.drawerEyebrow}>
-              Commission detail · {record.id}
-            </span>
-            <h2 className={s.drawerTitle}>{record.candidateName}</h2>
-          </div>
-
-          <IconButton
-            ref={closeBtnRef}
-            icon={<XIcon size="md" />}
-            size="md"
-            onClick={onClose}
-            ariaLabel="Close commission detail"
-          />
-        </div>
-
-        <div className={s.drawerRoleRow}>
-          <img
-            src={companyLogoUrl(record.domain)}
-            alt=""
-            width={20}
-            height={20}
-            className={s.companyLogoSm}
-          />
-          <span className={s.drawerRoleText}>
-            {record.roleTitle} · <strong>{record.employer}</strong>
-          </span>
-        </div>
-
-        <Button
-          variant="secondary"
-          size="sm"
-          trailingIcon={<ExternalLinkIcon size="xs" />}
-          onClick={() => onNavigateToCandidate(record.candidateId)}
-        >
-          Open candidate application in Track
-        </Button>
-      </div>
-
-      {/* Scrollable Drawer Body */}
-      <div className={s.drawerBody}>
-        {/* 1. Commission Amount & Dual Status Dimensions */}
-        <section className={s.drawerSection} aria-label="Commission summary">
-          <div className={s.amountHeroBox}>
-            <div className={s.amountHeroTop}>
-              <span className={s.metaLabel}>Agreed commission</span>
-              <span className={s.modelTag}>
-                {record.commissionModel === "closure"
-                  ? "Earn per closure"
-                  : "Earn per shortlist"}
-              </span>
-            </div>
-            <div className={s.amountHeroValue}>
-              {formatInr(record.commissionAmount)}
-              <span className={s.currencyCode}>{record.currency}</span>
-            </div>
-            <p className={s.conditionRuleText}>
-              <strong>Earning condition:</strong>{" "}
-              {record.earningConditionSummary}
-            </p>
-          </div>
-
-          <div className={s.dualStatusGrid}>
-            <div className={s.dualStatusBox}>
-              <span className={s.metaLabel}>Earning eligibility</span>
-              <EarningStatusBadge status={record.earningStatus} />
-            </div>
-            <div className={s.dualStatusBox}>
-              <span className={s.metaLabel}>Payment status</span>
-              <PaymentStatusBadge status={record.paymentStatus} />
-            </div>
-          </div>
-        </section>
-
-        {/* 2. Plain-Language Status Explanation & Milestones */}
-        <section
-          className={s.drawerSection}
-          aria-label="Eligibility explanation and milestones"
-        >
-          <h3 className={s.drawerSubheading}>Progress &amp; explanation</h3>
-
-          <div
-            className={`${s.explanationCallout} ${
-              record.earningStatus === "earned"
-                ? s.calloutEarned
-                : record.earningStatus === "ineligible"
-                  ? s.calloutIneligible
-                  : s.calloutPotential
-            }`}
-          >
-            <p className={s.explanationText}>{record.statusExplanation}</p>
-          </div>
-
-          <ol className={s.milestoneList}>
-            {record.milestones.map((ms) => (
-              <li
-                key={ms.id}
-                className={`${s.milestoneItem} ${
-                  ms.state === "completed"
-                    ? s.msCompleted
-                    : ms.state === "current"
-                      ? s.msCurrent
-                      : ms.state === "ineligible"
-                        ? s.msIneligible
-                        : s.msUpcoming
-                }`}
-              >
-                <span className={s.msIndicator} aria-hidden="true">
-                  {ms.state === "completed" ? <CheckIcon size="xs" /> : null}
-                </span>
-                <div className={s.msContent}>
-                  <div className={s.msHeaderRow}>
-                    <span className={s.msLabel}>{ms.label}</span>
-                    {ms.isEarningTrigger && (
-                      <span className={s.msTriggerTag}>Earning condition</span>
-                    )}
-                  </div>
-                  <span className={s.msDate}>{ms.dateLabel}</span>
-                  {ms.note && <span className={s.msNote}>{ms.note}</span>}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* 3. Payment & Payout Traceability */}
-        <section className={s.drawerSection} aria-label="Payment details">
-          <h3 className={s.drawerSubheading}>Payment details</h3>
-
-          {record.payoutId && record.payoutReference ? (
-            <div className={s.kvList}>
-              <div className={s.kvRow}>
-                <span className={s.kvKey}>Payout batch</span>
-                <button
-                  type="button"
-                  className={s.inlineRefBtn}
-                  onClick={() => onOpenPayout(record.payoutId!)}
-                >
-                  <span>{record.payoutReference}</span>
-                  <ArrowUpRightIcon size="xs" />
-                </button>
-              </div>
-              {record.earnedDateLabel && (
-                <div className={s.kvRow}>
-                  <span className={s.kvKey}>Earned date</span>
-                  <span className={s.kvVal}>{record.earnedDateLabel}</span>
-                </div>
-              )}
-              {record.paidDateLabel ? (
-                <div className={s.kvRow}>
-                  <span className={s.kvKey}>Payment date</span>
-                  <span className={s.kvVal}>{record.paidDateLabel}</span>
-                </div>
-              ) : (
-                <div className={s.kvRow}>
-                  <span className={s.kvKey}>Expected disbursement</span>
-                  <span className={s.kvVal}>28 Nov 2026</span>
-                </div>
-              )}
-              {record.transactionReference && (
-                <div className={s.kvRow}>
-                  <span className={s.kvKey}>Transaction reference</span>
-                  <span className={`${s.kvVal} ${s.monoText}`}>
-                    {record.transactionReference}
-                  </span>
-                </div>
-              )}
-            </div>
-          ) : (
-            <p className={s.emptyPaymentNote}>
-              {record.earningStatus === "ineligible"
-                ? "No payout applies because this submission did not meet its commission condition."
-                : "Payout reference and settlement details are assigned once this commission becomes earned."}
-            </p>
-          )}
-        </section>
-      </div>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Payout Detail Drawer (PRD §7.7 & §8.7)                                     */
-/* -------------------------------------------------------------------------- */
-
-function PayoutDetailDrawer({
+function PayoutAccordionPanel({
   payout,
   allCommissions,
   onSelectCommission,
-  onClose,
 }: {
   payout: PayoutRecord;
   allCommissions: CommissionRecord[];
   onSelectCommission: (commissionId: string) => void;
-  onClose: () => void;
 }) {
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const [copiedRef, setCopiedRef] = useState(false);
+  const [showAllEntries, setShowAllEntries] = useState(false);
 
   useEffect(() => {
-    closeBtnRef.current?.focus();
+    setCopiedRef(false);
+    setShowAllEntries(false);
   }, [payout.id]);
+
+  const handleCopyRef = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!payout.transactionReference) return;
+    navigator.clipboard?.writeText(payout.transactionReference).catch(() => { });
+    setCopiedRef(true);
+    window.setTimeout(() => setCopiedRef(false), 2000);
+  };
 
   const includedEntries = useMemo(
     () =>
@@ -419,161 +189,148 @@ function PayoutDetailDrawer({
     [payout.includedCommissionIds, allCommissions]
   );
 
-  const entriesSubtotal = includedEntries.reduce(
-    (sum, item) => sum + item.commissionAmount,
-    0
-  );
+  const visibleEntries =
+    includedEntries.length > 3 && !showAllEntries
+      ? includedEntries.slice(0, 3)
+      : includedEntries;
 
   return (
-    <div className={s.drawerInner}>
-      <div className={s.drawerHeader}>
-        <div className={s.drawerTopRow}>
-          <div className={s.drawerTitleGroup}>
-            <span className={s.drawerEyebrow}>Payout detail</span>
-            <h2 className={`${s.drawerTitle} ${s.monoText}`}>
-              {payout.reference}
-            </h2>
-          </div>
-
-          <IconButton
-            ref={closeBtnRef}
-            icon={<XIcon size="md" />}
-            size="md"
-            onClick={onClose}
-            ariaLabel="Close payout detail"
-          />
-        </div>
-
-        <div className={s.payoutDrawerMetaRow}>
-          <PayoutStatusBadge status={payout.status} />
-          <span className={s.drawerDateSub}>
-            {payout.paidDateTimeLabel
-              ? `Disbursed ${payout.paidDateTimeLabel}`
-              : payout.scheduledDateLabel
-                ? `Scheduled for ${payout.scheduledDateLabel}`
-                : ""}
-          </span>
-        </div>
-      </div>
-
-      <div className={s.drawerBody}>
-        {/* 1. Payout Amount & Settlement Metadata */}
-        <section className={s.drawerSection} aria-label="Payout summary">
-          <div className={s.amountHeroBox}>
-            <div className={s.amountHeroTop}>
-              <span className={s.metaLabel}>Total payout amount</span>
-              <span className={s.modelTag}>
-                {includedEntries.length}{" "}
-                {includedEntries.length === 1 ? "commission" : "commissions"}
-              </span>
-            </div>
-            <div className={s.amountHeroValue}>
-              {formatInr(payout.amount)}
-              <span className={s.currencyCode}>{payout.currency}</span>
-            </div>
-            {payout.statusNote && (
-              <p className={s.conditionRuleText}>{payout.statusNote}</p>
-            )}
-          </div>
-
-          <div className={s.kvList}>
-            <div className={s.kvRow}>
-              <span className={s.kvKey}>Payout reference</span>
-              <span className={`${s.kvVal} ${s.monoText}`}>
-                {payout.reference}
-              </span>
-            </div>
-            {payout.scheduledDateLabel && (
-              <div className={s.kvRow}>
-                <span className={s.kvKey}>Scheduled date</span>
-                <span className={s.kvVal}>{payout.scheduledDateLabel}</span>
-              </div>
-            )}
-            {payout.paidDateLabel && (
-              <div className={s.kvRow}>
-                <span className={s.kvKey}>Paid date</span>
-                <span className={s.kvVal}>{payout.paidDateLabel}</span>
-              </div>
-            )}
-            {payout.paymentMethod && (
-              <div className={s.kvRow}>
-                <span className={s.kvKey}>Payment method</span>
-                <span className={s.kvVal}>{payout.paymentMethod}</span>
-              </div>
-            )}
-            <div className={s.kvRow}>
-              <span className={s.kvKey}>Transaction reference</span>
-              <span className={`${s.kvVal} ${s.monoText}`}>
-                {payout.transactionReference ?? "Assigned upon settlement"}
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* 2. Included Commission Entries + Reconciliation */}
-        <section
-          className={s.drawerSection}
-          aria-label="Included commission entries"
-        >
-          <h3 className={s.drawerSubheading}>
-            Commissions included ({includedEntries.length})
-          </h3>
-
-          <div className={s.includedList}>
-            {includedEntries.map((entry) => (
-              <button
-                key={entry.id}
-                type="button"
-                className={s.includedCardBtn}
-                onClick={() => onSelectCommission(entry.id)}
-              >
-                <div className={s.includedLeft}>
-                  <span className={s.includedCandidate}>
-                    {entry.candidateName}
+    <div className={s.payoutAccordion}>
+      {/* 2-Column Borderless Layout: Commission Details (Left) + Commissions Included (Right) */}
+      <div className={s.payoutAccordionGrid}>
+        {/* Left Column: Spec-Sheet Commission Details */}
+        <div className={s.payoutAccordionCol}>
+          <section className={s.drawerSection} aria-label="Commission details">
+            <div className={s.specColumn}>
+              {payout.paymentMethod && (
+                <div className={s.specRow}>
+                  <span className={`${s.specLabel} text-style-label-2`}>
+                    Destination
                   </span>
-                  <span className={s.includedRole}>
-                    {entry.roleTitle} · {entry.employer}
-                  </span>
-                  <span className={s.includedMeta}>
-                    {entry.commissionModel === "closure"
-                      ? "Earn per closure"
-                      : "Earn per shortlist"}
-                    {entry.earnedDateLabel
-                      ? ` · Earned ${entry.earnedDateLabel}`
-                      : ""}
+                  <span
+                    className={`${s.specValue} text-style-label-2`}
+                    title={payout.paymentMethod}
+                  >
+                    {payout.paymentMethod}
                   </span>
                 </div>
-                <div className={s.includedRight}>
-                  <span className={s.includedAmount}>
-                    {formatInr(entry.commissionAmount)}
-                  </span>
-                  <ArrowRightIcon size="xs" className={s.includedArrow} />
-                </div>
-              </button>
-            ))}
-          </div>
+              )}
 
-          <div className={s.reconcileBox}>
-            <div className={s.reconcileRow}>
-              <span>
-                Commissions subtotal ({includedEntries.length})
-              </span>
-              <span className={s.tabular}>{formatInr(entriesSubtotal)}</span>
-            </div>
-            {payout.adjustmentAmount !== 0 && (
-              <div className={s.reconcileRow}>
-                <span>{payout.adjustmentNote ?? "Adjustments"}</span>
-                <span className={s.tabular}>
-                  {formatInr(payout.adjustmentAmount)}
+              {payout.initiatedDateLabel && (
+                <div className={s.specRow}>
+                  <span className={`${s.specLabel} text-style-label-2`}>
+                    Initiated
+                  </span>
+                  <span className={`${s.specValue} text-style-label-2`}>
+                    {payout.initiatedDateLabel}
+                  </span>
+                </div>
+              )}
+
+              {payout.paidDateTimeLabel && (
+                <div className={s.specRow}>
+                  <span className={`${s.specLabel} text-style-label-2`}>
+                    Settled at
+                  </span>
+                  <span className={`${s.specValue} text-style-label-2`}>
+                    {payout.paidDateTimeLabel}
+                  </span>
+                </div>
+              )}
+
+              <div className={s.specRow}>
+                <span className={`${s.specLabel} text-style-label-2`}>
+                  Statement descriptor
+                </span>
+                <span className={`${s.specValue} text-style-label-2`}>
+                  SuperHire Payouts
                 </span>
               </div>
-            )}
-            <div className={`${s.reconcileRow} ${s.reconcileTotal}`}>
-              <span>Total payout</span>
-              <span className={s.tabular}>{formatInr(payout.amount)}</span>
+
+              <div className={s.specRow}>
+                <span className={`${s.specLabel} text-style-label-2`}>
+                  Transaction reference (UTR)
+                </span>
+                {payout.transactionReference ? (
+                  <span className={s.copyRefWrap}>
+                    <span
+                      className={`${s.specValue} ${s.monoText} text-style-label-2`}
+                    >
+                      {payout.transactionReference}
+                    </span>
+                    <IconButton
+                      icon={
+                        copiedRef ? (
+                          <CheckIcon size="xs" />
+                        ) : (
+                          <CopyIcon size="xs" />
+                        )
+                      }
+                      size="sm"
+                      onClick={handleCopyRef}
+                      ariaLabel={
+                        copiedRef
+                          ? "Transaction reference copied"
+                          : "Copy transaction reference"
+                      }
+                      title={copiedRef ? "Copied" : "Copy UTR"}
+                    />
+                  </span>
+                ) : (
+                  <span className={`${s.specValue} text-style-label-2`}>
+                    Assigned upon settlement
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
+
+        {/* Right Column: Commissions Included */}
+        <div className={s.payoutAccordionCol}>
+          <section
+            className={s.drawerSection}
+            aria-label="Included commission entries"
+          >
+            <div className={s.inlineCommissionsList}>
+              {visibleEntries.map((entry) => (
+                <button
+                  key={entry.id}
+                  type="button"
+                  className={s.inlineCommissionRow}
+                  onClick={() => onSelectCommission(entry.id)}
+                >
+                  <div className={s.includedLeft}>
+                    <span className={`${s.includedCandidate} text-style-label-2`}>
+                      {entry.candidateName}
+                    </span>
+                    <span className={`${s.includedRole} text-style-label-3`}>
+                      {entry.roleTitle} · {entry.employer}
+                    </span>
+                  </div>
+                  <span className={s.inlineCommissionRight}>
+                    <span className={`${s.includedAmount} text-style-label-2`}>
+                      {formatInr(entry.commissionAmount)}
+                    </span>
+                    <ArrowRightIcon size="sm" className={s.includedArrow} />
+                  </span>
+                </button>
+              ))}
+            </div>
+            {includedEntries.length > 3 && (
+              <div>
+                <LinkButton
+                  size="sm"
+                  onClick={() => setShowAllEntries((prev) => !prev)}
+                >
+                  {showAllEntries
+                    ? "Show fewer"
+                    : `Show all ${includedEntries.length}`}
+                </LinkButton>
+              </div>
+            )}
+          </section>
+        </div>
       </div>
     </div>
   );
@@ -615,12 +372,8 @@ export function RecruiterEarnings({
   // Payout history filter state (for "Paid this month" card interaction)
   const [payoutMonthOnly, setPayoutMonthOnly] = useState(false);
 
-  // Right-side detail drawer state (Commission Detail OR Payout Detail)
-  const [activeDrawer, setActiveDrawer] = useState<
-    | { kind: "commission"; id: string; fromPayoutId?: string }
-    | { kind: "payout"; id: string }
-    | null
-  >(null);
+  // Right-side Payout Detail drawer state
+  const [activePayoutId, setActivePayoutId] = useState<string | null>(null);
 
   const records = useMemo(
     () => buildCommissionRecords(liveCandidates),
@@ -645,27 +398,27 @@ export function RecruiterEarnings({
       setLedgerModelFilter([]);
     }
     if (initialPreset.openPayoutId) {
-      setActiveDrawer({ kind: "payout", id: initialPreset.openPayoutId });
+      setActivePayoutId(initialPreset.openPayoutId);
     } else if (initialPreset.openCommissionId) {
-      setActiveDrawer({
-        kind: "commission",
-        id: initialPreset.openCommissionId,
-      });
+      const rec = records.find((r) => r.id === initialPreset.openCommissionId);
+      if (rec?.payoutId) {
+        setActivePayoutId(rec.payoutId);
+      }
     }
     onConsumePreset?.();
-  }, [initialPreset, onConsumePreset]);
+  }, [initialPreset, onConsumePreset, records]);
 
   // Close drawer on Escape
   useEffect(() => {
-    if (!activeDrawer) return;
+    if (!activePayoutId) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setActiveDrawer(null);
+        setActivePayoutId(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeDrawer]);
+  }, [activePayoutId]);
 
   // Chart buckets & selected-period earned total (strictly earnedDateIso, excludes potential)
   const chartBuckets = useMemo(
@@ -683,6 +436,11 @@ export function RecruiterEarnings({
 
   const earnedInSelectedPeriod = useMemo(
     () => chartBuckets.reduce((sum, b) => sum + b.earnedAmount, 0),
+    [chartBuckets]
+  );
+
+  const earnedCountInSelectedPeriod = useMemo(
+    () => chartBuckets.reduce((sum, b) => sum + b.earnedCount, 0),
     [chartBuckets]
   );
 
@@ -759,21 +517,6 @@ export function RecruiterEarnings({
     );
   }, [payouts, payoutMonthOnly]);
 
-  const selectedCommission =
-    activeDrawer?.kind === "commission"
-      ? records.find((r) => r.id === activeDrawer.id) ?? null
-      : null;
-
-  const returnPayout =
-    activeDrawer?.kind === "commission" && activeDrawer.fromPayoutId
-      ? payouts.find((p) => p.id === activeDrawer.fromPayoutId) ?? null
-      : null;
-
-  const selectedPayout =
-    activeDrawer?.kind === "payout"
-      ? payouts.find((p) => p.id === activeDrawer.id) ?? null
-      : null;
-
   const activePeriodOption: ChartPeriodOption =
     datePreset === "this-year" && granularity === "quarterly"
       ? "quarterly"
@@ -788,19 +531,8 @@ export function RecruiterEarnings({
     <div className={s.workspaceSplit}>
       {/* Left Main Financial Workspace */}
       <div className={s.pageScroll}>
+        <PageHeader title="Earnings" />
         <div className={s.container}>
-          {/* ================================================================
-              1. Page Header
-             ================================================================ */}
-          <header className={s.pageHeader}>
-            <div className={s.headerTitleBlock}>
-              <h1 className={s.pageTitle}>Earnings</h1>
-              <p className={s.pageSubtitle}>
-                Your commission earnings and payout history.
-              </p>
-            </div>
-          </header>
-
           {/* ================================================================
               2. Earnings Summary KPI Cards
              ================================================================ */}
@@ -838,11 +570,10 @@ export function RecruiterEarnings({
                     <KpiCard
                       label="Earn per shortlist"
                       value={formatInr(shortlistModel?.earnedAmount ?? 0)}
-                      subtext={`${shortlistModel?.earnedCount ?? 0} ${
-                        (shortlistModel?.earnedCount ?? 0) === 1
-                          ? "submission"
-                          : "submissions"
-                      }`}
+                      subtext={`${shortlistModel?.earnedCount ?? 0} ${(shortlistModel?.earnedCount ?? 0) === 1
+                        ? "submission"
+                        : "submissions"
+                        }`}
                       title={shortlistModel?.conditionText}
                       isSelected={isShortlistSelected}
                       onClick={() => {
@@ -859,11 +590,10 @@ export function RecruiterEarnings({
                     <KpiCard
                       label="Earn per closure"
                       value={formatInr(closureModel?.earnedAmount ?? 0)}
-                      subtext={`${closureModel?.earnedCount ?? 0} ${
-                        (closureModel?.earnedCount ?? 0) === 1
-                          ? "submission"
-                          : "submissions"
-                      }`}
+                      subtext={`${closureModel?.earnedCount ?? 0} ${(closureModel?.earnedCount ?? 0) === 1
+                        ? "submission"
+                        : "submissions"
+                        }`}
                       title={closureModel?.conditionText}
                       isSelected={isClosureSelected}
                       onClick={() => {
@@ -884,21 +614,18 @@ export function RecruiterEarnings({
                         badge={
                           <PayoutStatusBadge
                             status={summary.nextScheduledPayout.status}
-                            size="sm"
+                            size="md"
                           />
                         }
                         subtext={`Expected ${summary.nextScheduledPayout.scheduledDateLabel}`}
                         title={`Expected ${summary.nextScheduledPayout.scheduledDateLabel} · ${summary.nextScheduledPayout.reference}`}
                         isSelected={
-                          activeDrawer?.kind === "payout" &&
-                          activeDrawer.id === summary.nextScheduledPayout.id
+                          activePayoutId === summary.nextScheduledPayout.id
                         }
-                        onClick={() =>
-                          setActiveDrawer({
-                            kind: "payout",
-                            id: summary.nextScheduledPayout!.id,
-                          })
-                        }
+                        onClick={() => {
+                          setActivePayoutId(summary.nextScheduledPayout!.id);
+                          scrollToSection("er-sec-payouts");
+                        }}
                       />
                     ) : (
                       <KpiCard
@@ -925,12 +652,18 @@ export function RecruiterEarnings({
                     Earnings over time
                   </h2>
                   <div className={s.periodTotalRow}>
-                    <span className={s.periodTotalLabel}>
-                      Earned in selected period:
-                    </span>
-                    <strong className={s.periodTotalValue}>
+                    <strong className={`${s.periodTotalValue} text-style-heading-2`}>
                       {formatInr(earnedInSelectedPeriod)}
                     </strong>
+                    <span className={`${s.periodTotalLabel} text-style-label-3`}>
+                      Earned in selected period
+                      {earnedCountInSelectedPeriod > 0
+                        ? ` · ${earnedCountInSelectedPeriod} ${earnedCountInSelectedPeriod === 1
+                          ? "commission"
+                          : "commissions"
+                        }`
+                        : ""}
+                    </span>
                   </div>
                 </div>
 
@@ -1064,12 +797,12 @@ export function RecruiterEarnings({
                           const heightPct =
                             bucket.earnedAmount > 0
                               ? Math.max(
-                                  6,
-                                  Math.round(
-                                    (bucket.earnedAmount / maxBucketAmount) *
-                                      100
-                                  )
+                                6,
+                                Math.round(
+                                  (bucket.earnedAmount / maxBucketAmount) *
+                                  100
                                 )
+                              )
                               : 0;
                           const isHovered = hoveredBucketKey === bucket.key;
 
@@ -1077,9 +810,8 @@ export function RecruiterEarnings({
                             <button
                               key={bucket.key}
                               type="button"
-                              className={`${s.barColumnBtn} ${
-                                isHovered ? s.barColumnActive : ""
-                              }`}
+                              className={`${s.barColumnBtn} ${isHovered ? s.barColumnActive : ""
+                                }`}
                               onMouseEnter={() =>
                                 setHoveredBucketKey(bucket.key)
                               }
@@ -1091,46 +823,42 @@ export function RecruiterEarnings({
                               }}
                               aria-label={`${bucket.label}: ${formatInr(
                                 bucket.earnedAmount
-                              )} earned (${bucket.earnedCount} ${
-                                bucket.earnedCount === 1
-                                  ? "commission"
-                                  : "commissions"
-                              })`}
+                              )} earned (${bucket.earnedCount} ${bucket.earnedCount === 1
+                                ? "commission"
+                                : "commissions"
+                                })`}
                             >
-                              <Tooltip
-                                open={isHovered}
-                                className={s.barTooltipWrap}
-                                content={
-                                  <div className={s.barTooltipContent}>
-                                    <span className={`${s.barTooltipTitle} text-style-label-3`}>
-                                      {bucket.label}
-                                    </span>
-                                    <span className={`${s.barTooltipValue} text-style-label-2`}>
-                                      {formatInr(bucket.earnedAmount)}
-                                    </span>
-                                    <span className={`${s.barTooltipMeta} text-style-caption`}>
-                                      {bucket.earnedCount > 0
-                                        ? `${bucket.earnedCount} ${
-                                            bucket.earnedCount === 1
-                                              ? "commission"
-                                              : "commissions"
-                                          }`
-                                        : "No earned commissions"}
-                                    </span>
-                                  </div>
-                                }
-                              >
-                                <div className={s.barTrack}>
+                              <div className={s.barTrack}>
+                                <Tooltip
+                                  open={isHovered}
+                                  className={s.barTooltipWrap}
+                                  style={{
+                                    height:
+                                      bucket.earnedAmount > 0
+                                        ? `${heightPct}%`
+                                        : "2px",
+                                  }}
+                                  content={
+                                    <div className={s.barTooltipContent}>
+                                      <span className={`${s.barTooltipTitle} text-style-label-3`}>
+                                        {bucket.label}
+                                      </span>
+                                      <span className={`${s.barTooltipValue} text-style-label-2`}>
+                                        {formatInr(bucket.earnedAmount)}
+                                      </span>
+                                    </div>
+                                  }
+                                >
                                   {bucket.earnedAmount > 0 ? (
                                     <div
                                       className={s.barFill}
-                                      style={{ height: `${heightPct}%` }}
+                                      style={{ height: "100%" }}
                                     />
                                   ) : (
                                     <div className={s.barZeroTick} />
                                   )}
-                                </div>
-                              </Tooltip>
+                                </Tooltip>
+                              </div>
                               <span className={s.xAxisLabel}>
                                 {bucket.shortLabel}
                               </span>
@@ -1254,40 +982,31 @@ export function RecruiterEarnings({
                 <Table<CommissionRecord>
                   embedded
                   ariaLabel="Candidate-job submission commission records"
-                  minWidth="880px"
+                  minWidth="1060px"
                   data={filteredLedgerRows}
                   getRowKey={(row) => row.id}
-                  selectedRowKey={
-                    activeDrawer?.kind === "commission" ? activeDrawer.id : null
-                  }
-                  onRowClick={(row) =>
-                    setActiveDrawer({ kind: "commission", id: row.id })
-                  }
                   columns={[
                     {
                       key: "candidate",
                       header: "Candidate",
-                      width: "28%",
+                      width: "210px",
                       render: (row) => (
                         <div className={s.candidateCell}>
                           <span className={s.avatarCircle} aria-hidden="true">
                             {row.initials}
                           </span>
-                          <div className={s.candidateTextStack}>
-                            <span className={`${s.rowPrimaryBtn} text-style-label-2`}>
-                              {row.candidateName}
-                            </span>
-                            <span className={`${s.stageHintText} text-style-label-3`}>
-                              {row.hiringStageLabel}
-                            </span>
-                          </div>
+                          <span
+                            className={`${s.candidateNameText} text-style-label-2`}
+                            title={row.candidateName}
+                          >
+                            {row.candidateName}
+                          </span>
                         </div>
                       ),
                     },
                     {
                       key: "role",
                       header: "Role",
-                      width: "28%",
                       render: (row) => (
                         <div className={s.roleCell}>
                           <img
@@ -1313,9 +1032,27 @@ export function RecruiterEarnings({
                       ),
                     },
                     {
+                      key: "hiringProgress",
+                      header: "Hiring progress",
+                      width: "152px",
+                      align: "right",
+                      render: (row) => (
+                        <Tag
+                          variant={
+                            HIRING_STAGE_TAG_VARIANT[row.hiringStageLabel] ??
+                            "neutral"
+                          }
+                          size="md"
+                        >
+                          {row.hiringStageLabel}
+                        </Tag>
+                      ),
+                    },
+                    {
                       key: "model",
                       header: "Commission model",
-                      width: "16%",
+                      width: "168px",
+                      align: "right",
                       render: (row) => (
                         <Tag variant="neutral" size="md">
                           {row.commissionModel === "closure"
@@ -1327,7 +1064,7 @@ export function RecruiterEarnings({
                     {
                       key: "amount",
                       header: "Commission",
-                      width: "14%",
+                      width: "116px",
                       numeric: true,
                       render: (row) => (
                         <span className={`${s.amountCellText} text-style-label-2`}>
@@ -1338,9 +1075,24 @@ export function RecruiterEarnings({
                     {
                       key: "paymentStatus",
                       header: "Payment status",
-                      width: "14%",
+                      width: "148px",
+                      align: "right",
                       render: (row) => (
                         <PaymentStatusBadge status={row.paymentStatus} />
+                      ),
+                    },
+                    {
+                      key: "updated",
+                      header: "Updated",
+                      width: "120px",
+                      align: "right",
+                      numeric: true,
+                      render: (row) => (
+                        <span className={`${s.updatedText} text-style-label-3`}>
+                          {row.paymentStatus === "paid"
+                            ? row.paidDateLabel ?? row.updatedDateLabel
+                            : row.updatedDateLabel}
+                        </span>
                       ),
                     },
                   ]}
@@ -1378,8 +1130,8 @@ export function RecruiterEarnings({
               )}
             </div>
 
-            <div className={s.surfaceCard}>
-              {visiblePayouts.length === 0 ? (
+            {visiblePayouts.length === 0 ? (
+              <div className={s.surfaceCard}>
                 <div className={s.emptyTableState}>
                   <p className={s.emptyStateTitle}>No payout records found</p>
                   <p className={s.emptyStateBody}>
@@ -1387,121 +1139,98 @@ export function RecruiterEarnings({
                     commissions are batched.
                   </p>
                 </div>
-              ) : (
-                <Table<PayoutRecord>
-                  embedded
-                  ariaLabel="Scheduled and completed recruiter payouts"
-                  minWidth="680px"
-                  data={visiblePayouts}
-                  getRowKey={(po) => po.id}
-                  selectedRowKey={
-                    activeDrawer?.kind === "payout" ? activeDrawer.id : null
-                  }
-                  onRowClick={(po) =>
-                    setActiveDrawer({ kind: "payout", id: po.id })
-                  }
-                  columns={[
-                    {
-                      key: "date",
-                      header: "Payout date",
-                      width: "26%",
-                      render: (po) => (
-                        <span className={s.rowPrimaryBtn}>
-                          {po.paidDateLabel ??
-                            `${po.scheduledDateLabel} (Expected)`}
-                        </span>
-                      ),
-                    },
-                    {
-                      key: "reference",
-                      header: "Payout reference",
-                      width: "24%",
-                      render: (po) => (
-                        <span className={s.monoRefText}>{po.reference}</span>
-                      ),
-                    },
-                    {
-                      key: "count",
-                      header: "Commissions included",
-                      width: "20%",
-                      render: (po) => {
-                        const count = po.includedCommissionIds.length;
-                        return (
-                          <span className={s.countInlineText}>
-                            {count}{" "}
-                            {count === 1 ? "commission" : "commissions"}
+              </div>
+            ) : (
+              <Table<PayoutRecord>
+                ariaLabel="Scheduled and completed recruiter payouts"
+                minWidth="680px"
+                data={visiblePayouts}
+                getRowKey={(po) => po.id}
+                expandedRowKey={activePayoutId}
+                onRowClick={(po) =>
+                  setActivePayoutId((prev) => (prev === po.id ? null : po.id))
+                }
+                renderExpandedRow={(po) => (
+                  <PayoutAccordionPanel
+                    payout={po}
+                    allCommissions={records}
+                    onSelectCommission={(commissionId) => {
+                      const entry = records.find((r) => r.id === commissionId);
+                      if (entry) {
+                        onNavigateToCandidate(entry.candidateId);
+                      }
+                    }}
+                  />
+                )}
+                columns={[
+                  {
+                    key: "date",
+                    header: "Payout date",
+                    width: "26%",
+                    render: (po) => {
+                      const isExpanded = activePayoutId === po.id;
+                      return (
+                        <span className={s.payoutDateCell}>
+                          <ChevronDownIcon
+                            size="sm"
+                            className={`${s.payoutChevron} ${isExpanded ? s.payoutChevronOpen : ""
+                              }`}
+                          />
+                          <span className={`${s.rowPrimaryBtn} text-style-label-2`}>
+                            {po.paidDateLabel ?? po.scheduledDateLabel}
                           </span>
-                        );
-                      },
-                    },
-                    {
-                      key: "amount",
-                      header: "Amount",
-                      width: "16%",
-                      numeric: true,
-                      render: (po) => (
-                        <span className={s.amountCellText}>
-                          {formatInr(po.amount)}
                         </span>
-                      ),
+                      );
                     },
-                    {
-                      key: "status",
-                      header: "Status",
-                      width: "14%",
-                      render: (po) => <PayoutStatusBadge status={po.status} />,
+                  },
+                  {
+                    key: "reference",
+                    header: "Payout reference",
+                    width: "24%",
+                    render: (po) => (
+                      <span className={`${s.monoRefText} text-style-label-2`}>
+                        {po.reference}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "count",
+                    header: "Commissions included",
+                    width: "20%",
+                    render: (po) => {
+                      const count = po.includedCommissionIds.length;
+                      return (
+                        <span className={`${s.countInlineText} text-style-label-2`}>
+                          {count}{" "}
+                          {count === 1 ? "commission" : "commissions"}
+                        </span>
+                      );
                     },
-                  ]}
-                />
-              )}
-            </div>
+                  },
+                  {
+                    key: "amount",
+                    header: "Amount",
+                    width: "16%",
+                    numeric: true,
+                    render: (po) => (
+                      <span className={`${s.amountCellText} text-style-label-2`}>
+                        {formatInr(po.amount)}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "status",
+                    header: "Status",
+                    width: "14%",
+                    align: "right",
+                    render: (po) => <PayoutStatusBadge status={po.status} />,
+                  },
+                ]}
+              />
+            )}
           </section>
         </div>
       </div>
-
-      {/* ====================================================================
-          Right-Side Detail Drawer (Desktop Side Drawer / Mobile Full-Screen)
-         ==================================================================== */}
-      {(selectedCommission || selectedPayout) && (
-        <aside
-          className={s.detailDrawer}
-          aria-label={
-            selectedCommission ? "Commission details" : "Payout details"
-          }
-        >
-          {selectedCommission && (
-            <CommissionDetailDrawer
-              record={selectedCommission}
-              returnPayout={returnPayout}
-              onBackToPayout={() => {
-                if (returnPayout) {
-                  setActiveDrawer({ kind: "payout", id: returnPayout.id });
-                }
-              }}
-              onOpenPayout={(payoutId) =>
-                setActiveDrawer({ kind: "payout", id: payoutId })
-              }
-              onNavigateToCandidate={onNavigateToCandidate}
-              onClose={() => setActiveDrawer(null)}
-            />
-          )}
-
-          {selectedPayout && (
-            <PayoutDetailDrawer
-              payout={selectedPayout}
-              allCommissions={records}
-              onSelectCommission={(commissionId) =>
-                setActiveDrawer({
-                  kind: "commission",
-                  id: commissionId,
-                  fromPayoutId: selectedPayout.id,
-                })
-              }
-              onClose={() => setActiveDrawer(null)}
-            />
-          )}
-        </aside>
-      )}
     </div>
   );
 }

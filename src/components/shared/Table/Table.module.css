@@ -190,6 +190,24 @@
   background-color: var(--semantics-surface-brand-subtle);
 }
 
+.rowExpanded .td {
+  border-bottom: 0;
+}
+
+.expandedRow {
+  background-color: var(--semantics-surface-secondary);
+}
+
+.expandedCell {
+  padding: var(--space-4x) var(--space-6x) var(--space-6x);
+  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  vertical-align: top;
+}
+
+.expandedRow:last-child .expandedCell {
+  border-bottom: 0;
+}
+
 /* ------------------------------------------------------------------ */
 /* Skeleton & Empty States                                            */
 /* ------------------------------------------------------------------ */
@@ -222,15 +240,19 @@
 }
 
 @keyframes pulse {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.45;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .rowInteractive,
   .sortBtn,
   .skeletonBar {

@@ -1,4 +1,9 @@
 import type { CandidateStatus } from "@/components/recruiter/CandidateCard";
+import {
+  BASE_PAYOUT_RECORDS,
+  buildCommissionRecords,
+  computeEarningsSummary,
+} from "@/components/recruiter/RecruiterEarnings/RecruiterEarnings.data";
 import type { CandidateItem } from "@/proto/candidate-cards/data";
 import type {
   ActionRequiredItem,
@@ -401,6 +406,213 @@ export const BASE_SUBMISSIONS: SubmissionRecord[] = [
     payoutStatus: "not-applicable",
     earningConditionNote: "Submission closed · No commission earned",
   },
+  {
+    id: 114,
+    candidateId: 10,
+    personId: "person-karthik",
+    candidateName: "Karthik Rao",
+    initials: "KR",
+    jobId: 1,
+    roleTitle: "Senior Frontend Engineer",
+    company: "Google",
+    domain: "google.com",
+    stage: "profile-approved",
+    trackStatus: "superhire-review",
+    stageContext: "In SuperHire technical vetting before forwarding to Google",
+    lastUpdatedLabel: "1 day ago",
+    lastUpdatedMinutesAgo: 1500,
+    submittedLabel: "4 days ago",
+    commissionModel: "shortlist",
+    commissionAmount: 2000,
+    commissionFormatted: "₹2,000",
+    earningEligibility: "potential",
+    payoutStatus: "not-applicable",
+    earningConditionNote: "Per-shortlist model · Unlocks when Google shortlists profile",
+  },
+  {
+    id: 115,
+    candidateId: 11,
+    personId: "person-nisha",
+    candidateName: "Nisha Verma",
+    initials: "NV",
+    jobId: 1,
+    roleTitle: "Senior Frontend Engineer",
+    company: "Google",
+    domain: "google.com",
+    stage: "submitted",
+    trackStatus: "submitted",
+    stageContext: "In SuperHire vetting queue",
+    lastUpdatedLabel: "2 days ago",
+    lastUpdatedMinutesAgo: 2800,
+    submittedLabel: "2 days ago",
+    commissionModel: "shortlist",
+    commissionAmount: 2000,
+    commissionFormatted: "₹2,000",
+    earningEligibility: "potential",
+    payoutStatus: "not-applicable",
+    earningConditionNote: "Per-shortlist model · Unlocks when Google shortlists profile",
+  },
+  {
+    id: 116,
+    candidateId: 12,
+    personId: "person-siddharth",
+    candidateName: "Siddharth Menon",
+    initials: "SM",
+    jobId: 2,
+    roleTitle: "Senior Backend Engineer, Payments Platform",
+    company: "Razorpay",
+    domain: "razorpay.com",
+    stage: "profile-approved",
+    trackStatus: "superhire-review",
+    stageContext: "Under SuperHire vetting review before Razorpay handoff",
+    lastUpdatedLabel: "1 day ago",
+    lastUpdatedMinutesAgo: 1650,
+    submittedLabel: "3 days ago",
+    commissionModel: "shortlist",
+    commissionAmount: 2000,
+    commissionFormatted: "₹2,000",
+    earningEligibility: "potential",
+    payoutStatus: "not-applicable",
+    earningConditionNote: "Per-shortlist model · Unlocks when Razorpay shortlists profile",
+  },
+  {
+    id: 117,
+    candidateId: 13,
+    personId: "person-divya",
+    candidateName: "Divya Krishnan",
+    initials: "DK",
+    jobId: 4,
+    roleTitle: "Product Designer, Design Systems & Core Workflows",
+    company: "Atlassian",
+    domain: "atlassian.com",
+    stage: "interview",
+    trackStatus: "interview",
+    stageContext: "Portfolio walkthrough scheduled with Design Systems lead",
+    lastUpdatedLabel: "1 day ago",
+    lastUpdatedMinutesAgo: 1800,
+    submittedLabel: "5 days ago",
+    commissionModel: "closure",
+    commissionAmount: 39000,
+    commissionFormatted: "₹39,000",
+    earningEligibility: "potential",
+    payoutStatus: "not-applicable",
+    earningConditionNote: "Per-closure model · Unlocks 1 month after joining",
+  },
+  {
+    id: 118,
+    candidateId: 14,
+    personId: "person-aditya",
+    candidateName: "Aditya Sharma",
+    initials: "AS",
+    jobId: 3,
+    roleTitle: "Staff Software Engineer, Payments Reliability & Developer Experience Platform",
+    company: "Stripe",
+    domain: "stripe.com",
+    stage: "shortlisted",
+    trackStatus: "shortlisted",
+    stageContext: "Shortlisted for Stripe systems architecture round",
+    lastUpdatedLabel: "1 day ago",
+    lastUpdatedMinutesAgo: 1920,
+    submittedLabel: "6 days ago",
+    commissionModel: "closure",
+    commissionAmount: 90000,
+    commissionFormatted: "₹90,000",
+    earningEligibility: "potential",
+    payoutStatus: "not-applicable",
+    earningConditionNote: "Per-closure model · Unlocks 1 month after joining",
+  },
+  {
+    id: 119,
+    candidateId: 15,
+    personId: "person-neha",
+    candidateName: "Neha Kulkarni",
+    initials: "NK",
+    jobId: 3,
+    roleTitle: "Staff Software Engineer, Payments Reliability & Developer Experience Platform",
+    company: "Stripe",
+    domain: "stripe.com",
+    stage: "submitted",
+    trackStatus: "submitted",
+    stageContext: "In SuperHire technical vetting",
+    lastUpdatedLabel: "2 days ago",
+    lastUpdatedMinutesAgo: 3100,
+    submittedLabel: "2 days ago",
+    commissionModel: "closure",
+    commissionAmount: 90000,
+    commissionFormatted: "₹90,000",
+    earningEligibility: "potential",
+    payoutStatus: "not-applicable",
+    earningConditionNote: "Per-closure model · Unlocks 1 month after joining",
+  },
+  {
+    id: 120,
+    candidateId: 16,
+    personId: "person-varun",
+    candidateName: "Varun Deshmukh",
+    initials: "VD",
+    jobId: 12,
+    roleTitle: "Senior iOS Engineer",
+    company: "Cred",
+    domain: "cred.club",
+    stage: "shortlisted",
+    trackStatus: "shortlisted",
+    stageContext: "Shortlisted · UI architecture assignment shared",
+    lastUpdatedLabel: "2 days ago",
+    lastUpdatedMinutesAgo: 2400,
+    submittedLabel: "5 days ago",
+    commissionModel: "closure",
+    commissionAmount: 50000,
+    commissionFormatted: "₹50,000",
+    earningEligibility: "potential",
+    payoutStatus: "not-applicable",
+    earningConditionNote: "Per-closure model · Unlocks 1 month after joining",
+  },
+  {
+    id: 121,
+    candidateId: 17,
+    personId: "person-pooja",
+    candidateName: "Pooja Hegde",
+    initials: "PH",
+    jobId: 5,
+    roleTitle: "Engineering Manager, Consumer Growth",
+    company: "Swiggy",
+    domain: "swiggy.com",
+    stage: "profile-approved",
+    trackStatus: "superhire-review",
+    stageContext: "In SuperHire leadership vetting before Swiggy review",
+    lastUpdatedLabel: "2 days ago",
+    lastUpdatedMinutesAgo: 2600,
+    submittedLabel: "4 days ago",
+    commissionModel: "shortlist",
+    commissionAmount: 2500,
+    commissionFormatted: "₹2,500",
+    earningEligibility: "potential",
+    payoutStatus: "not-applicable",
+    earningConditionNote: "Per-shortlist model · Unlocks when Swiggy shortlists profile",
+  },
+  {
+    id: 122,
+    candidateId: 18,
+    personId: "person-rahul",
+    candidateName: "Rahul Bansal",
+    initials: "RB",
+    jobId: 13,
+    roleTitle: "Machine Learning Engineer, Recommendations",
+    company: "Meesho",
+    domain: "meesho.com",
+    stage: "shortlisted",
+    trackStatus: "shortlisted",
+    stageContext: "Shortlisted · Ranking & retrieval round pending",
+    lastUpdatedLabel: "3 days ago",
+    lastUpdatedMinutesAgo: 3900,
+    submittedLabel: "7 days ago",
+    commissionModel: "shortlist",
+    commissionAmount: 2000,
+    commissionFormatted: "₹2,000",
+    earningEligibility: "potential",
+    payoutStatus: "not-applicable",
+    earningConditionNote: "Per-shortlist model · Unlocks when Meesho shortlists profile",
+  },
 ];
 
 export const BASE_ACTIONS_REQUIRED: ActionRequiredItem[] = [
@@ -502,9 +714,14 @@ export function buildDashboardSnapshot(
   let paid = 0;
   let potentialCommission = 0;
   let shortlistModelEarned = 0;
+  let shortlistModelCount = 0;
   let closureModelEarned = 0;
+  let closureModelCount = 0;
   let shortlistModelPotential = 0;
   let closureModelPotential = 0;
+  let retentionUnlockingAmount = 0;
+  let retentionUnlockingCount = 0;
+  let pendingCount = 0;
 
   submissions.forEach((s) => {
     if (s.stage === "on-hold") {
@@ -521,11 +738,14 @@ export function buildDashboardSnapshot(
         paid += s.commissionAmount;
       } else {
         paymentPending += s.commissionAmount;
+        pendingCount += 1;
       }
       if (s.commissionModel === "shortlist") {
         shortlistModelEarned += s.commissionAmount;
+        shortlistModelCount += 1;
       } else {
         closureModelEarned += s.commissionAmount;
+        closureModelCount += 1;
       }
     } else if (s.earningEligibility === "potential") {
       potentialCommission += s.commissionAmount;
@@ -534,10 +754,80 @@ export function buildDashboardSnapshot(
       } else {
         closureModelPotential += s.commissionAmount;
       }
+      if (s.stage === "joined" && !s.oneMonthCompleted) {
+        retentionUnlockingAmount += s.commissionAmount;
+        retentionUnlockingCount += 1;
+      }
     }
   });
 
+  const earningsRecords = buildCommissionRecords(liveCandidates);
+  const earningsSummary = computeEarningsSummary(
+    earningsRecords,
+    BASE_PAYOUT_RECORDS,
+  );
+  const [shortlistSummary, closureSummary] = earningsSummary.models;
+  const retentionRecords = earningsRecords.filter(
+    (r) =>
+      r.earningStatus === "potential" &&
+      r.commissionModel === "closure" &&
+      Boolean(r.joiningDateIso) &&
+      !r.oneMonthVerified,
+  );
+  const earningsRetentionAmount = retentionRecords.reduce(
+    (sum, r) => sum + r.commissionAmount,
+    0,
+  );
+  const earningsRetentionCount = retentionRecords.length;
+  const nextScheduledPayout = earningsSummary.nextScheduledPayout;
+  const latestPaidPayoutRecord = BASE_PAYOUT_RECORDS.find(
+    (p) => p.status === "paid",
+  );
+
+  const ledgerSubmissions: SubmissionRecord[] = earningsRecords
+    .filter((r) => r.earningStatus === "earned")
+    .map((r) => {
+      const stage =
+        r.commissionModel === "closure" ? "joined" : "shortlisted";
+      const trackStatus =
+        r.commissionModel === "closure" ? "joined" : "shortlisted";
+      const payoutStatus =
+        r.paymentStatus === "paid" ? "paid" : "payment-pending";
+      return {
+        id: r.submissionId,
+        candidateId: r.candidateId,
+        personId: r.personId,
+        candidateName: r.candidateName,
+        initials: r.initials,
+        jobId: r.jobId,
+        roleTitle: r.roleTitle,
+        company: r.employer,
+        domain: r.domain,
+        stage,
+        trackStatus,
+        stageContext: r.statusExplanation,
+        lastUpdatedLabel: r.updatedRelativeLabel,
+        lastUpdatedMinutesAgo: 0,
+        submittedLabel: r.submittedDateLabel,
+        commissionModel: r.commissionModel,
+        commissionAmount: r.commissionAmount,
+        commissionFormatted: formatInr(r.commissionAmount),
+        earningEligibility: "earned",
+        payoutStatus,
+        paidDate: r.paidDateLabel,
+        expectedPayoutDate: nextScheduledPayout?.scheduledDateLabel,
+        earningConditionNote: r.statusExplanation,
+      };
+    });
+
   const totalSubmissionsCount = submissions.length;
+  const earnedSorted = submissions
+    .filter((s) => s.earningEligibility === "earned")
+    .sort((a, b) => a.lastUpdatedMinutesAgo - b.lastUpdatedMinutesAgo);
+  const latestCommission = earnedSorted[0];
+  const latestPaidSubmission = earnedSorted.find(
+    (s) => s.payoutStatus === "paid",
+  );
   // Submissions reviewed by SuperHire (excluding initial vetting queue)
   const reviewedSubmissions = submissions.filter((s) => s.stage !== "submitted");
   const reviewedSubmissionsCount = reviewedSubmissions.length;
@@ -555,9 +845,9 @@ export function buildDashboardSnapshot(
   const inHiringProcessCount =
     pipelineCounts.shortlisted + pipelineCounts.interview + pipelineCounts.offer;
 
-  const recentProgress = submissions
-    .filter((s) => s.lastUpdatedMinutesAgo <= 1440)
-    .sort((a, b) => a.lastUpdatedMinutesAgo - b.lastUpdatedMinutesAgo);
+  const recentProgress = [...submissions]
+    .sort((a, b) => a.lastUpdatedMinutesAgo - b.lastUpdatedMinutesAgo)
+    .slice(0, 5);
 
   const roleMap = new Map<number, ActiveRoleSummary>();
   submissions.forEach((s) => {
@@ -565,6 +855,7 @@ export function buildDashboardSnapshot(
     const existing = roleMap.get(s.jobId);
     const breakdown = existing?.stageBreakdown ?? {
       submitted: 0,
+      superhireReview: 0,
       approved: 0,
       shortlisted: 0,
       interview: 0,
@@ -573,8 +864,13 @@ export function buildDashboardSnapshot(
       "on-hold": 0,
       unsuccessful: 0,
     };
-    if (s.stage === "submitted") breakdown.submitted += 1;
-    if (s.stage === "profile-approved") breakdown.approved += 1;
+    if (s.trackStatus === "superhire-review") {
+      breakdown.superhireReview = (breakdown.superhireReview ?? 0) + 1;
+    } else if (s.stage === "submitted") {
+      breakdown.submitted += 1;
+    } else if (s.stage === "profile-approved") {
+      breakdown.approved += 1;
+    }
     if (s.stage === "shortlisted") breakdown.shortlisted += 1;
     if (s.stage === "interview") breakdown.interview += 1;
     if (s.stage === "offer") breakdown.offer += 1;
@@ -586,7 +882,10 @@ export function buildDashboardSnapshot(
     if (breakdown.offer > 0) parts.push(`${breakdown.offer} Offer`);
     if (breakdown.interview > 0) parts.push(`${breakdown.interview} Interview`);
     if (breakdown.shortlisted > 0) parts.push(`${breakdown.shortlisted} Shortlisted`);
-    if (breakdown.approved > 0) parts.push(`${breakdown.approved} Profile approved`);
+    if (breakdown.approved > 0) parts.push(`${breakdown.approved} Employer review`);
+    if ((breakdown.superhireReview ?? 0) > 0) {
+      parts.push(`${breakdown.superhireReview} SuperHire review`);
+    }
     if (breakdown.submitted > 0 && parts.length < 2) {
       parts.push(`${breakdown.submitted} In vetting`);
     }
@@ -597,6 +896,7 @@ export function buildDashboardSnapshot(
       company: s.company,
       domain: s.domain,
       commissionModel: s.commissionModel,
+      commissionAmount: s.commissionAmount,
       commissionFormatted: s.commissionFormatted,
       totalSubmitted: (existing?.totalSubmitted ?? 0) + 1,
       progressSummary: parts.join(" · ") || "1 Submitted",
@@ -623,15 +923,37 @@ export function buildDashboardSnapshot(
     onHoldCount,
     unsuccessfulCount,
     earnings: {
-      totalEarned,
-      paymentPending,
-      paid,
-      potentialCommission,
-      shortlistModelEarned,
-      closureModelEarned,
-      shortlistModelPotential,
-      closureModelPotential,
-      nextPayoutDate: "28 Nov 2026",
+      totalEarned: earningsSummary.lifetimeEarned,
+      paymentPending: earningsSummary.paymentPending,
+      paid: earningsSummary.lifetimePaid,
+      potentialCommission: earningsSummary.potentialTotal,
+      shortlistModelEarned: shortlistSummary.earnedAmount,
+      shortlistModelCount: shortlistSummary.earnedCount,
+      closureModelEarned: closureSummary.earnedAmount,
+      closureModelCount: closureSummary.earnedCount,
+      shortlistModelPotential: shortlistSummary.potentialAmount,
+      closureModelPotential: closureSummary.potentialAmount,
+      retentionUnlockingAmount: earningsRetentionAmount,
+      retentionUnlockingCount: earningsRetentionCount,
+      pendingCount: earningsSummary.pendingSubmissionsCount,
+      nextPayoutDate: nextScheduledPayout?.scheduledDateLabel ?? "28 Nov 2026",
+      nextPayoutAmount:
+        nextScheduledPayout?.amount ?? earningsSummary.paymentPending,
+      nextPayoutId: nextScheduledPayout?.id,
+      latestPayout: latestPaidPayoutRecord
+        ? {
+            id: latestPaidPayoutRecord.id,
+            amount: latestPaidPayoutRecord.amount,
+            paidDateLabel:
+              latestPaidPayoutRecord.paidDateLabel ??
+              latestPaidPayoutRecord.scheduledDateLabel ??
+              "",
+            itemsCount: latestPaidPayoutRecord.includedCommissionIds.length,
+          }
+        : undefined,
+      latestCommission,
+      latestPaidSubmission,
+      ledgerSubmissions,
     },
     recentProgress,
     activeRoles,

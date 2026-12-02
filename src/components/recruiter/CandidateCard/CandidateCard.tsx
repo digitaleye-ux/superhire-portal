@@ -75,6 +75,13 @@ export function formatCandidateCtc(
   return exp || cur;
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export function CandidateCard({
   isSelected = false,
   disabled = false,
@@ -167,9 +174,12 @@ export function CandidateCard({
           : undefined
       }
     >
-      {/* Header: Candidate Name on left + LinkedIn & Resume icons | Status Tag & Kebab menu on right */}
+      {/* Header: Avatar initials + Candidate Name + LinkedIn icon | Status Tag & Kebab menu */}
       <div className={styles.header}>
         <div className={styles.headerLeft}>
+          <span className={styles.avatar} aria-hidden="true">
+            {getInitials(candidateName)}
+          </span>
           <span className={styles.candidateHeaderName} title={candidateName}>
             {candidateName}
           </span>

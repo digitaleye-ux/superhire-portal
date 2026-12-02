@@ -11,7 +11,7 @@
   font-family: var(--font-family-sans);
   color: var(--semantics-text-primary);
   -webkit-font-smoothing: antialiased;
-  padding: var(--space-8x) var(--space-8x) var(--space-16x);
+  padding: 0 0 var(--space-16x);
   scrollbar-width: none;
 }
 
@@ -21,6 +21,7 @@
 
 .container {
   width: 100%;
+  padding: var(--space-4x) var(--space-8x) 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-12x);
@@ -542,11 +543,11 @@
   }
 }
 
-/* ---- Two-Column Split (Earnings 1fr + Recent Progress 1fr: Equal Width & Stretched Height) ---- */
+/* ---- Two-Column Split (Earnings 3fr / 30% + Recent Progress 7fr / 70%) ---- */
 
 .twoColSplit {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
   gap: var(--space-6x);
   align-items: stretch;
 }
@@ -559,10 +560,34 @@
 
 /* ---- Section 03: Earnings & Commission Ledger ---- */
 
-.earningsSection {
+.earningsSection,
+.recentProgressSection {
   display: flex;
   flex-direction: column;
   height: 100%;
+}
+
+.recentProgressCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.recentProgressFooter {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3x);
+  padding: var(--space-3x) var(--space-4x);
+  border-top: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  background: var(--semantics-surface-secondary);
+}
+
+.recentProgressFooterText {
+  color: var(--semantics-text-tertiary);
+  font-variant-numeric: tabular-nums;
 }
 
 .surfaceCard {
@@ -583,7 +608,7 @@
   padding: var(--space-6x);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   gap: var(--space-5x);
 }
 
@@ -648,6 +673,83 @@
 .earningsBarPotential {
   background: var(--semantics-border-brand-muted);
   transition: width 300ms ease;
+}
+
+/* 1-Column Spec Sheet & Next Payout Strip */
+.earningsSpecGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.earningsSpecRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3x);
+  padding: var(--space-2x) 0;
+  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+}
+
+.earningsSpecRow:last-child,
+.earningsSpecRowStacked:last-child {
+  border-bottom: 0;
+}
+
+.earningsSpecRowStacked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-x-2);
+  padding: var(--space-2x) 0;
+  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+}
+
+.earningsSpecTop,
+.earningsSpecBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3x);
+}
+
+.earningsSpecMeta {
+  color: var(--semantics-text-tertiary);
+}
+
+.earningsSpecLabel {
+  color: var(--semantics-text-tertiary);
+}
+
+.earningsSpecValue {
+  color: var(--semantics-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.nextPayoutStrip {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1x);
+  padding-top: var(--space-4x);
+  border-top: var(--border-width-thin) solid var(--semantics-divider-subtle);
+}
+
+.nextPayoutTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2x);
+}
+
+.nextPayoutBottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2x);
+  flex-wrap: wrap;
+}
+
+.nextPayoutDate {
+  color: var(--semantics-text-tertiary);
 }
 
 /* Sub-card columns below progress */
@@ -894,20 +996,21 @@
 }
 
 .candidateAvatarCircle {
+  box-sizing: border-box;
   width: var(--space-8x);
   height: var(--space-8x);
+  padding: var(--space-1x);
   border-radius: var(--radius-pill);
-  background: var(--semantics-surface-secondary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
-  color: var(--semantics-text-primary);
+  background: var(--semantics-surface-brand-subtle);
+  color: var(--semantics-text-brand);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-family-sans);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  line-height: 1;
   font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-tightest);
+  letter-spacing: 0.02em;
   flex-shrink: 0;
   user-select: none;
 }
@@ -966,11 +1069,6 @@
 }
 
 .timestamp {
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: var(--letter-spacing-none);
   color: var(--semantics-text-tertiary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1199,6 +1297,19 @@
   align-items: center;
   justify-content: flex-end;
   vertical-align: middle;
+}
+
+.commissionCellStack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-x-2);
+}
+
+.commissionSubtext {
+  color: var(--semantics-text-tertiary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .candidateCountCell {

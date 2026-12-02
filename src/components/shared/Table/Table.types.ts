@@ -37,6 +37,10 @@ export interface TableProps<T> {
   onRowClick?: (row: T) => void;
   /** Controlled selected row key */
   selectedRowKey?: string | number | null;
+  /** Controlled expanded row key (accordion mode) */
+  expandedRowKey?: string | number | null;
+  /** Expanded content renderer spanning the full row width */
+  renderExpandedRow?: (row: T, index: number) => ReactNode;
   /** Visual surface variant (default: "default") */
   variant?: TableVariant;
   /** Removes outer card border & radius when embedded inside another surface card */

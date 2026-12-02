@@ -5,16 +5,15 @@ import {
   STATUS_TAG_VARIANT as CANDIDATE_STATUS_TAG_VARIANT,
   type CandidateStatus,
 } from "@/components/recruiter/CandidateCard";
+import { DonutChart } from "@/components/shared/DonutChart";
 import { KpiCard } from "@/components/shared/KpiCard";
 import { LinkButton } from "@/components/shared/LinkButton";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { PipelineFunnel } from "@/components/shared/PipelineFunnel";
 import { SegmentedControl } from "@/components/shared/SegmentedControl";
 import { Table } from "@/components/shared/Table";
 import { Tag, type TagSize, type TagVariant } from "@/components/shared/Tag";
-import {
-  ArrowUpRightIcon,
-  XIcon,
-} from "@/components/shared/Icon";
+import { XIcon } from "@/components/shared/Icon";
 import {
   ACTIVE_PIPELINE_STAGES,
   buildDashboardSnapshot,
@@ -50,6 +49,16 @@ function getInitials(name: string): string {
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
+
+const STAGE_CHART_COLORS: Record<string, string> = {
+  submitted: "var(--semantics-border-strong)",
+  "profile-approved": "var(--semantics-interactive-primary)",
+  "employer-review": "color-mix(in srgb, var(--semantics-text-info) 45%, transparent)",
+  shortlisted: "color-mix(in srgb, var(--semantics-text-info) 72%, transparent)",
+  interview: "var(--semantics-text-info)",
+  offer: "var(--semantics-border-success)",
+  joined: "var(--semantics-text-success)",
+};
 
 function StagePill({
   stage,
@@ -96,12 +105,14 @@ function StagePill({
 const STAGE_ORDER: {
   key: keyof ActiveRoleSummary["stageBreakdown"];
   stage: SubmissionStageId;
+  trackStatus?: CandidateStatus;
 }[] = [
     { key: "joined", stage: "joined" },
     { key: "offer", stage: "offer" },
     { key: "interview", stage: "interview" },
     { key: "shortlisted", stage: "shortlisted" },
     { key: "approved", stage: "profile-approved" },
+    { key: "superhireReview", stage: "profile-approved", trackStatus: "superhire-review" },
     { key: "submitted", stage: "submitted" },
     { key: "on-hold", stage: "on-hold" },
     { key: "unsuccessful", stage: "unsuccessful" },
@@ -150,8 +161,7 @@ function EarningsLedgerModal({
       },
     ];
 
-  const rows = snapshot.submissions.filter((sub) => {
-    if (sub.earningEligibility !== "earned") return false;
+  const rows = snapshot.earnings.ledgerSubmissions.filter((sub) => {
     if (activeCategory === "payment-pending")
       return sub.payoutStatus === "payment-pending";
     if (activeCategory === "paid")
@@ -320,14 +330,10 @@ export function RecruiterDashboard({
 
   return (
     <div className={s.page}>
+      <PageHeader title="Overview" />
       <div className={s.container}>
         {/* Section 01 — Performance Overview */}
-        <section className={s.section} aria-labelledby="rd-sec-overview">
-          <div className={s.sectionHeader}>
-            <h2 id="rd-sec-overview" className={s.sectionTitle}>
-              Performance overview
-            </h2>
-          </div>
+        <section className={s.section} aria-label="Performance overview">
 
           <div className={s.kpiGrid}>
             {/* 1. Active roles */}
@@ -378,11 +384,11 @@ export function RecruiterDashboard({
           </div>
         </section>
 
-        {/* Section 02 — Submissions by Stage */}
+        {/* Section 02 — Candidate Pipeline */}
         <section className={s.section} aria-labelledby="rd-sec-pipeline">
           <div className={s.sectionHeader}>
             <h2 id="rd-sec-pipeline" className={s.sectionTitle}>
-              Submissions by stage
+              Candidate pipeline
             </h2>
             <LinkButton
               size="md"
@@ -396,13 +402,15 @@ export function RecruiterDashboard({
           </div>
 
           <PipelineFunnel
-            ariaLabel="Submissions by stage"
+            ariaLabel="Candidate pipeline"
+            layout="chart"
             stages={[
               ...ACTIVE_PIPELINE_STAGES.map((stage) => ({
                 id: stage.id,
                 label: stage.label,
                 count: snapshot.pipelineCounts[stage.id],
                 description: stage.description,
+                color: STAGE_CHART_COLORS[stage.id],
                 onClick: () =>
                   onNavigateToCandidates(
                     mapStageToTrackStatuses(stage.id),
@@ -414,6 +422,7 @@ export function RecruiterDashboard({
                 label: "On hold",
                 count: snapshot.onHoldCount,
                 description: "Submissions temporarily paused by employer",
+                color: "var(--semantics-border-warning)",
                 onClick: () =>
                   onNavigateToCandidates(["on-hold"], "Submissions on hold"),
               },
@@ -422,6 +431,7 @@ export function RecruiterDashboard({
                 label: "Rejected",
                 count: snapshot.unsuccessfulCount,
                 description: "Unsuccessful submissions closed for this role",
+                color: "var(--semantics-text-danger)",
                 onClick: () =>
                   onNavigateToCandidates(
                     ["rejected"],
@@ -445,219 +455,108 @@ export function RecruiterDashboard({
               </h2>
               <LinkButton
                 size="md"
-                trailingIcon={<ArrowUpRightIcon size="sm" />}
+                arrow
                 onClick={() =>
                   onNavigateToEarnings
                     ? onNavigateToEarnings({ earningStatus: "all" })
                     : setLedgerCategory("all")
                 }
               >
-                Open ledger
+                View all earnings
               </LinkButton>
             </div>
 
-            {(() => {
-              const totalEarned = earnings.totalEarned;
-              const paidPct =
-                totalEarned > 0
-                  ? Math.round((earnings.paid / totalEarned) * 100)
-                  : 0;
-              const pendingPct = Math.max(0, 100 - paidPct);
-
-              return (
-                <div className={`${s.surfaceCard} ${s.earningsSurfaceCard}`}>
-                  <div className={s.earningsRoot}>
-                    {/* Top Header Summary */}
-                    <div className={s.earningsHeader}>
-                      <div className={s.earningsTotalGroup}>
-                        <span className={s.kpiLabel}>Total earned</span>
-                        <div className={s.earningsTotalRow}>
-                          <span className={s.earningsTotalValue}>
-                            {formatInr(totalEarned)}
-                          </span>
-                          <Tag variant="success" size="sm">
-                            {formatInr(earnings.paid)} paid ({paidPct}%)
-                          </Tag>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Visual Progress Bar (Paid vs Pending) */}
-                    <div
-                      className={s.earningsProgressBar}
-                      title={`Paid: ${paidPct}% | Pending: ${pendingPct}%`}
-                    >
-                      <div
-                        className={s.earningsBarEarned}
-                        style={{ width: `${paidPct}%` }}
-                      />
-                      <div
-                        className={s.earningsBarPotential}
-                        style={{ width: `${pendingPct}%` }}
-                      />
-                    </div>
-
-                    {/* Clickable Breakdown Cards (Paid vs Pending) */}
-                    <div className={s.earningsCardsGrid}>
-                      {/* Paid card */}
-                      <button
-                        type="button"
-                        className={s.earningsSubCard}
-                        onClick={() =>
-                          onNavigateToEarnings
-                            ? onNavigateToEarnings({ paymentStatus: ["paid"] })
-                            : setLedgerCategory("paid")
-                        }
-                      >
-                        <div className={s.earningsCardHead}>
-                          <span className={s.kpiLabel}>
-                            <span className={s.legendDotPaid} />
-                            Paid
-                          </span>
-                          <ArrowUpRightIcon size="sm" className={s.kpiArrow} />
-                        </div>
-                        <span className={s.earningsCardAmount}>
-                          {formatInr(earnings.paid)}
-                        </span>
-
-                        {/* Horizontal separator */}
-                        <div className={s.cardHorizontalDivider} />
-
-                        {/* Split with vertical separator */}
-                        <div className={s.splitRow}>
-                          <div className={s.splitCol}>
-                            <span className={s.splitLabel}>Shortlist</span>
-                            <span className={s.splitValue}>
-                              {formatInr(earnings.shortlistModelEarned)}
-                            </span>
-                          </div>
-                          <div className={s.verticalDivider} />
-                          <div className={s.splitCol}>
-                            <span className={s.splitLabel}>Closure</span>
-                            <span className={s.splitValue}>
-                              {formatInr(earnings.closureModelEarned)}
-                            </span>
-                          </div>
-                        </div>
-                      </button>
-
-                      {/* Pending card */}
-                      <button
-                        type="button"
-                        className={s.earningsSubCard}
-                        onClick={() =>
-                          onNavigateToEarnings
-                            ? onNavigateToEarnings({
-                                paymentStatus: ["pending"],
-                              })
-                            : setLedgerCategory("payment-pending")
-                        }
-                      >
-                        <div className={s.earningsCardHead}>
-                          <span className={s.kpiLabel}>
-                            <span className={s.legendDotPipeline} />
-                            Pending payout
-                          </span>
-                          <ArrowUpRightIcon size="sm" className={s.kpiArrow} />
-                        </div>
-                        <span className={s.earningsCardAmount}>
-                          {formatInr(earnings.paymentPending)}
-                        </span>
-
-                        {/* Horizontal separator */}
-                        <div className={s.cardHorizontalDivider} />
-
-                        <div className={s.splitRow}>
-                          <div className={s.splitCol}>
-                            <span className={s.splitLabel}>Scheduled</span>
-                            <span className={s.splitValue}>
-                              {earnings.nextPayoutDate || "—"}
-                            </span>
-                          </div>
-                        </div>
-                      </button>
-                    </div>
-
-                    {/* Bottom Payout Schedule Meta Strip (only shown when a payout is actually scheduled) */}
-                    {earnings.paymentPending > 0 && Boolean(earnings.nextPayoutDate) && (
-                      <div className={s.payoutMetaBanner}>
-                        <div className={s.payoutMetaLeft}>
-                          <span className={s.payoutMetaDot} />
-                          <span className={s.payoutMetaText}>
-                            Next scheduled payout:{" "}
-                            <strong>{earnings.nextPayoutDate}</strong> (
-                            {formatInr(earnings.paymentPending)} pending disbursement)
-                          </span>
-                        </div>
-                        <LinkButton
-                          size="md"
-                          trailingIcon={<ArrowUpRightIcon size="sm" />}
-                          onClick={() =>
-                            onNavigateToEarnings
-                              ? onNavigateToEarnings({ openPayoutId: "po-3" })
-                              : setLedgerCategory("payment-pending")
-                          }
-                        >
-                          View schedule
-                        </LinkButton>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })()}
+            <div className={`${s.surfaceCard} ${s.earningsSurfaceCard}`}>
+              <div className={s.earningsRoot}>
+                {/* Full-Width Source Split Donut (Closure vs Shortlist) */}
+                <DonutChart
+                  title="Earnings split by model"
+                  hero
+                  legendDetail
+                  size={220}
+                  thickness={24}
+                  totalOverline="Total earnings"
+                  formatValue={formatInr}
+                  data={[
+                    {
+                      label: "Closure",
+                      legendLabel: "Earn per closure",
+                      value: earnings.closureModelEarned,
+                      detail: `${earnings.closureModelCount} ${earnings.closureModelCount === 1 ? "submission" : "submissions"}`,
+                    },
+                    {
+                      label: "Shortlist",
+                      legendLabel: "Earn per shortlist",
+                      value: earnings.shortlistModelEarned,
+                      detail: `${earnings.shortlistModelCount} ${earnings.shortlistModelCount === 1 ? "submission" : "submissions"}`,
+                      color: "var(--semantics-border-warning)",
+                    },
+                  ]}
+                />
+              </div>
+            </div>
           </section>
 
           {/* Section 04 — Recent Candidate Progress */}
-          <section className={s.section} aria-labelledby="rd-sec-recent">
+          <section
+            className={`${s.section} ${s.recentProgressSection}`}
+            aria-labelledby="rd-sec-recent"
+          >
             <div className={s.sectionHeader}>
               <h2 id="rd-sec-recent" className={s.sectionTitle}>
                 Recent candidate progress
               </h2>
-              <LinkButton
-                size="md"
-                arrow
-                onClick={() =>
-                  onNavigateToCandidates(undefined, "All submissions")
-                }
-              >
-                View all submissions
-              </LinkButton>
             </div>
 
-            <Table<SubmissionRecord>
-              showHeader={false}
-              ariaLabel="Recent candidate progress"
-              data={snapshot.recentProgress.slice(0, 6)}
-              getRowKey={(sub) => sub.id}
-              selectedRowKey={
-                snapshot.recentProgress.find(
-                  (s) => s.candidateId === selectedCandidateId
-                )?.id ?? null
-              }
-              onRowClick={(sub) => onSelectCandidate(sub.candidateId, sub)}
-              columns={[
+            <div className={`${s.surfaceCard} ${s.recentProgressCard}`}>
+              <Table<SubmissionRecord>
+                embedded
+                ariaLabel="Recent candidate progress"
+                minWidth="680px"
+                data={snapshot.recentProgress}
+                emptyState="No recent candidate updates yet"
+                getRowKey={(sub) => sub.id}
+                selectedRowKey={
+                  snapshot.recentProgress.find(
+                    (s) => s.candidateId === selectedCandidateId
+                  )?.id ?? null
+                }
+                onRowClick={(sub) => onSelectCandidate(sub.candidateId, sub)}
+                columns={[
                 {
                   key: "candidate",
                   header: "Candidate",
-                  width: "68%",
+                  width: "256px",
                   render: (sub) => (
                     <div className={s.candidateIdentity}>
                       <span className={s.candidateAvatarCircle} aria-hidden="true">
                         {getInitials(sub.candidateName)}
                       </span>
+                      <span
+                        className={s.candidateName}
+                        title={sub.candidateName}
+                      >
+                        {sub.candidateName}
+                      </span>
+                    </div>
+                  ),
+                },
+                {
+                  key: "role",
+                  header: "Role",
+                  render: (sub) => (
+                    <div className={s.roleCell}>
+                      <img
+                        src={companyLogoUrl(sub.domain)}
+                        alt=""
+                        className={s.companyFavicon}
+                      />
                       <div className={s.candidateTextCol}>
-                        <span
-                          className={s.candidateName}
-                          title={sub.candidateName}
-                        >
-                          {sub.candidateName}
+                        <span className={s.roleTitleText} title={sub.roleTitle}>
+                          {sub.roleTitle}
                         </span>
-                        <span
-                          className={s.candidateRoleLine}
-                          title={`${sub.roleTitle} · ${sub.company}`}
-                        >
-                          {sub.roleTitle} · {sub.company}
+                        <span className={s.roleCompanyText} title={sub.company}>
+                          {sub.company}
                         </span>
                       </div>
                     </div>
@@ -666,7 +565,7 @@ export function RecruiterDashboard({
                 {
                   key: "stage",
                   header: "Stage",
-                  width: "18%",
+                  width: "152px",
                   align: "right",
                   render: (sub) => (
                     <StagePill
@@ -679,15 +578,34 @@ export function RecruiterDashboard({
                 {
                   key: "updated",
                   header: "Updated",
-                  width: "14%",
+                  width: "108px",
                   align: "right",
                   numeric: true,
                   render: (sub) => (
-                    <span className={s.timestamp}>{sub.lastUpdatedLabel}</span>
+                    <span className={`${s.timestamp} text-style-label-3`}>
+                      {sub.lastUpdatedLabel}
+                    </span>
                   ),
                 },
               ]}
-            />
+              />
+
+              <div className={s.recentProgressFooter}>
+                <span className={`${s.recentProgressFooterText} text-style-label-3`}>
+                  Showing {snapshot.recentProgress.length} of{" "}
+                  {snapshot.totalSubmissionsCount} submissions
+                </span>
+                <LinkButton
+                  size="sm"
+                  arrow
+                  onClick={() =>
+                    onNavigateToCandidates(undefined, "All submissions")
+                  }
+                >
+                  View all
+                </LinkButton>
+              </div>
+            </div>
           </section>
         </div>
 
@@ -708,7 +626,7 @@ export function RecruiterDashboard({
 
           <Table<ActiveRoleSummary>
             ariaLabel="My active roles"
-            minWidth="760px"
+            minWidth="920px"
             data={snapshot.activeRoles}
             getRowKey={(role) => role.jobId}
             onRowClick={(role) => onSelectRole(role.jobId)}
@@ -716,7 +634,7 @@ export function RecruiterDashboard({
               {
                 key: "role",
                 header: "Role",
-                width: "36%",
+                width: "40%",
                 render: (role) => (
                   <div className={s.roleCell}>
                     <img
@@ -738,7 +656,8 @@ export function RecruiterDashboard({
               {
                 key: "model",
                 header: "Commission model",
-                width: "16%",
+                width: "168px",
+                align: "right",
                 render: (role) => (
                   <Tag variant="neutral" size="md">
                     {role.commissionModel === "closure"
@@ -749,17 +668,27 @@ export function RecruiterDashboard({
               },
               {
                 key: "amount",
-                header: "Commission / candidate",
-                width: "15%",
+                header: "Commission",
+                width: "116px",
                 numeric: true,
-                render: (role) => (
-                  <span className={s.numCell}>{role.commissionFormatted}</span>
-                ),
+                render: (role) =>
+                  role.totalSubmitted > 1 ? (
+                    <div className={s.commissionCellStack}>
+                      <span className={s.numCell}>
+                        {formatInr(role.commissionAmount * role.totalSubmitted)}
+                      </span>
+                      <span className={`${s.commissionSubtext} text-style-label-3`}>
+                        {role.commissionFormatted} × {role.totalSubmitted}
+                      </span>
+                    </div>
+                  ) : (
+                    <span className={s.numCell}>{role.commissionFormatted}</span>
+                  ),
               },
               {
                 key: "candidates",
                 header: "Candidates",
-                width: "10%",
+                width: "108px",
                 align: "center",
                 numeric: true,
                 render: (role) => (
@@ -771,7 +700,6 @@ export function RecruiterDashboard({
               {
                 key: "progress",
                 header: "Progress",
-                width: "23%",
                 render: (role) => {
                   const activeStages = STAGE_ORDER.filter(
                     ({ key }) => (role.stageBreakdown[key] ?? 0) > 0
@@ -780,6 +708,7 @@ export function RecruiterDashboard({
                     <div className={s.progressBadgeGroup}>
                       <StagePill
                         stage={activeStages[0]?.stage ?? "submitted"}
+                        trackStatus={activeStages[0]?.trackStatus}
                         size="md"
                       />
                     </div>
@@ -788,10 +717,11 @@ export function RecruiterDashboard({
                       className={s.progressBadgeGroup}
                       title={role.progressSummary}
                     >
-                      {activeStages.map(({ key, stage }) => (
+                      {activeStages.map(({ key, stage, trackStatus }) => (
                         <StagePill
                           key={key}
                           stage={stage}
+                          trackStatus={trackStatus}
                           count={role.stageBreakdown[key]}
                           forceCount
                           size="md"

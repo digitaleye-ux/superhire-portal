@@ -12,6 +12,7 @@ import {
   ChevronUp,
   CircleCheckBig,
   CircleHelp,
+  Copy,
   Download,
   ExternalLink,
   Eye,
@@ -106,6 +107,7 @@ export const ChevronDownIcon = createIconComponent(ChevronDown, "ChevronDownIcon
 export const ChevronUpIcon = createIconComponent(ChevronUp, "ChevronUpIcon");
 export const CircleCheckBigIcon = createIconComponent(CircleCheckBig, "CircleCheckBigIcon");
 export const CircleHelpIcon = createIconComponent(CircleHelp, "CircleHelpIcon");
+export const CopyIcon = createIconComponent(Copy, "CopyIcon");
 export const DownloadIcon = createIconComponent(Download, "DownloadIcon");
 export const ExternalLinkIcon = createIconComponent(ExternalLink, "ExternalLinkIcon");
 export const EyeIcon = createIconComponent(Eye, "EyeIcon");

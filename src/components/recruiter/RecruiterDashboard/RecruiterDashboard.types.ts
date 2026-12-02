@@ -76,11 +76,13 @@ export interface ActiveRoleSummary {
   company: string;
   domain: string;
   commissionModel: CommissionModel;
+  commissionAmount: number;
   commissionFormatted: string;
   totalSubmitted: number;
   progressSummary: string;
   stageBreakdown: {
     submitted: number;
+    superhireReview?: number;
     approved: number;
     shortlisted: number;
     interview: number;
@@ -140,10 +142,26 @@ export interface DashboardSnapshot {
     paid: number;
     potentialCommission: number;
     shortlistModelEarned: number;
+    shortlistModelCount: number;
     closureModelEarned: number;
+    closureModelCount: number;
     shortlistModelPotential: number;
     closureModelPotential: number;
+    retentionUnlockingAmount: number;
+    retentionUnlockingCount: number;
+    pendingCount: number;
     nextPayoutDate: string;
+    nextPayoutAmount: number;
+    nextPayoutId?: string;
+    latestPayout?: {
+      id: string;
+      amount: number;
+      paidDateLabel: string;
+      itemsCount: number;
+    };
+    latestCommission?: SubmissionRecord;
+    latestPaidSubmission?: SubmissionRecord;
+    ledgerSubmissions: SubmissionRecord[];
   };
   recentProgress: SubmissionRecord[];
   activeRoles: ActiveRoleSummary[];

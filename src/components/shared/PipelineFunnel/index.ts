@@ -5,4 +5,5 @@ export type {
   PipelineFunnelFooterItem,
   PipelineFunnelVariant,
   PipelineFunnelSize,
+  PipelineFunnelLayout,
 } from "./PipelineFunnel.types";

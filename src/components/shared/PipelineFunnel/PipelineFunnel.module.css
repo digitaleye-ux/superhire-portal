@@ -332,3 +332,129 @@
     opacity: 0.4;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* 100% Stacked Pipeline Bar (layout="chart")                         */
+/* ------------------------------------------------------------------ */
+
+.stageLabelGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2x);
+  min-width: 0;
+}
+
+.stageColorDot {
+  width: var(--space-2x);
+  height: var(--space-2x);
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+}
+
+.stageMetricRow {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2x);
+}
+
+.stagePct {
+  color: var(--semantics-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.stageCellHovered {
+  background: var(--semantics-surface-hover-subtle);
+}
+
+.stackedBarWrap {
+  width: 100%;
+  padding: var(--space-5x) var(--space-6x) var(--space-4x);
+  background: var(--semantics-surface-primary);
+}
+
+.stackedBarTrack {
+  display: flex;
+  width: 100%;
+  height: var(--space-3x);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  gap: 3px;
+  background: var(--semantics-surface-secondary);
+}
+
+.chartStagesGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  border-top: var(--border-width-thin) solid var(--semantics-divider-subtle);
+}
+
+.chartStagesGrid .stageCell {
+  border-radius: 0;
+  border-right: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  padding: var(--space-4x) var(--space-5x);
+  gap: var(--space-2x);
+}
+
+.chartStagesGrid .stageCell:first-child:not(.disabled):hover,
+.chartStagesGrid .stageCell:last-child:not(.disabled):hover {
+  border-radius: 0;
+}
+
+.chartStagesGrid .stageCell:not(.disabled):hover {
+  background: var(--semantics-surface-hover-subtle);
+}
+
+.chartStagesGrid .stageCell:nth-child(4n) {
+  border-right: 0;
+}
+
+.chartStagesGrid .stageCell:nth-last-child(-n + 4) {
+  border-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .chartStagesGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chartStagesGrid .stageCell:nth-child(4n) {
+    border-right: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  }
+
+  .chartStagesGrid .stageCell:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .chartStagesGrid .stageCell:nth-last-child(-n + 4) {
+    border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  }
+
+  .chartStagesGrid .stageCell:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+}
+
+.stackedBarSegment {
+  flex-basis: 0;
+  min-width: 6px;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.stackedBarSegmentClickable {
+  cursor: pointer;
+}
+
+.stackedBarSegmentHovered {
+  opacity: 1;
+}
+
+.stackedBarSegmentDimmed {
+  opacity: 0.25;
+}

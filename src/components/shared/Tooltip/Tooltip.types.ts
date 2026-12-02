@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 export type TooltipPlacement = "top" | "bottom";
 export type TooltipVariant = "dark" | "light";
@@ -16,4 +16,6 @@ export interface TooltipProps {
   children: ReactNode;
   /** Optional extra className on the wrapper */
   className?: string;
+  /** Optional inline styles on the wrapper */
+  style?: CSSProperties;
 }

@@ -9,6 +9,7 @@ export function Tooltip({
   variant = "dark",
   children,
   className = "",
+  style,
 }: TooltipProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const tooltipId = useId();
@@ -26,6 +27,7 @@ export function Tooltip({
   return (
     <div
       className={`${s.wrapper} ${className}`}
+      style={style}
       onMouseEnter={
         controlledOpen === undefined ? () => setUncontrolledOpen(true) : undefined
       }
