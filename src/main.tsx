@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/shared/Toast";
 import "./index.css";
 import RecruiterShellPreview from "./preview/RecruiterShellPreview";
 
@@ -8,7 +8,7 @@ const root = createRoot(document.getElementById("root")!);
 const app = (
   <StrictMode>
     <RecruiterShellPreview />
-    <Toaster position="top-right" duration={3000} />
+    <Toaster />
   </StrictMode>
 );
 
@@ -43,6 +43,11 @@ if (import.meta.env.DEV && proto === "form") {
   (proto === "milestone" || proto === "milestones")
 ) {
   import("./proto/milestone-showcase").then(({ default: Proto }) => root.render(<Proto />));
+} else if (
+  import.meta.env.DEV &&
+  (proto === "toast" || proto === "toasts")
+) {
+  import("./proto/toast-showcase").then(({ default: Proto }) => root.render(<Proto />));
 } else {
   root.render(app);
 }

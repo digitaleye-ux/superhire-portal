@@ -4,11 +4,12 @@ import {
   buildCommissionRecords,
   computeEarningsSummary,
 } from "@/components/recruiter/RecruiterEarnings/RecruiterEarnings.data";
-import type { CandidateItem } from "@/proto/candidate-cards/data";
+import { DUMMY_CANDIDATE_ITEMS, type CandidateItem } from "@/proto/candidate-cards/data";
 import type {
   ActionRequiredItem,
   ActivePipelineStageId,
   ActiveRoleSummary,
+  ClaimedRoleInput,
   CommissionModel,
   DashboardSnapshot,
   PipelineStageMeta,
@@ -84,7 +85,7 @@ export function mapStageToTrackStatuses(
     case "profile-approved":
       return ["superhire-review", "employer-review", "under-review"];
     case "shortlisted":
-      return ["shortlisted"];
+      return ["employer-review"];
     case "interview":
       return ["interview"];
     case "offer":
@@ -107,7 +108,7 @@ export const BASE_SUBMISSIONS: SubmissionRecord[] = [
     domain: "google.com",
     stage: "interview",
     trackStatus: "interview",
-    stageContext: "Round 2 · System Design scheduled for Thu",
+    stageContext: "Technical · Round 2 confirmed for Thu, 3:00 PM IST",
     lastUpdatedLabel: "2 hrs ago",
     lastUpdatedMinutesAgo: 120,
     submittedLabel: "4 days ago",
@@ -130,7 +131,7 @@ export const BASE_SUBMISSIONS: SubmissionRecord[] = [
     company: "Razorpay",
     domain: "razorpay.com",
     stage: "shortlisted",
-    trackStatus: "shortlisted",
+    trackStatus: "employer-review",
     stageContext: "Shortlisted by Hiring Manager",
     lastUpdatedLabel: "5 hrs ago",
     lastUpdatedMinutesAgo: 300,
@@ -256,7 +257,7 @@ export const BASE_SUBMISSIONS: SubmissionRecord[] = [
     domain: "cred.club",
     stage: "interview",
     trackStatus: "interview",
-    stageContext: "Round 3 · Architecture & Bar Raiser on Friday",
+    stageContext: "Leadership interview confirmed for Fri, 11:30 AM IST",
     lastUpdatedLabel: "1 day ago",
     lastUpdatedMinutesAgo: 1800,
     submittedLabel: "8 days ago",
@@ -301,7 +302,7 @@ export const BASE_SUBMISSIONS: SubmissionRecord[] = [
     company: "PhonePe",
     domain: "phonepe.com",
     stage: "shortlisted",
-    trackStatus: "shortlisted",
+    trackStatus: "employer-review",
     stageContext: "Shortlisted · Round 1 being coordinated by employer",
     lastUpdatedLabel: "4 days ago",
     lastUpdatedMinutesAgo: 5760,
@@ -509,7 +510,7 @@ export const BASE_SUBMISSIONS: SubmissionRecord[] = [
     company: "Stripe",
     domain: "stripe.com",
     stage: "shortlisted",
-    trackStatus: "shortlisted",
+    trackStatus: "employer-review",
     stageContext: "Shortlisted for Stripe systems architecture round",
     lastUpdatedLabel: "1 day ago",
     lastUpdatedMinutesAgo: 1920,
@@ -555,7 +556,7 @@ export const BASE_SUBMISSIONS: SubmissionRecord[] = [
     company: "Cred",
     domain: "cred.club",
     stage: "shortlisted",
-    trackStatus: "shortlisted",
+    trackStatus: "employer-review",
     stageContext: "Shortlisted · UI architecture assignment shared",
     lastUpdatedLabel: "2 days ago",
     lastUpdatedMinutesAgo: 2400,
@@ -601,7 +602,7 @@ export const BASE_SUBMISSIONS: SubmissionRecord[] = [
     company: "Meesho",
     domain: "meesho.com",
     stage: "shortlisted",
-    trackStatus: "shortlisted",
+    trackStatus: "employer-review",
     stageContext: "Shortlisted · Ranking & retrieval round pending",
     lastUpdatedLabel: "3 days ago",
     lastUpdatedMinutesAgo: 3900,
@@ -654,13 +655,15 @@ export const BASE_ACTIONS_REQUIRED: ActionRequiredItem[] = [
 
 export function buildDashboardSnapshot(
   dismissedActionIds: string[] = [],
-  liveCandidates?: CandidateItem[]
+  liveCandidates?: CandidateItem[],
+  claimedJobs?: ClaimedRoleInput[]
 ): DashboardSnapshot {
   const submissions: SubmissionRecord[] = [...BASE_SUBMISSIONS];
 
   // Sync any newly submitted candidates from the live shell session
-  if (liveCandidates && liveCandidates.length > 9) {
-    const extra = liveCandidates.slice(0, liveCandidates.length - 9);
+  const baseCount = DUMMY_CANDIDATE_ITEMS.length;
+  if (liveCandidates && liveCandidates.length > baseCount) {
+    const extra = liveCandidates.slice(0, liveCandidates.length - baseCount);
     extra.forEach((c, idx) => {
       const model: CommissionModel = c.earningModel || "shortlist";
       const amt =
@@ -790,7 +793,7 @@ export function buildDashboardSnapshot(
       const stage =
         r.commissionModel === "closure" ? "joined" : "shortlisted";
       const trackStatus =
-        r.commissionModel === "closure" ? "joined" : "shortlisted";
+        r.commissionModel === "closure" ? "joined" : "employer-review";
       const payoutStatus =
         r.paymentStatus === "paid" ? "paid" : "payment-pending";
       return {
@@ -905,7 +908,29 @@ export function buildDashboardSnapshot(
     });
   });
 
-  const activeRoles = Array.from(roleMap.values());
+  const activeRoles: ActiveRoleSummary[] = claimedJobs
+    ? claimedJobs.map((job) => {
+        const existing = roleMap.get(job.id);
+        if (existing) return existing;
+        const model: CommissionModel = job.earningModel ?? "shortlist";
+        const amt =
+          parseInt(job.commission.replace(/[^\d]/g, ""), 10) ||
+          (model === "closure" ? 50000 : 2000);
+        return {
+          jobId: job.id,
+          roleTitle: job.role,
+          company: job.company,
+          domain: job.domain,
+          commissionModel: model,
+          commissionAmount: amt,
+          commissionFormatted: job.commission,
+          totalSubmitted: 0,
+          progressSummary: "No submissions yet",
+          stageBreakdown: { submitted: 0, approved: 0, shortlisted: 0, interview: 0, offer: 0, joined: 0 },
+          lastActivityLabel: "Claimed",
+        };
+      })
+    : Array.from(roleMap.values());
   const actionsRequired = BASE_ACTIONS_REQUIRED.filter(
     (a) => !dismissedActionIds.includes(a.id)
   );

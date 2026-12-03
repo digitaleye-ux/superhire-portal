@@ -11,11 +11,28 @@ export interface NavEntry {
   href?: string;
 }
 
+export interface SideNavbarUserMenuItem {
+  /** Unique key for the menu item. */
+  id: string;
+  /** Visible item label. */
+  label: string;
+  /** Optional leading icon component (rendered at 16px). */
+  icon?: ComponentType<any>;
+  /** Visual tone: "default" | "danger". */
+  tone?: "default" | "danger";
+  /** Click handler for the menu item. */
+  onClick?: () => void;
+}
+
 export interface SideNavbarUser {
   /** Avatar image URL. */
   avatarUrl: string;
   /** Accessible name for the avatar (e.g. the user's name). */
   name: string;
+  /** Optional email shown in the "Signed in as" header of the user menu. */
+  email?: string;
+  /** Optional menu items shown in a popover when the avatar is clicked. */
+  menuItems?: SideNavbarUserMenuItem[];
   /** Optional click handler for the avatar tile. */
   onClick?: () => void;
 }

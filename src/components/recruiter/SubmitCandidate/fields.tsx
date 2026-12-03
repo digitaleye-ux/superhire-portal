@@ -11,18 +11,29 @@ interface ShellProps {
   id: string;
   label: string;
   optional?: boolean;
+  labelAction?: ReactNode;
   hint?: string;
   error?: string;
   children: ReactNode;
   as?: "label" | "legend";
 }
-export function Field({ id, label, optional, hint, error, children }: ShellProps) {
+export function Field({ id, label, optional, labelAction, hint, error, children }: ShellProps) {
+  const labelNode = (
+    <label htmlFor={id} className={styles.label}>
+      {label}
+      {optional && <span className={styles.optional}> · Optional</span>}
+    </label>
+  );
   return (
     <div className={styles.field}>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-        {optional && <span className={styles.optional}> · Optional</span>}
-      </label>
+      {labelAction ? (
+        <div className={styles.labelRow}>
+          {labelNode}
+          {labelAction}
+        </div>
+      ) : (
+        labelNode
+      )}
       {children}
       <Msg id={`${id}-msg`} error={error} hint={hint} />
     </div>
@@ -52,6 +63,7 @@ interface TextProps {
   autoComplete?: string;
   placeholder?: string;
   optional?: boolean;
+  labelAction?: ReactNode;
   hint?: string;
   prefix?: ReactNode;
   suffix?: string;
@@ -61,11 +73,11 @@ interface TextProps {
 }
 export function TextField({
   id, label, value, onChange, onBlur, error, type = "text", inputMode,
-  autoComplete = "off", placeholder, optional, hint, prefix, suffix, numeric, autoFocus, disabled,
+  autoComplete = "off", placeholder, optional, labelAction, hint, prefix, suffix, numeric, autoFocus, disabled,
 }: TextProps) {
   const isTouch = typeof window !== "undefined" && "ontouchstart" in window;
   return (
-    <Field id={id} label={label} optional={optional} hint={hint} error={error}>
+    <Field id={id} label={label} optional={optional} labelAction={labelAction} hint={hint} error={error}>
       <div className={styles.control} data-invalid={error ? "" : undefined}>
         {prefix && <span className={styles.prefix}>{prefix}</span>}
         <input
@@ -170,18 +182,18 @@ export function SelectField(props: {
 
 /* ---------- Month & Year Picker: side-by-side Dropdown components ---------- */
 const MONTH_MAP: Record<string, string> = {
-  jan: "Jan", january: "Jan",
-  feb: "Feb", february: "Feb",
-  mar: "Mar", march: "Mar",
-  apr: "Apr", april: "Apr",
+  jan: "January", january: "January",
+  feb: "February", february: "February",
+  mar: "March", march: "March",
+  apr: "April", april: "April",
   may: "May",
-  jun: "Jun", june: "Jun",
-  jul: "Jul", july: "Jul",
-  aug: "Aug", august: "Aug",
-  sep: "Sep", september: "Sep",
-  oct: "Oct", october: "Oct",
-  nov: "Nov", november: "Nov",
-  dec: "Dec", december: "Dec",
+  jun: "June", june: "June",
+  jul: "July", july: "July",
+  aug: "August", august: "August",
+  sep: "September", september: "September",
+  oct: "October", october: "October",
+  nov: "November", november: "November",
+  dec: "December", december: "December",
 };
 
 export function MonthYearPicker(props: {
@@ -206,7 +218,7 @@ export function MonthYearPicker(props: {
   };
 
   const handleYear = (y: string) => {
-    const m = parsedMonth || "Jan";
+    const m = parsedMonth || "January";
     onChange(`${m} ${y}`);
   };
 

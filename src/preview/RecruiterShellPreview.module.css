@@ -69,6 +69,7 @@
 .cardSelected {
   border-color: var(--semantics-border-interactive) !important;
   background: var(--semantics-surface-brand-subtle) !important;
+  scroll-margin-block: var(--space-4x);
 }
 
 /* Full-height detail panel — 50%, beside the left column; scrolls independently. */

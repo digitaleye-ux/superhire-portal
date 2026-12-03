@@ -1,0 +1,298 @@
+.splitGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--space-3x);
+}
+
+.splitCol {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Match left FileField dropzone height, padding, and calm resting surface to the right card */
+.splitColDrop > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.splitColDrop > div > label {
+  flex: 1;
+  padding: var(--space-3x) var(--space-4x);
+  background: var(--semantics-surface-primary);
+  border-color: var(--semantics-border-default);
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard);
+}
+
+.splitColDrop > div > label:hover {
+  border-color: var(--semantics-border-interactive);
+  background: var(--semantics-surface-brand-subtle);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.splitColDrop > div > label[data-drag] {
+  border-color: var(--semantics-border-interactive);
+  background: var(--semantics-surface-brand-subtle);
+}
+
+/* Match FileField .dropText gap and .dropHelp to text-style-label-3 */
+.splitColDrop > div > label > span:last-child {
+  gap: var(--space-x-2);
+}
+
+.splitColDrop > div > label > span:last-child > span:last-child {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-12);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-none);
+}
+
+.splitOr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1x);
+  padding: var(--space-1x) 0;
+  color: var(--semantics-text-tertiary);
+  user-select: none;
+}
+
+.splitOrLine {
+  width: 1px;
+  flex: 1;
+  min-height: var(--space-2x);
+  background: var(--semantics-divider-subtle);
+}
+
+.splitCardWrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2x);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
+  border-radius: var(--radius-md);
+  background: var(--semantics-surface-primary);
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard);
+}
+
+.splitCardWrap:hover {
+  border-color: var(--semantics-border-interactive);
+  background: var(--semantics-surface-brand-subtle);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.splitCardWrap:has(.splitCardBtn:focus-visible) {
+  border-color: var(--semantics-border-focus);
+  box-shadow: var(--semantics-focus-ring);
+}
+
+.splitCardWrapActive {
+  border-color: var(--semantics-border-interactive);
+  background: var(--semantics-surface-brand-subtle);
+}
+
+.splitCardBtn {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3x);
+  padding: var(--space-3x) var(--space-4x);
+  border: 0;
+  background: transparent;
+  color: var(--semantics-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.splitCardBtn:focus-visible {
+  outline: none;
+}
+
+.splitIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  border-radius: var(--radius-md);
+  background: var(--semantics-interactive-subtle-hover);
+  color: var(--semantics-text-link);
+}
+
+.splitText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-x-2);
+  min-width: 0;
+}
+
+.splitTitle {
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  color: var(--semantics-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.splitHelp {
+  color: var(--semantics-text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.splitTrailing {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  color: var(--semantics-text-tertiary);
+  transition: transform var(--duration-fast) var(--easing-standard);
+}
+
+.splitTrailingOpen {
+  transform: rotate(180deg);
+}
+
+.clearBtn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  color: var(--semantics-text-link);
+  flex-shrink: 0;
+  margin-right: var(--space-3x);
+}
+
+.clearBtn:hover {
+  color: var(--semantics-text-link-hover);
+  text-decoration: underline;
+}
+
+/* Popover */
+.popover {
+  position: absolute;
+  top: calc(100% + var(--space-2x));
+  left: 0;
+  right: 0;
+  z-index: 40;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--semantics-surface-primary);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-md);
+}
+
+.popoverSearch {
+  padding: var(--space-2x);
+  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+}
+
+.popoverList {
+  max-height: 224px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-x-2);
+  padding: var(--space-1x);
+}
+
+.optionRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2x);
+  padding: var(--space-2x) var(--space-3x);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.optionRow:hover:not(:disabled) {
+  background: var(--semantics-surface-secondary);
+}
+
+.optionRowSelected {
+  background: var(--semantics-surface-brand-subtle);
+}
+
+.optionRow:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.optionLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2x);
+  min-width: 0;
+  flex: 1;
+}
+
+.optionText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.optionName {
+  color: var(--semantics-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.optionMeta {
+  color: var(--semantics-text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.emptyText {
+  padding: var(--space-4x);
+  text-align: center;
+  color: var(--semantics-text-tertiary);
+}
+
+@container (max-width: 540px) {
+  .splitGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2x);
+  }
+
+  .splitOr {
+    flex-direction: row;
+  }
+
+  .splitOrLine {
+    width: auto;
+    height: 1px;
+    min-height: 0;
+    flex: 1;
+  }
+}

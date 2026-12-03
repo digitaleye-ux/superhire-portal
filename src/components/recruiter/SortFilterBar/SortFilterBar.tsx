@@ -16,12 +16,15 @@ export function SortFilterBar({
   onFiltersChange,
   sort,
   onSortChange,
+  filterOptions,
   className,
 }: SortFilterBarProps) {
+  const activeFilterOptions = filterOptions ?? FILTER_OPTIONS;
+
   return (
     <div className={[styles.bar, className].filter(Boolean).join(" ")}>
       <div className={styles.filters}>
-        {FILTER_OPTIONS.map(({ id, label, options }) => {
+        {activeFilterOptions.map(({ id, label, options }) => {
           if (id === "commission") {
             return (
               <Dropdown

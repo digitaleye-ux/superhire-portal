@@ -1,4 +1,6 @@
 import { useEffect, useId, useMemo, useState } from "react";
+import { toast } from "@/components/shared/Toast";
+import { Avatar } from "@/components/shared/Avatar";
 import { Button } from "@/components/shared/Button";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { IconButton } from "@/components/shared/IconButton";
@@ -14,6 +16,7 @@ import {
   CheckIcon,
   ChevronDownIcon,
   CopyIcon,
+  DownloadIcon,
 } from "@/components/shared/Icon";
 import {
   BASE_PAYOUT_RECORDS,
@@ -527,11 +530,74 @@ export function RecruiterEarnings({
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const handleDownloadReport = () => {
+    const rows = filteredLedgerRows.length > 0 ? filteredLedgerRows : earnedRecords;
+    const escapeCsv = (val: string | number) => {
+      const str = String(val ?? "");
+      return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+    };
+    const headers = [
+      "Candidate",
+      "Role",
+      "Company",
+      "Commission Model",
+      "Amount (INR)",
+      "Earning Status",
+      "Payment Status",
+      "Hiring Stage",
+      "Submitted Date",
+    ];
+    const csvLines = [
+      headers.join(","),
+      ...rows.map((r) =>
+        [
+          r.candidateName,
+          r.roleTitle,
+          r.employer,
+          r.commissionModel === "shortlist" ? "Per shortlist" : "Per closure",
+          r.commissionAmount,
+          r.earningStatus,
+          PAYMENT_STATUS_LABELS[r.paymentStatus],
+          r.hiringStageLabel,
+          r.submittedDateIso,
+        ]
+          .map(escapeCsv)
+          .join(","),
+      ),
+    ];
+
+    const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "superhire-earnings-report.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    toast.success("Earnings report downloaded", {
+      description: `${rows.length} commission ${rows.length === 1 ? "record" : "records"} exported to CSV.`,
+    });
+  };
+
   return (
     <div className={s.workspaceSplit}>
       {/* Left Main Financial Workspace */}
       <div className={s.pageScroll}>
-        <PageHeader title="Earnings" />
+        <PageHeader
+          title="Earnings"
+          actions={
+            <Button
+              variant="secondary"
+              size="sm"
+              leadingIcon={<DownloadIcon size="sm" />}
+              onClick={handleDownloadReport}
+            >
+              Download report
+            </Button>
+          }
+        />
         <div className={s.container}>
           {/* ================================================================
               2. Earnings Summary KPI Cards
@@ -992,9 +1058,7 @@ export function RecruiterEarnings({
                       width: "210px",
                       render: (row) => (
                         <div className={s.candidateCell}>
-                          <span className={s.avatarCircle} aria-hidden="true">
-                            {row.initials}
-                          </span>
+                          <Avatar initials={row.initials} size="md" />
                           <span
                             className={`${s.candidateNameText} text-style-label-2`}
                             title={row.candidateName}

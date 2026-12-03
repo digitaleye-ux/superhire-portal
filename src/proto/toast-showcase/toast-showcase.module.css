@@ -1,0 +1,75 @@
+.page {
+  min-height: 100vh;
+  padding: var(--space-8x);
+  background: var(--semantics-surface-page);
+  font-family: var(--font-family-sans);
+}
+
+.wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6x);
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4x);
+  flex-wrap: wrap;
+}
+
+.title {
+  margin: 0;
+  color: var(--semantics-text-primary);
+}
+
+.subtitle {
+  margin: var(--space-1x) 0 0;
+  color: var(--semantics-text-tertiary);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2x);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: var(--space-4x);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2x);
+  padding: var(--space-4x);
+  border-radius: var(--radius-lg);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
+  background: var(--semantics-surface-secondary);
+}
+
+.cell :global([role="status"]) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cell :global([role="status"] rect) {
+  animation-iteration-count: infinite;
+}
+
+.cellHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2x);
+}
+
+.cellLabel {
+  color: var(--semantics-text-secondary);
+}

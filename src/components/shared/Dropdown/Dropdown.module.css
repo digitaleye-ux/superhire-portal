@@ -94,6 +94,12 @@
   background: var(--semantics-interactive-subtle-hover);
 }
 
+.selected .clear,
+.selected .chevron,
+.selected .leadingIcon {
+  color: var(--semantics-border-interactive);
+}
+
 /* ---- Variant: Form (input select field) ---- */
 .variantForm {
   background: var(--semantics-control-bg);
@@ -317,9 +323,6 @@
   border-radius: var(--dropdown-item-radius, var(--radius-4));
   cursor: pointer;
   box-sizing: border-box;
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
   color: var(--semantics-text-primary);
   transition: background-color var(--duration-fast) var(--easing-standard);
   user-select: none;
@@ -339,10 +342,21 @@
   pointer-events: none;
 }
 
-/* Make checkbox/radio label fill the row */
+/* Make checkbox/radio label fill the row and inherit label-2 typography */
 .item :global(label) {
   width: 100%;
   cursor: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+}
+
+.item :global(label) span {
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
 }
 
 /* Secondary description & badge */

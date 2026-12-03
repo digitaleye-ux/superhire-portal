@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { Bell, Cookie, LogOut, Mail, Settings } from "lucide-react";
+import { toast } from "@/components/shared/Toast";
 import { SideNavbar } from "@/components/shared/SideNavbar";
 import type { NavEntry } from "@/components/shared/SideNavbar";
 import { Button } from "@/components/shared/Button";
@@ -9,10 +10,14 @@ import { JobDetail } from "@/components/recruiter/JobDetail";
 import { SubmitCandidate } from "@/components/recruiter/SubmitCandidate";
 import type { JobDetailData } from "@/components/recruiter/JobDetail";
 import { CandidateCard } from "@/components/recruiter/CandidateCard";
-import { CandidateSortFilterBar } from "@/components/recruiter/CandidateSortFilterBar";
+import {
+  CANDIDATE_FILTER_OPTIONS,
+  CandidateSortFilterBar,
+} from "@/components/recruiter/CandidateSortFilterBar";
 import type { CandidateFilterState } from "@/components/recruiter/CandidateSortFilterBar";
 import { SelectRoleForCandidate } from "@/components/recruiter/SelectRoleForCandidate";
 import type { ClaimedRoleItem } from "@/components/recruiter/SelectRoleForCandidate";
+import { AddAnotherRolePopover } from "@/components/recruiter/AddAnotherRolePopover";
 import type { CandidateFormValues } from "@/components/recruiter/SubmitCandidate";
 import type { CandidateItem } from "@/proto/candidate-cards/data";
 import { DUMMY_CANDIDATE_ITEMS } from "@/proto/candidate-cards/data";
@@ -22,7 +27,10 @@ import {
   saveSubmittedCandidateProfile,
 } from "@/proto/candidate-profile/profileData";
 import VariantIntegratedSpine from "@/proto/candidate-panel/Variant3Conversation";
-import { SortFilterBar } from "@/components/recruiter/SortFilterBar";
+import {
+  FILTER_OPTIONS,
+  SortFilterBar,
+} from "@/components/recruiter/SortFilterBar";
 import type { FilterState } from "@/components/recruiter/SortFilterBar";
 import {
   formatPackage,
@@ -36,8 +44,6 @@ import {
   BriefcaseBusinessIcon,
   CircleCheckBigIcon,
   UsersRoundIcon,
-  BookOpenIcon,
-  CircleHelpIcon,
   LayoutGridIcon,
   HandCoinsIcon,
 } from "@/components/shared/Icon";
@@ -55,8 +61,7 @@ const navItems: NavEntry[] = [
 ];
 
 const footerItems: NavEntry[] = [
-  { id: "blog", label: "Blog", icon: BookOpenIcon },
-  { id: "help", label: "Help", icon: CircleHelpIcon },
+  { id: "updates", label: "Updates", icon: Bell },
 ];
 
 const emptyFilters: FilterState = {
@@ -83,6 +88,27 @@ function parseCtcLpa(ctc: string): number {
 function parseCommissionAmount(comm: string): number {
   const clean = comm.replace(/[^\d]/g, "");
   return clean ? parseInt(clean, 10) : 0;
+}
+
+function parseMatchScore(score?: string): number {
+  if (!score) return 0;
+  const match = score.match(/(\d+)/);
+  return match ? parseInt(match[1], 10) : 0;
+}
+
+function parseStageDurationMinutes(duration?: string): number {
+  if (!duration) return Number.MAX_SAFE_INTEGER;
+  const lower = duration.toLowerCase();
+  if (lower.includes("just now") || lower.includes("today")) return 0;
+  const minMatch = lower.match(/(\d+)\s*m\b/);
+  if (minMatch) return parseInt(minMatch[1], 10);
+  const hrMatch = lower.match(/(\d+)\s*h/);
+  if (hrMatch) return parseInt(hrMatch[1], 10) * 60;
+  const dayMatch = lower.match(/(\d+)\s*d/);
+  if (dayMatch) return parseInt(dayMatch[1], 10) * 1440;
+  const wkMatch = lower.match(/(\d+)\s*w/);
+  if (wkMatch) return parseInt(wkMatch[1], 10) * 10080;
+  return Number.MAX_SAFE_INTEGER;
 }
 
 function parseSubmittedDays(sub: string): number {
@@ -145,6 +171,15 @@ const DUMMY_JOBS: DummyJob[] = [
   { id: 16, company: "PhonePe", domain: "phonepe.com", role: "Site Reliability Engineer", pkg: { min: 3200000, max: 4600000 }, experience: "5–8 yrs", locations: ["Bengaluru", "Pune"], mode: "Hybrid", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist", badge: "trending" },
   { id: 17, company: "Dunzo", domain: "dunzo.in", role: "Frontend Engineer", pkg: { min: 1600000, max: 2400000 }, experience: "1–2 yrs", locations: ["Remote"], mode: "Remote", jobType: "Contract", commission: "₹1,800", earningModel: "shortlist" },
   { id: 18, company: "BrowserStack", domain: "browserstack.com", role: "Technical Writer", pkg: { min: 1200000, max: 1600000 }, experience: "1–2 yrs", locations: ["Remote"], mode: "Remote", jobType: "Part-time", commission: "₹1,500", earningModel: "shortlist", badge: "closed" },
+  { id: 19, company: "Zepto", domain: "zeptonow.com", role: "Senior Backend Engineer, Quick Commerce", pkg: { min: 3000000, max: 4400000 }, experience: "4–7 yrs", locations: ["Bengaluru", "Mumbai"], mode: "On-site", jobType: "Full-time", commission: "₹2,500", earningModel: "shortlist", badge: "trending" },
+  { id: 20, company: "Flipkart", domain: "flipkart.com", role: "Staff Data Engineer, Supply Chain", pkg: { min: 4500000, max: 6200000 }, experience: "7–10 yrs", locations: ["Bengaluru"], mode: "Hybrid", jobType: "Full-time", commission: "₹60,000", earningModel: "closure", badge: "priority" },
+  { id: 21, company: "Nykaa", domain: "nykaa.com", role: "Lead Product Designer, Beauty Commerce", pkg: { min: 3200000, max: 4500000 }, experience: "5–8 yrs", locations: ["Mumbai", "Gurugram"], mode: "Hybrid", jobType: "Full-time", commission: "₹45,000", earningModel: "closure" },
+  { id: 22, company: "Urban Company", domain: "urbancompany.com", role: "Android Engineer, Partner App", pkg: { min: 2400000, max: 3600000 }, experience: "3–6 yrs", locations: ["Gurugram"], mode: "On-site", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist" },
+  { id: 23, company: "ShareChat", domain: "sharechat.com", role: "Applied ML Scientist, Feed Ranking", pkg: { min: 3800000, max: 5400000 }, experience: "4–8 yrs", locations: ["Bengaluru", "Remote"], mode: "Hybrid", jobType: "Full-time", commission: "₹55,000", earningModel: "closure", badge: "spotlight" },
+  { id: 24, company: "Slice", domain: "sliceit.com", role: "Platform Security Engineer", pkg: { min: 2600000, max: 3800000 }, experience: "3–6 yrs", locations: ["Bengaluru"], mode: "On-site", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist" },
+  { id: 25, company: "Acko", domain: "acko.com", role: "Principal Frontend Architect", pkg: { min: 4800000, max: 6500000 }, experience: "8+ yrs", locations: ["Bengaluru"], mode: "Hybrid", jobType: "Full-time", commission: "₹70,000", earningModel: "closure" },
+  { id: 26, company: "Darwinbox", domain: "darwinbox.com", role: "Senior Full-Stack Engineer", pkg: { min: 2200000, max: 3200000 }, experience: "3–5 yrs", locations: ["Hyderabad", "Remote"], mode: "Hybrid", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist", badge: "just-in" },
+  { id: 27, company: "ClearTax", domain: "cleartax.in", role: "Lead DevOps & Cloud Infrastructure Engineer", pkg: { min: 3000000, max: 4200000 }, experience: "5–8 yrs", locations: ["Bengaluru"], mode: "Hybrid", jobType: "Full-time", commission: "₹40,000", earningModel: "closure" },
 ];
 
 function defaultSkillsForRole(role: string): string[] {
@@ -407,12 +442,12 @@ function detailFor(job: DummyJob): JobDetailData {
         job.company === "Atlassian"
           ? "Sydney, Australia"
           : job.company === "Stripe"
-          ? "San Francisco, CA"
-          : job.company === "Figma"
-          ? "San Francisco, CA"
-          : job.company === "Notion"
-          ? "San Francisco, CA"
-          : "Bengaluru, India",
+            ? "San Francisco, CA"
+            : job.company === "Figma"
+              ? "San Francisco, CA"
+              : job.company === "Notion"
+                ? "San Francisco, CA"
+                : "Bengaluru, India",
       website: job.domain,
       about: `${job.company} builds products used by millions of people, with a high-ownership engineering culture and a focus on solving complex problems at scale.`,
       culture: [
@@ -440,10 +475,10 @@ function buildInitialCandidateValues(c: CandidateItem): Partial<CandidateFormVal
   const mockResume =
     typeof File !== "undefined"
       ? new File(
-          ["Candidate resume on file"],
-          profile.resumeFileName || detail.resumeName || `${c.name.replace(/\s+/g, "_")}_Resume.pdf`,
-          { type: "application/pdf" }
-        )
+        ["Candidate resume on file"],
+        profile.resumeFileName || detail.resumeName || `${c.name.replace(/\s+/g, "_")}_Resume.pdf`,
+        { type: "application/pdf" }
+      )
       : null;
 
   const portfolioLink = profile.links.find((l) => l.label.toLowerCase() === "portfolio");
@@ -512,21 +547,22 @@ function buildInitialCandidateValues(c: CandidateItem): Partial<CandidateFormVal
   };
 }
 
-const DEFAULT_CLAIMED_JOB_IDS = [2, 4, 8, 12];
+const DEFAULT_CLAIMED_JOB_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 16];
 
 export function RecruiterShellPreview({
   initialTab,
 }: {
   initialTab?:
-    | "dashboard"
-    | "overview"
-    | "explore"
-    | "claimed"
-    | "track"
-    | "earnings";
+  | "dashboard"
+  | "overview"
+  | "explore"
+  | "claimed"
+  | "track"
+  | "earnings";
 } = {}) {
   const [candidates, setCandidates] = useState<CandidateItem[]>(DUMMY_CANDIDATE_ITEMS);
   const [addRoleCandidate, setAddRoleCandidate] = useState<CandidateItem | null>(null);
+  const [addRoleAnchorRect, setAddRoleAnchorRect] = useState<DOMRect | null>(null);
   const [addRoleJob, setAddRoleJob] = useState<DummyJob | null>(null);
   const [editingCandidate, setEditingCandidate] = useState<CandidateItem | null>(null);
   const [earningsPreset, setEarningsPreset] =
@@ -552,13 +588,24 @@ export function RecruiterShellPreview({
   const [filters, setFilters] = useState<FilterState>(emptyFilters);
   const [sort, setSort] = useState("recommended");
   const [candidateFilters, setCandidateFilters] = useState<CandidateFilterState>(emptyCandidateFilters);
-  const [candidateSort, setCandidateSort] = useState("newest");
+  const [candidateSort, setCandidateSort] = useState("recent-update");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [panelMode, setPanelMode] = useState<"detail" | "submit">("detail");
+
+  useEffect(() => {
+    if (selectedId === null) return;
+    const rafId = window.requestAnimationFrame(() => {
+      const el = document.querySelector(`.${styles.cardSelected}`);
+      if (el instanceof HTMLElement) {
+        el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [selectedId, active]);
   const [claimedJobIds, setClaimedJobIds] = useState<number[]>(() => {
     if (typeof window !== "undefined") {
       try {
-        const saved = localStorage.getItem("claimedJobIds");
+        const saved = localStorage.getItem("claimedJobIds_v2");
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -574,7 +621,7 @@ export function RecruiterShellPreview({
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
-        const saved = localStorage.getItem("claimedJobIds");
+        const saved = localStorage.getItem("claimedJobIds_v2");
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
@@ -582,7 +629,7 @@ export function RecruiterShellPreview({
             return;
           }
         }
-        localStorage.setItem("claimedJobIds", JSON.stringify(DEFAULT_CLAIMED_JOB_IDS));
+        localStorage.setItem("claimedJobIds_v2", JSON.stringify(DEFAULT_CLAIMED_JOB_IDS));
         setClaimedJobIds(DEFAULT_CLAIMED_JOB_IDS);
       } catch {
         setClaimedJobIds(DEFAULT_CLAIMED_JOB_IDS);
@@ -593,7 +640,7 @@ export function RecruiterShellPreview({
   // Persist claimed job IDs whenever they change
   useEffect(() => {
     if (typeof window !== "undefined") {
-      localStorage.setItem("claimedJobIds", JSON.stringify(claimedJobIds));
+      localStorage.setItem("claimedJobIds_v2", JSON.stringify(claimedJobIds));
     }
   }, [claimedJobIds]);
 
@@ -911,6 +958,81 @@ export function RecruiterShellPreview({
     }
   });
 
+  const tabJobs = DUMMY_JOBS.filter((job) =>
+    isClaimed ? claimedJobIds.includes(job.id) : !claimedJobIds.includes(job.id),
+  );
+
+  const jobFilterOptions = FILTER_OPTIONS.map((group) => {
+    if (group.id === "commission") {
+      return {
+        ...group,
+        options: group.options.filter((opt) =>
+          tabJobs.some((j) => j.earningModel === opt.value),
+        ),
+      };
+    }
+    if (group.id === "experience") {
+      return {
+        ...group,
+        options: group.options.filter((opt) =>
+          tabJobs.some((j) => {
+            const expYears = parseExperienceYears(j.experience);
+            if (opt.value === "0") return expYears === 0;
+            if (opt.value === "1-2") return expYears >= 1 && expYears <= 2;
+            if (opt.value === "3-5") return expYears >= 3 && expYears <= 5;
+            if (opt.value === "6-8") return expYears >= 6 && expYears <= 8;
+            if (opt.value === "9+") return expYears >= 9;
+            return true;
+          }),
+        ),
+      };
+    }
+    if (group.id === "location") {
+      return {
+        ...group,
+        options: group.options.filter((opt) =>
+          tabJobs.some((j) => {
+            if (opt.value === "remote") {
+              return (
+                j.mode.toLowerCase() === "remote" ||
+                j.locations.some((l) => l.toLowerCase() === "remote")
+              );
+            }
+            return j.locations.some((l) =>
+              l.toLowerCase().includes(opt.value),
+            );
+          }),
+        ),
+      };
+    }
+    return group;
+  }).filter((group) => group.options.length > 0);
+
+  const trackFilterOptions = CANDIDATE_FILTER_OPTIONS.map((group) => {
+    if (group.id === "status") {
+      const presentStatuses = new Set(candidates.map((c) => c.status));
+      return {
+        ...group,
+        options: group.options.filter((opt) =>
+          presentStatuses.has(opt.value as CandidateItem["status"]),
+        ),
+      };
+    }
+    if (group.id === "company") {
+      const uniqueCompanies = Array.from(
+        new Set(candidates.map((c) => c.company)),
+      ).sort((a, b) => a.localeCompare(b));
+      return {
+        ...group,
+        options: uniqueCompanies.map((company) => ({
+          value: company,
+          label: company,
+        })),
+      };
+    }
+    return group;
+  }).filter((group) => group.options.length > 0);
+
   // Visible candidates filtered by query and candidateFilters, sorted by candidateSort
   const visibleCandidates = candidates.filter((c) => {
     // 1. Search query
@@ -943,6 +1065,11 @@ export function RecruiterShellPreview({
     return true;
   }).sort((a, b) => {
     switch (candidateSort) {
+      case "recent-update":
+        return (
+          parseStageDurationMinutes(a.stageDuration) -
+          parseStageDurationMinutes(b.stageDuration)
+        );
       case "newest":
         return parseSubmittedDays(a.submitted) - parseSubmittedDays(b.submitted);
       case "oldest":
@@ -959,6 +1086,8 @@ export function RecruiterShellPreview({
         return parseExperienceYears(b.experience) - parseExperienceYears(a.experience);
       case "commission-desc":
         return parseCommissionAmount(b.commission) - parseCommissionAmount(a.commission);
+      case "match-desc":
+        return parseMatchScore(b.matchScore) - parseMatchScore(a.matchScore);
       default:
         return 0;
     }
@@ -969,24 +1098,34 @@ export function RecruiterShellPreview({
     if (!claimedJobIds.includes(job.id)) {
       // Add to claimed list (simulating a claim)
       setClaimedJobIds((prev: number[]) => [...new Set([...prev, job.id])]);
-      toast.success(`Claimed: ${job.role}`, { duration: 3000 });
+      toast.success("Claimed role", {
+        description: `${job.role} at ${job.company}`,
+        action: {
+          label: "Undo",
+          onClick: () => {
+            setClaimedJobIds((prev: number[]) => prev.filter((id) => id !== job.id));
+            if (selectedId === job.id) setSelectedId(null);
+          },
+        },
+      });
     } else {
       // Remove from claimed list (unclaim)
       setClaimedJobIds((prev: number[]) => prev.filter(id => id !== job.id));
-      toast.error(`Unclaimed: ${job.role} - Return to Explore roles page to re-claim`, { duration: 3000 });
+      toast.error("Unclaimed role", {
+        description: `${job.role} at ${job.company}`,
+      });
     }
   };
 
   const unclaimJob = (job: DummyJob) => {
     setClaimedJobIds((prev: number[]) => prev.filter((id) => id !== job.id));
     if (selectedId === job.id) setSelectedId(null);
-    toast(`Unclaimed: ${job.role}`, {
-      description: `Moved back to Explore roles.`,
+    toast.error("Unclaimed role", {
+      description: `${job.role} at ${job.company}`,
       action: {
         label: "Undo",
         onClick: () => {
           setClaimedJobIds((prev: number[]) => [...new Set([...prev, job.id])]);
-          toast.success(`Re-claimed: ${job.role}`);
         },
       },
     });
@@ -997,7 +1136,7 @@ export function RecruiterShellPreview({
     const path = typeof window !== "undefined" ? window.location.pathname : "";
     const url = `${origin}${path}?tab=explore&job=${job.id}`;
     if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(url).catch(() => {});
+      navigator.clipboard.writeText(url).catch(() => { });
     }
     toast.success("Job link copied", {
       description: `${job.role} at ${job.company} link copied to clipboard.`,
@@ -1067,7 +1206,38 @@ export function RecruiterShellPreview({
         footerItems={footerItems}
         activeId={active}
         onSelect={handleNavSelect}
-        user={{ avatarUrl: avatar, name: "Aisha Khan" }}
+        user={{
+          avatarUrl: avatar,
+          name: "Aisha Khan",
+          email: "aisha.khan@superhire.ai",
+          menuItems: [
+            {
+              id: "support",
+              label: "Help & support",
+              icon: Mail,
+              onClick: () => toast.info("Help & support", { description: "Opening recruiter help center" }),
+            },
+            {
+              id: "privacy",
+              label: "Privacy and cookies",
+              icon: Cookie,
+              onClick: () => toast("Privacy and cookies"),
+            },
+            {
+              id: "settings",
+              label: "Settings",
+              icon: Settings,
+              onClick: () => toast("Settings"),
+            },
+            {
+              id: "sign-out",
+              label: "Sign out",
+              icon: LogOut,
+              tone: "danger",
+              onClick: () => toast("Signed out"),
+            },
+          ],
+        }}
       />
 
       <main className={`${styles.content} ${isSplit ? styles.contentSplit : ""}`}>
@@ -1077,6 +1247,7 @@ export function RecruiterShellPreview({
           {isDashboard ? (
             <RecruiterDashboard
               liveCandidates={candidates}
+              claimedJobs={claimedJobsList}
               selectedCandidateId={null}
               onNavigateToCandidates={(statuses, label) => {
                 setCandidateFilters({
@@ -1125,187 +1296,210 @@ export function RecruiterShellPreview({
             />
           ) : (
             <>
-          <PageHeader
-            title={pageTitle}
-            search={{
-              placeholder: isTrack
-                ? "Search by candidate, role, or company"
-                : "Search by role, company, or keyword",
-              value: query,
-              onChange: setQuery,
-            }}
-          />
+              <PageHeader
+                title={pageTitle}
+                search={{
+                  placeholder: isTrack
+                    ? "Search by candidate, role, or company"
+                    : "Search by role, company, or keyword",
+                  value: query,
+                  onChange: setQuery,
+                }}
+              />
 
-          {isTrack ? (
-            <CandidateSortFilterBar
-              filters={candidateFilters}
-              onFiltersChange={setCandidateFilters}
-              sort={candidateSort}
-              onSortChange={setCandidateSort}
-            />
-          ) : (
-            <SortFilterBar
-              filters={filters}
-              onFiltersChange={setFilters}
-              sort={sort}
-              onSortChange={setSort}
-            />
-          )}
-
-          <div className={styles.body}>
-            {isTrack ? (
-              visibleCandidates.length === 0 ? (
-                <div className={styles.emptyState}>
-                  <p className={styles.emptyTitle}>No candidates found</p>
-                  <p className={styles.emptyBody}>
-                    Try adjusting your filters or search query to find candidates.
-                  </p>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => {
-                      setCandidateFilters(emptyCandidateFilters);
-                      setQuery("");
-                    }}
-                  >
-                    Clear all filters
-                  </Button>
-                </div>
+              {isTrack ? (
+                <CandidateSortFilterBar
+                  filters={candidateFilters}
+                  onFiltersChange={setCandidateFilters}
+                  sort={candidateSort}
+                  onSortChange={setCandidateSort}
+                  filterOptions={trackFilterOptions}
+                />
               ) : (
-                <section className={`${styles.cards} ${isSplit ? styles.cardsColumn : ""}`}>
-                  {visibleCandidates.map((c) => (
-                    <CandidateCard
-                      key={c.id}
-                      className={c.id === selectedId ? styles.cardSelected : undefined}
-                      candidateName={c.name}
-                      roleTitle={c.role}
-                      company={c.company}
-                      initials={c.initials}
-                      location={c.location}
-                      experience={c.experience}
-                      currentCtc={c.currentCtc}
-                      expectedCtc={c.expectedCtc}
-                      ctcRange={c.ctcRange}
-                      noticePeriod={c.noticePeriod}
-                      status={c.status}
-                      commission={c.commission}
-                      earningModel={c.earningModel}
-                      linkedinUrl={`https://linkedin.com/in/${c.name.toLowerCase().replace(/\s+/g, "")}`}
-                      githubUrl={c.github}
-                      resumeUrl="#"
-                      onViewLinkedin={() => {
-                        toast.info(`LinkedIn: ${c.name}`, {
-                          description: `Opening LinkedIn profile for ${c.name}.`,
-                        });
-                      }}
-                      onViewGithub={
-                        c.github
-                          ? () => {
-                              toast.info(`GitHub: ${c.name}`, {
-                                description: `Opening GitHub profile for ${c.name}.`,
-                              });
-                            }
-                          : undefined
-                      }
-                      onViewResume={() => {
-                        toast.info(`Resume: ${c.name}`, {
-                          description: `Viewing submitted resume for ${c.role}.`,
-                        });
-                      }}
-                      onEditCandidate={() => handleEditCandidate(c)}
-                      onWithdraw={() => {
-                        toast.warning(`Candidate withdrawn`, {
-                          description: `${c.name} (${c.role}) submission has been withdrawn.`,
-                        });
-                      }}
-                      onClick={() => {
-                        setSelectedId(c.id);
-                        setEditingCandidate(null);
-                        setAddRoleCandidate(null);
-                        setAddRoleJob(null);
-                      }}
-                      actionLabel="Add another role"
-                      onAction={
-                        c.status !== "joined"
-                          ? () => {
-                              setAddRoleCandidate(c);
-                              setAddRoleJob(null);
-                            }
-                          : undefined
-                      }
-                    />
-                  ))}
-                </section>
-              )
-            ) : visibleJobs.length === 0 ? (
-              <div className={styles.emptyState}>
-                <p className={styles.emptyTitle}>
-                  {isClaimed ? "No claimed roles yet" : "No roles found"}
-                </p>
-                <p className={styles.emptyBody}>
-                  {isClaimed
-                    ? "Claim roles from the Explore page to start submitting candidates and earning commissions."
-                    : "Try adjusting your search keywords or filters to find openings."}
-                </p>
-                {isClaimed && (
-                  <Button
-                    variant="primary"
-                    size="md"
-                    onClick={() => handleNavSelect("explore")}
+                <SortFilterBar
+                  filters={filters}
+                  onFiltersChange={setFilters}
+                  sort={sort}
+                  onSortChange={setSort}
+                  filterOptions={jobFilterOptions}
+                />
+              )}
+
+              <div className={styles.body}>
+                {isTrack ? (
+                  visibleCandidates.length === 0 ? (
+                    <div className={styles.emptyState}>
+                      <p className={styles.emptyTitle}>No candidates found</p>
+                      <p className={styles.emptyBody}>
+                        Try adjusting your filters or search query to find candidates.
+                      </p>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                          setCandidateFilters(emptyCandidateFilters);
+                          setQuery("");
+                        }}
+                      >
+                        Clear all filters
+                      </Button>
+                    </div>
+                  ) : (
+                    <section className={`${styles.cards} ${isSplit ? styles.cardsColumn : ""}`}>
+                      {visibleCandidates.map((c) => (
+                        <CandidateCard
+                          key={c.id}
+                          className={c.id === selectedId ? styles.cardSelected : undefined}
+                          candidateName={c.name}
+                          roleTitle={c.role}
+                          company={c.company}
+                          initials={c.initials}
+                          location={c.location}
+                          experience={c.experience}
+                          currentCtc={c.currentCtc}
+                          expectedCtc={c.expectedCtc}
+                          ctcRange={c.ctcRange}
+                          noticePeriod={c.noticePeriod}
+                          status={c.status}
+                          commission={c.commission}
+                          earningModel={c.earningModel}
+                          linkedinUrl={`https://linkedin.com/in/${c.name.toLowerCase().replace(/\s+/g, "")}`}
+                          githubUrl={c.github}
+                          resumeUrl="#"
+                          onViewLinkedin={() => {
+                            toast.info(`LinkedIn: ${c.name}`, {
+                              description: `Opening LinkedIn profile for ${c.name}.`,
+                            });
+                          }}
+                          onViewGithub={
+                            c.github
+                              ? () => {
+                                toast.info(`GitHub: ${c.name}`, {
+                                  description: `Opening GitHub profile for ${c.name}.`,
+                                });
+                              }
+                              : undefined
+                          }
+                          onViewResume={() => {
+                            toast.info(`Resume: ${c.name}`, {
+                              description: `Viewing submitted resume for ${c.role}.`,
+                            });
+                          }}
+                          onEditCandidate={() => handleEditCandidate(c)}
+                          onWithdraw={() => {
+                            const removedIdx = candidates.findIndex((item) => item.id === c.id);
+                            setCandidates((prev) => prev.filter((item) => item.id !== c.id));
+                            if (selectedId === c.id) setSelectedId(null);
+                            toast.error("Candidate withdrawn", {
+                              description: `${c.name} (${c.role})`,
+                              action: {
+                                label: "Undo",
+                                onClick: () => {
+                                  setCandidates((prev) => {
+                                    if (prev.some((item) => item.id === c.id)) return prev;
+                                    const next = [...prev];
+                                    const insertAt =
+                                      removedIdx >= 0 && removedIdx <= next.length
+                                        ? removedIdx
+                                        : 0;
+                                    next.splice(insertAt, 0, c);
+                                    return next;
+                                  });
+                                },
+                              },
+                            });
+                          }}
+                          onClick={() => {
+                            setSelectedId(c.id);
+                            setEditingCandidate(null);
+                            setAddRoleCandidate(null);
+                            setAddRoleJob(null);
+                          }}
+                          actionLabel="Add another role"
+                          onAction={
+                            c.status !== "joined"
+                              ? (e) => {
+                                setAddRoleCandidate(c);
+                                setAddRoleJob(null);
+                                setAddRoleAnchorRect(
+                                  e ? e.currentTarget.getBoundingClientRect() : null,
+                                );
+                              }
+                              : undefined
+                          }
+                        />
+                      ))}
+                    </section>
+                  )
+                ) : visibleJobs.length === 0 ? (
+                  <div className={styles.emptyState}>
+                    <p className={styles.emptyTitle}>
+                      {isClaimed ? "No claimed roles yet" : "No roles found"}
+                    </p>
+                    <p className={styles.emptyBody}>
+                      {isClaimed
+                        ? "Claim roles from the Explore page to start submitting candidates and earning commissions."
+                        : "Try adjusting your search keywords or filters to find openings."}
+                    </p>
+                    {isClaimed && (
+                      <Button
+                        variant="primary"
+                        size="md"
+                        onClick={() => handleNavSelect("explore")}
+                      >
+                        Explore open roles
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <section
+                    className={`${styles.cards} ${isSplit ? styles.cardsColumn : ""}`}
                   >
-                    Explore open roles
-                  </Button>
+                    {visibleJobs.map((job) => (
+                      <JobCard
+                        key={job.id}
+                        className={
+                          job.id === selectedId ? styles.cardSelected : undefined
+                        }
+                        company={job.company}
+                        companyLogoUrl={logoUrl(job.domain)}
+                        roleTitle={job.role}
+                        packageLabel={formatPackage(job.pkg)}
+                        experience={job.experience}
+                        location={formatLocations(job.locations)}
+                        locationFull={locationsTitle(job.locations)}
+                        mode={job.mode}
+                        jobType={job.jobType}
+                        commission={job.commission}
+                        earningModel={job.earningModel}
+                        actionLabel={actionLabel}
+                        isClaimed={isClaimed}
+                        onClaim={!isClaimed && job.badge !== "closed" ? () => claimJob(job) : undefined}
+                        onSubmitCandidate={isClaimed && job.badge !== "closed" ? () => { setSelectedId(job.id); setPanelMode("submit"); } : undefined}
+                        onUnclaim={isClaimed ? () => unclaimJob(job) : undefined}
+                        onCopyLink={() => copyJobLink(job)}
+                        onDownloadJd={() => downloadJobDescription(job)}
+                        onClick={() => {
+                          if (isClaimed) {
+                            setSelectedId(job.id);
+                            setPanelMode("detail");
+                          } else {
+                            setSelectedId(job.id);
+                            setPanelMode("detail");
+                          }
+                        }}
+                        onAction={
+                          job.badge === "closed"
+                            ? () => { } // No action for closed jobs
+                            : isClaimed
+                              ? () => { setSelectedId(job.id); setPanelMode("submit"); }
+                              : () => claimJob(job) // Claim the job
+                        }
+                      />
+                    ))}
+                  </section>
                 )}
               </div>
-            ) : (
-              <section
-                className={`${styles.cards} ${isSplit ? styles.cardsColumn : ""}`}
-              >
-                {visibleJobs.map((job) => (
-                  <JobCard
-                    key={job.id}
-                    className={
-                      job.id === selectedId ? styles.cardSelected : undefined
-                    }
-                    company={job.company}
-                    companyLogoUrl={logoUrl(job.domain)}
-                    roleTitle={job.role}
-                    packageLabel={formatPackage(job.pkg)}
-                    experience={job.experience}
-                    location={formatLocations(job.locations)}
-                    locationFull={locationsTitle(job.locations)}
-                    mode={job.mode}
-                    jobType={job.jobType}
-                    commission={job.commission}
-                    earningModel={job.earningModel}
-                    actionLabel={actionLabel}
-                    isClaimed={isClaimed}
-                    onClaim={!isClaimed && job.badge !== "closed" ? () => claimJob(job) : undefined}
-                    onSubmitCandidate={isClaimed && job.badge !== "closed" ? () => { setSelectedId(job.id); setPanelMode("submit"); } : undefined}
-                    onUnclaim={isClaimed ? () => unclaimJob(job) : undefined}
-                    onCopyLink={() => copyJobLink(job)}
-                    onDownloadJd={() => downloadJobDescription(job)}
-                    onClick={() => {
-                      if (isClaimed) {
-                        setSelectedId(job.id);
-                        setPanelMode("detail");
-                      } else {
-                        setSelectedId(job.id);
-                        setPanelMode("detail");
-                      }
-                    }}
-                    onAction={
-                      job.badge === "closed"
-                        ? () => { } // No action for closed jobs
-                        : isClaimed
-                          ? () => { setSelectedId(job.id); setPanelMode("submit"); }
-                          : () => claimJob(job) // Claim the job
-                    }
-                  />
-                ))}
-              </section>
-            )}
-          </div>
             </>
           )}
         </div>
@@ -1346,6 +1540,8 @@ export function RecruiterShellPreview({
               <SubmitCandidate
                 key={selectedJob.id}
                 job={detailFor(selectedJob)}
+                existingCandidates={candidates}
+                getExistingCandidateValues={buildInitialCandidateValues}
                 onClose={() => setSelectedId(null)}
                 onSubmit={(values) => {
                   handleCreateCandidateSubmission(values, null, selectedJob);
@@ -1380,8 +1576,38 @@ export function RecruiterShellPreview({
         )}
       </main>
 
-      {/* Focused Overlay Drawer for Add Candidate to Another Role Flow */}
-      {isTrack && addRoleCandidate && (
+      {/* Anchored Add Another Role Popover (zero intermediate dialog) */}
+      {isTrack && addRoleCandidate && !addRoleJob && addRoleAnchorRect && (
+        <AddAnotherRolePopover
+          candidate={addRoleCandidate}
+          anchorRect={addRoleAnchorRect}
+          claimedJobs={claimedJobsList}
+          existingSubmissions={candidates
+            .filter((item) => item.name.toLowerCase() === addRoleCandidate.name.toLowerCase())
+            .map((item) => ({ company: item.company, role: item.role }))}
+          onSelectJob={(roleItem) => {
+            const fullJob = DUMMY_JOBS.find((j) => j.id === roleItem.id);
+            if (fullJob) {
+              setAddRoleJob(fullJob);
+              setAddRoleAnchorRect(null);
+            }
+          }}
+          onExploreJobs={() => {
+            setAddRoleCandidate(null);
+            setAddRoleJob(null);
+            setAddRoleAnchorRect(null);
+            handleNavSelect("explore");
+          }}
+          onClose={() => {
+            setAddRoleCandidate(null);
+            setAddRoleJob(null);
+            setAddRoleAnchorRect(null);
+          }}
+        />
+      )}
+
+      {/* Focused Overlay Drawer for Submit Candidate (only opens after role is picked) */}
+      {isTrack && addRoleCandidate && (addRoleJob || !addRoleAnchorRect) && (
         <div
           className={styles.overlayBackdrop}
           onClick={() => {

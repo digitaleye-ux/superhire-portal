@@ -4,14 +4,13 @@ import {
   BookmarkXIcon,
   BriefcaseBusinessIcon,
   EyeIcon,
-  HandCoinsIcon,
   IndianRupeeIcon,
-  LinkedinIcon,
   MapPinIcon,
   MoreVerticalIcon,
   SquarePenIcon,
 } from "@/components/shared/Icon";
 import type { IconBaseProps } from "@/components/shared/Icon";
+import { Avatar } from "@/components/shared/Avatar";
 import { IconButton } from "@/components/shared/IconButton";
 import { LinkButton } from "@/components/shared/LinkButton";
 import { Tag } from "@/components/shared/Tag";
@@ -24,7 +23,7 @@ export const STATUS_LABEL: Record<CandidateStatus, string> = {
   "superhire-review": "SuperHire review",
   "employer-review": "Employer review",
   "under-review": "Employer review",
-  shortlisted: "Shortlisted",
+  shortlisted: "Employer review",
   interview: "Interview",
   offered: "Offer",
   joined: "Joined",
@@ -97,8 +96,8 @@ export function CandidateCard({
   status,
   commission = "₹2,000",
   earningModel = "shortlist",
-  linkedinUrl,
-  onViewLinkedin,
+  linkedinUrl: _linkedinUrl,
+  onViewLinkedin: _onViewLinkedin,
   resumeUrl,
   onViewResume,
   actionLabel = "Add another role",
@@ -166,41 +165,21 @@ export function CandidateCard({
       onKeyDown={
         isClickable
           ? (e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onClick?.();
-              }
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onClick?.();
             }
+          }
           : undefined
       }
     >
       {/* Header: Avatar initials + Candidate Name + LinkedIn icon | Status Tag & Kebab menu */}
       <div className={styles.header}>
         <div className={styles.headerLeft}>
-          <span className={styles.avatar} aria-hidden="true">
-            {getInitials(candidateName)}
-          </span>
+          <Avatar initials={getInitials(candidateName)} size="md" />
           <span className={styles.candidateHeaderName} title={candidateName}>
             {candidateName}
           </span>
-          <div className={styles.headerActions}>
-            <button
-              type="button"
-              className={styles.headerActionBtn}
-              aria-label={`View ${candidateName}'s LinkedIn profile`}
-              title="View LinkedIn profile"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (onViewLinkedin) {
-                  onViewLinkedin();
-                } else if (linkedinUrl) {
-                  window.open(linkedinUrl, "_blank", "noopener,noreferrer");
-                }
-              }}
-            >
-              <LinkedinIcon size="sm" />
-            </button>
-          </div>
         </div>
 
         <div className={styles.headerRight}>
@@ -254,7 +233,7 @@ export function CandidateCard({
                     onClick={(e) => {
                       e.stopPropagation();
                       setMenuOpen(false);
-                      onAction?.();
+                      onAction?.(e);
                     }}
                   >
                     <BriefcaseBusinessIcon size={16} />
@@ -357,7 +336,7 @@ export function CandidateCard({
                 : "Earn per shortlist · Paid when candidate is shortlisted by employer"
             }
           >
-            <HandCoinsIcon size="sm" className={styles.icon} />
+            <span className={styles.commissionUnit}>Earn</span>
             <span className={styles.commissionAmount}>{commission}</span>
             <span className={styles.commissionUnit}>
               {earningModel === "closure" ? "per closure" : "per shortlist"}
@@ -371,7 +350,7 @@ export function CandidateCard({
               className={styles.action}
               onClick={(e) => {
                 e.stopPropagation();
-                onAction?.();
+                onAction?.(e);
               }}
             >
               {actionLabel}

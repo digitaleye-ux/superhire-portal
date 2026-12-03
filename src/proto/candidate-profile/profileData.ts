@@ -95,13 +95,13 @@ export interface ProfileTocItem {
 }
 
 export const PROFILE_TOC_SECTIONS: ProfileTocItem[] = [
+  { id: "links", label: "Links", shortLabel: "Links" },
   { id: "personal-info", label: "Personal info", shortLabel: "Personal" },
   { id: "resume", label: "Resume", shortLabel: "Resume" },
   { id: "education", label: "Education", shortLabel: "Education" },
   { id: "work-experience", label: "Work experience", shortLabel: "Experience" },
   { id: "projects", label: "Projects", shortLabel: "Projects" },
   { id: "certifications", label: "Certifications", shortLabel: "Certifications" },
-  { id: "links", label: "Links", shortLabel: "Links" },
   { id: "skills", label: "Skills", shortLabel: "Skills" },
 ];
 

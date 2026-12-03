@@ -16,12 +16,15 @@ export function CandidateSortFilterBar({
   onFiltersChange,
   sort,
   onSortChange,
+  filterOptions,
   className,
 }: CandidateSortFilterBarProps) {
+  const activeFilterOptions = filterOptions ?? CANDIDATE_FILTER_OPTIONS;
+
   return (
     <div className={[styles.bar, className].filter(Boolean).join(" ")}>
       <div className={styles.filters}>
-        {CANDIDATE_FILTER_OPTIONS.map(({ id, label, options }) => (
+        {activeFilterOptions.map(({ id, label, options }) => (
           <Dropdown
             key={id}
             variant="filter"
@@ -39,10 +42,10 @@ export function CandidateSortFilterBar({
         <Dropdown
           variant="filter"
           size="sm"
-          label="Recently submitted"
+          label="Recently updated"
           options={CANDIDATE_SORT_OPTIONS}
-          selected={sort ? [sort] : ["newest"]}
-          onChange={(next) => onSortChange(next[0] ?? "newest")}
+          selected={sort ? [sort] : ["recent-update"]}
+          onChange={(next) => onSortChange(next[0] ?? "recent-update")}
           multiple={false}
           singleShowsValue
           align="right"

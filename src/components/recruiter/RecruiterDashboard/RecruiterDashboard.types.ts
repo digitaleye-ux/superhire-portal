@@ -168,8 +168,18 @@ export interface DashboardSnapshot {
   actionsRequired: ActionRequiredItem[];
 }
 
+export interface ClaimedRoleInput {
+  id: number;
+  company: string;
+  domain: string;
+  role: string;
+  commission: string;
+  earningModel?: CommissionModel;
+}
+
 export interface RecruiterDashboardProps {
   liveCandidates?: CandidateItem[];
+  claimedJobs?: ClaimedRoleInput[];
   selectedCandidateId?: number | null;
   onNavigateToCandidates: (
     statuses?: CandidateStatus[],

@@ -17,82 +17,6 @@
   background: var(--semantics-background-primary);
 }
 
-/* ==========================================================================
-   STICKY TOP TOC RAIL (Option 1: Horizontal Pill TOC)
-   ========================================================================== */
-
-.horizontalTocBar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2x);
-  padding: var(--space-2x) var(--space-6x);
-  background: var(--semantics-background-primary);
-  border-bottom: 1px solid var(--semantics-border-default);
-  overflow-x: auto;
-  flex-shrink: 0;
-  scrollbar-width: none;
-}
-
-.horizontalTocBar::-webkit-scrollbar {
-  display: none;
-}
-
-.tocPill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1x);
-  height: var(--control-height-sm);
-  padding: 0 var(--space-3x);
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--semantics-text-tertiary);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-none);
-  white-space: nowrap;
-  cursor: pointer;
-  flex-shrink: 0;
-  touch-action: manipulation;
-  transition:
-    background-color 140ms ease-out,
-    color 140ms ease-out,
-    transform 120ms ease-out;
-}
-
-.tocPill svg {
-  width: var(--size-icon-sm);
-  height: var(--size-icon-sm);
-  flex-shrink: 0;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .tocPill:hover {
-    background: var(--semantics-surface-secondary);
-    color: var(--semantics-text-primary);
-  }
-}
-
-.tocPill:active {
-  transform: scale(0.96);
-}
-
-.tocPill:focus-visible {
-  outline: 2px solid var(--semantics-border-focus);
-  outline-offset: 1px;
-}
-
-.tocPillActive,
-.tocPillActive:hover {
-  background: var(--semantics-surface-brand-subtle);
-  border: 1px solid transparent;
-  color: var(--semantics-text-link);
-  font-weight: var(--font-weight-medium);
-}
-
 .tocScrollArea {
   flex: 1;
   min-height: 0;
@@ -128,7 +52,7 @@
   width: 100%;
   border: 0;
   margin: 0;
-  background: var(--semantics-border-default);
+  background: var(--semantics-divider-subtle);
 }
 
 .sectionHeader {

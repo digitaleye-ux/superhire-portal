@@ -1,0 +1,270 @@
+.toast {
+  --toast-bar-bg: var(--toast-bar-default);
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(100vw - var(--space-8x));
+  display: flex;
+  align-items: center;
+  gap: var(--space-3x);
+  padding: var(--space-3x) var(--space-4x);
+  background: var(--toast-background);
+  border: var(--border-width-thin) solid var(--toast-border);
+  border-radius: var(--toast-radius);
+  box-shadow: var(--toast-shadow);
+  font-family: var(--font-family-sans);
+  color: var(--semantics-text-primary);
+}
+
+.toast>* {
+  z-index: 1;
+}
+
+.borderTrace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.borderTraceRect {
+  x: 1px;
+  y: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  rx: 11px;
+  ry: 11px;
+  fill: none;
+  stroke: var(--toast-bar-bg);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: toastSvgTrace var(--toast-duration, 5000ms) linear forwards;
+}
+
+@keyframes toastSvgTrace {
+  from {
+    stroke-dashoffset: 100;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--toast-icon-size);
+  height: var(--toast-icon-size);
+  color: var(--semantics-text-secondary);
+}
+
+.icon:not(:has(> svg:not(.borderTrace))) {
+  display: contents;
+}
+
+.icon :global(.sonner-loader) {
+  position: static;
+  transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--toast-icon-size);
+  height: var(--toast-icon-size);
+}
+
+.success {
+  --toast-bar-bg: var(--toast-bar-success);
+}
+
+.success .icon {
+  color: var(--semantics-text-success);
+}
+
+.error {
+  --toast-bar-bg: var(--toast-bar-error);
+}
+
+.error .icon {
+  color: var(--semantics-text-danger);
+}
+
+.warning {
+  --toast-bar-bg: var(--toast-bar-warning);
+}
+
+.warning .icon {
+  color: var(--semantics-text-warning);
+}
+
+.info {
+  --toast-bar-bg: var(--toast-bar-info);
+}
+
+.info .icon {
+  color: var(--semantics-text-info);
+}
+
+.loading .icon {
+  color: var(--semantics-text-link);
+}
+
+.spinnerSvg {
+  width: 20px;
+  height: 20px;
+  animation: toastSpinnerRotate 1.4s linear infinite;
+}
+
+.spinnerTrack {
+  opacity: 0.2;
+}
+
+.spinnerArc {
+  stroke-dasharray: 44;
+  stroke-dashoffset: 34;
+  transform-origin: center;
+  animation: toastSpinnerArc 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes toastSpinnerRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes toastSpinnerArc {
+  0% {
+    stroke-dasharray: 1, 50;
+    stroke-dashoffset: 0;
+  }
+
+  50% {
+    stroke-dasharray: 34, 50;
+    stroke-dashoffset: -10;
+  }
+
+  100% {
+    stroke-dasharray: 34, 50;
+    stroke-dashoffset: -44;
+  }
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-x-2);
+}
+
+.title {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-none);
+  color: var(--semantics-text-primary);
+}
+
+.description {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--letter-spacing-none);
+  color: var(--semantics-text-tertiary);
+}
+
+.actionButton {
+  flex-shrink: 0;
+  height: 26px;
+  padding: 0 var(--space-2x);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
+  border-radius: var(--radius-sm);
+  background: var(--semantics-surface-primary);
+  color: var(--semantics-text-primary);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-12);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+}
+
+.actionButton:hover {
+  background: var(--semantics-surface-secondary);
+  border-color: var(--semantics-border-strong);
+}
+
+.actionButton:focus-visible {
+  outline: var(--border-width-thick) solid var(--semantics-border-focus);
+  outline-offset: 2px;
+}
+
+.cancelButton {
+  flex-shrink: 0;
+  height: 26px;
+  padding: 0 var(--space-2x);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--semantics-text-secondary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-12);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
+}
+
+.cancelButton:hover {
+  background: var(--semantics-surface-secondary);
+  border-color: var(--semantics-border-strong);
+  color: var(--semantics-text-primary);
+}
+
+.closeButton {
+  order: 99;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-button-size-xs);
+  height: var(--icon-button-size-xs);
+  padding: 0;
+  border: 0;
+  border-radius: var(--icon-button-radius);
+  background: transparent;
+  color: var(--semantics-text-tertiary);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
+}
+
+.closeButton:hover {
+  background: var(--icon-button-background-hover);
+  color: var(--icon-button-color-hover);
+}
+
+.closeButton:focus-visible {
+  outline: var(--border-width-thick) solid var(--semantics-border-focus);
+  outline-offset: 2px;
+}
+
+.toast:has(.actionButton) .closeButton,
+.toast:has(.cancelButton) .closeButton {
+  display: none;
+}

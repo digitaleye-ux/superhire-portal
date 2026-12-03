@@ -162,8 +162,12 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
   let milestonesReached = 4;
   const totalMilestones = 6;
 
-  if (item.id === 1) {
-    // Rohan Mehta — Google (Interview – In direct interview loop)
+  if (item.id === 1 || item.status === "interview") {
+    // Interview stage (e.g. Rohan Mehta — Google, Aditya Sharma — Stripe)
+    const scheduleLabel = (item.stageSubtext || "Thu, 3:00 PM IST").replace(
+      /^Scheduled\s*·\s*/i,
+      "",
+    );
     progressHeadline = "3 of 6 milestones reached";
     milestonesReached = 3;
     stages = [
@@ -181,7 +185,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         label: "SuperHire review",
         state: "done",
         date: "14 Nov",
-        outcome: "Vetted by SuperHire and forwarded to Google.",
+        outcome: `Vetted by SuperHire and forwarded to ${item.company}.`,
       },
       {
         step: 3,
@@ -189,26 +193,26 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         label: "Employer review",
         state: "done",
         date: "15 Nov",
-        outcome: "Shortlisted by Google hiring team.",
+        outcome: `Shortlisted by ${item.company} hiring team.`,
       },
       {
         step: 4,
         key: "interview",
         label: "Interviews",
         state: "current",
-        badgeLabel: "Round 2 scheduled",
-        date: "25 Nov · 11:00 AM",
-        updateText: "Round 2 (System Design) confirmed for 25 Nov, 11:00 AM.",
+        badgeLabel: item.stageName || "Technical · Round 1",
+        date: item.stageDuration || "22 Nov · 2:30 PM",
+        updateText: `Interview (${item.stageName || "Interview"}) confirmed for ${scheduleLabel} with ${item.company}. Calendar invite sent to ${first}.`,
       },
       { step: 5, key: "offer", label: "Offer", state: "upcoming" },
       { step: 6, key: "joined", label: "Joined", state: "upcoming" },
     ];
 
     latest = {
-      statusLabel: "Technical interview · Scheduled",
-      waitingDuration: "25 November · 11:00 AM",
-      updateText: "Second technical interview (System Design) scheduled. Round 1 cleared.",
-      nextAction: "Confirm the candidate's availability.",
+      statusLabel: `${item.stageName || "Interview"} · Scheduled`,
+      waitingDuration: item.stageSubtext || "Scheduled",
+      updateText: `Interview (${item.stageName || "Interview"}) confirmed for ${scheduleLabel} with ${item.company}. Calendar invite has been sent to ${first}.`,
+      nextAction: "Confirm candidate availability ahead of the scheduled round.",
     };
 
     activities = [
@@ -216,8 +220,8 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         id: "a1",
         date: "22 Nov",
         time: "2:30 PM",
-        title: "Round 2 interview scheduled",
-        detail: "System Design round with Arvind Rao (EM, Google) set for 25 Nov at 11:00 AM.",
+        title: `${item.stageName || "Interview"} scheduled`,
+        detail: `${item.stageName || "Interview"} confirmed for ${scheduleLabel} with ${item.company}.`,
       },
       {
         id: "a2",
@@ -376,9 +380,9 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
       },
     ];
   } else if (item.status === "shortlisted") {
-    // Priya Nair — Razorpay (Shortlisted by employer -> direct interview scheduling)
-    progressHeadline = "3 of 6 milestones reached";
-    milestonesReached = 3;
+    // Shortlisted by employer — awaiting interview scheduling
+    progressHeadline = "2 of 6 milestones reached";
+    milestonesReached = 2;
     stages = [
       {
         step: 1,
@@ -394,24 +398,22 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         label: "SuperHire review",
         state: "done",
         date: "15 Nov",
-        outcome: "Vetted by SuperHire and forwarded to Razorpay.",
+        outcome: `Vetted by SuperHire and forwarded to ${item.company}.`,
       },
       {
         step: 3,
         key: "shortlisted",
         label: "Employer review",
-        state: "done",
-        date: "17 Nov",
-        outcome: "Shortlisted by Razorpay Payments team.",
+        state: "current",
+        badgeLabel: "Shortlisted",
+        date: "17 Nov · Employer",
+        updateText: `Shortlisted by ${item.company}. Coordinating availability for Round 1 technical interview.`,
       },
       {
         step: 4,
         key: "interview",
         label: "Interviews",
-        state: "current",
-        badgeLabel: "Scheduling availability",
-        date: "17 Nov · Employer",
-        updateText: "Shortlisted. Employer coordinating availability for Round 1 technical interview.",
+        state: "upcoming",
       },
       { step: 5, key: "offer", label: "Offer", state: "upcoming" },
       { step: 6, key: "joined", label: "Joined", state: "upcoming" },
@@ -966,7 +968,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         label: "SuperHire review",
         state: "current",
         date: "Today · 9:15 AM",
-        updateText: "Under review by SuperHire. Verification completes within 4 hours.",
+        updateText: "Under review by SuperHire. Verification completes within 24 hours.",
       },
       { step: 3, key: "shortlisted", label: "Employer review", state: "upcoming" },
       { step: 4, key: "interview", label: "Interviews", state: "upcoming" },

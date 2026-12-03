@@ -10,6 +10,12 @@
   border: 0;
 }
 
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2x);
+}
 .label {
   padding: 0;
   font-family: var(--font-family-sans);

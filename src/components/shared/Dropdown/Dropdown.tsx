@@ -259,11 +259,15 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
                   key={opt.value}
                   className={[
                     styles.item,
+                    "text-style-label-2",
                     isOptDisabled ? styles.itemDisabled : "",
                   ]
                     .filter(Boolean)
                     .join(" ")}
-                  onClick={() => toggleValue(opt.value, isOptDisabled)}
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest("label, input")) return;
+                    toggleValue(opt.value, isOptDisabled);
+                  }}
                 >
                   {multiple ? (
                     <Checkbox

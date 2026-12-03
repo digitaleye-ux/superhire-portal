@@ -4,7 +4,7 @@
 
 .item {
   box-sizing: border-box;
-  width: var(--space-20x);
+  width: 100%;
   height: var(--space-20x);
   display: flex;
   flex-direction: column;
@@ -29,18 +29,18 @@
 }
 
 .item:hover:not(:disabled):not(.disabled) {
-  background: var(--semantics-interactive-subtle);
-  color: var(--semantics-text-secondary);
+  background: var(--nav-item-background-hover);
+  color: var(--nav-item-color-hover);
 }
 
 .item:active:not(:disabled):not(.disabled) {
-  background: var(--semantics-interactive-subtle-hover);
+  background: var(--semantics-surface-tertiary);
 }
 
 .active,
 .active:hover:not(:disabled):not(.disabled) {
-  background: var(--semantics-interactive-subtle-hover);
-  color: var(--semantics-text-link);
+  background: var(--nav-item-background-active);
+  color: var(--nav-item-color-active);
 }
 
 .item:disabled,

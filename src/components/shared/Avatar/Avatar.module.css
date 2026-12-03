@@ -1,0 +1,113 @@
+.avatar {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+/* ---- Shapes ---- */
+.shape-circle {
+  border-radius: var(--avatar-radius-circle);
+}
+
+.shape-rounded {
+  border-radius: var(--avatar-radius-rounded);
+}
+
+/* ---- Sizes ---- */
+.size-xs {
+  width: var(--avatar-size-xs);
+  height: var(--avatar-size-xs);
+  padding: var(--space-x-2);
+  font-size: var(--font-size-10);
+}
+
+.size-sm {
+  width: var(--avatar-size-sm);
+  height: var(--avatar-size-sm);
+  padding: var(--space-x-2);
+  font-size: var(--font-size-12);
+}
+
+.size-md {
+  width: var(--avatar-size-md);
+  height: var(--avatar-size-md);
+  padding: var(--space-1x);
+  font-size: var(--font-size-12);
+}
+
+.size-lg {
+  width: var(--avatar-size-lg);
+  height: var(--avatar-size-lg);
+  padding: var(--space-1x);
+  font-size: var(--font-size-14);
+}
+
+/* ---- Subtle variants (default) ---- */
+.tone-subtle.variant-brand {
+  background: var(--semantics-surface-brand-subtle);
+  color: var(--semantics-text-brand);
+}
+
+.tone-subtle.variant-neutral {
+  background: var(--semantics-surface-tertiary);
+  color: var(--semantics-text-secondary);
+}
+
+.tone-subtle.variant-success {
+  background: var(--semantics-surface-success-subtle);
+  color: var(--semantics-text-success);
+}
+
+.tone-subtle.variant-warning {
+  background: var(--semantics-surface-warning-subtle);
+  color: var(--semantics-text-warning);
+}
+
+.tone-subtle.variant-danger {
+  background: var(--semantics-surface-danger-subtle);
+  color: var(--semantics-text-danger);
+}
+
+.tone-subtle.variant-info {
+  background: var(--semantics-surface-info-subtle);
+  color: var(--semantics-text-info);
+}
+
+/* ---- Solid variants ---- */
+.tone-solid.variant-brand {
+  background: var(--semantics-surface-brand);
+  color: var(--semantics-text-on-brand);
+}
+
+.tone-solid.variant-neutral {
+  background: var(--primitives-neutral-700);
+  color: var(--semantics-text-inverse);
+}
+
+.tone-solid.variant-success {
+  background: var(--primitives-success-600);
+  color: var(--semantics-text-inverse);
+}
+
+.tone-solid.variant-warning {
+  background: var(--primitives-warning-600);
+  color: var(--semantics-text-inverse);
+}
+
+.tone-solid.variant-danger {
+  background: var(--primitives-error-600);
+  color: var(--semantics-text-inverse);
+}
+
+.tone-solid.variant-info {
+  background: var(--primitives-info-600);
+  color: var(--semantics-text-inverse);
+}

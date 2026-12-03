@@ -1,4 +1,4 @@
-import type { CandidateItem } from "@/proto/candidate-cards/data";
+import { DUMMY_CANDIDATE_ITEMS, type CandidateItem } from "@/proto/candidate-cards/data";
 import type {
   ChartBucket,
   ChartGranularity,
@@ -1717,8 +1717,9 @@ export function buildCommissionRecords(
 ): CommissionRecord[] {
   const records: CommissionRecord[] = [...BASE_COMMISSION_RECORDS];
 
-  if (liveCandidates && liveCandidates.length > 9) {
-    const extra = liveCandidates.slice(0, liveCandidates.length - 9);
+  const baseCount = DUMMY_CANDIDATE_ITEMS.length;
+  if (liveCandidates && liveCandidates.length > baseCount) {
+    const extra = liveCandidates.slice(0, liveCandidates.length - baseCount);
     extra.forEach((c, idx) => {
       const model: EarningsCommissionModel = c.earningModel || "shortlist";
       const amt =

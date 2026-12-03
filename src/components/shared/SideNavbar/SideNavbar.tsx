@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { NavItem } from "@/components/shared/NavItem";
 import type { NavEntry, SideNavbarProps } from "./SideNavbar.types";
 import styles from "./SideNavbar.module.css";
@@ -19,6 +20,32 @@ export function SideNavbar({
   user,
   className,
 }: SideNavbarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const userWrapRef = useRef<HTMLDivElement>(null);
+  const userBtnRef = useRef<HTMLButtonElement>(null);
+  const hasMenu = Boolean(user?.menuItems?.length || user?.email);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (userWrapRef.current && !userWrapRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        userBtnRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
   const renderItem = (entry: NavEntry) => (
     <NavItem
       key={entry.id}
@@ -54,18 +81,73 @@ export function SideNavbar({
         )}
 
         {user && (
-          <button
-            type="button"
-            className={styles.userTile}
-            onClick={user.onClick}
-            aria-label={user.name}
-          >
-            <img
-              className={styles.avatar}
-              src={user.avatarUrl}
-              alt={user.name}
-            />
-          </button>
+          <div className={styles.userWrap} ref={userWrapRef}>
+            <button
+              ref={userBtnRef}
+              type="button"
+              className={styles.userTile}
+              onClick={() => {
+                if (hasMenu) setMenuOpen((prev) => !prev);
+                user.onClick?.();
+              }}
+              aria-label={user.name}
+              aria-expanded={hasMenu ? menuOpen : undefined}
+              aria-haspopup={hasMenu ? "menu" : undefined}
+            >
+              <img
+                className={styles.avatar}
+                src={user.avatarUrl}
+                alt={user.name}
+              />
+            </button>
+
+            {hasMenu && menuOpen && (
+              <div
+                className={styles.userMenu}
+                role="menu"
+                aria-label={`${user.name} account menu`}
+              >
+                <div className={styles.userMenuHeader}>
+                  <span className={`${styles.userMenuCaption} text-style-label-3`}>
+                    Signed in as
+                  </span>
+                  <span className={`${styles.userMenuEmail} text-style-label-2`}>
+                    {user.email || user.name}
+                  </span>
+                </div>
+
+                {user.menuItems && user.menuItems.length > 0 && (
+                  <div className={styles.userMenuList}>
+                    {user.menuItems.map((item) => {
+                      const ItemIcon = item.icon;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="menuitem"
+                          className={[
+                            styles.userMenuItem,
+                            item.tone === "danger" ? styles.userMenuItemDanger : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" ")}
+                          onClick={() => {
+                            setMenuOpen(false);
+                            item.onClick?.();
+                          }}
+                        >
+                          {ItemIcon && (
+                            <ItemIcon size={16} className={styles.userMenuIcon} />
+                          )}
+                          <span className="text-style-label-2">{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         )}
       </div>
     </nav>

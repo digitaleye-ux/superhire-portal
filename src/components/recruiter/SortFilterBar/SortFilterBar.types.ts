@@ -16,6 +16,8 @@ export interface SortFilterBarProps {
   sort: string;
   /** Called when the sort changes. */
   onSortChange: (value: string) => void;
+  /** Optional override for filter option sets (e.g. scoped to available jobs). */
+  filterOptions?: typeof FILTER_OPTIONS;
   className?: string;
 }
 

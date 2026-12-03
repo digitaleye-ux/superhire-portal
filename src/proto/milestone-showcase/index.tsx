@@ -183,7 +183,7 @@ export default function MilestoneShowcase() {
                   title="SuperHire review"
                   variant="current"
                   date="Today · 9:15 AM"
-                  description="Under review by SuperHire talent team. Verification completes within 4 hours."
+                  description="Under review by SuperHire talent team. Verification completes within 24 hours."
                   connectorDone={false}
                 />
                 <Milestone

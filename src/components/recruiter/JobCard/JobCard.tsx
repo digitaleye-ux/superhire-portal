@@ -5,7 +5,6 @@ import {
   BriefcaseBusinessIcon,
   CheckIcon,
   DownloadIcon,
-  HandCoinsIcon,
   IndianRupeeIcon,
   LinkIcon,
   MapPinIcon,
@@ -340,7 +339,7 @@ export function JobCard({
                   : "Earn per shortlist · Paid when candidate is shortlisted by employer"
               }
             >
-              <HandCoinsIcon size="sm" className={styles.iconSm} />
+              <span className={styles.commissionUnit}>Earn</span>
               <span className={styles.commissionAmount}>{commission}</span>
               <span className={styles.commissionUnit}>
                 {earningModel === "closure" ? "per closure" : "per shortlist"}

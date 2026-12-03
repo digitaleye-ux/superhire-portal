@@ -96,15 +96,16 @@
   z-index: 100;
   box-sizing: border-box;
   width: max-content;
+  min-width: 196px;
   background: var(--semantics-surface-primary);
-  border: 1px solid var(--semantics-border-default);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
   border-radius: var(--radius-md);
   box-shadow: var(--elevation-md);
   padding: var(--space-1x);
   display: flex;
   flex-direction: column;
-  gap: var(--space-1x);
-  animation: dropdownIn 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  gap: var(--space-x-2);
+  animation: dropdownIn var(--duration-fast) var(--easing-standard);
 }
 
 @keyframes dropdownIn {
@@ -112,6 +113,7 @@
     opacity: 0;
     transform: translateY(-4px) scale(0.98);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -123,14 +125,14 @@
   align-items: center;
   gap: var(--space-2x);
   width: 100%;
-  padding: var(--space-1x) var(--space-2x);
+  padding: var(--space-2x) var(--space-3x);
   border: 0;
   background: transparent;
-  border-radius: var(--radius-4);
+  border-radius: var(--radius-sm);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-14);
   line-height: var(--line-height-14);
-  font-weight: var(--font-weight-regular);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-none);
   color: var(--semantics-text-primary);
   text-align: left;
@@ -140,13 +142,13 @@
 }
 
 .dropdownItem:hover {
-  background: var(--button-secondary-background-hover);
+  background: var(--semantics-surface-secondary);
   color: var(--semantics-text-primary);
 }
 
 .dropdownItem svg {
   flex-shrink: 0;
-  color: var(--semantics-text-secondary);
+  color: var(--semantics-text-tertiary);
   transition: color var(--duration-fast) var(--easing-standard);
 }
 
@@ -157,7 +159,7 @@
 .dropdownDivider {
   margin: var(--space-1x) 0;
   border: 0;
-  border-top: 1px solid var(--semantics-border-default);
+  border-top: var(--border-width-thin) solid var(--semantics-divider-subtle);
 }
 
 .dropdownItemDanger {
@@ -170,7 +172,7 @@
 
 .dropdownItemDanger:hover {
   background: var(--semantics-surface-danger-subtle);
-  color: var(--semantics-interactive-danger-hover);
+  color: var(--semantics-text-danger);
 }
 
 .headTitle {
@@ -273,7 +275,8 @@
 }
 
 .close:hover {
-  background: var(--semantics-surface-brand-subtle);
+  background: var(--icon-button-background-hover);
+  color: var(--icon-button-color-hover);
 }
 
 .close:focus-visible {
@@ -460,13 +463,9 @@
   flex: 1 0 0;
   min-width: 0;
   white-space: nowrap;
-  font-family: var(--font-family-sans);
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
-  font-weight: var(--font-weight-medium);
-  font-size: var(--font-size-16);
-  line-height: var(--line-height-16);
+  gap: var(--space-1x);
   color: var(--semantics-text-tertiary);
 }
 

@@ -9,7 +9,6 @@ import {
   BriefcaseBusinessIcon,
   Icon,
   IndianRupeeIcon,
-  LinkedinIcon,
   MapPinIcon,
   MoreVerticalIcon,
   SquarePenIcon,
@@ -142,31 +141,27 @@ export function CandidateOverviewHeader({
 
   const hasTabs = Boolean(activeTab && onTabChange);
 
+  const initials =
+    detail.initials ||
+    detail.name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("");
+
   return (
     <header className={`${s.header} ${hasTabs ? s.headerWithTabs : ""}`}>
       <div className={s.headMain}>
-        {/* Top row: Candidate Name + LinkedIn on left | Status tag + Close button on right */}
+        {/* Top row: Avatar + Candidate Name + LinkedIn on left | Status tag + Close button on right */}
         <div className={s.topRow}>
           <div className={s.candidateRow}>
+            <span className={s.avatar} aria-hidden="true">
+              {initials}
+            </span>
             <h2 className={s.candidateTitle} title={detail.name}>
               {detail.name}
             </h2>
-            <div className={s.headerActions}>
-              <button
-                type="button"
-                className={s.headerActionBtn}
-                aria-label={`View ${detail.name}'s LinkedIn profile`}
-                title="View LinkedIn profile"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toast("Opening LinkedIn", {
-                    description: `${detail.name}'s profile`,
-                  });
-                }}
-              >
-                <LinkedinIcon size="sm" />
-              </button>
-            </div>
           </div>
 
           <div className={s.topRowRight}>

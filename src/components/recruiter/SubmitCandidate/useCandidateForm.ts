@@ -98,8 +98,8 @@ export const WORK_MODE_OPTIONS = ["Any", "Remote", "Hybrid", "On-site"];
 export const EXPERIENCE_WORK_MODE_OPTIONS = ["On-site", "Hybrid", "Remote"];
 export const YEAR_OPTIONS = Array.from({ length: 46 }, (_, i) => String(2030 - i));
 export const MONTH_OPTIONS = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
 ];
 export const DEGREE_OPTIONS = [
   "Bachelors",

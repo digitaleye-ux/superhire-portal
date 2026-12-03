@@ -465,6 +465,32 @@
   --dropdown-menu-shadow: var(--elevation-md);
   --dropdown-focus-ring: var(--semantics-border-focus);
 
+  /* ---- NavItem / SideNavbar component tokens ---- */
+  --nav-item-background-hover: var(--semantics-surface-brand-subtle);
+  --nav-item-color-hover: var(--semantics-text-primary);
+  --nav-item-background-active: var(--semantics-surface-brand-subtle);
+  --nav-item-color-active: var(--semantics-text-link);
+
+  /* ---- Avatar component tokens ---- */
+  --avatar-size-xs: var(--space-6x);
+  --avatar-size-sm: var(--space-7x);
+  --avatar-size-md: var(--space-8x);
+  --avatar-size-lg: var(--space-10x);
+  --avatar-radius-circle: var(--radius-pill);
+  --avatar-radius-rounded: var(--radius-md);
+
+  /* ---- Toast component tokens ---- */
+  --toast-background: var(--semantics-surface-primary);
+  --toast-border: var(--semantics-border-default);
+  --toast-radius: var(--radius-lg);
+  --toast-shadow: var(--elevation-md);
+  --toast-icon-size: var(--size-icon-md);
+  --toast-bar-default: var(--primitives-neutral-400);
+  --toast-bar-success: var(--primitives-success-500);
+  --toast-bar-error: var(--primitives-error-500);
+  --toast-bar-warning: var(--primitives-warning-500);
+  --toast-bar-info: var(--primitives-info-500);
+
   /* ---- Elevation & Shadows (Figma effectStyles 'elevation-sm/md/lg' + collection 'elevation') ---- */
   --elevation-xs: 0px 1px 2px 0px rgba(15, 23, 42, 0.06), 0px 0px 0px 1px rgba(15, 23, 42, 0.04);
   --elevation-sm: 0px 2px 16px 0px rgba(17, 24, 39, 0.09);

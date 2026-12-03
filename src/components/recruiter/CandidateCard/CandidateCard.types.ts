@@ -1,3 +1,5 @@
+import type { MouseEvent } from "react";
+
 export type CandidateStatus =
   | "submitted"
   | "superhire-review"
@@ -60,7 +62,7 @@ export interface CandidateCardProps {
   /** Hover action button label. Defaults to "Add another role". */
   actionLabel?: string;
   /** Fired when the footer action button is clicked. */
-  onAction?: () => void;
+  onAction?: (event?: MouseEvent<HTMLButtonElement>) => void;
   /** Fired when the whole card is clicked (e.g. to open candidate detail drawer). */
   onClick?: () => void;
   /** Optional callback fired when clicking "Edit candidate details" in the kebab menu. */

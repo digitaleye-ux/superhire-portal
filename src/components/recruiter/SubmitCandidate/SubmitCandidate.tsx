@@ -15,6 +15,8 @@ import {
 import type { IconBaseProps } from "@/components/shared/Icon";
 import { TocSectionIcon } from "@/proto/candidate-profile/ProfileShared";
 import type { ProfileSectionId } from "@/proto/candidate-profile/profileData";
+import type { CandidateItem } from "@/proto/candidate-cards/data";
+import { CandidatePrefillSplit } from "@/components/recruiter/CandidatePrefillSplit";
 import {
   ChecklistGroup,
   FileField,
@@ -139,6 +141,8 @@ export function SubmitCandidate({
   prefillSourceLabel,
   submitLabel = "Submit candidate",
   onBack,
+  existingCandidates,
+  getExistingCandidateValues,
 }: SubmitCandidateProps) {
   const requirements =
     job.requirements && job.requirements.length > 0
@@ -156,6 +160,8 @@ export function SubmitCandidate({
   const [logoFailed, setLogoFailed] = useState(false);
   const [parsing, setParsing] = useState(false);
   const [prefilledCount, setPrefilledCount] = useState(0);
+  const [selectedExistingCandidate, setSelectedExistingCandidate] =
+    useState<CandidateItem | null>(null);
   const [showGithub, setShowGithub] = useState(() => Boolean(form.values.github));
   const [showPortfolio, setShowPortfolio] = useState(() => Boolean(form.values.portfolio));
   const [skillDraft, setSkillDraft] = useState("");
@@ -632,23 +638,69 @@ export function SubmitCandidate({
                   </h3>
                 </div>
                 <div className={styles.resumeBlock}>
-                  <FileField
-                    id="cf-resume"
-                    hero
-                    label="Resume"
-                    title="Start with the resume"
-                    help="Upload a candidate resume to auto-fill details. Supports PDF, DOC, DOCX upto 5 MB."
-                    value={values.resume}
-                    busy={parsing}
-                    onChange={handleResumeChange}
-                    onBlur={() => touch("resume")}
-                    error={shown("resume")}
-                  />
-                  {(prefillSourceLabel || (prefilledCount > 0 && !parsing)) && (
+                  {!prefillSourceLabel &&
+                  existingCandidates &&
+                  existingCandidates.length > 0 &&
+                  getExistingCandidateValues ? (
+                    <CandidatePrefillSplit
+                      existingCandidates={existingCandidates}
+                      currentJobCompany={job.company}
+                      currentJobRole={job.role}
+                      selectedCandidateId={selectedExistingCandidate?.id ?? null}
+                      onSelectCandidate={(candidate) => {
+                        const mapped = getExistingCandidateValues(candidate);
+                        const count = form.prefill({
+                          ...mapped,
+                          verifiedRequirements: [],
+                          remarks: "",
+                        });
+                        setSelectedExistingCandidate(candidate);
+                        setPrefilledCount(count);
+                        if (mapped.github) setShowGithub(true);
+                        if (mapped.portfolio) setShowPortfolio(true);
+                      }}
+                      onClearCandidate={() => {
+                        setSelectedExistingCandidate(null);
+                        setPrefilledCount(0);
+                        form.reset();
+                      }}
+                    >
+                      <FileField
+                        id="cf-resume"
+                        hero
+                        label="Resume"
+                        title="Upload resume"
+                        help="PDF or Word, up to 5 MB"
+                        value={values.resume}
+                        busy={parsing}
+                        onChange={handleResumeChange}
+                        onBlur={() => touch("resume")}
+                        error={shown("resume")}
+                      />
+                    </CandidatePrefillSplit>
+                  ) : (
+                    <FileField
+                      id="cf-resume"
+                      hero
+                      label="Resume"
+                      title="Upload resume"
+                      help="PDF or Word, up to 5 MB"
+                      value={values.resume}
+                      busy={parsing}
+                      onChange={handleResumeChange}
+                      onBlur={() => touch("resume")}
+                      error={shown("resume")}
+                    />
+                  )}
+                  {(prefillSourceLabel ||
+                    selectedExistingCandidate ||
+                    (prefilledCount > 0 && !parsing)) && (
                     <p className={styles.banner} role="status">
                       <SparklesIcon />
                       {prefillSourceLabel ||
-                        "Prefilled candidate profile, education, work experience, projects, and skills from resume — review before submitting."}
+                        (selectedExistingCandidate
+                          ? `Prefilled from ${selectedExistingCandidate.name} (${selectedExistingCandidate.role}) — verify must-have requirements before submitting.`
+                          : "Prefilled candidate profile, education, work experience, projects, and skills from resume — review before submitting.")}
                     </p>
                   )}
                 </div>
@@ -1158,59 +1210,57 @@ export function SubmitCandidate({
 
                     {showGithub && (
                       <div className={styles.full}>
-                        <div className={styles.closableField}>
-                          <div className={styles.closableInput}>
-                            <TextField
-                              {...bind("github")}
-                              label="GitHub"
-                              type="url"
-                              inputMode="url"
-                              optional
-                              placeholder="github.com/username"
-                            />
-                          </div>
-                          <button
-                            type="button"
-                            className={styles.removeLinkBtn}
-                            onClick={() => {
-                              set("github", "");
-                              setShowGithub(false);
-                            }}
-                            title="Remove GitHub"
-                            aria-label="Remove GitHub"
-                          >
-                            <XCloseIcon size={14} />
-                          </button>
-                        </div>
+                        <TextField
+                          {...bind("github")}
+                          label="GitHub"
+                          type="url"
+                          inputMode="url"
+                          optional
+                          placeholder="github.com/username"
+                          labelAction={
+                            <button
+                              type="button"
+                              className={styles.removeLinkBtn}
+                              onClick={() => {
+                                set("github", "");
+                                setShowGithub(false);
+                              }}
+                              title="Remove GitHub"
+                              aria-label="Remove GitHub"
+                            >
+                              <XCloseIcon size={14} />
+                              <span>Remove</span>
+                            </button>
+                          }
+                        />
                       </div>
                     )}
 
                     {showPortfolio && (
                       <div className={styles.full}>
-                        <div className={styles.closableField}>
-                          <div className={styles.closableInput}>
-                            <TextField
-                              {...bind("portfolio")}
-                              label="Portfolio"
-                              type="url"
-                              inputMode="url"
-                              optional
-                              placeholder="portfolio.dev or yoursite.com"
-                            />
-                          </div>
-                          <button
-                            type="button"
-                            className={styles.removeLinkBtn}
-                            onClick={() => {
-                              set("portfolio", "");
-                              setShowPortfolio(false);
-                            }}
-                            title="Remove Portfolio"
-                            aria-label="Remove Portfolio"
-                          >
-                            <XCloseIcon size={14} />
-                          </button>
-                        </div>
+                        <TextField
+                          {...bind("portfolio")}
+                          label="Portfolio"
+                          type="url"
+                          inputMode="url"
+                          optional
+                          placeholder="portfolio.dev or yoursite.com"
+                          labelAction={
+                            <button
+                              type="button"
+                              className={styles.removeLinkBtn}
+                              onClick={() => {
+                                set("portfolio", "");
+                                setShowPortfolio(false);
+                              }}
+                              title="Remove Portfolio"
+                              aria-label="Remove Portfolio"
+                            >
+                              <XCloseIcon size={14} />
+                              <span>Remove</span>
+                            </button>
+                          }
+                        />
                       </div>
                     )}
 
@@ -1409,7 +1459,7 @@ export function SubmitCandidate({
 
           <footer className={styles.footer}>
             <span
-              className={styles.footerNote}
+              className={`${styles.footerNote} text-style-label-2`}
               title={
                 job.earningModel === "closure"
                   ? "Earn per closure · Paid when candidate joins and completes one month"

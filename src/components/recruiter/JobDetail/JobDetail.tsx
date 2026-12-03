@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { ComponentType } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/shared/Toast";
 import { Badge } from "@/components/shared/Badge";
 import { Button } from "@/components/shared/Button";
 import { IconButton } from "@/components/shared/IconButton";
@@ -10,6 +10,7 @@ import {
   BookmarkXIcon,
   BriefcaseBusinessIcon,
   DownloadIcon,
+  ExternalLinkIcon,
   IndianRupeeIcon,
   LinkIcon,
   MapPinIcon,
@@ -118,6 +119,12 @@ export function JobDetail({
     { key: "mode", text: modeDuplicatesLocation ? "" : modeText },
   ].filter((entry) => entry.text.length > 0);
 
+  const rawWebsite =
+    c.website || `${job.company.toLowerCase().replace(/\s+/g, "")}.com`;
+  const websiteHref = /^https?:\/\//i.test(rawWebsite)
+    ? rawWebsite
+    : `https://${rawWebsite}`;
+
   return (
     <section
       className={[styles.panel, className].filter(Boolean).join(" ")}
@@ -140,6 +147,16 @@ export function JobDetail({
               <span className={styles.company} title={job.company}>
                 {job.company}
               </span>
+              <IconButton
+                size="sm"
+                variant="ghost"
+                icon={<ExternalLinkIcon size="sm" />}
+                ariaLabel={`Visit ${job.company} website`}
+                title={`Visit ${job.company} (${rawWebsite.replace(/^https?:\/\//i, "")})`}
+                onClick={() =>
+                  window.open(websiteHref, "_blank", "noopener,noreferrer")
+                }
+              />
             </div>
             {job.badge && <Badge type={job.badge} className={styles.badge} />}
             <div className={styles.headerActions}>
@@ -385,7 +402,7 @@ export function JobDetail({
 
       <footer className={styles.footer}>
         <span
-          className={styles.earn}
+          className={`${styles.earn} text-style-label-2`}
           title={
             job.earningModel === "closure"
               ? "Earn per closure · Paid when candidate joins and completes one month"

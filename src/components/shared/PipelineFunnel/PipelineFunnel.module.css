@@ -119,6 +119,7 @@
 /* Hover state (matches KpiCard: crisp brand border + arrow glide, zero shadow) */
 @media (hover: hover) and (pointer: fine) {
   .stageCell:not(.disabled):hover {
+    background-color: var(--semantics-surface-brand-subtle);
     outline: var(--border-width-thin) solid var(--semantics-border-focus);
     outline-offset: calc(-1 * var(--border-width-thin));
     z-index: 2;
@@ -399,13 +400,20 @@
   gap: var(--space-2x);
 }
 
-.chartStagesGrid .stageCell:first-child:not(.disabled):hover,
-.chartStagesGrid .stageCell:last-child:not(.disabled):hover {
+.chartStagesGrid .stageCell:first-child:not(.disabled):hover {
   border-radius: 0;
 }
 
+.chartStagesGrid .stageCell:nth-child(4n + 1):nth-last-child(-n + 4) {
+  border-bottom-left-radius: var(--radius-lg);
+}
+
+.chartStagesGrid .stageCell:last-child {
+  border-bottom-right-radius: var(--radius-lg);
+}
+
 .chartStagesGrid .stageCell:not(.disabled):hover {
-  background: var(--semantics-surface-hover-subtle);
+  background: var(--semantics-surface-brand-subtle);
 }
 
 .chartStagesGrid .stageCell:nth-child(4n) {
@@ -435,6 +443,14 @@
 
   .chartStagesGrid .stageCell:nth-last-child(-n + 2) {
     border-bottom: 0;
+  }
+
+  .chartStagesGrid .stageCell:nth-child(4n + 1):nth-last-child(-n + 4) {
+    border-bottom-left-radius: 0;
+  }
+
+  .chartStagesGrid .stageCell:nth-child(2n + 1):nth-last-child(-n + 2) {
+    border-bottom-left-radius: var(--radius-lg);
   }
 }
 

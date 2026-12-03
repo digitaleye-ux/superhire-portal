@@ -18,6 +18,8 @@ import {
   Eye,
   File,
   FileText,
+  FolderGit2,
+  GraduationCap,
   HandCoins,
   IndianRupee,
   LayoutGrid,
@@ -31,6 +33,7 @@ import {
   Sparkles,
   SquarePen,
   Upload,
+  User,
   UsersRound,
   X,
 } from "lucide-react";
@@ -113,6 +116,8 @@ export const ExternalLinkIcon = createIconComponent(ExternalLink, "ExternalLinkI
 export const EyeIcon = createIconComponent(Eye, "EyeIcon");
 export const FileIcon = createIconComponent(File, "FileIcon");
 export const FileTextIcon = createIconComponent(FileText, "FileTextIcon");
+export const FolderGit2Icon = createIconComponent(FolderGit2, "FolderGit2Icon");
+export const GraduationCapIcon = createIconComponent(GraduationCap, "GraduationCapIcon");
 export const HandCoinsIcon = createIconComponent(HandCoins, "HandCoinsIcon");
 export const IndianRupeeIcon = createIconComponent(IndianRupee, "IndianRupeeIcon");
 export const LayoutGridIcon = createIconComponent(LayoutGrid, "LayoutGridIcon");
@@ -126,6 +131,7 @@ export const SearchIcon = createIconComponent(Search, "SearchIcon");
 export const SparklesIcon = createIconComponent(Sparkles, "SparklesIcon");
 export const SquarePenIcon = createIconComponent(SquarePen, "SquarePenIcon");
 export const UploadIcon = createIconComponent(Upload, "UploadIcon");
+export const UserIcon = createIconComponent(User, "UserIcon");
 export const UsersRoundIcon = createIconComponent(UsersRound, "UsersRoundIcon");
 export const XIcon = createIconComponent(X, "XIcon");
 

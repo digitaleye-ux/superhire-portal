@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { PillNav } from "@/components/shared/PillNav";
 import type { CandidateDetail } from "@/proto/candidate-panel/data";
 import {
   buildCandidateProfile,
   PROFILE_TOC_SECTIONS,
+  type ProfileSectionId,
 } from "./profileData";
 import {
   CandidateProfileSections,
@@ -31,45 +32,19 @@ export function ProfileHorizontalPills({
     scrollToSection,
   } = useProfileScrollSpy();
 
-  const pillRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-
-  // Keep active pill visible inside the horizontal TOC rail as user scrolls
-  useEffect(() => {
-    const activeBtn = pillRefs.current[activeSection];
-    if (activeBtn) {
-      activeBtn.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center",
-      });
-    }
-  }, [activeSection]);
-
   return (
     <div className={s.profileRoot}>
-      <nav
-        className={s.horizontalTocBar}
-        aria-label="Candidate profile sections"
-      >
-        {PROFILE_TOC_SECTIONS.map((sec) => {
-          const isActive = activeSection === sec.id;
-          return (
-            <button
-              key={sec.id}
-              ref={(el) => {
-                pillRefs.current[sec.id] = el;
-              }}
-              type="button"
-              className={`${s.tocPill} ${isActive ? s.tocPillActive : ""}`}
-              aria-current={isActive ? "location" : undefined}
-              onClick={() => scrollToSection(sec.id)}
-            >
-              <TocSectionIcon id={sec.id} />
-              <span>{sec.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+      <PillNav
+        ariaLabel="Candidate profile sections"
+        size="sm"
+        activeId={activeSection}
+        onSelect={(id) => scrollToSection(id as ProfileSectionId)}
+        items={PROFILE_TOC_SECTIONS.map((sec) => ({
+          id: sec.id,
+          label: sec.label,
+          icon: <TocSectionIcon id={sec.id} />,
+        }))}
+      />
 
       <div ref={scrollContainerRef} className={s.tocScrollArea}>
         <CandidateProfileSections

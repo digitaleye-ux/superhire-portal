@@ -183,15 +183,16 @@
   z-index: 100;
   box-sizing: border-box;
   width: max-content;
-  background: var(--semantics-background-primary);
-  border: var(--border-width-thin) solid var(--semantics-border-strong);
+  min-width: 196px;
+  background: var(--semantics-surface-primary);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
   border-radius: var(--radius-md);
   box-shadow: var(--elevation-md);
   padding: var(--space-1x);
   display: flex;
   flex-direction: column;
-  gap: var(--space-1x);
-  animation: dropdownIn var(--duration-fast) var(--easing-out);
+  gap: var(--space-x-2);
+  animation: dropdownIn var(--duration-fast) var(--easing-standard);
 }
 
 @keyframes dropdownIn {
@@ -212,14 +213,14 @@
   align-items: center;
   gap: var(--space-2x);
   width: 100%;
-  padding: var(--space-1x) var(--space-2x);
+  padding: var(--space-2x) var(--space-3x);
   border: 0;
   background: transparent;
-  border-radius: var(--radius-4);
+  border-radius: var(--radius-sm);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-14);
   line-height: var(--line-height-14);
-  font-weight: var(--font-weight-regular);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-spacing-none);
   color: var(--semantics-text-primary);
   text-align: left;
@@ -229,13 +230,13 @@
 }
 
 .dropdownItem:hover {
-  background: var(--button-secondary-background-hover);
+  background: var(--semantics-surface-secondary);
   color: var(--semantics-text-primary);
 }
 
 .dropdownItem svg {
   flex-shrink: 0;
-  color: var(--semantics-text-secondary);
+  color: var(--semantics-text-tertiary);
   transition: color var(--duration-fast) var(--easing-standard);
 }
 
@@ -246,7 +247,7 @@
 .dropdownDivider {
   margin: var(--space-1x) 0;
   border: 0;
-  border-top: var(--border-width-thin) solid var(--semantics-border-default);
+  border-top: var(--border-width-thin) solid var(--semantics-divider-subtle);
 }
 
 .dropdownItemDanger {
@@ -259,11 +260,11 @@
 
 .dropdownItemDanger:hover {
   background: var(--semantics-surface-danger-subtle);
-  color: var(--semantics-interactive-danger-hover);
+  color: var(--semantics-text-danger);
 }
 
 .dropdownItemDanger:hover svg {
-  color: var(--semantics-interactive-danger-hover);
+  color: var(--semantics-text-danger);
 }
 
 /* ---- Body ---- */
@@ -377,12 +378,11 @@
   width: 100%;
   height: var(--border-width-thin);
   border: 0;
-  border-top: var(--border-width-thin) solid var(--semantics-border-default);
   /* Push the divider + footer to the bottom. Combined with .main's 24px
      margin-bottom, the meta→divider gap is 24px at minimum and grows on
      shorter cards so footers align and all cards are equal height. */
   margin: auto 0 0;
-  background: var(--semantics-border-default);
+  background: var(--semantics-divider-subtle);
 }
 
 /* ---- Footer ---- */

@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import {
+  BriefcaseBusinessIcon,
+  CircleCheckBigIcon,
+  FileTextIcon,
+  FolderGit2Icon,
+  GraduationCapIcon,
+  Link2Icon,
+  SparklesIcon,
+  UserIcon,
+} from "@/components/shared/Icon";
 import type {
   CandidateProfileData,
   ProfileSectionId,
@@ -18,80 +28,23 @@ export function TocSectionIcon({
   id: ProfileSectionId;
   className?: string;
 }) {
-  const props = {
-    width: 16,
-    height: 16,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 2,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    className,
-    "aria-hidden": true as const,
-  };
-
   switch (id) {
     case "personal-info":
-      return (
-        <svg {...props}>
-          <circle cx="12" cy="8" r="4" />
-          <path d="M5 20a7 7 0 0 1 14 0" />
-        </svg>
-      );
+      return <UserIcon size="sm" className={className} />;
     case "resume":
-      return (
-        <svg {...props}>
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-          <polyline points="14 2 14 8 20 8" />
-          <line x1="8" y1="13" x2="16" y2="13" />
-          <line x1="8" y1="17" x2="13" y2="17" />
-        </svg>
-      );
+      return <FileTextIcon size="sm" className={className} />;
     case "education":
-      return (
-        <svg {...props}>
-          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-          <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5" />
-        </svg>
-      );
+      return <GraduationCapIcon size="sm" className={className} />;
     case "work-experience":
-      return (
-        <svg {...props}>
-          <rect x="2" y="7" width="20" height="14" rx="2" />
-          <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-          <path d="M2 12h20" />
-        </svg>
-      );
+      return <BriefcaseBusinessIcon size="sm" className={className} />;
     case "projects":
-      return (
-        <svg {...props}>
-          <rect x="4" y="3" width="16" height="18" rx="2" />
-          <path d="M9 7h6" />
-          <path d="M9 11h6" />
-          <path d="M9 15h4" />
-        </svg>
-      );
+      return <FolderGit2Icon size="sm" className={className} />;
     case "certifications":
-      return (
-        <svg {...props}>
-          <circle cx="12" cy="12" r="9" />
-          <path d="m9 12 2 2 4-4" />
-        </svg>
-      );
+      return <CircleCheckBigIcon size="sm" className={className} />;
     case "links":
-      return (
-        <svg {...props}>
-          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-        </svg>
-      );
+      return <Link2Icon size="sm" className={className} />;
     case "skills":
-      return (
-        <svg {...props}>
-          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-        </svg>
-      );
+      return <SparklesIcon size="sm" className={className} />;
   }
 }
 
@@ -199,7 +152,7 @@ export function EyeMiniIcon() {
 
 export function useProfileScrollSpy() {
   const [activeSection, setActiveSection] =
-    useState<ProfileSectionId>("personal-info");
+    useState<ProfileSectionId>("links");
   const [scrollProgress, setScrollProgress] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -327,7 +280,39 @@ export function CandidateProfileSections({
         variant === "cards" ? s.sectionsStreamCards : s.sectionsStream
       }
     >
-      {/* 1. PERSONAL INFO */}
+      {/* 1. LINKS */}
+      <section
+        ref={registerSection("links")}
+        id="section-links"
+        className={wrapClass}
+        aria-label="Links"
+      >
+        <div className={s.sectionHeader}>
+          <h3 className={s.sectionTitle}>Links</h3>
+        </div>
+        <div className={s.linksGrid}>
+          {profile.links.map((lnk) => (
+            <button
+              key={lnk.id}
+              type="button"
+              className={s.linkCard}
+              onClick={() =>
+                toast(`Opening ${lnk.label}`, { description: lnk.url })
+              }
+            >
+              <div className={s.linkCardLeft}>
+                <span className={s.linkLabel}>{lnk.label}</span>
+                <span className={s.linkHandle}>{lnk.handle}</span>
+              </div>
+              <ExternalMiniIcon />
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {variant !== "cards" && <hr className={s.sectionDivider} />}
+
+      {/* 2. PERSONAL INFO */}
       <section
         ref={registerSection("personal-info")}
         id="section-personal-info"
@@ -609,38 +594,6 @@ export function CandidateProfileSections({
               </div>
               <span className={s.entryDate}>{cert.issuedDate}</span>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {variant !== "cards" && <hr className={s.sectionDivider} />}
-
-      {/* 7. LINKS */}
-      <section
-        ref={registerSection("links")}
-        id="section-links"
-        className={wrapClass}
-        aria-label="Links"
-      >
-        <div className={s.sectionHeader}>
-          <h3 className={s.sectionTitle}>Links</h3>
-        </div>
-        <div className={s.linksGrid}>
-          {profile.links.map((lnk) => (
-            <button
-              key={lnk.id}
-              type="button"
-              className={s.linkCard}
-              onClick={() =>
-                toast(`Opening ${lnk.label}`, { description: lnk.url })
-              }
-            >
-              <div className={s.linkCardLeft}>
-                <span className={s.linkLabel}>{lnk.label}</span>
-                <span className={s.linkHandle}>{lnk.handle}</span>
-              </div>
-              <ExternalMiniIcon />
-            </button>
           ))}
         </div>
       </section>

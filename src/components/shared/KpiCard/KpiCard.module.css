@@ -72,6 +72,7 @@
 @media (hover: hover) and (pointer: fine) {
   .interactive:hover {
     border-color: var(--semantics-border-focus);
+    background-color: var(--semantics-surface-brand-subtle);
   }
 
   .interactive:hover .arrow {

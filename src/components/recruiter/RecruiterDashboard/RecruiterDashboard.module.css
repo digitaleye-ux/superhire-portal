@@ -274,6 +274,7 @@
 @media (hover: hover) and (pointer: fine) {
   .kpiCard:hover {
     border-color: var(--semantics-border-strong);
+    background-color: var(--semantics-surface-brand-subtle);
     box-shadow: var(--elevation-sm);
   }
 }

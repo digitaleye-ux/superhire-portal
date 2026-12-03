@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/shared/Toast";
 import {
   STATUS_LABEL as CANDIDATE_STATUS_LABEL,
   STATUS_TAG_VARIANT as CANDIDATE_STATUS_TAG_VARIANT,
@@ -305,6 +305,7 @@ function EarningsLedgerModal({
  */
 export function RecruiterDashboard({
   liveCandidates,
+  claimedJobs,
   selectedCandidateId,
   onNavigateToCandidates,
   onSelectCandidate,
@@ -317,7 +318,11 @@ export function RecruiterDashboard({
   const [ledgerCategory, setLedgerCategory] =
     useState<EarningsFilterCategory | null>(null);
 
-  const snapshot = buildDashboardSnapshot(dismissedActions, liveCandidates);
+  const snapshot = buildDashboardSnapshot(
+    dismissedActions,
+    liveCandidates,
+    claimedJobs,
+  );
   const { earnings } = snapshot;
 
   const handleDismissAction = (actionId: string) => {
@@ -351,6 +356,7 @@ export function RecruiterDashboard({
             <KpiCard
               label="Total submissions"
               value={snapshot.totalSubmissionsCount}
+              subtext={`${snapshot.uniqueCandidateCount} unique candidates`}
               onClick={() =>
                 onNavigateToCandidates(undefined, "All candidate submissions")
               }
@@ -364,7 +370,7 @@ export function RecruiterDashboard({
               subtext={`${snapshot.employerShortlistedCount} of ${snapshot.reviewedSubmissionsCount} reviewed`}
               onClick={() =>
                 onNavigateToCandidates(
-                  ["shortlisted", "interview", "offered", "joined"],
+                  ["employer-review", "interview", "offered", "joined"],
                   `Employer shortlisted submissions (${snapshot.employerShortlistedCount} of ${snapshot.reviewedSubmissionsCount} reviewed)`
                 )
               }

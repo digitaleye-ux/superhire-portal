@@ -14,6 +14,8 @@ export interface CandidateSortFilterBarProps {
   sort: string;
   /** Triggered when sort key changes. */
   onSortChange: (value: string) => void;
+  /** Optional override for filter option sets (e.g. scoped to available items). */
+  filterOptions?: typeof CANDIDATE_FILTER_OPTIONS;
   className?: string;
 }
 
@@ -54,10 +56,9 @@ export const CANDIDATE_FILTER_OPTIONS: {
 ];
 
 export const CANDIDATE_SORT_OPTIONS: DropdownOption[] = [
+  { value: "recent-update", label: "Recently updated" },
   { value: "newest", label: "Recently submitted" },
-  { value: "oldest", label: "Oldest submitted" },
-  { value: "name-asc", label: "Candidate name (A–Z)" },
-  { value: "ctc-desc", label: "Expected CTC (High to Low)" },
-  { value: "exp-desc", label: "Experience (High to Low)" },
   { value: "commission-desc", label: "Highest commission" },
+  { value: "match-desc", label: "Best match" },
+  { value: "name-asc", label: "Name (A–Z)" },
 ];

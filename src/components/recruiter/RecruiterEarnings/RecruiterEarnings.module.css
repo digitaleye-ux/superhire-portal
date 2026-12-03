@@ -1147,26 +1147,6 @@
   min-width: 0;
 }
 
-.avatarCircle {
-  box-sizing: border-box;
-  width: var(--space-8x);
-  height: var(--space-8x);
-  padding: var(--space-1x);
-  border-radius: var(--radius-pill);
-  background: var(--semantics-surface-brand-subtle);
-  color: var(--semantics-text-brand);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-12);
-  line-height: 1;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.02em;
-  flex-shrink: 0;
-  user-select: none;
-}
-
 .candidateTextStack {
   display: flex;
   flex-direction: column;

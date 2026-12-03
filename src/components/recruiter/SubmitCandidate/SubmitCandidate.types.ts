@@ -1,4 +1,5 @@
 import type { JobDetailData } from "@/components/recruiter/JobDetail";
+import type { CandidateItem } from "@/proto/candidate-cards/data";
 
 export interface FormEducationEntry {
   id: string;
@@ -84,4 +85,8 @@ export interface SubmitCandidateProps {
   submitLabel?: string;
   /** Back button callback to return to role picker drawer. */
   onBack?: () => void;
+  /** Existing candidates available for prefill (reverse of Add another role). */
+  existingCandidates?: CandidateItem[];
+  /** Maps an existing candidate into prefill form values. */
+  getExistingCandidateValues?: (candidate: CandidateItem) => Partial<CandidateFormValues>;
 }

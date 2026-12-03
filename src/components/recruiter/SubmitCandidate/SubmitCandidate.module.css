@@ -280,7 +280,7 @@
   height: 1px;
   border: 0;
   margin: 0;
-  background: var(--semantics-border-default);
+  background: var(--semantics-divider-subtle);
 }
 
 .resumeBlock {
@@ -351,28 +351,18 @@
   padding: 2px 0;
 }
 
-.closableField {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2x);
-  width: 100%;
-}
-
-.closableInput {
-  flex: 1;
-  min-width: 0;
-}
-
 .removeLinkBtn {
-  margin-top: calc(var(--line-height-14) + var(--space-2x));
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: var(--control-height-sm);
-  height: var(--control-height-lg);
+  gap: var(--space-1x);
+  padding: 2px var(--space-1x);
   border: none;
   background: transparent;
   color: var(--semantics-text-tertiary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-12);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
   border-radius: var(--radius-sm);
   transition: color 120ms ease, background 120ms ease;
@@ -381,7 +371,7 @@
 
 .removeLinkBtn:hover {
   color: var(--semantics-text-danger);
-  background: var(--semantics-surface-brand-subtle);
+  background: var(--semantics-surface-danger-subtle);
 }
 
 .removeLinkBtn:focus-visible {
@@ -544,13 +534,9 @@
   flex: 1 0 0;
   min-width: 0;
   white-space: nowrap;
-  font-family: var(--font-family-sans);
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
-  font-weight: var(--font-weight-medium);
-  font-size: var(--font-size-16);
-  line-height: var(--line-height-16);
+  gap: var(--space-1x);
   color: var(--semantics-text-tertiary);
 }
 
