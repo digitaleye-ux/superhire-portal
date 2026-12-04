@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
+import { Download } from "lucide-react";
 import { toast } from "@/components/shared/Toast";
-import { Avatar } from "@/components/shared/Avatar";
+import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { Button } from "@/components/shared/Button";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { IconButton } from "@/components/shared/IconButton";
@@ -16,7 +17,6 @@ import {
   CheckIcon,
   ChevronDownIcon,
   CopyIcon,
-  DownloadIcon,
 } from "@/components/shared/Icon";
 import {
   BASE_PAYOUT_RECORDS,
@@ -408,6 +408,17 @@ export function RecruiterEarnings({
         setActivePayoutId(rec.payoutId);
       }
     }
+    if (initialPreset.scrollToSection) {
+      const targetId =
+        initialPreset.scrollToSection === "payouts"
+          ? "er-payouts-heading"
+          : "er-ledger-heading";
+      requestAnimationFrame(() => {
+        document
+          .getElementById(targetId)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
     onConsumePreset?.();
   }, [initialPreset, onConsumePreset, records]);
 
@@ -585,19 +596,7 @@ export function RecruiterEarnings({
     <div className={s.workspaceSplit}>
       {/* Left Main Financial Workspace */}
       <div className={s.pageScroll}>
-        <PageHeader
-          title="Earnings"
-          actions={
-            <Button
-              variant="secondary"
-              size="sm"
-              leadingIcon={<DownloadIcon size="sm" />}
-              onClick={handleDownloadReport}
-            >
-              Download report
-            </Button>
-          }
-        />
+        <PageHeader title="Earnings" />
         <div className={s.container}>
           {/* ================================================================
               2. Earnings Summary KPI Cards
@@ -1024,6 +1023,15 @@ export function RecruiterEarnings({
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onClear={() => setSearchQuery("")}
                   />
+
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    leadingIcon={<Download size={16} strokeWidth={1.75} />}
+                    onClick={handleDownloadReport}
+                  >
+                    Download report
+                  </Button>
                 </div>
               </div>
 
@@ -1055,10 +1063,14 @@ export function RecruiterEarnings({
                     {
                       key: "candidate",
                       header: "Candidate",
-                      width: "210px",
+                      width: "256px",
                       render: (row) => (
                         <div className={s.candidateCell}>
-                          <Avatar initials={row.initials} size="md" />
+                          <Avatar
+                            initials={row.initials}
+                            size="md"
+                            variant={getAvatarVariant(row.candidateName)}
+                          />
                           <span
                             className={`${s.candidateNameText} text-style-label-2`}
                             title={row.candidateName}

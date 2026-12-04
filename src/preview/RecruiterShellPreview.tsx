@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Bell, Cookie, LogOut, Mail, Settings } from "lucide-react";
+import { Cookie, LogOut, Mail, Settings } from "lucide-react";
 import { toast } from "@/components/shared/Toast";
+import { getAvatarVariant } from "@/components/shared/Avatar";
 import { SideNavbar } from "@/components/shared/SideNavbar";
-import type { NavEntry } from "@/components/shared/SideNavbar";
+import type { NavEntry, SideNavbarUpdateItem } from "@/components/shared/SideNavbar";
 import { Button } from "@/components/shared/Button";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { JobCard } from "@/components/recruiter/JobCard";
@@ -58,10 +59,6 @@ const navItems: NavEntry[] = [
   { id: "claimed", label: "Claimed", icon: CircleCheckBigIcon },
   { id: "track", label: "Track", icon: UsersRoundIcon },
   { id: "earnings", label: "Earnings", icon: HandCoinsIcon },
-];
-
-const footerItems: NavEntry[] = [
-  { id: "updates", label: "Updates", icon: Bell },
 ];
 
 const emptyFilters: FilterState = {
@@ -591,6 +588,11 @@ export function RecruiterShellPreview({
   const [candidateSort, setCandidateSort] = useState("recent-update");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [panelMode, setPanelMode] = useState<"detail" | "submit">("detail");
+  const [readUpdateIds, setReadUpdateIds] = useState<string[]>([
+    "upd-5",
+    "upd-7",
+    "upd-8",
+  ]);
 
   useEffect(() => {
     if (selectedId === null) return;
@@ -1198,14 +1200,112 @@ export function RecruiterShellPreview({
     return () => document.removeEventListener("keydown", onKey);
   }, [isSplit]);
 
+  const markUpdateRead = (id: string) => {
+    setReadUpdateIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  };
+
+  const getInitials = (name: string) =>
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? "")
+      .join("");
+
+  const updateItems: SideNavbarUpdateItem[] = [
+    {
+      id: "upd-1",
+      title: `${candidates[0]?.name ?? "Rohan Mehta"} moved to Interview`,
+      description: `${candidates[0]?.role ?? "Senior Frontend Engineer"} · ${candidates[0]?.company ?? "Google"}`,
+      time: "18m ago",
+      unread: !readUpdateIds.includes("upd-1"),
+      initials: getInitials(candidates[0]?.name ?? "Rohan Mehta"),
+      avatarVariant: getAvatarVariant(candidates[0]?.name ?? "Rohan Mehta"),
+      onClick: () => {
+        markUpdateRead("upd-1");
+        if (candidates[0]) navigateToCandidate(candidates[0].id);
+      },
+    },
+    {
+      id: "upd-2",
+      title: "Commission payout settled (₹1,45,000)",
+      description: "Invoice #SH-2041 credited to HDFC Bank",
+      time: "2h ago",
+      unread: !readUpdateIds.includes("upd-2"),
+      icon: HandCoinsIcon,
+      iconTone: "success",
+      onClick: () => {
+        markUpdateRead("upd-2");
+        navigateToEarnings({ scrollToSection: "payouts" });
+      },
+    },
+    {
+      id: "upd-4",
+      title: `${candidates[1]?.name ?? "Priya Nair"} shortlisted by employer`,
+      description: `${candidates[1]?.role ?? "Product Designer"} · ${candidates[1]?.company ?? "CRED"}`,
+      time: "5h ago",
+      unread: !readUpdateIds.includes("upd-4"),
+      initials: getInitials(candidates[1]?.name ?? "Priya Nair"),
+      avatarVariant: getAvatarVariant(candidates[1]?.name ?? "Priya Nair"),
+      onClick: () => {
+        markUpdateRead("upd-4");
+        if (candidates[1]) navigateToCandidate(candidates[1].id);
+      },
+    },
+    {
+      id: "upd-5",
+      title: "New high-commission role matches your specialties",
+      description: `${DUMMY_JOBS[0]?.role ?? "Staff Engineer"} · ${DUMMY_JOBS[0]?.company ?? "Razorpay"}`,
+      time: "1d ago",
+      unread: !readUpdateIds.includes("upd-5"),
+      avatarUrl: DUMMY_JOBS[0]?.domain ? logoUrl(DUMMY_JOBS[0].domain) : undefined,
+      icon: BriefcaseBusinessIcon,
+      onClick: () => {
+        markUpdateRead("upd-5");
+        if (DUMMY_JOBS[0]) navigateToJob(DUMMY_JOBS[0].id);
+      },
+    },
+    {
+      id: "upd-7",
+      title: "Offer accepted by Meera Krishnan",
+      description: "Lead Data Scientist · Zepto · Joining bonus eligible",
+      time: "3d ago",
+      unread: !readUpdateIds.includes("upd-7"),
+      initials: "MK",
+      avatarVariant: getAvatarVariant("Meera Krishnan"),
+      onClick: () => {
+        markUpdateRead("upd-7");
+        navigateToEarnings({ scrollToSection: "ledger" });
+      },
+    },
+    {
+      id: "upd-8",
+      title: "Role requirements updated by hiring manager",
+      description: `${DUMMY_JOBS[1]?.role ?? "Founding Frontend Engineer"} · ${DUMMY_JOBS[1]?.company ?? "Swiggy"}`,
+      time: "5d ago",
+      unread: !readUpdateIds.includes("upd-8"),
+      avatarUrl: DUMMY_JOBS[1]?.domain ? logoUrl(DUMMY_JOBS[1].domain) : undefined,
+      icon: BriefcaseBusinessIcon,
+      onClick: () => {
+        markUpdateRead("upd-8");
+        if (DUMMY_JOBS[1]) navigateToJob(DUMMY_JOBS[1].id);
+      },
+    },
+  ];
+
   return (
     <div className={styles.shell}>
       <SideNavbar
         logo={logo}
         items={navItems}
-        footerItems={footerItems}
         activeId={active}
         onSelect={handleNavSelect}
+        updates={{
+          label: "Updates",
+          items: updateItems,
+          onMarkAllRead: () =>
+            setReadUpdateIds(updateItems.map((item) => item.id)),
+        }}
         user={{
           avatarUrl: avatar,
           name: "Aisha Khan",

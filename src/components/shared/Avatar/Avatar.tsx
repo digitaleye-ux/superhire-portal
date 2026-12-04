@@ -1,6 +1,25 @@
 import { forwardRef } from "react";
-import type { AvatarProps } from "./Avatar.types";
+import type { AvatarProps, AvatarVariant } from "./Avatar.types";
 import s from "./Avatar.module.css";
+
+const AVATAR_VARIANTS: AvatarVariant[] = [
+  "brand",
+  "info",
+  "neutral",
+  "success",
+  "warning",
+  "danger",
+];
+
+/** Deterministically maps a name or ID to one of the Avatar color variants. */
+export function getAvatarVariant(seed: string): AvatarVariant {
+  const normalized = seed.trim().toLowerCase();
+  let hash = 0;
+  for (let i = 0; i < normalized.length; i += 1) {
+    hash = (hash * 31 + normalized.charCodeAt(i)) >>> 0;
+  }
+  return AVATAR_VARIANTS[hash % AVATAR_VARIANTS.length];
+}
 
 function deriveInitials(name?: string): string {
   if (!name) return "";

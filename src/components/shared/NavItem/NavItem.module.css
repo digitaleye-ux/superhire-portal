@@ -3,6 +3,7 @@
    States: default | hover | active (pressed) | selected (.active) | focus-visible | disabled. */
 
 .item {
+  position: relative;
   box-sizing: border-box;
   width: 100%;
   height: var(--space-20x);
@@ -19,8 +20,9 @@
   text-decoration: none;
   color: var(--semantics-text-tertiary);
   transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard);
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 120ms ease;
 }
 
 .item:focus-visible {
@@ -28,7 +30,8 @@
   outline-offset: calc(-1 * var(--border-width-thick));
 }
 
-.item:hover:not(:disabled):not(.disabled) {
+.item:hover:not(:disabled):not(.disabled),
+.open:not(:disabled):not(.disabled) {
   background: var(--nav-item-background-hover);
   color: var(--nav-item-color-hover);
 }
@@ -41,6 +44,54 @@
 .active:hover:not(:disabled):not(.disabled) {
   background: var(--nav-item-background-active);
   color: var(--nav-item-color-active);
+}
+
+/* In-place center-out border reveal + icon spring pop */
+.item::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--border-width-thick);
+  background: var(--nav-item-border-active);
+  transform: scaleY(0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 140ms ease;
+}
+
+.active::after {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+.active .icon {
+  animation: navIconPop 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes navIconPop {
+  0% {
+    transform: scale(0.9);
+  }
+  55% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .item::after {
+    transition: none;
+  }
+  .active .icon {
+    animation: none;
+  }
 }
 
 .item:disabled,
@@ -59,8 +110,44 @@
   width: 100%;
 }
 
+.iconWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .icon {
   color: inherit;
+}
+
+.badgeDot {
+  position: absolute;
+  top: -1px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--semantics-interactive-primary);
+  box-shadow: 0 0 0 2px var(--semantics-background-primary);
+}
+
+.badgeCount {
+  position: absolute;
+  top: -5px;
+  right: -8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--semantics-interactive-primary);
+  color: var(--semantics-text-inverse);
+  font-family: var(--font-family-sans);
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--semantics-background-primary);
 }
 
 .label {

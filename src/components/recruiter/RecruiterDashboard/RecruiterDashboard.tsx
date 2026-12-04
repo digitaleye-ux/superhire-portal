@@ -5,6 +5,7 @@ import {
   STATUS_TAG_VARIANT as CANDIDATE_STATUS_TAG_VARIANT,
   type CandidateStatus,
 } from "@/components/recruiter/CandidateCard";
+import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { DonutChart } from "@/components/shared/DonutChart";
 import { KpiCard } from "@/components/shared/KpiCard";
 import { LinkButton } from "@/components/shared/LinkButton";
@@ -35,7 +36,7 @@ import s from "./RecruiterDashboard.module.css";
 const STAGE_LABELS: Record<SubmissionStageId, string> = {
   submitted: "Submitted",
   "profile-approved": "Employer review",
-  shortlisted: "Shortlisted",
+  shortlisted: "Employer review",
   interview: "Interview",
   offer: "Offer",
   joined: "Joined",
@@ -489,13 +490,14 @@ export function RecruiterDashboard({
                       legendLabel: "Earn per closure",
                       value: earnings.closureModelEarned,
                       detail: `${earnings.closureModelCount} ${earnings.closureModelCount === 1 ? "submission" : "submissions"}`,
+                      color: "var(--primitives-success-500)",
                     },
                     {
                       label: "Shortlist",
                       legendLabel: "Earn per shortlist",
                       value: earnings.shortlistModelEarned,
                       detail: `${earnings.shortlistModelCount} ${earnings.shortlistModelCount === 1 ? "submission" : "submissions"}`,
-                      color: "var(--semantics-border-warning)",
+                      color: "var(--primitives-success-300)",
                     },
                   ]}
                 />
@@ -529,71 +531,73 @@ export function RecruiterDashboard({
                 }
                 onRowClick={(sub) => onSelectCandidate(sub.candidateId, sub)}
                 columns={[
-                {
-                  key: "candidate",
-                  header: "Candidate",
-                  width: "256px",
-                  render: (sub) => (
-                    <div className={s.candidateIdentity}>
-                      <span className={s.candidateAvatarCircle} aria-hidden="true">
-                        {getInitials(sub.candidateName)}
-                      </span>
-                      <span
-                        className={s.candidateName}
-                        title={sub.candidateName}
-                      >
-                        {sub.candidateName}
-                      </span>
-                    </div>
-                  ),
-                },
-                {
-                  key: "role",
-                  header: "Role",
-                  render: (sub) => (
-                    <div className={s.roleCell}>
-                      <img
-                        src={companyLogoUrl(sub.domain)}
-                        alt=""
-                        className={s.companyFavicon}
-                      />
-                      <div className={s.candidateTextCol}>
-                        <span className={s.roleTitleText} title={sub.roleTitle}>
-                          {sub.roleTitle}
-                        </span>
-                        <span className={s.roleCompanyText} title={sub.company}>
-                          {sub.company}
+                  {
+                    key: "candidate",
+                    header: "Candidate",
+                    width: "256px",
+                    render: (sub) => (
+                      <div className={s.candidateIdentity}>
+                        <Avatar
+                          initials={getInitials(sub.candidateName)}
+                          size="md"
+                          variant={getAvatarVariant(sub.candidateName)}
+                        />
+                        <span
+                          className={s.candidateName}
+                          title={sub.candidateName}
+                        >
+                          {sub.candidateName}
                         </span>
                       </div>
-                    </div>
-                  ),
-                },
-                {
-                  key: "stage",
-                  header: "Stage",
-                  width: "152px",
-                  align: "right",
-                  render: (sub) => (
-                    <StagePill
-                      stage={sub.stage}
-                      trackStatus={sub.trackStatus}
-                      size="md"
-                    />
-                  ),
-                },
-                {
-                  key: "updated",
-                  header: "Updated",
-                  width: "108px",
-                  align: "right",
-                  numeric: true,
-                  render: (sub) => (
-                    <span className={`${s.timestamp} text-style-label-3`}>
-                      {sub.lastUpdatedLabel}
-                    </span>
-                  ),
-                },
-              ]}
+                    ),
+                  },
+                  {
+                    key: "role",
+                    header: "Role",
+                    render: (sub) => (
+                      <div className={s.roleCell}>
+                        <img
+                          src={companyLogoUrl(sub.domain)}
+                          alt=""
+                          className={s.companyFavicon}
+                        />
+                        <div className={s.candidateTextCol}>
+                          <span className={s.roleTitleText} title={sub.roleTitle}>
+                            {sub.roleTitle}
+                          </span>
+                          <span className={s.roleCompanyText} title={sub.company}>
+                            {sub.company}
+                          </span>
+                        </div>
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "stage",
+                    header: "Stage",
+                    width: "152px",
+                    align: "right",
+                    render: (sub) => (
+                      <StagePill
+                        stage={sub.stage}
+                        trackStatus={sub.trackStatus}
+                        size="md"
+                      />
+                    ),
+                  },
+                  {
+                    key: "updated",
+                    header: "Updated",
+                    width: "108px",
+                    align: "right",
+                    numeric: true,
+                    render: (sub) => (
+                      <span className={`${s.timestamp} text-style-label-3`}>
+                        {sub.lastUpdatedLabel}
+                      </span>
+                    ),
+                  },
+                ]}
               />
 
               <div className={s.recentProgressFooter}>
@@ -710,6 +714,15 @@ export function RecruiterDashboard({
                   const activeStages = STAGE_ORDER.filter(
                     ({ key }) => (role.stageBreakdown[key] ?? 0) > 0
                   );
+                  if (role.totalSubmitted === 0 || activeStages.length === 0) {
+                    return (
+                      <div className={s.progressBadgeGroup}>
+                        <Tag variant="neutral" size="md">
+                          No candidates
+                        </Tag>
+                      </div>
+                    );
+                  }
                   return role.totalSubmitted === 1 ? (
                     <div className={s.progressBadgeGroup}>
                       <StagePill

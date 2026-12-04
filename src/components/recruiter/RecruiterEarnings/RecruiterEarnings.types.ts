@@ -158,6 +158,7 @@ export interface EarningsNavigationPreset {
   model?: EarningsCommissionModel | "all";
   openPayoutId?: string | null;
   openCommissionId?: string | null;
+  scrollToSection?: "ledger" | "payouts";
 }
 
 export interface RecruiterEarningsProps {

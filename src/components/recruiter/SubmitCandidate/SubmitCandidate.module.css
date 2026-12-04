@@ -289,20 +289,71 @@
   gap: var(--space-2x);
 }
 
+.resumeDropCard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3x);
+  padding: var(--space-4x);
+  border-radius: var(--radius-md);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
+  background: var(--semantics-surface-primary);
+}
+
+.resumeFileMeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1x);
+  flex: 1;
+  min-width: 0;
+}
+
+.resumeFileName {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-none);
+  color: var(--semantics-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resumeSubMeta {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-none);
+  color: var(--semantics-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.resumeActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2x);
+  flex-shrink: 0;
+}
+
 .banner {
   display: flex;
   align-items: center;
   gap: var(--space-2x);
   margin: 0;
-  padding: var(--space-2x) var(--space-3x);
-  border-radius: var(--radius-md);
-  background: var(--semantics-surface-brand-subtle);
-  color: var(--semantics-text-link);
+  padding: var(--space-1x) 0;
+  background: transparent;
+  color: var(--semantics-text-secondary);
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-12);
   line-height: var(--line-height-12);
-  animation: fadeIn 200ms ease-out;
+  animation: fadeIn var(--duration-normal) var(--easing-out);
+}
+
+.banner svg {
+  flex-shrink: 0;
+  color: var(--semantics-text-success);
 }
 
 @keyframes fadeIn {

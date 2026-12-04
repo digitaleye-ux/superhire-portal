@@ -1,7 +1,7 @@
 .splitGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: stretch;
+  align-items: start;
   gap: var(--space-3x);
 }
 
@@ -19,10 +19,13 @@
   flex-direction: column;
 }
 
-.splitColDrop > div > label {
-  flex: 1;
+.splitColDrop > div > label,
+.splitColDrop > div > div:first-child {
+  height: 66px;
+  box-sizing: border-box;
   padding: var(--space-3x) var(--space-4x);
   background: var(--semantics-surface-primary);
+  border-style: solid;
   border-color: var(--semantics-border-default);
   transition:
     border-color var(--duration-fast) var(--easing-standard),
@@ -55,6 +58,7 @@
 }
 
 .splitOr {
+  height: 66px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -73,7 +77,8 @@
 }
 
 .splitCardWrap {
-  flex: 1;
+  height: 66px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--space-2x);

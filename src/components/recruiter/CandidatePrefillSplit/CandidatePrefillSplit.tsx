@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Avatar } from "@/components/shared/Avatar";
+import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { ChevronDownIcon, UserIcon } from "@/components/shared/Icon";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { Tag } from "@/components/shared/Tag";
@@ -57,8 +57,8 @@ export function CandidatePrefillSplit({
         `${c.name.trim().toLowerCase().replace(/\s+/g, ".")}@gmail.com`;
       const key = email.toLowerCase();
       const isSubmittedHere =
-        c.company.toLowerCase() === currentJobCompany.toLowerCase() &&
-        c.role.toLowerCase() === currentJobRole.toLowerCase();
+        c.company.trim().toLowerCase() === currentJobCompany.trim().toLowerCase() &&
+        c.role.trim().toLowerCase() === currentJobRole.trim().toLowerCase();
       const existing = byPerson.get(key);
       if (existing) {
         if (isSubmittedHere) {
@@ -191,7 +191,11 @@ export function CandidatePrefillSplit({
                     }}
                   >
                     <div className={s.optionLeft}>
-                      <Avatar initials={opt.initials} size="sm" />
+                      <Avatar
+                        initials={opt.initials}
+                        size="sm"
+                        variant={getAvatarVariant(opt.name)}
+                      />
                       <div className={s.optionText}>
                         <span className={`${s.optionName} text-style-label-2`}>
                           {opt.name}

@@ -50,6 +50,10 @@
   border-bottom: 1px solid var(--semantics-border-default);
 }
 
+.tabs > * {
+  flex: 1;
+}
+
 .profileTabPanel {
   display: flex;
   flex-direction: column;
@@ -292,11 +296,14 @@
   margin: 0;
   font-family: var(--font-family-sans);
   font-size: var(--font-size-16);
-  line-height: var(--line-height-16);
+  line-height: var(--line-height-22);
   letter-spacing: var(--letter-spacing-none);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+.companyLine {
+  display: inline-block;
+  max-width: 100%;
 }
 
 .conjunction {

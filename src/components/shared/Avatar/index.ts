@@ -1,4 +1,4 @@
-export { Avatar, default } from "./Avatar";
+export { Avatar, getAvatarVariant, default } from "./Avatar";
 export type {
   AvatarProps,
   AvatarSize,

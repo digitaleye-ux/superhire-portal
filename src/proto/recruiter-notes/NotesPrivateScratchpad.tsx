@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import type { CandidateDetail } from "@/proto/candidate-panel/data";
 import { IconButton } from "@/components/shared/IconButton";
+import { LinkButton } from "@/components/shared/LinkButton";
 import { MoreVerticalIcon } from "@/components/shared/Icon";
 import {
   useRecruiterNotes,
@@ -72,14 +73,14 @@ export function NotesPrivateScratchpad({ detail }: { detail: CandidateDetail }) 
           <h3 className={s.sectionTitle}>Recruiter notes</h3>
 
           {!isAdding && (
-            <button
-              type="button"
-              className={s.addNoteLinkBtn}
+            <LinkButton
+              variant="brand"
+              size="md"
+              leadingIcon={<PlusMiniIcon />}
               onClick={() => setIsAdding(true)}
             >
-              <PlusMiniIcon />
-              <span>Add note</span>
-            </button>
+              Add note
+            </LinkButton>
           )}
         </div>
 

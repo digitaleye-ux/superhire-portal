@@ -11,6 +11,12 @@ export interface NavItemProps {
   icon: string | ReactNode | ComponentType<any>;
   /** Whether this item is the active/selected one. */
   active?: boolean;
+  /** Whether an attached popover/menu is currently open. */
+  open?: boolean;
+  /** Show an unread dot (true) or count badge on the icon. */
+  badge?: boolean | number;
+  /** Accessible popup type when used as a popover trigger. */
+  hasPopup?: "dialog" | "menu";
   /** Disable navigation interaction. */
   disabled?: boolean;
   /** Click handler. */
@@ -53,6 +59,9 @@ export function NavItem({
   label,
   icon,
   active = false,
+  open = false,
+  badge,
+  hasPopup,
   disabled = false,
   onClick,
   href,
@@ -61,15 +70,31 @@ export function NavItem({
   const classes = [
     styles.item,
     active ? styles.active : "",
+    open ? styles.open : "",
     disabled ? styles.disabled : "",
     className,
   ]
     .filter(Boolean)
     .join(" ");
 
+  const showBadge =
+    typeof badge === "number" ? badge > 0 : Boolean(badge);
+
   const content = (
     <span className={styles.content}>
-      {renderNavIcon(icon)}
+      <span className={styles.iconWrap}>
+        {renderNavIcon(icon)}
+        {showBadge && (
+          <span
+            className={
+              typeof badge === "number" ? styles.badgeCount : styles.badgeDot
+            }
+            aria-hidden="true"
+          >
+            {typeof badge === "number" ? (badge > 9 ? "9+" : badge) : null}
+          </span>
+        )}
+      </span>
       <span className={styles.label}>{label}</span>
     </span>
   );
@@ -93,6 +118,8 @@ export function NavItem({
       disabled={disabled}
       className={classes}
       aria-current={active ? "page" : undefined}
+      aria-haspopup={hasPopup}
+      aria-expanded={hasPopup ? open : undefined}
       onClick={disabled ? undefined : onClick}
     >
       {content}

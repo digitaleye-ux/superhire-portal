@@ -1,5 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentType, FormEvent, ReactNode } from "react";
+import { Eye, X } from "lucide-react";
+import { toast } from "@/components/shared/Toast";
 import { Badge } from "@/components/shared/Badge";
 import { IconButton } from "@/components/shared/IconButton";
 import { Checkbox } from "@/components/shared/Checkbox";
@@ -26,7 +28,7 @@ import {
   TextAreaField,
   TextField,
 } from "./fields";
-import { CheckIcon, MailIcon, SparklesIcon, XIcon as XCloseIcon } from "./icons";
+import { CheckIcon, MailIcon, XIcon as XCloseIcon } from "./icons";
 import {
   DEGREE_OPTIONS,
   EXPERIENCE_WORK_MODE_OPTIONS,
@@ -132,6 +134,12 @@ interface MetaEntry {
  * matching the Candidate Track Panel (Personal info, Resume, Education, Work experience,
  * Projects, Certifications, Links, Skills) + Must-have requirements verification.
  */
+function formatResumeSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 export function SubmitCandidate({
   job,
   onClose,
@@ -159,7 +167,6 @@ export function SubmitCandidate({
   const [tab, setTab] = useState<PanelTab>("submit");
   const [logoFailed, setLogoFailed] = useState(false);
   const [parsing, setParsing] = useState(false);
-  const [prefilledCount, setPrefilledCount] = useState(0);
   const [selectedExistingCandidate, setSelectedExistingCandidate] =
     useState<CandidateItem | null>(null);
   const [showGithub, setShowGithub] = useState(() => Boolean(form.values.github));
@@ -292,17 +299,19 @@ export function SubmitCandidate({
   const handleResumeChange = (file: File | null) => {
     set("resume", file);
     touch("resume");
-    setPrefilledCount(0);
     if (!file) return;
     setParsing(true);
+    const toastId = toast.loading("Reading resume…", {
+      description: file.name,
+    });
     window.setTimeout(() => {
       const sample = buildParsedSample();
-      const count = form.prefill(sample);
+      form.prefill(sample);
       if (sample.github) setShowGithub(true);
       if (sample.portfolio) setShowPortfolio(true);
-      setPrefilledCount(count);
       setParsing(false);
-    }, 650);
+      toast.dismiss(toastId);
+    }, 1400);
   };
 
   // Repeatable Education handlers
@@ -477,7 +486,6 @@ export function SubmitCandidate({
 
   const handleReset = () => {
     form.reset();
-    setPrefilledCount(0);
     setTab("submit");
     setActiveSection("resume");
   };
@@ -638,10 +646,47 @@ export function SubmitCandidate({
                   </h3>
                 </div>
                 <div className={styles.resumeBlock}>
-                  {!prefillSourceLabel &&
-                  existingCandidates &&
-                  existingCandidates.length > 0 &&
-                  getExistingCandidateValues ? (
+                  {values.resume && !parsing ? (
+                    <div className={styles.resumeDropCard}>
+                      <div className={styles.resumeFileMeta}>
+                        <span
+                          className={styles.resumeFileName}
+                          title={values.resume.name}
+                        >
+                          {values.resume.name}
+                        </span>
+                        <span className={styles.resumeSubMeta}>
+                          Uploaded just now · {formatResumeSize(values.resume.size)}
+                        </span>
+                      </div>
+                      <div className={styles.resumeActions}>
+                        <IconButton
+                          icon={<Eye size={16} strokeWidth={1.75} />}
+                          ariaLabel="Preview resume"
+                          title="Preview resume"
+                          size="sm"
+                          onClick={() => {
+                            if (!values.resume) return;
+                            const url = URL.createObjectURL(values.resume);
+                            window.open(url, "_blank", "noopener,noreferrer");
+                            toast("Opening resume preview", {
+                              description: values.resume.name,
+                            });
+                          }}
+                        />
+                        <IconButton
+                          icon={<X size={16} strokeWidth={1.75} />}
+                          ariaLabel="Remove resume"
+                          title="Remove resume"
+                          size="sm"
+                          onClick={() => handleResumeChange(null)}
+                        />
+                      </div>
+                    </div>
+                  ) : !prefillSourceLabel &&
+                    existingCandidates &&
+                    existingCandidates.length > 0 &&
+                    getExistingCandidateValues ? (
                     <CandidatePrefillSplit
                       existingCandidates={existingCandidates}
                       currentJobCompany={job.company}
@@ -649,19 +694,17 @@ export function SubmitCandidate({
                       selectedCandidateId={selectedExistingCandidate?.id ?? null}
                       onSelectCandidate={(candidate) => {
                         const mapped = getExistingCandidateValues(candidate);
-                        const count = form.prefill({
+                        form.prefill({
                           ...mapped,
                           verifiedRequirements: [],
                           remarks: "",
                         });
                         setSelectedExistingCandidate(candidate);
-                        setPrefilledCount(count);
                         if (mapped.github) setShowGithub(true);
                         if (mapped.portfolio) setShowPortfolio(true);
                       }}
                       onClearCandidate={() => {
                         setSelectedExistingCandidate(null);
-                        setPrefilledCount(0);
                         form.reset();
                       }}
                     >
@@ -692,15 +735,13 @@ export function SubmitCandidate({
                       error={shown("resume")}
                     />
                   )}
-                  {(prefillSourceLabel ||
-                    selectedExistingCandidate ||
-                    (prefilledCount > 0 && !parsing)) && (
+                  {(prefillSourceLabel || selectedExistingCandidate) && (
                     <p className={styles.banner} role="status">
-                      <SparklesIcon />
-                      {prefillSourceLabel ||
-                        (selectedExistingCandidate
-                          ? `Prefilled from ${selectedExistingCandidate.name} (${selectedExistingCandidate.role}) — verify must-have requirements before submitting.`
-                          : "Prefilled candidate profile, education, work experience, projects, and skills from resume — review before submitting.")}
+                      <CheckIcon />
+                      <span>
+                        {prefillSourceLabel ||
+                          `Prefilled from ${selectedExistingCandidate!.name} — verify must-have requirements before submitting.`}
+                      </span>
                     </p>
                   )}
                 </div>
@@ -726,7 +767,6 @@ export function SubmitCandidate({
                         label="Full legal name"
                         autoComplete="name"
                         placeholder="e.g. John Doe"
-                        autoFocus
                       />
                     </div>
                     <TextField

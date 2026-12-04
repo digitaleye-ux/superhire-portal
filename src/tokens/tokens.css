@@ -375,7 +375,7 @@
   --button-padding-x-sm: var(--spacing-3x);
   --button-icon-gap-sm: var(--spacing-2x);
   --button-corner-radius-sm: var(--radius-md);
-  --button-icon-size-sm: var(--size-icon-xs);
+  --button-icon-size-sm: var(--size-icon-sm);
 
   --button-height-md: var(--spacing-9x);
   --button-padding-x-md: var(--spacing-3x);
@@ -470,6 +470,7 @@
   --nav-item-color-hover: var(--semantics-text-primary);
   --nav-item-background-active: var(--semantics-surface-brand-subtle);
   --nav-item-color-active: var(--semantics-text-link);
+  --nav-item-border-active: var(--semantics-border-interactive);
 
   /* ---- Avatar component tokens ---- */
   --avatar-size-xs: var(--space-6x);

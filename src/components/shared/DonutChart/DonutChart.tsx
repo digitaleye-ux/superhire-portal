@@ -15,7 +15,7 @@ const SERIES_COLORS = [
 const defaultFormatValue = (value: number): string =>
   new Intl.NumberFormat("en-IN").format(value);
 
-/** Annular sector from angle a0 to a1 (radians, 0 = 12 o'clock, clockwise). */
+/** Annular sector from angle a0 to a1 (radians, 0 = 12 o'clock, clockwise) with rounded corners. */
 function sector(
   c: number,
   r0: number,
@@ -33,9 +33,33 @@ function sector(
     const mid = a0 + Math.PI;
     return `${sector(c, r0, r1, a0, mid)}${sector(c, r0, r1, mid, a1)}`;
   }
-  const outer = `M${pt(r1, a0)}A${r1},${r1} 0 ${large} 1 ${pt(r1, a1)}`;
-  if (r0 <= 0) return `${outer}L${c},${c}Z`;
-  return `${outer}L${pt(r0, a1)}A${r0},${r0} 0 ${large} 0 ${pt(r0, a0)}Z`;
+  if (r0 <= 0) {
+    const outer = `M${pt(r1, a0)}A${r1},${r1} 0 ${large} 1 ${pt(r1, a1)}`;
+    return `${outer}L${c},${c}Z`;
+  }
+
+  const cr = Math.min(8, (r1 - r0) / 2, (r0 * sweep) / 2);
+  if (cr <= 0.5) {
+    const outer = `M${pt(r1, a0)}A${r1},${r1} 0 ${large} 1 ${pt(r1, a1)}`;
+    return `${outer}L${pt(r0, a1)}A${r0},${r0} 0 ${large} 0 ${pt(r0, a0)}Z`;
+  }
+
+  const dOut = cr / r1;
+  const dIn = cr / r0;
+  const largeOut = sweep - 2 * dOut > Math.PI ? 1 : 0;
+  const largeIn = sweep - 2 * dIn > Math.PI ? 1 : 0;
+
+  return [
+    `M${pt(r1 - cr, a0)}`,
+    `Q${pt(r1, a0)} ${pt(r1, a0 + dOut)}`,
+    `A${r1},${r1} 0 ${largeOut} 1 ${pt(r1, a1 - dOut)}`,
+    `Q${pt(r1, a1)} ${pt(r1 - cr, a1)}`,
+    `L${pt(r0 + cr, a1)}`,
+    `Q${pt(r0, a1)} ${pt(r0, a1 - dIn)}`,
+    `A${r0},${r0} 0 ${largeIn} 0 ${pt(r0, a0 + dIn)}`,
+    `Q${pt(r0, a0)} ${pt(r0 + cr, a0)}`,
+    "Z",
+  ].join("");
 }
 
 function stepIndex(
@@ -116,19 +140,19 @@ export function DonutChart({
   const activeSlice = active !== null ? data[active] : null;
   const center = activeSlice
     ? {
-        key: `s-${active}`,
-        overline: activeSlice.label,
-        value: formatValue(activeSlice.value),
-        label: undefined,
-        subtext: activeSlice.subDetail,
-      }
+      key: `s-${active}`,
+      overline: activeSlice.label,
+      value: formatValue(activeSlice.value),
+      label: undefined,
+      subtext: activeSlice.subDetail,
+    }
     : {
-        key: "total",
-        overline: totalOverline,
-        value: formatValue(total),
-        label: totalOverline ? totalBadge : totalLabel,
-        subtext: totalSubtext,
-      };
+      key: "total",
+      overline: totalOverline,
+      value: formatValue(total),
+      label: totalOverline ? totalBadge : totalLabel,
+      subtext: totalSubtext,
+    };
 
   const maskR = (r1 + r0) / 2;
   const maskW = r1 - r0 + 8;

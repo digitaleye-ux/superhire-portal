@@ -10,7 +10,7 @@ import {
   SquarePenIcon,
 } from "@/components/shared/Icon";
 import type { IconBaseProps } from "@/components/shared/Icon";
-import { Avatar } from "@/components/shared/Avatar";
+import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { IconButton } from "@/components/shared/IconButton";
 import { LinkButton } from "@/components/shared/LinkButton";
 import { Tag } from "@/components/shared/Tag";
@@ -176,7 +176,11 @@ export function CandidateCard({
       {/* Header: Avatar initials + Candidate Name + LinkedIn icon | Status Tag & Kebab menu */}
       <div className={styles.header}>
         <div className={styles.headerLeft}>
-          <Avatar initials={getInitials(candidateName)} size="md" />
+          <Avatar
+            initials={getInitials(candidateName)}
+            size="md"
+            variant={getAvatarVariant(candidateName)}
+          />
           <span className={styles.candidateHeaderName} title={candidateName}>
             {candidateName}
           </span>

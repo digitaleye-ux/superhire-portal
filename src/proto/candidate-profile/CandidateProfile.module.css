@@ -455,19 +455,30 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    border-color 140ms ease-out,
-    background-color 140ms ease-out,
-    transform 120ms ease-out;
+    border-color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard);
 }
 
-.linkCard:hover {
-  border-color: var(--semantics-border-strong);
-  background: var(--semantics-surface-secondary);
-  color: var(--semantics-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .linkCard:hover {
+    border-color: var(--semantics-border-focus);
+    background-color: var(--semantics-surface-brand-subtle);
+  }
+
+  .linkCard:hover svg {
+    color: var(--semantics-text-link);
+    transform: translate(var(--space-x-2), calc(-1 * var(--space-x-2)));
+  }
 }
 
 .linkCard:active {
-  transform: scale(0.98);
+  border-color: var(--semantics-border-interactive);
+  background-color: var(--semantics-surface-secondary);
+}
+
+.linkCard:focus-visible {
+  outline: var(--border-width-thick) solid var(--semantics-border-focus);
+  outline-offset: var(--space-x-2);
 }
 
 .linkCard svg {
@@ -475,11 +486,9 @@
   height: var(--size-icon-sm);
   flex-shrink: 0;
   color: var(--semantics-text-tertiary);
-  transition: color 140ms ease-out;
-}
-
-.linkCard:hover svg {
-  color: var(--semantics-text-primary);
+  transition:
+    color var(--duration-fast) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-out);
 }
 
 .linkCardLeft {

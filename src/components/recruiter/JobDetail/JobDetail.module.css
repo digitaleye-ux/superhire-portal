@@ -292,6 +292,10 @@
   border-bottom: 1px solid var(--semantics-border-default);
 }
 
+.tabs > * {
+  flex: 1;
+}
+
 /* ---- Scrollable content ---- */
 .scroll {
   position: relative;

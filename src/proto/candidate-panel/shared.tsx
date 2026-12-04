@@ -267,9 +267,11 @@ export function CandidateOverviewHeader({
               title={`Applied for ${detail.jobTitle} at ${detail.company}`}
             >
               <span className={s.conjunction}>for </span>
-              <span className={s.entityText}>{detail.jobTitle}</span>
-              <span className={s.conjunction}> at </span>
-              <span className={s.entityText}>{detail.company}</span>
+              <span className={s.entityText}>{detail.jobTitle}</span>{" "}
+              <span className={s.companyLine}>
+                <span className={s.conjunction}>at </span>
+                <span className={s.entityText}>{detail.company}</span>
+              </span>
             </p>
           )}
 

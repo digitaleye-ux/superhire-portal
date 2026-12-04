@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
+import type { AvatarVariant } from "@/components/shared/Avatar";
 
 export interface NavEntry {
   /** Unique key for the item. */
@@ -37,6 +38,40 @@ export interface SideNavbarUser {
   onClick?: () => void;
 }
 
+export interface SideNavbarUpdateItem {
+  /** Unique key for the update item. */
+  id: string;
+  /** Primary update summary. */
+  title: string;
+  /** Secondary context (e.g. role and company). */
+  description?: string;
+  /** Relative timestamp label (e.g. "12m ago"). */
+  time: string;
+  /** Whether this update is unread. */
+  unread?: boolean;
+  /** Optional leading icon component (rendered at 16px). */
+  icon?: ComponentType<any>;
+  /** Visual palette for the leading icon circle ("brand" | "success"). */
+  iconTone?: "brand" | "success";
+  /** Optional initials shown in a compact leading circle (e.g. "RM"). */
+  initials?: string;
+  /** Semantic color variant for the initials avatar. */
+  avatarVariant?: AvatarVariant;
+  /** Optional image/favicon URL shown as a compact leading anchor. */
+  avatarUrl?: string;
+  /** Click handler when the update row is selected. */
+  onClick?: () => void;
+}
+
+export interface SideNavbarUpdates {
+  /** Label shown on the rail tile (defaults to "Updates"). */
+  label?: string;
+  /** List of updates rendered inside the popover. */
+  items: SideNavbarUpdateItem[];
+  /** Called when the user clicks "Mark all read". */
+  onMarkAllRead?: () => void;
+}
+
 export interface SideNavbarProps {
   /** Imported SVG asset URL for the brand logo. */
   logo: string;
@@ -52,6 +87,8 @@ export interface SideNavbarProps {
   activeId?: string;
   /** Called when a nav item is selected, with its id. */
   onSelect?: (id: string) => void;
+  /** Optional updates popover configuration rendered above the user avatar. */
+  updates?: SideNavbarUpdates;
   /** Optional user shown at the very bottom. */
   user?: SideNavbarUser;
   className?: string;

@@ -66,7 +66,7 @@
 .variantFilter {
   background: var(--button-secondary-background);
   border: var(--border-width-thin) solid var(--button-secondary-border);
-  color: var(--semantics-text-secondary);
+  color: var(--semantics-text-primary);
 }
 
 .variantFilter:hover:not(.selected):not(.disabled) {
@@ -319,7 +319,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: var(--space-1x) var(--space-2x);
+  padding: var(--space-2x) var(--space-3x);
   border-radius: var(--dropdown-item-radius, var(--radius-4));
   cursor: pointer;
   box-sizing: border-box;
@@ -346,6 +346,7 @@
 .item :global(label) {
   width: 100%;
   cursor: inherit;
+  color: inherit;
   font-size: inherit;
   line-height: inherit;
   font-weight: inherit;
@@ -353,6 +354,7 @@
 }
 
 .item :global(label) span {
+  color: inherit;
   font-size: inherit;
   line-height: inherit;
   font-weight: inherit;

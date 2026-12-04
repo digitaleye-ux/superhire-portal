@@ -42,8 +42,8 @@
   padding: 0 var(--button-padding-x-sm);
   gap: var(--button-icon-gap-sm);
   border-radius: var(--button-corner-radius-sm);
-  font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
 }
 
 /* md: 36px height, 12px padding-x, 8px gap, 8px radius, text-style-label-2 (14/20), 16px icon */

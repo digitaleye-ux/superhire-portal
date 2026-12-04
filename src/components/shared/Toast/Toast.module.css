@@ -178,7 +178,7 @@
   line-height: var(--line-height-14);
   font-weight: var(--font-weight-regular);
   letter-spacing: var(--letter-spacing-none);
-  color: var(--semantics-text-tertiary);
+  color: var(--semantics-text-secondary);
 }
 
 .actionButton {
