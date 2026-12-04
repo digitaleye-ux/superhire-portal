@@ -163,11 +163,22 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
   const totalMilestones = 6;
 
   if (item.id === 1 || item.status === "interview") {
-    // Interview stage (e.g. Rohan Mehta — Google, Aditya Sharma — Stripe)
+    // Interview stage (e.g. Rohan Mehta — Google, Aditya Sharma — Stripe, Riya Malhotra — Zepto)
     const scheduleLabel = (item.stageSubtext || "Thu, 3:00 PM IST").replace(
       /^Scheduled\s*·\s*/i,
       "",
     );
+    const hasSpecificStageName =
+      Boolean(item.stageName) &&
+      item.stageName!.trim().toLowerCase() !== "interview";
+    const interviewSummary = hasSpecificStageName
+      ? `${item.stageName} with ${item.company} is scheduled for ${scheduleLabel}`
+      : `${scheduleLabel} with ${item.company}`;
+    const interviewUpdateText = `${interviewSummary}. Calendar invite sent to ${first}.`;
+    const isWithin24h =
+      Boolean(item.stageDuration) &&
+      /\b\d+\s*(h|hr|hrs|m|min|mins)\s*ago\b/i.test(item.stageDuration!);
+    const interviewDate = isWithin24h ? item.stageDuration! : "22 Nov";
     progressHeadline = "3 of 6 milestones reached";
     milestonesReached = 3;
     stages = [
@@ -201,8 +212,8 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         label: "Interviews",
         state: "current",
         badgeLabel: item.stageName || "Technical · Round 1",
-        date: item.stageDuration || "22 Nov · 2:30 PM",
-        updateText: `Interview (${item.stageName || "Interview"}) confirmed for ${scheduleLabel} with ${item.company}. Calendar invite sent to ${first}.`,
+        date: interviewDate,
+        updateText: interviewUpdateText,
       },
       { step: 5, key: "offer", label: "Offer", state: "upcoming" },
       { step: 6, key: "joined", label: "Joined", state: "upcoming" },
@@ -211,7 +222,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
     latest = {
       statusLabel: `${item.stageName || "Interview"} · Scheduled`,
       waitingDuration: item.stageSubtext || "Scheduled",
-      updateText: `Interview (${item.stageName || "Interview"}) confirmed for ${scheduleLabel} with ${item.company}. Calendar invite has been sent to ${first}.`,
+      updateText: interviewUpdateText,
       nextAction: "Confirm candidate availability ahead of the scheduled round.",
     };
 
@@ -221,7 +232,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         date: "22 Nov",
         time: "2:30 PM",
         title: `${item.stageName || "Interview"} scheduled`,
-        detail: `${item.stageName || "Interview"} confirmed for ${scheduleLabel} with ${item.company}.`,
+        detail: `${interviewSummary}.`,
       },
       {
         id: "a2",
@@ -314,7 +325,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         label: "Interviews",
         state: "current",
         badgeLabel: "Feedback in review",
-        date: "13 Nov · Employer",
+        date: "13 Nov",
         updateText: "Round 2 completed. Scorecard in review with hiring panel.",
       },
       { step: 5, key: "offer", label: "Offer", state: "upcoming" },
@@ -406,7 +417,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         label: "Employer review",
         state: "current",
         badgeLabel: "Shortlisted",
-        date: "17 Nov · Employer",
+        date: "17 Nov",
         updateText: `Shortlisted by ${item.company}. Coordinating availability for Round 1 technical interview.`,
       },
       {
@@ -495,7 +506,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         key: "shortlisted",
         label: "Employer review",
         state: "current",
-        date: "17 Nov · 3:30 PM",
+        date: "17 Nov",
         updateText: "Under review with Stripe platform team. Shortlist decision expected in 2 business days.",
       },
       { step: 4, key: "interview", label: "Interviews", state: "upcoming" },
@@ -580,7 +591,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         key: "interview",
         label: "Interviews",
         state: "done",
-        date: "12 Nov · Employer",
+        date: "12 Nov",
         outcome: "Cleared 3 interview rounds.",
       },
       {
@@ -589,7 +600,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         label: "Offer",
         state: "current",
         badgeLabel: "Awaiting acceptance",
-        date: "15 Nov · Employer",
+        date: "15 Nov",
         updateText: "Formal offer extended. Decision expected by 21 Nov.",
       },
       { step: 6, key: "joined", label: "Joined", state: "upcoming" },
@@ -687,7 +698,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         key: "interview",
         label: "Interviews",
         state: "done",
-        date: "18 Oct · Employer",
+        date: "18 Oct",
         outcome: "Cleared 3 interview rounds.",
       },
       {
@@ -695,7 +706,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         key: "offer",
         label: "Offer",
         state: "done",
-        date: "21 Oct · Employer",
+        date: "21 Oct",
         outcome: "Offer extended and accepted.",
       },
       {
@@ -703,7 +714,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         key: "joined",
         label: "Joined",
         state: "done",
-        date: "4 Nov · Verified by SuperHire",
+        date: "4 Nov",
         updateText: "Joined Figma. Placement verified and commission paid.",
       },
     ];
@@ -791,7 +802,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         label: "Employer review",
         state: "on-hold",
         badgeLabel: "On hold",
-        date: "13 Nov · Employer",
+        date: "13 Nov",
         updateText: "Shortlisted. Hiring paused temporarily during Q3 headcount realignment. Update expected by 25 Nov.",
       },
       { step: 4, key: "interview", label: "Interviews", state: "upcoming" },
@@ -885,7 +896,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         label: "Interviews",
         state: "interview-unsuccessful",
         badgeLabel: "Application closed",
-        date: "15 Nov · Employer",
+        date: "15 Nov",
         updateText: "Closed after Round 1. Feedback: Requires deeper hands-on bare-metal Kubernetes experience.",
       },
       { step: 5, key: "offer", label: "Offer", state: "upcoming" },
@@ -959,7 +970,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         key: "submitted",
         label: "Submitted",
         state: "done",
-        date: "Today · 9:15 AM",
+        date: "9:15 AM",
         outcome: "Profile and verified resume submitted.",
       },
       {
@@ -967,7 +978,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         key: "approved",
         label: "SuperHire review",
         state: "current",
-        date: "Today · 9:15 AM",
+        date: "9:15 AM",
         updateText: "Under review by SuperHire. Verification completes within 24 hours.",
       },
       { step: 3, key: "shortlisted", label: "Employer review", state: "upcoming" },

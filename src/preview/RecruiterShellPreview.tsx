@@ -18,7 +18,6 @@ import {
 import type { CandidateFilterState } from "@/components/recruiter/CandidateSortFilterBar";
 import { SelectRoleForCandidate } from "@/components/recruiter/SelectRoleForCandidate";
 import type { ClaimedRoleItem } from "@/components/recruiter/SelectRoleForCandidate";
-import { AddAnotherRolePopover } from "@/components/recruiter/AddAnotherRolePopover";
 import type { CandidateFormValues } from "@/components/recruiter/SubmitCandidate";
 import type { CandidateItem } from "@/proto/candidate-cards/data";
 import { DUMMY_CANDIDATE_ITEMS } from "@/proto/candidate-cards/data";
@@ -559,7 +558,6 @@ export function RecruiterShellPreview({
 } = {}) {
   const [candidates, setCandidates] = useState<CandidateItem[]>(DUMMY_CANDIDATE_ITEMS);
   const [addRoleCandidate, setAddRoleCandidate] = useState<CandidateItem | null>(null);
-  const [addRoleAnchorRect, setAddRoleAnchorRect] = useState<DOMRect | null>(null);
   const [addRoleJob, setAddRoleJob] = useState<DummyJob | null>(null);
   const [editingCandidate, setEditingCandidate] = useState<CandidateItem | null>(null);
   const [earningsPreset, setEarningsPreset] =
@@ -1518,12 +1516,11 @@ export function RecruiterShellPreview({
                           actionLabel="Add another role"
                           onAction={
                             c.status !== "joined"
-                              ? (e) => {
+                              ? () => {
+                                setSelectedId(c.id);
+                                setEditingCandidate(null);
                                 setAddRoleCandidate(c);
                                 setAddRoleJob(null);
-                                setAddRoleAnchorRect(
-                                  e ? e.currentTarget.getBoundingClientRect() : null,
-                                );
                               }
                               : undefined
                           }
@@ -1606,7 +1603,49 @@ export function RecruiterShellPreview({
 
         {isSplit && selectedCandidate && (
           <aside className={styles.detail}>
-            {editingCandidate && editingCandidate.id === selectedCandidate.id ? (
+            {addRoleCandidate && addRoleCandidate.id === selectedCandidate.id ? (
+              addRoleJob ? (
+                <SubmitCandidate
+                  key={`${addRoleCandidate.id}-${addRoleJob.id}`}
+                  job={detailFor(addRoleJob)}
+                  initialValues={buildInitialCandidateValues(addRoleCandidate)}
+                  prefillSourceLabel={`Prefilled profile and resume from ${addRoleCandidate.name}'s application for ${addRoleCandidate.role} — verify must-have requirements before submitting.`}
+                  onBack={() => setAddRoleJob(null)}
+                  onClose={() => {
+                    setAddRoleCandidate(null);
+                    setAddRoleJob(null);
+                    setSelectedId(null);
+                  }}
+                  onSubmit={async (values) => {
+                    handleCreateCandidateSubmission(values, addRoleCandidate, addRoleJob);
+                    setAddRoleCandidate(null);
+                    setAddRoleJob(null);
+                  }}
+                />
+              ) : (
+                <SelectRoleForCandidate
+                  candidate={addRoleCandidate}
+                  claimedJobs={claimedJobsList}
+                  existingSubmissions={candidates
+                    .filter((item) => item.name.toLowerCase() === addRoleCandidate.name.toLowerCase())
+                    .map((item) => ({ company: item.company, role: item.role }))}
+                  onSelectJob={(roleItem) => {
+                    const fullJob = DUMMY_JOBS.find((j) => j.id === roleItem.id);
+                    if (fullJob) setAddRoleJob(fullJob);
+                  }}
+                  onExploreJobs={() => {
+                    setAddRoleCandidate(null);
+                    setAddRoleJob(null);
+                    handleNavSelect("explore");
+                  }}
+                  onClose={() => {
+                    setAddRoleCandidate(null);
+                    setAddRoleJob(null);
+                    setSelectedId(null);
+                  }}
+                />
+              )
+            ) : editingCandidate && editingCandidate.id === selectedCandidate.id ? (
               <SubmitCandidate
                 key={`edit-${editingCandidate.id}`}
                 job={detailFor(findJobForCandidate(editingCandidate))}
@@ -1675,95 +1714,6 @@ export function RecruiterShellPreview({
           </aside>
         )}
       </main>
-
-      {/* Anchored Add Another Role Popover (zero intermediate dialog) */}
-      {isTrack && addRoleCandidate && !addRoleJob && addRoleAnchorRect && (
-        <AddAnotherRolePopover
-          candidate={addRoleCandidate}
-          anchorRect={addRoleAnchorRect}
-          claimedJobs={claimedJobsList}
-          existingSubmissions={candidates
-            .filter((item) => item.name.toLowerCase() === addRoleCandidate.name.toLowerCase())
-            .map((item) => ({ company: item.company, role: item.role }))}
-          onSelectJob={(roleItem) => {
-            const fullJob = DUMMY_JOBS.find((j) => j.id === roleItem.id);
-            if (fullJob) {
-              setAddRoleJob(fullJob);
-              setAddRoleAnchorRect(null);
-            }
-          }}
-          onExploreJobs={() => {
-            setAddRoleCandidate(null);
-            setAddRoleJob(null);
-            setAddRoleAnchorRect(null);
-            handleNavSelect("explore");
-          }}
-          onClose={() => {
-            setAddRoleCandidate(null);
-            setAddRoleJob(null);
-            setAddRoleAnchorRect(null);
-          }}
-        />
-      )}
-
-      {/* Focused Overlay Drawer for Submit Candidate (only opens after role is picked) */}
-      {isTrack && addRoleCandidate && (addRoleJob || !addRoleAnchorRect) && (
-        <div
-          className={styles.overlayBackdrop}
-          onClick={() => {
-            setAddRoleCandidate(null);
-            setAddRoleJob(null);
-          }}
-        >
-          <div
-            className={styles.overlayDrawer}
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Submit ${addRoleCandidate.name} to another role`}
-          >
-            {addRoleJob ? (
-              <SubmitCandidate
-                key={`${addRoleCandidate.id}-${addRoleJob.id}`}
-                job={detailFor(addRoleJob)}
-                initialValues={buildInitialCandidateValues(addRoleCandidate)}
-                prefillSourceLabel={`Prefilled profile and resume from ${addRoleCandidate.name}'s application for ${addRoleCandidate.role} — verify must-have requirements before submitting.`}
-                onBack={() => setAddRoleJob(null)}
-                onClose={() => {
-                  setAddRoleCandidate(null);
-                  setAddRoleJob(null);
-                }}
-                onSubmit={async (values) => {
-                  handleCreateCandidateSubmission(values, addRoleCandidate, addRoleJob);
-                  setAddRoleCandidate(null);
-                  setAddRoleJob(null);
-                }}
-              />
-            ) : (
-              <SelectRoleForCandidate
-                candidate={addRoleCandidate}
-                claimedJobs={claimedJobsList}
-                existingSubmissions={candidates
-                  .filter((item) => item.name.toLowerCase() === addRoleCandidate.name.toLowerCase())
-                  .map((item) => ({ company: item.company, role: item.role }))}
-                onSelectJob={(roleItem) => {
-                  const fullJob = DUMMY_JOBS.find((j) => j.id === roleItem.id);
-                  if (fullJob) setAddRoleJob(fullJob);
-                }}
-                onExploreJobs={() => {
-                  setAddRoleCandidate(null);
-                  setAddRoleJob(null);
-                  handleNavSelect("explore");
-                }}
-                onClose={() => {
-                  setAddRoleCandidate(null);
-                  setAddRoleJob(null);
-                }}
-              />
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

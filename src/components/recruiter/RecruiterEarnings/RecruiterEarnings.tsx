@@ -617,6 +617,19 @@ export function RecruiterEarnings({
                   ledgerModelFilter.length === 1 &&
                   ledgerModelFilter[0] === "closure";
 
+                const totalEarningsBreakdown = [
+                  `${formatInr(summary.lifetimePaid)} paid`,
+                  ...(summary.paymentProcessing > 0
+                    ? [`${formatInr(summary.paymentProcessing)} processing`]
+                    : []),
+                  ...(summary.paymentPending > 0
+                    ? [`${formatInr(summary.paymentPending)} pending`]
+                    : []),
+                  ...(summary.paymentFailed > 0
+                    ? [`${formatInr(summary.paymentFailed)} failed`]
+                    : []),
+                ].join(" · ");
+
                 return (
                   <>
                     {/* 1. Total earnings */}
@@ -624,7 +637,7 @@ export function RecruiterEarnings({
                       label="Total earnings"
                       value={formatInr(summary.lifetimeEarned)}
                       subtext={`${formatInr(summary.lifetimePaid)} paid`}
-                      title={`${formatInr(summary.lifetimePaid)} paid · ${formatInr(summary.paymentPending)} pending`}
+                      title={totalEarningsBreakdown}
                       onClick={() => {
                         clearAllLedgerFilters();
                         scrollToSection("er-sec-ledger");

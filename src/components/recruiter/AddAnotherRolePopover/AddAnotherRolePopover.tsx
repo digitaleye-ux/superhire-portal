@@ -79,8 +79,8 @@ export function AddAnotherRolePopover({
       )
     : options;
 
-  const popWidth = 336;
-  const estHeight = 360;
+  const popWidth = 400;
+  const estHeight = 400;
   const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
   const openUpward =
@@ -96,18 +96,26 @@ export function AddAnotherRolePopover({
   return (
     <div
       ref={popoverRef}
+      role="dialog"
+      aria-label={`Add ${candidate.name} to role`}
       className={[s.popover, className].filter(Boolean).join(" ")}
       style={style}
     >
-      <div className={s.head}>
-        <span className={`${s.headTitle} text-style-label-2`}>
-          Add {candidate.name} to role
-        </span>
+      <div className={[s.head, options.length === 0 ? s.headSolo : ""].filter(Boolean).join(" ")}>
+        <div className={s.headText}>
+          <span className={`${s.headTitle} text-style-body-1`}>
+            Add to role
+          </span>
+          <span className={`${s.headSubtitle} text-style-body-3`}>
+            {candidate.name}
+          </span>
+        </div>
       </div>
 
       {options.length > 0 && (
         <div className={s.searchWrap}>
           <SearchInput
+            className={s.searchInput}
             size="sm"
             placeholder="Search claimed roles..."
             value={query}
@@ -119,14 +127,14 @@ export function AddAnotherRolePopover({
 
       <div className={s.list} role="listbox" aria-label="Claimed roles">
         {options.length === 0 ? (
-          <div className={`${s.empty} text-style-body-3`}>
+          <div className={`${s.empty} text-style-body-2`}>
             <span>No claimed roles yet.</span>
             <Button variant="primary" size="sm" onClick={onExploreJobs}>
               Explore roles
             </Button>
           </div>
         ) : filtered.length === 0 ? (
-          <div className={`${s.empty} text-style-body-3`}>
+          <div className={`${s.empty} text-style-body-2`}>
             No matching claimed roles
           </div>
         ) : (
@@ -141,20 +149,22 @@ export function AddAnotherRolePopover({
               onClick={() => onSelectJob(job)}
             >
               <div className={s.rowLeft}>
-                {!logoErrors[job.id] ? (
-                  <img
-                    src={logoUrl(job.domain)}
-                    alt=""
-                    className={s.logo}
-                    onError={() =>
-                      setLogoErrors((prev) => ({ ...prev, [job.id]: true }))
-                    }
-                  />
-                ) : (
-                  <span className={s.logoFallback} aria-hidden="true" />
-                )}
+                <span className={s.rowAnchor} aria-hidden="true">
+                  {!logoErrors[job.id] ? (
+                    <img
+                      src={logoUrl(job.domain)}
+                      alt=""
+                      className={s.logo}
+                      onError={() =>
+                        setLogoErrors((prev) => ({ ...prev, [job.id]: true }))
+                      }
+                    />
+                  ) : (
+                    <span className={s.logoFallback} />
+                  )}
+                </span>
                 <div className={s.rowText}>
-                  <span className={`${s.rowTitle} text-style-label-2`}>
+                  <span className={`${s.rowTitle} text-style-body-2`}>
                     {job.role}
                   </span>
                   <span className={`${s.rowMeta} text-style-body-3`}>

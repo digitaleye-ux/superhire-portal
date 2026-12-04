@@ -15,8 +15,12 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3x);
+  padding: var(--space-4x) var(--space-5x) var(--space-3x);
+}
+
+.headerSolo {
   padding: var(--space-4x) var(--space-5x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
 }
 
 .identity {
@@ -52,7 +56,12 @@
 /* ---- Search ---- */
 .searchBar {
   flex-shrink: 0;
-  padding: var(--space-3x) var(--space-5x) 0;
+  padding: 0 var(--space-5x) var(--space-3x);
+  border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
+}
+
+.searchInput {
+  width: 100%;
 }
 
 /* ---- Scrollable List ---- */
@@ -60,13 +69,13 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-3x) var(--space-5x) var(--space-5x);
+  padding: 0;
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2x);
+  gap: 0;
 }
 
 .roleRow {
@@ -74,85 +83,139 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3x);
-  padding: var(--space-3x) var(--space-4x);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
-  border-radius: var(--radius-md);
-  background: var(--semantics-surface-primary);
+  gap: var(--space-4x);
+  padding: var(--space-4x) var(--space-5x);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   text-align: left;
   cursor: pointer;
-  transition:
-    border-color var(--duration-fast) var(--easing-standard),
-    background-color var(--duration-fast) var(--easing-standard);
+  transition: background-color var(--duration-fast) var(--easing-standard);
 }
 
-.roleRow:hover:not(:disabled) {
-  border-color: var(--semantics-border-interactive);
-  background: var(--semantics-surface-brand-subtle);
+.roleRow:not(:last-child) {
+  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .roleRow:hover:not(:disabled) {
+    background: var(--semantics-surface-secondary);
+  }
 }
 
 .roleRow:focus-visible {
   outline: none;
-  border-color: var(--semantics-border-focus);
-  box-shadow: var(--semantics-focus-ring);
+  box-shadow: inset 0 0 0 var(--border-width-thick) var(--semantics-border-focus);
 }
 
 .roleRow:disabled {
-  opacity: 0.6;
-  background: var(--semantics-surface-secondary);
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
 .rowLeft {
   display: flex;
-  align-items: center;
-  gap: var(--space-3x);
+  flex-direction: column;
+  gap: var(--space-1x);
   min-width: 0;
   flex: 1;
 }
 
-.logo {
-  flex-shrink: 0;
-  width: var(--size-icon-md);
-  height: var(--size-icon-md);
-  border-radius: var(--radius-sm);
-  object-fit: contain;
-  background: var(--semantics-surface-primary);
-}
-
-.logoFallback {
-  flex-shrink: 0;
-  width: var(--size-icon-md);
-  height: var(--size-icon-md);
-  border-radius: var(--radius-sm);
-  background: var(--semantics-surface-tertiary);
-}
-
-.rowText {
+.companyRow {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: var(--space-2x);
   min-width: 0;
 }
 
-.roleTitle {
-  color: var(--semantics-text-primary);
+.logoAnchor {
+  flex-shrink: 0;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  border-radius: var(--radius-4);
+  object-fit: contain;
+  display: block;
+}
+
+.logoFallback {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  border-radius: var(--radius-4);
+  background: var(--semantics-surface-tertiary);
+}
+
+.companyName {
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  color: var(--semantics-text-tertiary);
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.roleTitle {
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-16);
+  color: var(--semantics-text-primary);
 }
 
 .roleMeta {
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
   color: var(--semantics-text-tertiary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.statusLabel {
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  color: var(--semantics-text-tertiary);
 }
 
 .rowRight {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
+  gap: var(--space-3x);
+}
+
+.commissionBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.commissionValue {
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  color: var(--semantics-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.commissionUnit {
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  color: var(--semantics-text-tertiary);
 }
 
 .rowArrow {
@@ -165,7 +228,7 @@
 }
 
 .roleRow:hover:not(:disabled) .rowArrow {
-  color: var(--semantics-text-link);
+  color: var(--semantics-text-primary);
   transform: translateX(2px);
 }
 

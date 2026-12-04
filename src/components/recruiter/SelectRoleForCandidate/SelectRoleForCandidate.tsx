@@ -1,10 +1,8 @@
 import { useMemo, useState } from "react";
 import { Avatar } from "@/components/shared/Avatar";
-import { Badge } from "@/components/shared/Badge";
 import { Button } from "@/components/shared/Button";
 import { IconButton } from "@/components/shared/IconButton";
 import { SearchInput } from "@/components/shared/SearchInput";
-import { Tag } from "@/components/shared/Tag";
 import { ArrowRightIcon, XIcon } from "@/components/shared/Icon";
 import type { ClaimedRoleItem, SelectRoleForCandidateProps } from "./SelectRoleForCandidate.types";
 import styles from "./SelectRoleForCandidate.module.css";
@@ -61,7 +59,14 @@ export function SelectRoleForCandidate({
       aria-label={`Add ${candidate.name} to another role`}
     >
       {/* Compact Header */}
-      <header className={styles.header}>
+      <header
+        className={[
+          styles.header,
+          claimedJobs.length === 0 ? styles.headerSolo : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
         <div className={styles.identity}>
           <Avatar
             initials={candidate.initials || candidate.name.slice(0, 2).toUpperCase()}
@@ -88,6 +93,7 @@ export function SelectRoleForCandidate({
       {claimedJobs.length > 0 && (
         <div className={styles.searchBar}>
           <SearchInput
+            className={styles.searchInput}
             size="sm"
             placeholder="Search claimed roles..."
             value={searchQuery}
@@ -97,7 +103,7 @@ export function SelectRoleForCandidate({
         </div>
       )}
 
-      {/* Lightweight Role List */}
+      {/* Claimed Job Cards Column */}
       <div className={styles.scroll}>
         {claimedJobs.length === 0 ? (
           <div className={styles.emptyState}>
@@ -128,57 +134,83 @@ export function SelectRoleForCandidate({
             </Button>
           </div>
         ) : (
-          <div className={styles.list}>
+          <div className={styles.list} role="listbox" aria-label="Claimed roles">
             {filteredJobs.map((job) => {
               const submitted = isAlreadySubmitted(job);
               const closed = job.badge === "closed";
               const disabled = submitted || closed;
               const unit =
                 job.earningModel === "closure" ? "per closure" : "per shortlist";
+              const metaParts = [
+                job.packageLabel,
+                job.experience,
+                job.location,
+                job.mode,
+              ].filter(Boolean);
 
               return (
                 <button
                   key={job.id}
                   type="button"
+                  role="option"
+                  aria-selected={false}
                   disabled={disabled}
                   className={styles.roleRow}
                   onClick={() => onSelectJob(job)}
                 >
                   <div className={styles.rowLeft}>
-                    {!logoErrors[job.id] ? (
-                      <img
-                        src={logoUrl(job.domain)}
-                        alt=""
-                        className={styles.logo}
-                        onError={() =>
-                          setLogoErrors((prev) => ({ ...prev, [job.id]: true }))
-                        }
-                      />
-                    ) : (
-                      <span className={styles.logoFallback} aria-hidden="true" />
-                    )}
-
-                    <div className={styles.rowText}>
-                      <span className={`${styles.roleTitle} text-style-label-2`}>
-                        {job.role}
+                    <div className={styles.companyRow}>
+                      <span className={styles.logoAnchor} aria-hidden="true">
+                        {!logoErrors[job.id] ? (
+                          <img
+                            src={logoUrl(job.domain)}
+                            alt=""
+                            className={styles.logo}
+                            onError={() =>
+                              setLogoErrors((prev) => ({ ...prev, [job.id]: true }))
+                            }
+                          />
+                        ) : (
+                          <span className={styles.logoFallback} />
+                        )}
                       </span>
-                      <span className={`${styles.roleMeta} text-style-body-3`}>
-                        {job.company} · {job.location} · Earn {job.commission} {unit}
+                      <span className={styles.companyName}>
+                        {job.company}
                       </span>
                     </div>
+
+                    <span className={styles.roleTitle}>
+                      {job.role}
+                    </span>
+
+                    <span className={styles.roleMeta}>
+                      {metaParts.join(" · ")}
+                    </span>
                   </div>
 
                   <div className={styles.rowRight}>
                     {submitted ? (
-                      <Tag variant="neutral" size="sm">
+                      <span className={styles.statusLabel}>
                         Submitted
-                      </Tag>
-                    ) : closed ? (
-                      <Badge type="closed" />
-                    ) : (
-                      <span className={styles.rowArrow} aria-hidden="true">
-                        <ArrowRightIcon size="sm" />
                       </span>
+                    ) : closed ? (
+                      <span className={styles.statusLabel}>
+                        Closed
+                      </span>
+                    ) : (
+                      <>
+                        <div className={styles.commissionBlock}>
+                          <span className={styles.commissionValue}>
+                            {job.commission}
+                          </span>
+                          <span className={styles.commissionUnit}>
+                            {unit}
+                          </span>
+                        </div>
+                        <span className={styles.rowArrow} aria-hidden="true">
+                          <ArrowRightIcon size="sm" />
+                        </span>
+                      </>
                     )}
                   </div>
                 </button>
