@@ -2,14 +2,14 @@
   position: fixed;
   z-index: 140;
   width: 336px;
-  max-width: calc(100vw - var(--space-6x));
+  max-width: calc(100vw - var(--space-6));
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--semantics-surface-primary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  background: var(--color-bg-surface);
+  border: var(--border-width-thin) solid var(--color-border-default);
   border-radius: var(--radius-md);
-  box-shadow: var(--elevation-md);
+  box-shadow: var(--shadow-md);
   animation: popIn 120ms var(--easing-standard);
 }
 
@@ -28,26 +28,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2x);
-  padding: var(--space-2x) var(--space-3x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
 }
 
 .headTitle {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .headSub {
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   flex-shrink: 0;
 }
 
 .searchWrap {
-  padding: var(--space-2x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  padding: var(--space-2);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
 }
 
 .list {
@@ -55,20 +55,20 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-x-2);
-  padding: var(--space-1x);
+  gap: var(--space-0-5);
+  padding: var(--space-1);
 }
 
 .groupLabel {
-  padding: var(--space-1x) var(--space-2x) var(--space-x-2);
-  color: var(--semantics-text-tertiary);
+  padding: var(--space-1) var(--space-2) var(--space-0-5);
+  color: var(--color-fg-tertiary);
 }
 
 .groupDivider {
   height: 1px;
   border: 0;
-  margin: var(--space-1x) var(--space-2x);
-  background: var(--semantics-divider-subtle);
+  margin: var(--space-1) var(--space-2);
+  background: var(--color-border-subtle);
 }
 
 .row {
@@ -76,8 +76,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2x);
-  padding: var(--space-2x);
+  gap: var(--space-2);
+  padding: var(--space-2);
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -87,12 +87,12 @@
 }
 
 .row:hover:not(:disabled) {
-  background: var(--semantics-surface-brand-subtle);
+  background: var(--color-bg-brand-subtle);
 }
 
 .row:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--semantics-border-focus);
+  box-shadow: inset 0 0 0 2px var(--color-border-focus);
 }
 
 .row:disabled {
@@ -103,7 +103,7 @@
 .rowLeft {
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   min-width: 0;
   flex: 1;
 }
@@ -121,7 +121,7 @@
   width: var(--size-icon-sm);
   height: var(--size-icon-sm);
   border-radius: var(--radius-sm);
-  background: var(--semantics-surface-tertiary);
+  background: var(--color-bg-muted);
 }
 
 .rowText {
@@ -132,14 +132,14 @@
 }
 
 .rowTitle {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .rowMeta {
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -149,25 +149,25 @@
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1x);
+  gap: var(--space-1);
 }
 
 .earnChip {
-  color: var(--semantics-text-link);
+  color: var(--color-fg-link);
   white-space: nowrap;
 }
 
 .rowArrow {
   display: inline-flex;
   align-items: center;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   transition:
     color var(--duration-fast) var(--easing-standard),
     transform var(--duration-fast) var(--easing-standard);
 }
 
 .row:hover:not(:disabled) .rowArrow {
-  color: var(--semantics-text-link);
+  color: var(--color-fg-link);
   transform: translateX(2px);
 }
 
@@ -175,49 +175,49 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2x);
-  padding: var(--space-5x) var(--space-3x);
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-3);
   text-align: center;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 /* Floating Variant Picker */
 .picker {
   position: fixed;
-  bottom: var(--space-4x);
-  left: var(--space-4x);
+  bottom: var(--space-4);
+  left: var(--space-4);
   z-index: 200;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1x);
-  padding: var(--space-1x);
+  gap: var(--space-1);
+  padding: var(--space-1);
   border-radius: var(--radius-md);
-  background: var(--semantics-surface-primary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
-  box-shadow: var(--elevation-md);
+  background: var(--color-bg-surface);
+  border: var(--border-width-thin) solid var(--color-border-default);
+  box-shadow: var(--shadow-md);
 }
 
 .pickerLabel {
-  padding: 0 var(--space-2x);
-  color: var(--semantics-text-tertiary);
+  padding: 0 var(--space-2);
+  color: var(--color-fg-tertiary);
 }
 
 .pickerBtn {
   height: 26px;
-  padding: 0 var(--space-2x);
+  padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--semantics-text-secondary);
+  color: var(--color-fg-secondary);
   cursor: pointer;
 }
 
 .pickerBtn:hover {
-  background: var(--semantics-surface-hover-subtle);
-  color: var(--semantics-text-primary);
+  background: var(--color-bg-hover);
+  color: var(--color-fg-primary);
 }
 
 .pickerBtnActive {
-  background: var(--semantics-surface-brand-subtle);
-  color: var(--semantics-text-link);
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-fg-link);
 }

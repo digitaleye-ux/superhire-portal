@@ -11,7 +11,7 @@ import {
 } from "@/components/shared/Icon";
 import type { IconBaseProps } from "@/components/shared/Icon";
 import { FileField } from "@/components/recruiter/SubmitCandidate/fields";
-import { CheckIcon, SparklesIcon } from "@/components/recruiter/SubmitCandidate/icons";
+import { CheckIcon, SparklesIcon } from "@/components/shared/Icon";
 import {
   buildParsedSample,
   focusFirstInvalid,

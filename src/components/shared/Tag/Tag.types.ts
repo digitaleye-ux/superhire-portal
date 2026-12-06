@@ -16,8 +16,6 @@ export interface TagProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: TagVariant;
   /** Size variant: "sm" (compact 20px) | "md" (default 24px) */
   size?: TagSize;
-  /** Optional leading status dot */
-  dot?: boolean;
   /** Optional leading icon component */
   icon?: ComponentType<IconBaseProps>;
   /** Optional dismiss/remove handler for editable tags */

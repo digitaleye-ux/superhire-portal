@@ -1,61 +1,54 @@
-/* Candidate Card — Track page (Production Component).
-   Header: Candidate Initials Avatar + Name (text-style-label-1) | Status Tag (12px)
-   Body:
-     - Role and company details (text-style-label-2)
-     - Meta description: 8px gap with role/company
-   Footer: [hand-coins] Commission / shortlist + on hover "Add another role ->"
-   Total Height: Exactly 191px (matching JobCard). */
-
 .card {
   box-sizing: border-box;
   width: 100%;
   height: calc(
-    var(--space-3x) + var(--icon-button-size-sm) + var(--space-2x) +
-    var(--space-2x) + (2 * var(--line-height-16)) + var(--space-2x) + var(--line-height-14) + var(--space-6x) + var(--border-width-thin) + var(--space-3x) + var(--line-height-14) + var(--space-3x) +
+    var(--space-3) + var(--icon-button-size-sm) + var(--space-2) +
+    var(--space-2) + (2 * var(--line-height-24)) + var(--space-2) + var(--line-height-20) + var(--space-6) + var(--border-width-thin) + var(--space-3) + var(--line-height-20) + var(--space-3) +
     (2 * var(--border-width-thin))
   );
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   overflow: clip;
-  background: var(--semantics-background-primary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
-  border-radius: var(--radius-md);
-  transition: border-color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard), background-color var(--duration-fast) var(--easing-standard);
+  background: var(--card-bg);
+  border: var(--border-width-thin) solid var(--card-border);
+  border-radius: var(--card-radius-compact);
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-out);
   user-select: none;
 }
 
-.interactive {
-  cursor: pointer;
-}
-
+.interactive,
 .clickable {
   cursor: pointer;
 }
 
 .interactive:hover {
-  border-color: var(--semantics-border-focus);
+  border-color: var(--color-border-focus);
 }
 
 .interactive:active {
-  background-color: var(--semantics-surface-secondary);
+  background-color: var(--color-bg-subtle);
+  transform: scale(0.99);
 }
 
 .interactive:focus-visible {
-  border-color: var(--semantics-border-focus);
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: var(--space-x-4);
+  border-color: var(--color-border-focus);
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset-tight);
 }
 
-/* Selected state (active candidate in split-screen detail view) */
 .selected {
-  border-color: var(--semantics-interactive-primary);
-  box-shadow: 0 0 0 var(--border-width-thin) var(--semantics-interactive-primary);
+  border-color: var(--card-border-selected);
+  box-shadow: 0 0 0 var(--border-width-thin) var(--card-border-selected);
 }
 
-/* Disabled state */
 .disabled {
-  opacity: 0.55;
+  background: var(--color-bg-disabled);
+  color: var(--color-fg-disabled);
   cursor: not-allowed;
   pointer-events: none;
   user-select: none;
@@ -63,16 +56,15 @@
 
 .cardMenuOpen {
   overflow: visible;
-  z-index: 20;
+  z-index: var(--z-sticky);
 }
 
-/* ---- Header: Candidate Initials Avatar + Name on left | Status Tag on right ---- */
 .header {
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   width: 100%;
-  padding: var(--space-3x) var(--space-3x) var(--space-2x);
+  padding: var(--space-3) var(--space-3) var(--space-2);
   box-sizing: border-box;
 }
 
@@ -81,10 +73,9 @@
   flex: 1 0 0;
   min-width: 0;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
-/* Candidate name: text-style-label-1 (16px / 24px line-height, Medium) */
 .candidateHeaderName {
   min-width: 0;
   overflow: hidden;
@@ -92,218 +83,45 @@
   white-space: nowrap;
   font-family: var(--font-family-sans);
   font-size: var(--font-size-16);
-  line-height: var(--line-height-16);
+  line-height: var(--line-height-24);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-none);
-  color: var(--semantics-text-primary);
-}
-
-/* Header action icon buttons: LinkedIn & View Resume */
-.headerActions {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1x);
-  flex-shrink: 0;
-}
-
-.headerActionBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-icon-lg);
-  height: var(--size-icon-lg);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  border-radius: var(--radius-4);
-  color: var(--semantics-text-tertiary);
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard);
-}
-
-.headerActionBtn:hover {
-  background: var(--semantics-surface-secondary);
-  color: var(--semantics-text-primary);
-}
-
-.headerActionBtn:active {
-  background: var(--semantics-surface-tertiary);
-}
-
-.headerActionBtn:focus-visible {
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: var(--space-x-4);
-}
-
-.brandIcon {
-  width: var(--size-icon-sm);
-  height: var(--size-icon-sm);
-  display: block;
-  object-fit: contain;
+  letter-spacing: var(--tracking-normal);
+  color: var(--color-fg-primary);
 }
 
 .headerRight {
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   flex-shrink: 0;
 }
 
-/* ---- Kebab menu & dropdown ---- */
 .menuContainer {
   position: relative;
   display: inline-flex;
   align-items: center;
 }
 
-.kebabBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-icon-lg);
-  height: var(--size-icon-lg);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  border-radius: var(--radius-4);
-  color: var(--semantics-text-tertiary);
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard);
-}
-
-.kebabBtn:hover,
-.kebabBtnActive {
-  background: var(--semantics-surface-secondary);
-  color: var(--semantics-text-primary);
-}
-
-.kebabBtn:active {
-  background: var(--semantics-surface-tertiary);
-}
-
-.kebabBtn:focus-visible {
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: var(--space-x-4);
-}
-
-.dropdown {
-  position: absolute;
-  top: calc(100% + var(--space-1x));
-  right: 0;
-  z-index: 100;
-  box-sizing: border-box;
-  width: max-content;
-  min-width: 196px;
-  background: var(--semantics-surface-primary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
-  border-radius: var(--radius-md);
-  box-shadow: var(--elevation-md);
-  padding: var(--space-1x);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-x-2);
-  animation: dropdownIn var(--duration-fast) var(--easing-standard);
-}
-
-@keyframes dropdownIn {
-  from {
-    opacity: 0;
-    transform: translateY(calc(-1 * var(--space-1x))) scale(0.98);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.dropdownItem {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2x);
-  width: 100%;
-  padding: var(--space-2x) var(--space-3x);
-  border: 0;
-  background: transparent;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-none);
-  color: var(--semantics-text-primary);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--easing-standard);
-  white-space: nowrap;
-}
-
-.dropdownItem:hover {
-  background: var(--semantics-surface-secondary);
-  color: var(--semantics-text-primary);
-}
-
-.dropdownItem svg {
-  flex-shrink: 0;
-  color: var(--semantics-text-tertiary);
-  transition: color var(--duration-fast) var(--easing-standard);
-}
-
-.dropdownItem:hover svg {
-  color: var(--semantics-text-primary);
-}
-
-.dropdownItemDanger {
-  color: var(--semantics-text-danger);
-}
-
-.dropdownItemDanger svg {
-  color: var(--semantics-text-danger);
-}
-
-.dropdownItemDanger:hover {
-  background: var(--semantics-surface-danger-subtle);
-  color: var(--semantics-text-danger);
-}
-
-.dropdownItemDanger:hover svg {
-  color: var(--semantics-text-danger);
-}
-
-.dropdownDivider {
-  margin: var(--space-1x) 0;
-  border: 0;
-  border-top: var(--border-width-thin) solid var(--semantics-divider-subtle);
-}
-
-/* ---- Body ---- */
 .body {
   display: flex;
   flex-direction: column;
   flex: 1;
   width: 100%;
   box-sizing: border-box;
-  padding: var(--space-2x) var(--space-3x) var(--space-3x);
+  padding: var(--space-2) var(--space-3) var(--space-3);
 }
 
-/* .main stacks roleAndCompany and meta with an explicit 8px gap (var(--space-2x)) */
 .main {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2x);
-  /* 8px gap */
+  gap: var(--space-2);
   width: 100%;
-  margin-bottom: var(--space-6x);
+  margin-bottom: var(--space-6);
 }
 
-/* Role and company details: text-style-label-2 (14px / 20px line-height, Medium) */
 .roleAndCompany {
   width: 100%;
-  margin: 0;
+  margin: var(--space-0);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -312,28 +130,25 @@
   overflow-wrap: anywhere;
   font-family: var(--font-family-sans);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-none);
+  letter-spacing: var(--tracking-normal);
 }
 
-/* Conjunctions ('for', 'at') in tertiary color */
 .conjunction {
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   font-weight: var(--font-weight-regular);
 }
 
-/* Key entities ('role', 'company') in primary text color */
 .entityText {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
   font-weight: var(--font-weight-medium);
 }
 
-/* Meta description: Expected CTC · Experience · Notice · Location */
 .meta {
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   width: 100%;
   overflow: hidden;
   white-space: nowrap;
@@ -342,9 +157,9 @@
 .metaItem {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1x);
+  gap: var(--space-1);
   min-width: 0;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .metaText,
@@ -352,8 +167,8 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
   white-space: nowrap;
 }
 
@@ -375,25 +190,24 @@
 
 .metaItem svg,
 .metaItem .icon {
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
-/* ---- Divider + footer ---- */
 .divider {
   width: 100%;
   height: var(--border-width-thin);
-  border: 0;
-  margin: auto 0 0;
-  background: var(--semantics-divider-subtle);
+  border: var(--border-width-none);
+  margin: auto var(--space-0) var(--space-0);
+  background: var(--divider-subtle);
 }
 
 .footer {
   display: flex;
   align-items: center;
-  gap: var(--space-1x);
+  gap: var(--space-1);
   width: 100%;
-  margin-top: var(--space-3x);
-  min-height: var(--line-height-14);
+  margin-top: var(--space-3);
+  min-height: var(--line-height-20);
 }
 
 .commission {
@@ -401,11 +215,11 @@
   flex: 1 0 0;
   min-width: 0;
   align-items: center;
-  gap: var(--space-1x);
+  gap: var(--space-1);
 }
 
 .commission .icon {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .commissionAmount {
@@ -415,9 +229,8 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-primary);
-  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-20);
+  color: var(--color-fg-primary);
   white-space: nowrap;
 }
 
@@ -426,12 +239,11 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
   white-space: nowrap;
 }
 
-/* Action revealed on hover / focus, as on the Job Card */
 .action {
   display: none;
   flex-shrink: 0;

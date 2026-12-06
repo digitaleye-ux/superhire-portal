@@ -50,17 +50,17 @@ export default function Variant3Popover({
     <div style={{ padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
       <div style={{ maxWidth: 420 }}>
         <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>In-Place Card Flyout Popover</h3>
-        <p style={{ margin: "4px 0 16px", fontSize: 13, color: "var(--semantics-text-tertiary)" }}>
+        <p style={{ margin: "4px 0 16px", fontSize: 13, color: "var(--color-fg-tertiary)" }}>
           Anchored directly to the card footer. Avoids opening heavy side drawers or modal overlays.
         </p>
 
         {/* Mock Candidate Card */}
         <div
           style={{
-            border: "1px solid var(--semantics-border-strong)",
+            border: "1px solid var(--color-border-strong)",
             borderRadius: 8,
             padding: 16,
-            background: "var(--semantics-background-primary)",
+            background: "var(--color-bg-surface)",
             position: "relative",
           }}
         >
@@ -71,16 +71,16 @@ export default function Variant3Popover({
             </span>
           </div>
 
-          <p style={{ margin: "0 0 12px", fontSize: 14, color: "var(--semantics-text-secondary)" }}>
-            for <strong style={{ color: "var(--semantics-text-primary)" }}>{candidate.role}</strong> at{" "}
-            <strong style={{ color: "var(--semantics-text-primary)" }}>{candidate.company}</strong>
+          <p style={{ margin: "0 0 12px", fontSize: 14, color: "var(--color-fg-secondary)" }}>
+            for <strong style={{ color: "var(--color-fg-primary)" }}>{candidate.role}</strong> at{" "}
+            <strong style={{ color: "var(--color-fg-primary)" }}>{candidate.company}</strong>
           </p>
 
-          <div style={{ fontSize: 12, color: "var(--semantics-text-tertiary)", marginBottom: 16 }}>
+          <div style={{ fontSize: 12, color: "var(--color-fg-tertiary)", marginBottom: 16 }}>
             {candidate.expectedCtc} · {candidate.experience} · {candidate.location}
           </div>
 
-          <hr style={{ border: 0, borderTop: "1px solid var(--semantics-border-default)", margin: "0 0 12px" }} />
+          <hr style={{ border: 0, borderTop: "1px solid var(--color-border-default)", margin: "0 0 12px" }} />
 
           {/* Card Footer with Popover Trigger */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -96,9 +96,9 @@ export default function Variant3Popover({
                 style={{
                   padding: "6px 12px",
                   borderRadius: 6,
-                  border: "1px solid var(--semantics-border-interactive, #4f46e5)",
-                  background: open ? "var(--semantics-surface-brand-subtle)" : "transparent",
-                  color: "var(--semantics-text-link, #4f46e5)",
+                  border: "1px solid var(--color-border-brand, #4f46e5)",
+                  background: open ? "var(--color-bg-brand-subtle)" : "transparent",
+                  color: "var(--color-fg-link, #4f46e5)",
                   fontSize: 13,
                   fontWeight: 500,
                   cursor: "pointer",
@@ -151,14 +151,14 @@ export default function Variant3Popover({
                           }}
                         >
                           <div>
-                            <div style={{ fontSize: 13, fontWeight: 600, color: "var(--semantics-text-primary)" }}>
+                            <div style={{ fontSize: 13, fontWeight: 600, color: "var(--color-fg-primary)" }}>
                               {j.role}
                             </div>
-                            <div style={{ fontSize: 11, color: "var(--semantics-text-tertiary)" }}>
+                            <div style={{ fontSize: 11, color: "var(--color-fg-tertiary)" }}>
                               {j.company} · {j.packageLabel} · {j.location}
                             </div>
                           </div>
-                          <span style={{ fontSize: 12, fontWeight: 500, color: "var(--semantics-text-link)" }}>
+                          <span style={{ fontSize: 12, fontWeight: 500, color: "var(--color-fg-link)" }}>
                             {j.commission}
                           </span>
                         </button>
@@ -166,7 +166,7 @@ export default function Variant3Popover({
                     </div>
                   ) : (
                     <div style={{ padding: 14, display: "flex", flexDirection: "column", gap: 12 }}>
-                      <div style={{ fontSize: 12, color: "var(--semantics-text-secondary)" }}>
+                      <div style={{ fontSize: 12, color: "var(--color-fg-secondary)" }}>
                         Confirm dealbreakers for <strong>{selectedJob.role}</strong>:
                       </div>
 
@@ -192,7 +192,7 @@ export default function Variant3Popover({
                           borderRadius: 6,
                           background:
                             verifiedReqs.length === selectedJob.mustHaves.length
-                              ? "var(--button-primary-background)"
+                              ? "var(--button-primary-bg)"
                               : "#e2e8f0",
                           color: verifiedReqs.length === selectedJob.mustHaves.length ? "#fff" : "#94a3b8",
                           border: 0,

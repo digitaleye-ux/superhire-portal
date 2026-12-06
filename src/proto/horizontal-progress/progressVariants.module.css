@@ -1,10 +1,10 @@
 .page {
   min-height: 100vh;
-  background: var(--semantics-surface-secondary);
-  padding: var(--space-8x);
+  background: var(--color-bg-subtle);
+  padding: var(--space-8);
   display: flex;
   flex-direction: column;
-  gap: var(--space-6x);
+  gap: var(--space-6);
   font-family: var(--font-family-sans);
 }
 
@@ -16,34 +16,34 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4x);
+  gap: var(--space-4);
 }
 
 .topBarText {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1x);
+  gap: var(--space-1);
 }
 
 .pageTitle {
   margin: 0;
   font-size: var(--font-size-20);
-  line-height: var(--line-height-20);
+  line-height: var(--line-height-28);
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .pageSubtitle {
   margin: 0;
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
 }
 
 .controls {
   display: flex;
   align-items: center;
-  gap: var(--space-3x);
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
@@ -53,14 +53,14 @@
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
-  gap: var(--space-6x);
+  gap: var(--space-6);
   align-items: start;
 }
 
 .cardWrap {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3x);
+  gap: var(--space-3);
 }
 
 .variantMeta {
@@ -71,22 +71,22 @@
 
 .variantLabel {
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .variantNote {
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-16);
+  color: var(--color-fg-tertiary);
 }
 
 .panelFrame {
-  background: var(--semantics-background-primary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  background: var(--color-bg-surface);
+  border: var(--border-width-thin) solid var(--color-border-default);
   border-radius: var(--radius-md);
-  box-shadow: var(--elevation-sm);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -94,17 +94,17 @@
 
 /* Mock body context below the progress header */
 .mockContext {
-  padding: var(--space-5x) var(--space-6x);
+  padding: var(--space-5) var(--space-6);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3x);
+  gap: var(--space-3);
 }
 
 .mockLeft {
   display: flex;
   align-items: center;
-  gap: var(--space-3x);
+  gap: var(--space-3);
   min-width: 0;
 }
 
@@ -113,11 +113,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--space-8x);
-  height: var(--space-8x);
-  border-radius: var(--radius-pill);
-  background: var(--semantics-surface-brand-subtle);
-  color: var(--semantics-text-brand);
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-fg-brand);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-semibold);
 }
@@ -131,39 +131,39 @@
 
 .mockTitle {
   font-size: var(--font-size-16);
-  line-height: var(--line-height-16);
+  line-height: var(--line-height-24);
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .mockSub {
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
 }
 
 /* ==========================================================================
    1. Segmented Progress Bars (Linear / Stripe style)
    ========================================================================== */
 .v1Wrap {
-  padding: var(--space-4x) var(--space-6x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
   display: flex;
   align-items: center;
-  gap: var(--space-4x);
+  gap: var(--space-4);
 }
 
 .v1Segments {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .v1SegBtn {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   padding: 0;
   border: 0;
   background: transparent;
@@ -178,32 +178,32 @@
 .v1Track {
   width: 100%;
   height: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--semantics-border-default);
+  border-radius: var(--radius-full);
+  background: var(--color-border-default);
   transition: background-color var(--duration-normal) var(--easing-out);
 }
 
 .v1TrackFilled {
-  background: var(--semantics-interactive-primary);
+  background: var(--color-action-primary-bg);
 }
 
 .v1LabelRow {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1x);
+  gap: var(--space-1);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  line-height: var(--line-height-16);
   font-weight: var(--font-weight-medium);
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .v1LabelActive {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
   font-weight: var(--font-weight-semibold);
 }
 
 .v1LabelDone {
-  color: var(--semantics-text-link);
+  color: var(--color-fg-link);
 }
 
 /* ==========================================================================
@@ -212,19 +212,19 @@
 .v2Root {
   display: flex;
   flex-direction: column;
-  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
 }
 
 .v2Track {
   width: 100%;
   height: 3px;
-  background: var(--semantics-surface-tertiary);
+  background: var(--color-bg-muted);
   overflow: hidden;
 }
 
 .v2Fill {
   height: 100%;
-  background: var(--semantics-interactive-primary);
+  background: var(--color-action-primary-bg);
   transition: width var(--duration-normal) var(--easing-out);
 }
 
@@ -232,39 +232,39 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3x);
-  padding: var(--space-3x) var(--space-6x);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-6);
 }
 
 .v2Left {
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .v2StepBadge {
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  line-height: var(--line-height-16);
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-link);
+  color: var(--color-fg-link);
   font-variant-numeric: tabular-nums;
 }
 
 .v2Dot {
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .v2Title {
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
   font-weight: var(--font-weight-medium);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .v2Right {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3x);
+  gap: var(--space-3);
 }
 
 /* ==========================================================================
@@ -274,29 +274,29 @@
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  padding: 0 var(--space-6x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
+  padding: 0 var(--space-6);
+  border-bottom: var(--border-width-thin) solid var(--color-border-default);
 }
 
 .v3Tabs {
   flex: 1;
   display: flex;
   align-items: stretch;
-  gap: var(--space-6x);
+  gap: var(--space-6);
 }
 
 .v3Tab {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2x);
-  padding: var(--space-4x) 0;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
   border: 0;
   background: transparent;
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
   font-weight: var(--font-weight-medium);
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   cursor: pointer;
 }
 
@@ -305,7 +305,7 @@
 }
 
 .v3TabActive {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -316,18 +316,18 @@
   right: 0;
   bottom: -1px;
   height: 2px;
-  background: var(--semantics-interactive-primary);
-  border-radius: var(--radius-pill);
+  background: var(--color-action-primary-bg);
+  border-radius: var(--radius-full);
 }
 
 .v3TabDone {
-  color: var(--semantics-text-secondary);
+  color: var(--color-fg-secondary);
 }
 
 .v3CloseWrap {
   display: flex;
   align-items: center;
-  padding-left: var(--space-3x);
+  padding-left: var(--space-3);
 }
 
 /* ==========================================================================
@@ -337,52 +337,52 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4x);
-  padding: var(--space-4x) var(--space-6x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
 }
 
 .v4TrackWrap {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .v4NodesRow {
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .v4Rail {
   flex: 1;
   height: 2px;
-  border-radius: var(--radius-pill);
-  background: var(--semantics-border-default);
+  border-radius: var(--radius-full);
+  background: var(--color-border-default);
   transition: background-color var(--duration-normal) var(--easing-out);
 }
 
 .v4RailDone {
-  background: var(--semantics-interactive-primary);
+  background: var(--color-action-primary-bg);
 }
 
 .v4LabelsRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .v4Label {
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  line-height: var(--line-height-16);
   font-weight: var(--font-weight-medium);
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .v4LabelActive {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -393,30 +393,30 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3x);
-  padding: var(--space-4x) var(--space-6x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
 }
 
 .v5Pills {
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
 .v5Pill {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1x);
-  padding: var(--space-1x) var(--space-3x);
-  border-radius: var(--radius-pill);
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
   border: 0;
   background: transparent;
   font-size: var(--font-size-12);
-  line-height: var(--line-height-16);
+  line-height: var(--line-height-24);
   font-weight: var(--font-weight-medium);
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   cursor: pointer;
 }
 
@@ -425,16 +425,16 @@
 }
 
 .v5PillActive {
-  background: var(--semantics-surface-brand-subtle);
-  color: var(--semantics-text-brand);
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-fg-brand);
   font-weight: var(--font-weight-semibold);
 }
 
 .v5PillDone {
-  background: var(--semantics-surface-secondary);
-  color: var(--semantics-text-secondary);
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-secondary);
 }
 
 .v5Chevron {
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }

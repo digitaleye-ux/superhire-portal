@@ -16,7 +16,6 @@ export const Tag = forwardRef<HTMLSpanElement, TagProps>(function Tag(
   {
     variant = "neutral",
     size = "md",
-    dot = false,
     icon: IconComponent,
     onRemove,
     removeAriaLabel,
@@ -35,7 +34,6 @@ export const Tag = forwardRef<HTMLSpanElement, TagProps>(function Tag(
       className={`${styles.tag} ${variantClass} ${sizeClass} ${className ?? ""}`}
       {...rest}
     >
-      {dot && <span className={styles.dot} aria-hidden="true" />}
       {IconComponent && (
         <span className={styles.icon} aria-hidden="true">
           <IconComponent size="xs" />

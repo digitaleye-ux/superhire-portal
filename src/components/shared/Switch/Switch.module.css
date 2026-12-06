@@ -1,0 +1,107 @@
+.root {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: var(--space-0-5);
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--switch-track-bg);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-standard);
+}
+
+.sm {
+  width: var(--switch-width-sm);
+  height: var(--switch-height-sm);
+}
+
+.md {
+  width: var(--switch-width-md);
+  height: var(--switch-height-md);
+}
+
+.thumb {
+  border-radius: var(--radius-full);
+  background: var(--switch-thumb-bg);
+  box-shadow: var(--switch-thumb-shadow);
+  transition: transform var(--duration-fast) var(--easing-out);
+}
+
+.sm .thumb {
+  width: var(--switch-thumb-sm);
+  height: var(--switch-thumb-sm);
+}
+
+.md .thumb {
+  width: var(--switch-thumb-md);
+  height: var(--switch-thumb-md);
+}
+
+.checked {
+  background: var(--switch-track-bg-checked);
+}
+
+.sm.checked .thumb {
+  transform: translateX(var(--space-4));
+}
+
+.md.checked .thumb {
+  transform: translateX(var(--space-5));
+}
+
+.track:hover:not(:disabled) {
+  background: var(--switch-track-bg-hover);
+}
+
+.track.checked:hover:not(:disabled) {
+  background: var(--switch-track-bg-checked-hover);
+}
+
+.track:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.track:focus-visible {
+  outline: var(--focus-ring-width) solid var(--switch-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.track:disabled {
+  background: var(--switch-track-bg-disabled);
+  cursor: not-allowed;
+}
+
+.textGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.label {
+  color: var(--switch-label-fg);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.description {
+  color: var(--switch-desc-fg);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+}
+
+.disabled .label,
+.disabled .description {
+  color: var(--switch-fg-disabled);
+  cursor: not-allowed;
+}

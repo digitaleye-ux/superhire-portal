@@ -1,82 +1,82 @@
 .container {
   min-height: 100vh;
-  background-color: var(--semantics-surface-page);
-  padding: var(--space-8x);
+  background-color: var(--color-bg-canvas);
+  padding: var(--space-8);
   box-sizing: border-box;
   font-family: var(--font-family-sans);
 }
 
 .header {
   max-width: 1040px;
-  margin: 0 auto var(--space-8x);
+  margin: 0 auto var(--space-8);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4x);
+  gap: var(--space-4);
 }
 
 .headerTitleArea {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .badge {
   display: inline-flex;
   align-self: flex-start;
-  padding: 2px var(--space-2x);
-  border-radius: var(--radius-pill);
-  background: var(--semantics-surface-brand-subtle);
-  color: var(--semantics-text-brand);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-fg-brand);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  line-height: var(--line-height-16);
   font-weight: var(--font-weight-medium);
 }
 
 .title {
   margin: 0;
   font-size: var(--font-size-24);
-  line-height: var(--line-height-24);
+  line-height: var(--line-height-32);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-heading);
-  color: var(--semantics-text-primary);
+  letter-spacing: var(--tracking-heading);
+  color: var(--color-fg-primary);
 }
 
 .subtitle {
   margin: 0;
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14, 20px);
-  color: var(--semantics-text-secondary);
+  line-height: var(--line-height-20, 20px);
+  color: var(--color-fg-secondary);
   max-width: 600px;
 }
 
 .tabBar {
   display: inline-flex;
-  gap: var(--space-2x);
-  border-bottom: 1px solid var(--semantics-border-default);
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--color-border-default);
   padding-bottom: 2px;
 }
 
 .tabBtn {
   background: none;
   border: none;
-  padding: var(--space-2x) var(--space-4x);
+  padding: var(--space-2) var(--space-4);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
   font-weight: var(--font-weight-medium);
-  color: var(--semantics-text-secondary);
+  color: var(--color-fg-secondary);
   cursor: pointer;
   border-bottom: 2px solid transparent;
   transition: all var(--duration-fast) var(--easing-standard);
 }
 
 .tabBtn:hover {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .tabBtnActive {
-  color: var(--semantics-interactive-primary);
-  border-bottom-color: var(--semantics-interactive-primary);
+  color: var(--color-action-primary-bg);
+  border-bottom-color: var(--color-action-primary-bg);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -86,10 +86,10 @@
 }
 
 .card {
-  background: var(--semantics-surface-primary);
-  border: 1px solid var(--semantics-border-default);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
-  padding: var(--space-6x);
+  padding: var(--space-6);
   box-shadow: var(--shadow-sm);
 }
 
@@ -97,25 +97,25 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-6x);
-  padding-bottom: var(--space-4x);
-  border-bottom: 1px solid var(--semantics-border-subtle);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .cardTitle {
   margin: 0;
   font-size: var(--font-size-16);
-  line-height: var(--line-height-16);
+  line-height: var(--line-height-24);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-heading);
-  color: var(--semantics-text-primary);
+  letter-spacing: var(--tracking-heading);
+  color: var(--color-fg-primary);
 }
 
 .cardDesc {
-  margin: 0 0 var(--space-5x);
+  margin: 0 0 var(--space-5);
   font-size: var(--font-size-12);
   line-height: 16px;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .timelineWrapper {
@@ -123,11 +123,11 @@
 }
 
 .actionRow {
-  margin-top: var(--space-2x);
+  margin-top: var(--space-2);
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: var(--space-6x);
+  gap: var(--space-6);
 }

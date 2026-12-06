@@ -1,8 +1,3 @@
-/* Dropdown — SuperHire Design System (Figma 422:2570 container, 422:2468 item).
-   Variants: filter (toolbar default) | form (input-style select) | plain (borderless)
-   Sizes: sm (32px) | md (36px) | lg (40px)
-   States: default | hover | active | open | selected | focus-visible | invalid | disabled */
-
 .root {
   position: relative;
   display: inline-flex;
@@ -15,19 +10,18 @@
   width: 100%;
 }
 
-/* ---- Trigger Container ---- */
 .wrapper {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2x);
-  border-radius: var(--dropdown-radius, var(--radius-md));
+  gap: var(--space-2);
+  border-radius: var(--dropdown-radius);
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-none);
+  letter-spacing: var(--tracking-normal);
   transition:
     background-color var(--duration-fast) var(--easing-standard),
     border-color var(--duration-fast) var(--easing-standard),
@@ -40,126 +34,119 @@
   justify-content: space-between;
 }
 
-/* ---- Sizes ---- */
 .sm {
-  height: var(--dropdown-height-sm, var(--control-height-sm));
-  padding: 0 var(--space-3x);
+  height: var(--dropdown-height-sm);
+  padding: var(--space-0) var(--space-3);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
 }
 
 .md {
-  height: var(--dropdown-height-md, var(--control-height-md));
-  padding: 0 var(--space-3x);
+  height: var(--dropdown-height-md);
+  padding: var(--space-0) var(--space-3);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
 }
 
 .lg {
-  height: var(--dropdown-height-lg, var(--control-height-lg));
-  padding: 0 var(--space-4x);
+  height: var(--dropdown-height-lg);
+  padding: var(--space-0) var(--space-4);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
 }
 
-/* ---- Variant: Filter (toolbar default) ---- */
 .variantFilter {
-  background: var(--button-secondary-background);
-  border: var(--border-width-thin) solid var(--button-secondary-border);
-  color: var(--semantics-text-primary);
+  background: var(--dropdown-bg);
+  border: var(--border-width-thin) solid var(--dropdown-border);
+  color: var(--dropdown-fg);
 }
 
 .variantFilter:hover:not(.selected):not(.disabled) {
-  background: var(--button-secondary-background-hover);
-  border-color: var(--button-secondary-border-hover);
-  color: var(--semantics-text-primary);
+  background: var(--dropdown-bg-hover);
+  border-color: var(--dropdown-border-hover);
+  color: var(--dropdown-fg);
 }
 
 .variantFilter:active:not(.selected):not(.disabled) {
-  background: var(--button-secondary-background-active);
+  background: var(--dropdown-bg-active);
   transform: scale(0.99);
 }
 
 .variantFilter.open:not(.selected) {
-  border-color: var(--button-secondary-border-hover);
+  border-color: var(--dropdown-border-hover);
 }
 
 .variantFilter.selected {
-  border-color: var(--semantics-border-interactive);
-  background: var(--semantics-surface-brand-subtle);
-  color: var(--semantics-text-link);
+  border-color: var(--dropdown-border-open);
+  background: var(--dropdown-bg-open);
+  color: var(--color-fg-link);
 }
 
 .variantFilter.selected:hover:not(.disabled) {
-  background: var(--semantics-interactive-subtle-hover);
+  background: var(--color-bg-brand-subtle-hover);
 }
 
 .selected .clear,
 .selected .chevron,
 .selected .leadingIcon {
-  color: var(--semantics-border-interactive);
+  color: var(--dropdown-border-open);
 }
 
-/* ---- Variant: Form (input select field) ---- */
 .variantForm {
-  background: var(--semantics-control-bg);
-  border: var(--border-width-thin) solid var(--semantics-control-border);
-  color: var(--semantics-text-primary);
+  background: var(--dropdown-bg);
+  border: var(--border-width-thin) solid var(--dropdown-border);
+  color: var(--dropdown-fg);
 }
 
 .variantForm:hover:not(.disabled) {
-  border-color: var(--semantics-control-border-hover);
+  border-color: var(--dropdown-border-hover);
 }
 
 .variantForm:active:not(.disabled) {
-  background: var(--semantics-surface-secondary);
+  background: var(--dropdown-bg-hover);
 }
 
 .variantForm.open {
-  border-color: var(--semantics-border-interactive);
+  border-color: var(--dropdown-border-open);
 }
 
 .variantForm.isPlaceholder .label {
-  color: var(--semantics-text-placeholder);
+  color: var(--dropdown-fg-placeholder);
 }
 
-/* ---- Variant: Plain (borderless action) ---- */
 .variantPlain {
   background: transparent;
   border: var(--border-width-thin) solid transparent;
-  color: var(--semantics-text-secondary);
-  padding: 0 var(--space-2x);
+  color: var(--color-fg-secondary);
+  padding: var(--space-0) var(--space-2);
 }
 
 .variantPlain:hover:not(.disabled) {
-  background: var(--button-secondary-background-hover);
-  color: var(--semantics-text-primary);
+  background: var(--dropdown-bg-hover);
+  color: var(--dropdown-fg);
 }
 
 .variantPlain:active:not(.disabled) {
-  background: var(--button-secondary-background-active);
+  background: var(--dropdown-bg-active);
 }
 
-/* ---- Universal State: Focus visible ---- */
 .wrapper:focus-visible {
-  outline: var(--border-width-thick) solid var(--dropdown-focus-ring, var(--semantics-border-focus));
-  outline-offset: var(--space-x-2);
+  outline: var(--focus-ring-width) solid var(--dropdown-focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
-/* ---- Universal State: Invalid ---- */
 .invalid:not(.disabled) {
-  border-color: var(--semantics-control-border-error) !important;
+  border-color: var(--dropdown-border-error);
 }
 
 .invalid:focus-visible {
-  outline-color: var(--semantics-focus-ring-danger, var(--semantics-control-border-error));
+  outline-color: var(--dropdown-border-error);
 }
 
-/* ---- Universal State: Disabled ---- */
 .disabled {
-  background: var(--button-secondary-background-disabled) !important;
-  border-color: var(--button-secondary-border-disabled) !important;
-  color: var(--button-secondary-text-disabled) !important;
+  background: var(--dropdown-bg-disabled);
+  border-color: var(--dropdown-border-disabled);
+  color: var(--dropdown-fg-disabled);
   cursor: not-allowed;
   pointer-events: none;
 }
@@ -167,14 +154,13 @@
 .disabled .label,
 .disabled .chevron,
 .disabled .leadingIcon {
-  color: var(--button-secondary-text-disabled) !important;
+  color: var(--dropdown-fg-disabled);
 }
 
-/* ---- Label & Icons inside Trigger ---- */
 .triggerBody {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   min-width: 0;
   flex: 1 1 auto;
 }
@@ -184,7 +170,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--semantics-text-secondary);
+  color: var(--color-fg-secondary);
 }
 
 .label {
@@ -197,31 +183,30 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--space-4x);
-  height: var(--space-4x);
-  padding: 0 var(--space-1x);
-  border-radius: var(--radius-pill);
-  background: var(--semantics-interactive-subtle-hover);
-  color: var(--semantics-interactive-primary);
+  min-width: var(--space-4);
+  height: var(--space-4);
+  padding: var(--space-0) var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--dropdown-count-bg);
+  color: var(--dropdown-count-fg);
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
-  font-size: var(--font-size-12);
+  font-size: var(--font-size-10);
   line-height: var(--line-height-12);
-  font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 
 .trailingControls {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1x);
+  gap: var(--space-1);
   flex-shrink: 0;
   margin-left: auto;
 }
 
 .chevron {
   flex-shrink: 0;
-  color: var(--semantics-text-secondary);
+  color: var(--color-fg-secondary);
   transition: transform var(--duration-fast) var(--easing-out);
 }
 
@@ -229,7 +214,6 @@
   transform: rotate(180deg);
 }
 
-/* Clear (×) button */
 .clear {
   position: relative;
   display: inline-flex;
@@ -237,60 +221,60 @@
   justify-content: center;
   width: var(--size-icon-sm);
   height: var(--size-icon-sm);
-  padding: 0;
-  border: 0;
+  padding: var(--space-0);
+  border: var(--border-width-none);
   background: transparent;
   cursor: pointer;
-  color: var(--semantics-text-secondary);
-  border-radius: var(--radius-4);
+  color: var(--color-fg-secondary);
+  border-radius: var(--radius-sm);
   transition: color var(--duration-fast) var(--easing-standard);
 }
 
 .clear::before {
   content: "";
   position: absolute;
-  inset: calc(-1 * var(--space-2x));
+  inset: calc(-1 * var(--space-2));
 }
 
 .clear:hover {
-  color: var(--semantics-text-primary);
+  color: var(--dropdown-fg);
 }
 
 .clear:focus-visible {
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: 1px;
+  outline: var(--focus-ring-width) solid var(--dropdown-focus-ring);
+  outline-offset: var(--focus-ring-offset-tight);
 }
 
-/* ---- Error text ---- */
 .errorText {
-  margin-top: var(--space-1x);
+  margin-top: var(--space-1);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
-  color: var(--semantics-control-border-error);
+  line-height: var(--line-height-16);
+  color: var(--dropdown-border-error);
 }
 
-/* ---- Menu Container ---- */
 .menu {
   position: absolute;
-  top: calc(100% + var(--space-1x));
-  left: 0;
-  z-index: 100;
+  top: calc(100% + var(--space-1));
+  left: var(--space-0);
+  z-index: var(--dropdown-z);
   box-sizing: border-box;
   width: max-content;
   min-width: 100%;
-  max-height: 280px;
+  max-height: var(--dropdown-menu-max-height);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1x);
-  padding: var(--space-1x);
-  background: var(--dropdown-menu-bg, var(--semantics-surface-primary));
-  border: var(--border-width-thin) solid var(--dropdown-menu-border, var(--semantics-border-default));
-  border-radius: var(--dropdown-radius, var(--radius-md));
-  box-shadow: var(--dropdown-menu-shadow, var(--elevation-md));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--dropdown-menu-bg);
+  border: var(--border-width-thin) solid var(--dropdown-menu-border);
+  border-radius: var(--dropdown-radius);
+  box-shadow: var(--dropdown-menu-shadow);
   scrollbar-width: thin;
-  animation: dropdownIn 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top left;
+  will-change: transform, opacity;
+  animation: dropdownIn var(--duration-fast) var(--easing-out);
 }
 
 .fullWidth .menu {
@@ -299,13 +283,29 @@
 
 .alignRight {
   left: auto;
-  right: 0;
+  right: var(--space-0);
+  transform-origin: top right;
+}
+
+@keyframes dropdownFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation-name: dropdownFade;
+  }
 }
 
 @keyframes dropdownIn {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.98);
+    transform: translateY(calc(-1 * var(--space-1))) scale(0.98);
   }
   to {
     opacity: 1;
@@ -313,36 +313,34 @@
   }
 }
 
-/* ---- Menu Item ---- */
 .item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: var(--space-2x) var(--space-3x);
-  border-radius: var(--dropdown-item-radius, var(--radius-4));
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--dropdown-item-radius);
   cursor: pointer;
   box-sizing: border-box;
-  color: var(--semantics-text-primary);
+  color: var(--dropdown-fg);
   transition: background-color var(--duration-fast) var(--easing-standard);
   user-select: none;
 }
 
 .item:hover:not(.itemDisabled) {
-  background: var(--button-secondary-background-hover);
+  background: var(--dropdown-item-bg-hover);
 }
 
 .item:active:not(.itemDisabled) {
-  background: var(--button-secondary-background-active);
+  background: var(--dropdown-bg-active);
 }
 
 .itemDisabled {
-  color: var(--semantics-text-disabled);
+  color: var(--dropdown-fg-disabled);
   cursor: not-allowed;
   pointer-events: none;
 }
 
-/* Make checkbox/radio label fill the row and inherit label-2 typography */
 .item :global(label) {
   width: 100%;
   cursor: inherit;
@@ -361,19 +359,18 @@
   letter-spacing: inherit;
 }
 
-/* Secondary description & badge */
 .itemMeta {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   margin-left: auto;
 }
 
 .itemBadge {
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
-  padding: 2px var(--space-1x);
-  border-radius: var(--radius-4);
-  background: var(--semantics-surface-secondary);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-16);
+  padding: var(--space-0-5) var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-tertiary);
 }

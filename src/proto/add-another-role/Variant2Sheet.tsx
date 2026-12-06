@@ -140,7 +140,7 @@ export default function Variant2Sheet({
 
           {/* Claimed Roles Accordion List */}
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <span style={{ fontSize: 13, fontWeight: 600, color: "var(--semantics-text-secondary)" }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: "var(--color-fg-secondary)" }}>
               Claimed mandates ({filteredJobs.length})
             </span>
 
@@ -157,8 +157,8 @@ export default function Variant2Sheet({
                     style={{
                       padding: 12,
                       borderRadius: 10,
-                      border: "1px dashed var(--semantics-border-default)",
-                      background: "var(--semantics-surface-secondary)",
+                      border: "1px dashed var(--color-border-default)",
+                      background: "var(--color-bg-subtle)",
                       opacity: 0.65,
                       display: "flex",
                       alignItems: "center",
@@ -166,10 +166,10 @@ export default function Variant2Sheet({
                     }}
                   >
                     <div>
-                      <div style={{ fontSize: 14, fontWeight: 500, color: "var(--semantics-text-secondary)" }}>
+                      <div style={{ fontSize: 14, fontWeight: 500, color: "var(--color-fg-secondary)" }}>
                         {job.role} · {job.company}
                       </div>
-                      <div style={{ fontSize: 12, color: "var(--semantics-text-tertiary)" }}>
+                      <div style={{ fontSize: 12, color: "var(--color-fg-tertiary)" }}>
                         Current active application on Track
                       </div>
                     </div>
@@ -197,22 +197,22 @@ export default function Variant2Sheet({
                   >
                     <div>
                       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                        <span style={{ fontSize: 14, fontWeight: 600, color: "var(--semantics-text-primary)" }}>
+                        <span style={{ fontSize: 14, fontWeight: 600, color: "var(--color-fg-primary)" }}>
                           {job.role}
                         </span>
-                        <span style={{ fontSize: 14, color: "var(--semantics-text-tertiary)" }}>
+                        <span style={{ fontSize: 14, color: "var(--color-fg-tertiary)" }}>
                           at {job.company}
                         </span>
                         {job.badge && <Badge type={job.badge} />}
                       </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12, color: "var(--semantics-text-tertiary)" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12, color: "var(--color-fg-tertiary)" }}>
                         <span>{job.packageLabel}</span>
                         <span>·</span>
                         <span>{job.experience}</span>
                         <span>·</span>
                         <span>{job.location}</span>
                         <span>·</span>
-                        <span style={{ color: "var(--semantics-text-primary)", fontWeight: 500 }}>
+                        <span style={{ color: "var(--color-fg-primary)", fontWeight: 500 }}>
                           {job.commission} per shortlist
                         </span>
                       </div>
@@ -224,7 +224,7 @@ export default function Variant2Sheet({
                         border: 0,
                         background: "transparent",
                         cursor: "pointer",
-                        color: "var(--semantics-text-tertiary)",
+                        color: "var(--color-fg-tertiary)",
                         padding: 4,
                       }}
                       aria-label={isExpanded ? "Collapse" : "Expand"}
@@ -236,7 +236,7 @@ export default function Variant2Sheet({
                   {isExpanded && (
                     <div className={s.accordionContent}>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                        <span style={{ fontSize: 12, fontWeight: 600, color: "var(--semantics-text-secondary)" }}>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: "var(--color-fg-secondary)" }}>
                           Must-have dealbreakers ({verified.length}/{job.mustHaves.length} verified):
                         </span>
                         {!allVerified && (
@@ -246,7 +246,7 @@ export default function Variant2Sheet({
                             style={{
                               background: "transparent",
                               border: 0,
-                              color: "var(--semantics-text-brand)",
+                              color: "var(--color-fg-brand)",
                               fontSize: 12,
                               fontWeight: 500,
                               cursor: "pointer",
@@ -270,7 +270,7 @@ export default function Variant2Sheet({
                       </div>
 
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 8 }}>
-                        <span style={{ fontSize: 12, color: "var(--semantics-text-tertiary)" }}>
+                        <span style={{ fontSize: 12, color: "var(--color-fg-tertiary)" }}>
                           Profile, resume, & CTC pre-filled automatically
                         </span>
                         <Button

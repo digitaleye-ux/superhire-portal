@@ -1,12 +1,8 @@
-/* Radio button — Figma node 424:3050.
-   16px circular control, 8px inner dot when selected.
-   States: default | hover | active | selected | focus-visible | invalid | disabled. */
-
 .root {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   cursor: pointer;
   user-select: none;
 }
@@ -15,16 +11,15 @@
   cursor: not-allowed;
 }
 
-/* Visually-hidden native input (keeps keyboard + a11y). */
 .input {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
+  top: var(--space-0);
+  left: var(--space-0);
+  width: var(--space-px);
+  height: var(--space-px);
+  margin: calc(-1 * var(--space-px));
+  padding: var(--space-0);
+  border: var(--border-width-none);
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
@@ -33,80 +28,90 @@
 .control {
   position: relative;
   flex-shrink: 0;
-  width: var(--control-size-sm);
-  height: var(--control-size-sm);
-  border-radius: var(--radius-pill);
-  border: var(--border-width-thin) solid var(--semantics-control-border);
-  background: var(--semantics-control-bg);
+  width: var(--radio-size);
+  height: var(--radio-size);
+  border-radius: var(--radio-radius);
+  border: var(--border-width-thin) solid var(--radio-border);
+  background: var(--radio-bg);
   transition:
     border-color var(--duration-fast) var(--easing-standard),
-    background-color var(--duration-fast) var(--easing-standard);
+    background-color var(--duration-fast) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-out);
 }
 
-/* Hover */
 .root:hover .input:not(:disabled):not(:checked) + .control {
-  background: var(--semantics-control-bg-hover);
-  border-color: var(--semantics-control-border-hover);
+  background: var(--radio-bg-hover);
+  border-color: var(--radio-border-hover);
 }
 
-/* Selected: interactive ring + filled center dot. */
 .input:checked + .control {
-  border-color: var(--semantics-control-indicator-checked);
+  border-color: var(--radio-border-checked);
 }
 
 .root:hover .input:not(:disabled):checked + .control {
-  border-color: var(--semantics-interactive-primary-hover);
+  border-color: var(--color-action-primary-bg-hover);
+}
+
+.root:active .input:not(:disabled) + .control {
+  transform: scale(0.96);
 }
 
 .root:active .input:not(:disabled):checked + .control {
-  border-color: var(--semantics-interactive-primary-active);
+  border-color: var(--color-action-primary-bg-active);
 }
 
 .input:checked + .control::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: var(--space-0);
   margin: auto;
-  width: var(--space-2x);
-  height: var(--space-2x);
-  border-radius: var(--radius-pill);
-  background: var(--semantics-control-indicator-checked);
+  width: var(--radio-dot-size);
+  height: var(--radio-dot-size);
+  border-radius: var(--radio-radius);
+  background: var(--radio-dot-bg);
+  animation: radioDotIn var(--duration-fast) var(--easing-out);
+}
+
+@keyframes radioDotIn {
+  from {
+    transform: scale(0.5);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 
 .root:hover .input:not(:disabled):checked + .control::after {
-  background: var(--semantics-interactive-primary-hover);
+  background: var(--color-action-primary-bg-hover);
 }
 
-/* Invalid / Error */
 .input[aria-invalid="true"]:not(:disabled):not(:checked) + .control {
-  border-color: var(--semantics-control-border-error);
+  border-color: var(--radio-border-error);
 }
 
-/* Focus visible */
 .input:focus-visible + .control {
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: var(--space-x-2);
+  outline: var(--focus-ring-width) solid var(--radio-focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
-/* Disabled */
 .input:disabled + .control {
-  background: var(--semantics-control-bg-disabled);
-  border-color: var(--semantics-border-disabled);
+  background: var(--radio-bg-disabled);
+  border-color: var(--radio-border-disabled);
 }
 
 .input:disabled:checked + .control::after {
-  background: var(--semantics-text-disabled);
+  background: var(--radio-label-fg-disabled);
 }
 
 .label {
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-regular);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-secondary);
+  line-height: var(--line-height-20);
+  color: var(--radio-label-fg);
   white-space: nowrap;
 }
 
 .input:disabled ~ .label {
-  color: var(--semantics-text-disabled);
+  color: var(--radio-label-fg-disabled);
 }

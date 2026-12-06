@@ -1,5 +1,15 @@
 import { useEffect, useState } from "react";
-import { Cookie, LogOut, Mail, Settings } from "lucide-react";
+import {
+  BriefcaseBusinessIcon,
+  CircleCheckBigIcon,
+  CookieIcon,
+  HandCoinsIcon,
+  LayoutGridIcon,
+  LogOutIcon,
+  MailIcon,
+  SettingsIcon,
+  UsersRoundIcon,
+} from "@/components/shared/Icon";
 import { toast } from "@/components/shared/Toast";
 import { getAvatarVariant } from "@/components/shared/Avatar";
 import { SideNavbar } from "@/components/shared/SideNavbar";
@@ -26,7 +36,7 @@ import {
   buildCandidateProfile,
   saveSubmittedCandidateProfile,
 } from "@/proto/candidate-profile/profileData";
-import VariantIntegratedSpine from "@/proto/candidate-panel/Variant3Conversation";
+import { CandidateDetail } from "@/components/recruiter/CandidateDetail";
 import {
   FILTER_OPTIONS,
   SortFilterBar,
@@ -40,13 +50,6 @@ import {
 import styles from "./RecruiterShellPreview.module.css";
 
 import logo from "@/components/shared/SideNavbar/assets/logo.svg";
-import {
-  BriefcaseBusinessIcon,
-  CircleCheckBigIcon,
-  UsersRoundIcon,
-  LayoutGridIcon,
-  HandCoinsIcon,
-} from "@/components/shared/Icon";
 import avatar from "@/components/shared/SideNavbar/assets/avatar-sample.png";
 import { RecruiterDashboard } from "@/components/recruiter/RecruiterDashboard";
 import { RecruiterEarnings } from "@/components/recruiter/RecruiterEarnings";
@@ -166,14 +169,14 @@ const DUMMY_JOBS: DummyJob[] = [
   { id: 14, company: "Groww", domain: "groww.in", role: "Backend Engineer", pkg: { min: 2400000, max: 3400000 }, experience: "3–5 yrs", locations: ["Bengaluru"], mode: "On-site", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist" },
   { id: 15, company: "Zomato", domain: "zomato.com", role: "Product Manager", pkg: { min: 4000000, max: 6000000 }, experience: "6–8 yrs", locations: ["Gurugram"], mode: "On-site", jobType: "Full-time", commission: "₹65,000", earningModel: "closure" },
   { id: 16, company: "PhonePe", domain: "phonepe.com", role: "Site Reliability Engineer", pkg: { min: 3200000, max: 4600000 }, experience: "5–8 yrs", locations: ["Bengaluru", "Pune"], mode: "Hybrid", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist", badge: "paused" },
-  { id: 17, company: "Dunzo", domain: "dunzo.in", role: "Frontend Engineer", pkg: { min: 1600000, max: 2400000 }, experience: "1–2 yrs", locations: ["Remote"], mode: "Remote", jobType: "Contract", commission: "₹1,800", earningModel: "shortlist" },
+  { id: 17, company: "Urban Company", domain: "urbancompany.com", role: "Frontend Engineer", pkg: { min: 1600000, max: 2400000 }, experience: "1–2 yrs", locations: ["Remote"], mode: "Remote", jobType: "Contract", commission: "₹1,800", earningModel: "shortlist" },
   { id: 18, company: "BrowserStack", domain: "browserstack.com", role: "Technical Writer", pkg: { min: 1200000, max: 1600000 }, experience: "1–2 yrs", locations: ["Remote"], mode: "Remote", jobType: "Part-time", commission: "₹1,500", earningModel: "shortlist", badge: "closed" },
   { id: 19, company: "Zepto", domain: "zeptonow.com", role: "Senior Backend Engineer, Quick Commerce", pkg: { min: 3000000, max: 4400000 }, experience: "4–7 yrs", locations: ["Bengaluru", "Mumbai"], mode: "On-site", jobType: "Full-time", commission: "₹2,500", earningModel: "shortlist" },
   { id: 20, company: "Flipkart", domain: "flipkart.com", role: "Staff Data Engineer, Supply Chain", pkg: { min: 4500000, max: 6200000 }, experience: "7–10 yrs", locations: ["Bengaluru"], mode: "Hybrid", jobType: "Full-time", commission: "₹60,000", earningModel: "closure", badge: "priority" },
   { id: 21, company: "Nykaa", domain: "nykaa.com", role: "Lead Product Designer, Beauty Commerce", pkg: { min: 3200000, max: 4500000 }, experience: "5–8 yrs", locations: ["Mumbai", "Gurugram"], mode: "Hybrid", jobType: "Full-time", commission: "₹45,000", earningModel: "closure" },
   { id: 22, company: "Urban Company", domain: "urbancompany.com", role: "Android Engineer, Partner App", pkg: { min: 2400000, max: 3600000 }, experience: "3–6 yrs", locations: ["Gurugram"], mode: "On-site", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist" },
   { id: 23, company: "ShareChat", domain: "sharechat.com", role: "Applied ML Scientist, Feed Ranking", pkg: { min: 3800000, max: 5400000 }, experience: "4–8 yrs", locations: ["Bengaluru", "Remote"], mode: "Hybrid", jobType: "Full-time", commission: "₹55,000", earningModel: "closure" },
-  { id: 24, company: "Slice", domain: "sliceit.com", role: "Platform Security Engineer", pkg: { min: 2600000, max: 3800000 }, experience: "3–6 yrs", locations: ["Bengaluru"], mode: "On-site", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist" },
+  { id: 24, company: "Groww", domain: "groww.in", role: "Platform Security Engineer", pkg: { min: 2600000, max: 3800000 }, experience: "3–6 yrs", locations: ["Bengaluru"], mode: "On-site", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist" },
   { id: 25, company: "Acko", domain: "acko.com", role: "Principal Frontend Architect", pkg: { min: 4800000, max: 6500000 }, experience: "8+ yrs", locations: ["Bengaluru"], mode: "Hybrid", jobType: "Full-time", commission: "₹70,000", earningModel: "closure" },
   { id: 26, company: "Darwinbox", domain: "darwinbox.com", role: "Senior Full-Stack Engineer", pkg: { min: 2200000, max: 3200000 }, experience: "3–5 yrs", locations: ["Hyderabad", "Remote"], mode: "Hybrid", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist", badge: "just-in" },
   { id: 27, company: "ClearTax", domain: "cleartax.in", role: "Lead DevOps & Cloud Infrastructure Engineer", pkg: { min: 3000000, max: 4200000 }, experience: "5–8 yrs", locations: ["Bengaluru"], mode: "Hybrid", jobType: "Full-time", commission: "₹40,000", earningModel: "closure" },
@@ -1330,25 +1333,25 @@ export function RecruiterShellPreview({
             {
               id: "support",
               label: "Help & support",
-              icon: Mail,
+              icon: MailIcon,
               onClick: () => toast.info("Help & support", { description: "Opening recruiter help center" }),
             },
             {
               id: "privacy",
               label: "Privacy and cookies",
-              icon: Cookie,
+              icon: CookieIcon,
               onClick: () => toast("Privacy and cookies"),
             },
             {
               id: "settings",
               label: "Settings",
-              icon: Settings,
+              icon: SettingsIcon,
               onClick: () => handleNavSelect("settings"),
             },
             {
               id: "sign-out",
               label: "Sign out",
-              icon: LogOut,
+              icon: LogOutIcon,
               tone: "danger",
               onClick: () => toast("Signed out"),
             },
@@ -1689,7 +1692,7 @@ export function RecruiterShellPreview({
                 }}
               />
             ) : (
-              <VariantIntegratedSpine
+              <CandidateDetail
                 key={selectedCandidate.id}
                 detail={buildDetail(selectedCandidate)}
                 onClose={() => {

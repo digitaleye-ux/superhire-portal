@@ -7,12 +7,11 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-semibold);
   line-height: 1;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
   user-select: none;
 }
 
-/* ---- Shapes ---- */
 .shape-circle {
   border-radius: var(--avatar-radius-circle);
 }
@@ -21,79 +20,76 @@
   border-radius: var(--avatar-radius-rounded);
 }
 
-/* ---- Sizes ---- */
 .size-sm {
   width: var(--avatar-size-sm);
   height: var(--avatar-size-sm);
-  padding: var(--space-x-2);
+  padding: var(--space-0-5);
   font-size: var(--font-size-12);
 }
 
 .size-md {
   width: var(--avatar-size-md);
   height: var(--avatar-size-md);
-  padding: var(--space-1x);
+  padding: var(--space-1);
   font-size: var(--font-size-14);
 }
 
-/* ---- Subtle variants (default) ---- */
 .tone-subtle.variant-brand {
-  background: var(--semantics-surface-brand-subtle);
-  color: var(--semantics-text-brand);
+  background: var(--avatar-brand-subtle-bg);
+  color: var(--avatar-brand-subtle-fg);
 }
 
 .tone-subtle.variant-neutral {
-  background: var(--semantics-surface-tertiary);
-  color: var(--semantics-text-secondary);
+  background: var(--avatar-neutral-subtle-bg);
+  color: var(--avatar-neutral-subtle-fg);
 }
 
 .tone-subtle.variant-success {
-  background: var(--semantics-surface-success-subtle);
-  color: var(--semantics-text-success);
+  background: var(--avatar-success-subtle-bg);
+  color: var(--avatar-success-subtle-fg);
 }
 
 .tone-subtle.variant-warning {
-  background: var(--semantics-surface-warning-subtle);
-  color: var(--semantics-text-warning);
+  background: var(--avatar-warning-subtle-bg);
+  color: var(--avatar-warning-subtle-fg);
 }
 
 .tone-subtle.variant-danger {
-  background: var(--semantics-surface-danger-subtle);
-  color: var(--semantics-text-danger);
+  background: var(--avatar-danger-subtle-bg);
+  color: var(--avatar-danger-subtle-fg);
 }
 
 .tone-subtle.variant-info {
-  background: var(--semantics-surface-info-subtle);
-  color: var(--semantics-text-info);
+  background: var(--avatar-info-subtle-bg);
+  color: var(--avatar-info-subtle-fg);
 }
 
-/* ---- Solid variants ---- */
 .tone-solid.variant-brand {
-  background: var(--semantics-surface-brand);
-  color: var(--semantics-text-on-brand);
+  background: var(--avatar-brand-solid-bg);
+  color: var(--avatar-brand-solid-fg);
 }
 
 .tone-solid.variant-neutral {
-  background: var(--primitives-neutral-700);
-  color: var(--semantics-text-inverse);
+  background: var(--avatar-neutral-solid-bg);
+  color: var(--avatar-neutral-solid-fg);
 }
 
 .tone-solid.variant-success {
-  background: var(--primitives-success-600);
-  color: var(--semantics-text-inverse);
+  background: var(--avatar-success-solid-bg);
+  color: var(--avatar-success-solid-fg);
 }
 
 .tone-solid.variant-warning {
-  background: var(--primitives-warning-600);
-  color: var(--semantics-text-inverse);
+  background: var(--avatar-warning-solid-bg);
+  color: var(--avatar-warning-solid-fg);
 }
 
 .tone-solid.variant-danger {
-  background: var(--primitives-error-600);
-  color: var(--semantics-text-inverse);
+  background: var(--avatar-danger-solid-bg);
+  color: var(--avatar-danger-solid-fg);
 }
 
 .tone-solid.variant-info {
-  background: var(--primitives-info-600);
-  color: var(--semantics-text-inverse);
+  background: var(--avatar-info-solid-bg);
+  color: var(--avatar-info-solid-fg);
 }

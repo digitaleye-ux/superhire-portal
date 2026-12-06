@@ -1,0 +1,203 @@
+/**
+ * Tier 1: Primitives (PRIVATE)
+ * Raw design values — hex colors, alpha scrims, type scales, spatial units, radii, motion, z-layers.
+ * NEVER reference --primitive-* directly in component or feature CSS.
+ * Only src/tokens/global.css may consume these variables.
+ */
+
+:root {
+  /* ---- Color: Neutrals & Shades ---- */
+  --primitive-color-white: #FFFFFF;
+  --primitive-color-black: #000000;
+
+  --primitive-color-neutral-50: #F8FAFC;
+  --primitive-color-neutral-100: #F1F5F9;
+  --primitive-color-neutral-200: #E2E8F0;
+  --primitive-color-neutral-300: #CBD5E1;
+  --primitive-color-neutral-400: #94A3B8;
+  --primitive-color-neutral-500: #64748B;
+  --primitive-color-neutral-600: #475569;
+  --primitive-color-neutral-700: #334155;
+  --primitive-color-neutral-800: #1E293B;
+  --primitive-color-neutral-900: #0F172A;
+
+  /* ---- Color: Brand (Electric Violet) ---- */
+  --primitive-color-brand-50: #FAFAFF;
+  --primitive-color-brand-100: #EBE9FE;
+  --primitive-color-brand-200: #D9D6FE;
+  --primitive-color-brand-300: #BDB4FE;
+  --primitive-color-brand-400: #9B8AFB;
+  --primitive-color-brand-500: #7A5AF8;
+  --primitive-color-brand-600: #6938EF;
+  --primitive-color-brand-700: #5925DC;
+  --primitive-color-brand-800: #4A1FB8;
+  --primitive-color-brand-900: #3E1C96;
+
+  /* ---- Color: Success ---- */
+  --primitive-color-success-50: #ECFDF5;
+  --primitive-color-success-100: #D1FAE5;
+  --primitive-color-success-200: #A7F3D0;
+  --primitive-color-success-300: #6EE7B7;
+  --primitive-color-success-400: #34D399;
+  --primitive-color-success-500: #10B981;
+  --primitive-color-success-600: #059669;
+  --primitive-color-success-700: #047857;
+  --primitive-color-success-800: #065F46;
+  --primitive-color-success-900: #064E3B;
+
+  /* ---- Color: Warning ---- */
+  --primitive-color-warning-50: #FFFBEB;
+  --primitive-color-warning-100: #FEF3C7;
+  --primitive-color-warning-200: #FDE68A;
+  --primitive-color-warning-300: #FCD34D;
+  --primitive-color-warning-400: #FBBF24;
+  --primitive-color-warning-500: #F59E0B;
+  --primitive-color-warning-600: #D97706;
+  --primitive-color-warning-700: #B45309;
+  --primitive-color-warning-800: #92400E;
+  --primitive-color-warning-900: #78350F;
+
+  /* ---- Color: Danger ---- */
+  --primitive-color-danger-50: #FEF2F2;
+  --primitive-color-danger-100: #FEE2E2;
+  --primitive-color-danger-200: #FECACA;
+  --primitive-color-danger-300: #FCA5A5;
+  --primitive-color-danger-400: #F87171;
+  --primitive-color-danger-500: #EF4444;
+  --primitive-color-danger-600: #DC2626;
+  --primitive-color-danger-700: #B91C1C;
+  --primitive-color-danger-800: #991B1B;
+  --primitive-color-danger-900: #7F1D1D;
+
+  /* ---- Color: Info ---- */
+  --primitive-color-info-50: #EFF6FF;
+  --primitive-color-info-100: #DBEAFE;
+  --primitive-color-info-200: #BFDBFE;
+  --primitive-color-info-300: #93C5FD;
+  --primitive-color-info-400: #60A5FA;
+  --primitive-color-info-500: #3B82F6;
+  --primitive-color-info-600: #2563EB;
+  --primitive-color-info-700: #1D4ED8;
+  --primitive-color-info-800: #1E40AF;
+  --primitive-color-info-900: #1E3A8A;
+
+  /* ---- Color: Alpha Channels ---- */
+  --primitive-color-neutral-alpha-4: rgba(15, 23, 42, 0.04);
+  --primitive-color-neutral-alpha-6: rgba(15, 23, 42, 0.06);
+  --primitive-color-neutral-alpha-8: rgba(15, 23, 42, 0.08);
+  --primitive-color-neutral-alpha-9: rgba(17, 24, 39, 0.09);
+  --primitive-color-neutral-alpha-12: rgba(17, 24, 39, 0.12);
+  --primitive-color-neutral-alpha-18: rgba(17, 24, 39, 0.18);
+  --primitive-color-neutral-alpha-45: rgba(15, 23, 42, 0.45);
+  --primitive-color-white-alpha-35: rgba(255, 255, 255, 0.35);
+  --primitive-color-white-alpha-80: rgba(255, 255, 255, 0.80);
+
+  /* ---- Typography ---- */
+  --primitive-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --primitive-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --primitive-font-weight-regular: 400;
+  --primitive-font-weight-medium: 500;
+  --primitive-font-weight-semibold: 600;
+
+  --primitive-font-size-10: 10px;
+  --primitive-font-size-12: 12px;
+  --primitive-font-size-14: 14px;
+  --primitive-font-size-16: 16px;
+  --primitive-font-size-20: 20px;
+  --primitive-font-size-24: 24px;
+  --primitive-font-size-28: 28px;
+  --primitive-font-size-32: 32px;
+  --primitive-font-size-40: 40px;
+
+  --primitive-line-height-12: 12px;
+  --primitive-line-height-16: 16px;
+  --primitive-line-height-20: 20px;
+  --primitive-line-height-24: 24px;
+  --primitive-line-height-28: 28px;
+  --primitive-line-height-32: 32px;
+  --primitive-line-height-36: 36px;
+  --primitive-line-height-40: 40px;
+  --primitive-line-height-48: 48px;
+
+  --primitive-tracking-tightest: -0.01em;
+  --primitive-tracking-tight: -0.005em;
+  --primitive-tracking-normal: 0;
+  --primitive-tracking-wide: 0.02em;
+  --primitive-tracking-wider: 0.04em;
+
+  /* ---- Spatial Scale (4px base grid + sub-grid hairlines) ---- */
+  --primitive-space-0: 0px;
+  --primitive-space-px: 1px;
+  --primitive-space-0-5: 2px;
+  --primitive-space-1: 4px;
+  --primitive-space-1-5: 6px;
+  --primitive-space-2: 8px;
+  --primitive-space-3: 12px;
+  --primitive-space-4: 16px;
+  --primitive-space-5: 20px;
+  --primitive-space-6: 24px;
+  --primitive-space-7: 28px;
+  --primitive-space-8: 32px;
+  --primitive-space-9: 36px;
+  --primitive-space-10: 40px;
+  --primitive-space-12: 48px;
+  --primitive-space-16: 64px;
+  --primitive-space-20: 80px;
+
+  /* ---- Layout Dimensions ---- */
+  --primitive-dim-104: 104px;
+  --primitive-dim-196: 196px;
+  --primitive-dim-220: 220px;
+  --primitive-dim-280: 280px;
+  --primitive-dim-320: 320px;
+  --primitive-dim-360: 360px;
+  --primitive-dim-400: 400px;
+  --primitive-dim-420: 420px;
+  --primitive-dim-440: 440px;
+  --primitive-dim-880: 880px;
+  --primitive-dim-1200: 1200px;
+  --primitive-dim-65ch: 65ch;
+  --primitive-dim-100dvh: 100dvh;
+  --primitive-dim-100vw: 100vw;
+
+  /* ---- Radii ---- */
+  --primitive-radius-none: 0px;
+  --primitive-radius-xs: 2px;
+  --primitive-radius-sm: 4px;
+  --primitive-radius-md: 8px;
+  --primitive-radius-lg: 12px;
+  --primitive-radius-xl: 16px;
+  --primitive-radius-full: 9999px;
+
+  /* ---- Border Widths ---- */
+  --primitive-border-width-none: 0px;
+  --primitive-border-width-thin: 1px;
+  --primitive-border-width-thick: 2px;
+
+  /* ---- Motion ---- */
+  --primitive-duration-instant: 0ms;
+  --primitive-duration-fast: 120ms;
+  --primitive-duration-normal: 180ms;
+  --primitive-duration-slow: 240ms;
+  --primitive-duration-slower: 400ms;
+  --primitive-duration-chart: 900ms;
+  --primitive-duration-spin: 1400ms;
+  --primitive-duration-pulse: 1500ms;
+  --primitive-duration-toast: 5000ms;
+
+  --primitive-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --primitive-easing-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --primitive-easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --primitive-easing-linear: linear;
+
+  /* ---- Z-Index Layers ---- */
+  --primitive-z-base: 0;
+  --primitive-z-raised: 1;
+  --primitive-z-sticky: 20;
+  --primitive-z-dropdown: 100;
+  --primitive-z-popover: 150;
+  --primitive-z-drawer: 200;
+  --primitive-z-modal: 300;
+  --primitive-z-toast: 400;
+  --primitive-z-tooltip: 500;
+}

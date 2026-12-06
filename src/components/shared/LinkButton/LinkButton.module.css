@@ -1,17 +1,17 @@
 .linkButton {
   display: inline-flex;
   align-items: center;
-  gap: var(--link-button-gap, var(--space-1x));
+  gap: var(--link-button-gap);
   background: none;
-  border: 0;
-  padding: 0;
-  margin: 0;
+  border: var(--border-width-none);
+  padding: var(--space-0);
+  margin: var(--space-0);
   cursor: pointer;
   text-decoration: none;
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-none);
-  border-radius: var(--link-button-radius, var(--radius-2));
+  letter-spacing: var(--tracking-normal);
+  border-radius: var(--link-button-radius);
   transition:
     color var(--duration-fast) var(--easing-standard),
     transform var(--duration-fast) var(--easing-standard);
@@ -20,71 +20,66 @@
   line-height: inherit;
 }
 
-/* ---- Sizes ---- */
 .sm {
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  line-height: var(--line-height-16);
 }
 
 .md {
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
 }
 
 .lg {
   font-size: var(--font-size-16);
-  line-height: var(--line-height-16);
+  line-height: var(--line-height-24);
 }
 
-/* ---- Variants ---- */
 .brand {
-  color: var(--semantics-text-link);
+  color: var(--link-button-brand-fg);
 }
 .brand:hover:not(:disabled):not([aria-disabled="true"]) {
-  color: var(--semantics-text-link-hover);
+  color: var(--link-button-brand-fg-hover);
 }
 .brand:active:not(:disabled):not([aria-disabled="true"]) {
-  color: var(--primitives-primary-900);
+  color: var(--link-button-brand-fg-active);
 }
 
 .neutral {
-  color: var(--semantics-text-secondary);
+  color: var(--link-button-neutral-fg);
 }
 .neutral:hover:not(:disabled):not([aria-disabled="true"]) {
-  color: var(--semantics-text-primary);
+  color: var(--link-button-neutral-fg-hover);
 }
 .neutral:active:not(:disabled):not([aria-disabled="true"]) {
-  color: var(--primitives-neutral-900);
+  color: var(--link-button-neutral-fg-hover);
 }
 
 .danger {
-  color: var(--semantics-text-error);
+  color: var(--link-button-danger-fg);
 }
 .danger:hover:not(:disabled):not([aria-disabled="true"]) {
-  color: var(--primitives-error-700);
+  color: var(--link-button-danger-fg-hover);
 }
 .danger:active:not(:disabled):not([aria-disabled="true"]) {
-  color: var(--primitives-error-800);
+  color: var(--link-button-danger-fg-active);
 }
 
-/* ---- Underline styles ---- */
 .underlineHover:hover:not(:disabled):not([aria-disabled="true"]) .label {
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: var(--space-0-5);
 }
 
 .underlineAlways .label {
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: var(--space-0-5);
 }
 
-/* ---- Label slot ---- */
 .label {
   display: inline-block;
   white-space: nowrap;
 }
 
-/* ---- Icon slot & micro-interaction ---- */
 .iconSlot {
   display: inline-flex;
   align-items: center;
@@ -99,23 +94,22 @@
 }
 
 .linkButton:hover:not(:disabled):not([aria-disabled="true"]) .trailingIcon {
-  transform: translate3d(3px, 0, 0);
+  transform: translate3d(var(--space-0-5), 0, 0);
 }
 
-/* ---- Focus visible ---- */
 .linkButton:focus-visible {
-  outline: var(--border-width-thick) solid var(--link-button-focus-ring, var(--semantics-border-focus));
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--link-button-focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
-/* ---- Disabled ---- */
 .linkButton:disabled,
 .linkButton[aria-disabled="true"] {
-  color: var(--semantics-text-disabled);
+  color: var(--link-button-fg-disabled);
   cursor: not-allowed;
   pointer-events: none;
 }
+
 .linkButton:disabled .iconSlot,
 .linkButton[aria-disabled="true"] .iconSlot {
-  color: var(--semantics-text-disabled);
+  color: var(--link-button-fg-disabled);
 }

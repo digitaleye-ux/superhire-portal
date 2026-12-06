@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
+import { Badge } from "@/components/shared/Badge";
 import { ChevronDownIcon, UserIcon } from "@/components/shared/Icon";
 import { SearchInput } from "@/components/shared/SearchInput";
-import { Tag } from "@/components/shared/Tag";
 import type {
   CandidatePrefillSplitProps,
   UniqueCandidateOption,
@@ -124,13 +124,13 @@ export function CandidatePrefillSplit({
             aria-haspopup="listbox"
           >
             <span className={s.splitIcon} aria-hidden="true">
-              <UserIcon size="md" />
+              <UserIcon size="sm" />
             </span>
             <span className={s.splitText}>
               <span className={s.splitTitle}>
                 {selected ? selected.name : "Prefill candidate details"}
               </span>
-              <span className={`${s.splitHelp} text-style-label-3`}>
+              <span className={`${s.splitHelp} text-style-caption`}>
                 {selected ? selected.email : "Select from talent pool"}
               </span>
             </span>
@@ -168,7 +168,7 @@ export function CandidatePrefillSplit({
             </div>
             <div className={s.popoverList} role="listbox" aria-label="Past candidates">
               {filtered.length === 0 ? (
-                <div className={`${s.emptyText} text-style-body-3`}>
+                <div className={`${s.emptyText} text-style-caption`}>
                   No matching candidates
                 </div>
               ) : (
@@ -200,15 +200,15 @@ export function CandidatePrefillSplit({
                         <span className={`${s.optionName} text-style-label-2`}>
                           {opt.name}
                         </span>
-                        <span className={`${s.optionMeta} text-style-body-3`}>
+                        <span className={`${s.optionMeta} text-style-caption`}>
                           {opt.email}
                         </span>
                       </div>
                     </div>
                     {opt.alreadySubmittedToCurrentJob && (
-                      <Tag variant="neutral" size="sm">
+                      <Badge variant="neutral" size="sm">
                         Submitted
-                      </Tag>
+                      </Badge>
                     )}
                   </button>
                 ))

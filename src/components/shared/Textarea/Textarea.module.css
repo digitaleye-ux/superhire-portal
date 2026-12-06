@@ -1,0 +1,107 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.label {
+  color: var(--input-label-fg);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-medium);
+}
+
+.optional {
+  color: var(--input-hint-fg);
+  font-weight: var(--font-weight-regular);
+}
+
+.textarea {
+  width: 100%;
+  min-height: var(--textarea-min-height);
+  padding: var(--textarea-padding-y) var(--textarea-padding-x);
+  background: var(--input-bg);
+  color: var(--input-fg);
+  border: var(--border-width-thin) solid var(--input-border);
+  border-radius: var(--input-radius);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-regular);
+  resize: vertical;
+  outline: none;
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard);
+}
+
+.textarea::placeholder {
+  color: var(--input-fg-placeholder);
+}
+
+.textarea:hover:not(:disabled):not(:focus) {
+  border-color: var(--input-border-hover);
+  background: var(--input-bg-hover);
+}
+
+.textarea:focus {
+  border-color: var(--input-border-focus);
+  box-shadow: var(--input-shadow-focus);
+}
+
+.textarea:focus-visible {
+  outline: none;
+}
+
+.textarea[aria-invalid="true"] {
+  border-color: var(--input-border-error);
+}
+
+.textarea[aria-invalid="true"]:focus {
+  border-color: var(--input-border-error);
+  box-shadow: var(--input-shadow-error);
+}
+
+.textarea:disabled {
+  background: var(--input-bg-disabled);
+  color: var(--input-fg-disabled);
+  border-color: var(--input-border-disabled);
+  cursor: not-allowed;
+  resize: none;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.hint {
+  color: var(--input-hint-fg);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+}
+
+.error {
+  color: var(--input-error-fg);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+}
+
+.counter {
+  margin-left: auto;
+  color: var(--textarea-counter-fg);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+}

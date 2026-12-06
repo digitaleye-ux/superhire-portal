@@ -1,5 +1,10 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useState } from "react";
 import type { ComponentType } from "react";
+import { ActionMenu } from "@/components/shared/ActionMenu";
+import type { ActionMenuItem } from "@/components/shared/ActionMenu";
+import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
+import { Badge } from "@/components/shared/Badge";
+import type { BadgeVariant } from "@/components/shared/Badge";
 import {
   BookmarkXIcon,
   BriefcaseBusinessIcon,
@@ -10,11 +15,8 @@ import {
   SquarePenIcon,
 } from "@/components/shared/Icon";
 import type { IconBaseProps } from "@/components/shared/Icon";
-import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { IconButton } from "@/components/shared/IconButton";
 import { LinkButton } from "@/components/shared/LinkButton";
-import { Tag } from "@/components/shared/Tag";
-import type { TagVariant } from "@/components/shared/Tag";
 import type { CandidateCardProps, CandidateStatus } from "./CandidateCard.types";
 import styles from "./CandidateCard.module.css";
 
@@ -31,7 +33,7 @@ export const STATUS_LABEL: Record<CandidateStatus, string> = {
   rejected: "Rejected",
 };
 
-export const STATUS_TAG_VARIANT: Record<CandidateStatus, TagVariant> = {
+export const STATUS_TAG_VARIANT: Record<CandidateStatus, BadgeVariant> = {
   submitted: "neutral",
   "superhire-review": "brand",
   "employer-review": "info",
@@ -101,29 +103,59 @@ export function CandidateCard({
   className,
 }: CandidateCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
   const hasAction = !disabled && typeof onAction === "function";
   const isClickable = !disabled && typeof onClick === "function";
   const isInteractive = !disabled && (hasAction || isClickable);
 
-  // Close kebab dropdown when clicking outside or pressing Escape
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handleDown = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    document.addEventListener("mousedown", handleDown);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("mousedown", handleDown);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [menuOpen]);
+  const menuItems: ActionMenuItem[] = [
+    {
+      id: "resume",
+      label: "View resume",
+      icon: <EyeIcon size="sm" />,
+      onSelect: () => {
+        if (onViewResume) {
+          onViewResume();
+        } else if (resumeUrl) {
+          window.open(resumeUrl, "_blank", "noopener,noreferrer");
+        }
+      },
+    },
+    ...(hasAction
+      ? [
+          {
+            id: "action",
+            label: actionLabel,
+            icon: <BriefcaseBusinessIcon size="sm" />,
+            onSelect: () => onAction?.({} as React.MouseEvent<HTMLButtonElement>),
+          },
+        ]
+      : []),
+    ...(onEditCandidate || onCopyLink
+      ? [
+          {
+            id: "edit",
+            label: "Edit candidate details",
+            icon: <SquarePenIcon size="sm" />,
+            onSelect: () => {
+              if (onEditCandidate) onEditCandidate();
+              else if (onCopyLink) onCopyLink();
+            },
+          },
+        ]
+      : []),
+    ...(onWithdraw
+      ? [
+          {
+            id: "withdraw",
+            label: "Withdraw candidate",
+            icon: <BookmarkXIcon size="sm" />,
+            variant: "danger" as const,
+            dividerBefore: true,
+            onSelect: () => onWithdraw?.(),
+          },
+        ]
+      : []),
+  ];
 
   const cardClassName = [
     styles.card,
@@ -179,11 +211,11 @@ export function CandidateCard({
         </div>
 
         <div className={styles.headerRight}>
-          <Tag variant={STATUS_TAG_VARIANT[status]}>
+          <Badge variant={STATUS_TAG_VARIANT[status]}>
             {STATUS_LABEL[status]}
-          </Tag>
+          </Badge>
 
-          <div className={styles.menuContainer} ref={menuRef}>
+          <div className={styles.menuContainer}>
             <IconButton
               icon={<MoreVerticalIcon size="sm" />}
               ariaLabel={`Options for ${candidateName}`}
@@ -196,87 +228,12 @@ export function CandidateCard({
               }}
             />
 
-            {menuOpen && (
-              <div
-                className={styles.dropdown}
-                role="menu"
-                aria-orientation="vertical"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  type="button"
-                  role="menuitem"
-                  className={styles.dropdownItem}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setMenuOpen(false);
-                    if (onViewResume) {
-                      onViewResume();
-                    } else if (resumeUrl) {
-                      window.open(resumeUrl, "_blank", "noopener,noreferrer");
-                    }
-                  }}
-                >
-                  <EyeIcon size={16} />
-                  <span>View resume</span>
-                </button>
-
-                {hasAction && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={styles.dropdownItem}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setMenuOpen(false);
-                      onAction?.(e);
-                    }}
-                  >
-                    <BriefcaseBusinessIcon size={16} />
-                    <span>{actionLabel}</span>
-                  </button>
-                )}
-
-                {(onEditCandidate || onCopyLink) && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={styles.dropdownItem}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setMenuOpen(false);
-                      if (onEditCandidate) {
-                        onEditCandidate();
-                      } else if (onCopyLink) {
-                        onCopyLink();
-                      }
-                    }}
-                  >
-                    <SquarePenIcon size={16} />
-                    <span>Edit candidate details</span>
-                  </button>
-                )}
-
-                {onWithdraw && (
-                  <>
-                    <hr className={styles.dropdownDivider} />
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className={`${styles.dropdownItem} ${styles.dropdownItemDanger}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setMenuOpen(false);
-                        onWithdraw?.();
-                      }}
-                    >
-                      <BookmarkXIcon size={16} />
-                      <span>Withdraw candidate</span>
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
+            <ActionMenu
+              open={menuOpen}
+              onOpenChange={setMenuOpen}
+              items={menuItems}
+              ariaLabel={`Options for ${candidateName}`}
+            />
           </div>
         </div>
       </div>

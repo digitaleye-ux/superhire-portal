@@ -1,8 +1,10 @@
-import { useId, useState } from "react";
-import type { KeyboardEvent, ReactNode, DragEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { Dropdown } from "@/components/shared/Dropdown";
+import { FileUpload } from "@/components/shared/FileUpload";
+import { CheckIcon } from "@/components/shared/Icon";
+import { Input } from "@/components/shared/Input";
 import { SegmentedControl } from "@/components/shared/SegmentedControl";
-import { CheckIcon, FileIcon, UploadIcon, XIcon } from "./icons";
+import { Textarea } from "@/components/shared/Textarea";
 import { MONTH_OPTIONS, YEAR_OPTIONS } from "./useCandidateForm";
 import styles from "./fields.module.css";
 
@@ -77,40 +79,31 @@ export function TextField({
 }: TextProps) {
   const isTouch = typeof window !== "undefined" && "ontouchstart" in window;
   return (
-    <Field id={id} label={label} optional={optional} labelAction={labelAction} hint={hint} error={error}>
-      <div className={styles.control} data-invalid={error ? "" : undefined}>
-        {prefix && <span className={styles.prefix}>{prefix}</span>}
-        <input
-          id={id}
-          className={styles.input}
-          style={{
-            paddingLeft: prefix
-              ? "calc(var(--space-8x) + var(--space-2x))"
-              : undefined,
-            paddingRight: suffix
-              ? `calc(${suffix.length}ch + var(--space-6x) + var(--space-1x))`
-              : undefined,
-          }}
-          type={type}
-          inputMode={numeric ? "decimal" : inputMode}
-          value={value}
-          onChange={(e) =>
-            onChange(numeric ? e.target.value.replace(/[^\d.]/g, "") : e.target.value)
-          }
-          onBlur={onBlur}
-          autoComplete={autoComplete}
-          spellCheck={false}
-          placeholder={placeholder}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy(id, error, hint)}
-          autoFocus={autoFocus && !isTouch}
-          disabled={disabled}
-          data-1p-ignore={autoComplete === "off" ? "true" : undefined}
-          data-lpignore={autoComplete === "off" ? "true" : undefined}
-        />
-        {suffix && <span className={styles.suffix}>{suffix}</span>}
-      </div>
-    </Field>
+    <Input
+      id={id}
+      size="lg"
+      label={label}
+      optional={optional}
+      labelAction={labelAction}
+      hint={hint}
+      error={error}
+      leadingIcon={prefix}
+      suffix={suffix}
+      type={type}
+      inputMode={numeric ? "decimal" : inputMode}
+      value={value}
+      onChange={(e) =>
+        onChange(numeric ? e.target.value.replace(/[^\d.]/g, "") : e.target.value)
+      }
+      onBlur={onBlur}
+      autoComplete={autoComplete}
+      spellCheck={false}
+      placeholder={placeholder}
+      autoFocus={autoFocus && !isTouch}
+      disabled={disabled}
+      data-1p-ignore={autoComplete === "off" ? "true" : undefined}
+      data-lpignore={autoComplete === "off" ? "true" : undefined}
+    />
   );
 }
 
@@ -128,24 +121,20 @@ export function PhoneField(props: {
   const { id, label, value, onChange, onBlur, error } = props;
 
   return (
-    <Field id={id} label={label} error={error}>
-      <div className={styles.phoneControl} data-invalid={error ? "" : undefined}>
-        <span className={styles.phoneFixedPrefix}>+91</span>
-        <input
-          id={id}
-          className={styles.phoneInput}
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel-national"
-          value={value}
-          onChange={(e) => onChange(e.target.value.replace(/[^\d\s-]/g, ""))}
-          onBlur={onBlur}
-          placeholder="98765 43210"
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy(id, error)}
-        />
-      </div>
-    </Field>
+    <Input
+      id={id}
+      size="lg"
+      label={label}
+      error={error}
+      prefix="+91"
+      type="tel"
+      inputMode="tel"
+      autoComplete="tel-national"
+      value={value}
+      onChange={(e) => onChange(e.target.value.replace(/[^\d\s-]/g, ""))}
+      onBlur={onBlur}
+      placeholder="98765 43210"
+    />
   );
 }
 
@@ -402,69 +391,26 @@ export function ChecklistGroup(props: {
 }
 
 /* ---------- Resume upload: label = drop zone, native file input ---------- */
-const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 export function FileField(props: {
   id: string; label: string; value: File | null; onChange: (f: File | null) => void;
   onBlur?: () => void; error?: string; hero?: boolean; busy?: boolean; title?: string; help?: string;
 }) {
   const { id, label, value, onChange, onBlur, error, hero, busy, title, help } = props;
-  const [drag, setDrag] = useState(false);
-  const pick = (f?: File | null) => f && onChange(f);
-  const onDrop = (e: DragEvent) => {
-    e.preventDefault();
-    setDrag(false);
-    pick(e.dataTransfer.files?.[0]);
-  };
   return (
-    <div className={styles.field}>
-      {!hero && <span className={styles.label}>{label}</span>}
-      {value ? (
-        <div className={styles.fileRow} data-invalid={error ? "" : undefined}>
-          <span className={styles.fileIcon}><FileIcon /></span>
-          <span className={styles.fileMeta}>
-            <span className={styles.fileName} title={value.name}>{value.name}</span>
-            <span className={styles.fileSize}>
-              {busy ? "Reading resume…" : kb(value.size)}
-            </span>
-          </span>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            aria-label={`Remove ${value.name}`}
-            onClick={() => onChange(null)}
-          >
-            <XIcon />
-          </button>
-        </div>
-      ) : (
-        <label
-          htmlFor={id}
-          className={`${styles.drop} ${hero ? styles.dropHero : ""}`}
-          data-drag={drag ? "" : undefined}
-          data-invalid={error ? "" : undefined}
-          onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
-          onDragLeave={() => setDrag(false)}
-          onDrop={onDrop}
-        >
-          <input
-            id={id}
-            type="file"
-            accept=".pdf,.doc,.docx"
-            className={styles.srOnly}
-            onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }}
-            onBlur={onBlur}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={describedBy(id, error, help)}
-          />
-          <span className={styles.dropIcon}><UploadIcon size={hero ? 20 : 16} /></span>
-          <span className={styles.dropText}>
-            <span className={styles.dropTitle}>{title ?? "Upload resume"}</span>
-            <span className={styles.dropHelp}>{help ?? "PDF or Word · up to 5 MB · or drop it here"}</span>
-          </span>
-        </label>
-      )}
-      <Msg id={`${id}-msg`} error={error} />
-    </div>
+    <FileUpload
+      id={id}
+      label={label}
+      showLabel={!hero}
+      value={value}
+      onChange={onChange}
+      onBlur={onBlur}
+      error={error}
+      busy={busy}
+      busyLabel="Reading resume…"
+      compact={!hero}
+      title={title ?? "Upload resume"}
+      description={help ?? "PDF or Word · up to 5 MB · or drop it here"}
+    />
   );
 }
 
@@ -480,24 +426,19 @@ export function TextAreaField(props: {
       onSubmitShortcut?.();
     }
   };
-  const hintId = useId();
   return (
-    <Field id={id} label={label} optional={optional}>
-      <textarea
-        id={id}
-        className={`${styles.input} ${styles.textarea}`}
-        rows={4}
-        value={value}
-        placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value)}
-        onBlur={onBlur}
-        onKeyDown={onKey}
-        aria-describedby={hintId}
-        maxLength={600}
-      />
-      <p id={hintId} className={styles.hint}>
-        <span className={styles.count}>{value.length}/600</span>
-      </p>
-    </Field>
+    <Textarea
+      id={id}
+      label={label}
+      optional={optional}
+      rows={4}
+      value={value}
+      placeholder={placeholder}
+      onChange={(e) => onChange(e.target.value)}
+      onBlur={onBlur}
+      onKeyDown={onKey}
+      maxLength={600}
+      showCount
+    />
   );
 }

@@ -8,13 +8,13 @@ import type {
 import styles from "./PipelineFunnel.module.css";
 
 const STAGE_SEGMENT_COLORS = [
-  "var(--semantics-border-strong)",
-  "var(--semantics-text-tertiary)",
-  "var(--semantics-border-brand-muted)",
-  "var(--semantics-text-link)",
-  "var(--semantics-interactive-primary)",
-  "var(--semantics-border-warning)",
-  "var(--semantics-border-success)",
+  "var(--color-border-strong)",
+  "var(--color-fg-tertiary)",
+  "var(--color-border-brand-muted)",
+  "var(--color-fg-link)",
+  "var(--color-bg-brand)",
+  "var(--color-border-warning)",
+  "var(--color-border-success)",
 ];
 
 const toCount = (count: string | number): number => {

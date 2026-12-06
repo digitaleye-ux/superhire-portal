@@ -207,10 +207,10 @@ export default function Variant4Batch({
 
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                        <span style={{ fontWeight: 600, fontSize: 14, color: "var(--semantics-text-primary)" }}>
+                        <span style={{ fontWeight: 600, fontSize: 14, color: "var(--color-fg-primary)" }}>
                           {job.role}
                         </span>
-                        <span style={{ fontSize: 13, color: "var(--semantics-text-tertiary)" }}>
+                        <span style={{ fontSize: 13, color: "var(--color-fg-tertiary)" }}>
                           at {job.company}
                         </span>
                         {job.badge && <Badge type={job.badge} />}
@@ -222,7 +222,7 @@ export default function Variant4Batch({
                           gap: 8,
                           marginTop: 4,
                           fontSize: 12,
-                          color: "var(--semantics-text-tertiary)",
+                          color: "var(--color-fg-tertiary)",
                         }}
                       >
                         <span>{job.packageLabel}</span>
@@ -242,13 +242,13 @@ export default function Variant4Batch({
                           gap: 4,
                           fontSize: 13,
                           fontWeight: 600,
-                          color: "var(--semantics-text-primary)",
+                          color: "var(--color-fg-primary)",
                         }}
                       >
                         <HandCoinsIcon size="sm" />
                         <span>{job.commission}</span>
                       </div>
-                      <div style={{ fontSize: 11, color: "var(--semantics-text-tertiary)" }}>
+                      <div style={{ fontSize: 11, color: "var(--color-fg-tertiary)" }}>
                         per shortlist
                       </div>
                     </div>
@@ -263,8 +263,8 @@ export default function Variant4Batch({
             <div className={s.batchDealbreakersBox}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <CheckIcon size="sm" style={{ color: "var(--semantics-text-brand)" }} />
-                  <span style={{ fontSize: 13, fontWeight: 600, color: "var(--semantics-text-primary)" }}>
+                  <CheckIcon size="sm" style={{ color: "var(--color-fg-brand)" }} />
+                  <span style={{ fontSize: 13, fontWeight: 600, color: "var(--color-fg-primary)" }}>
                     Consolidated Must-Haves ({checkedDealbreakers.length}/{mergedDealbreakers.length} verified)
                   </span>
                 </div>
@@ -274,7 +274,7 @@ export default function Variant4Batch({
                   style={{
                     fontSize: 12,
                     fontWeight: 500,
-                    color: "var(--semantics-text-brand)",
+                    color: "var(--color-fg-brand)",
                     background: "none",
                     border: 0,
                     cursor: "pointer",
@@ -285,7 +285,7 @@ export default function Variant4Batch({
                 </button>
               </div>
 
-              <p style={{ margin: 0, fontSize: 12, color: "var(--semantics-text-secondary)" }}>
+              <p style={{ margin: 0, fontSize: 12, color: "var(--color-fg-secondary)" }}>
                 Ensure {candidate.name} satisfies these mandatory qualifications across the selected {selectedJobs.length} roles:
               </p>
 

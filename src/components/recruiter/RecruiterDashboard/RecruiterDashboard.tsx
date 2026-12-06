@@ -6,6 +6,7 @@ import {
   type CandidateStatus,
 } from "@/components/recruiter/CandidateCard";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
+import { Badge, type BadgeSize, type BadgeVariant } from "@/components/shared/Badge";
 import { DonutChart } from "@/components/shared/DonutChart";
 import { KpiCard } from "@/components/shared/KpiCard";
 import { LinkButton } from "@/components/shared/LinkButton";
@@ -13,7 +14,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { PipelineFunnel } from "@/components/shared/PipelineFunnel";
 import { SegmentedControl } from "@/components/shared/SegmentedControl";
 import { Table } from "@/components/shared/Table";
-import { Tag, type TagSize, type TagVariant } from "@/components/shared/Tag";
+import { Tag } from "@/components/shared/Tag";
 import { XIcon } from "@/components/shared/Icon";
 import {
   ACTIVE_PIPELINE_STAGES,
@@ -52,13 +53,13 @@ function getInitials(name: string): string {
 }
 
 const STAGE_CHART_COLORS: Record<string, string> = {
-  submitted: "var(--semantics-border-strong)",
-  "profile-approved": "var(--semantics-interactive-primary)",
-  "employer-review": "color-mix(in srgb, var(--semantics-text-info) 45%, transparent)",
-  shortlisted: "color-mix(in srgb, var(--semantics-text-info) 72%, transparent)",
-  interview: "var(--semantics-text-info)",
-  offer: "var(--semantics-border-success)",
-  joined: "var(--semantics-text-success)",
+  submitted: "var(--color-border-strong)",
+  "profile-approved": "var(--color-bg-brand)",
+  "employer-review": "color-mix(in srgb, var(--color-fg-info) 45%, transparent)",
+  shortlisted: "color-mix(in srgb, var(--color-fg-info) 72%, transparent)",
+  interview: "var(--color-fg-info)",
+  offer: "var(--color-border-success)",
+  joined: "var(--color-fg-success)",
 };
 
 function StagePill({
@@ -72,7 +73,7 @@ function StagePill({
   trackStatus?: CandidateStatus;
   count?: number;
   forceCount?: boolean;
-  size?: TagSize;
+  size?: BadgeSize;
 }) {
   const label = trackStatus
     ? CANDIDATE_STATUS_LABEL[trackStatus]
@@ -82,7 +83,7 @@ function StagePill({
       ? `${count} ${label}`
       : label;
 
-  const variant: TagVariant = trackStatus
+  const variant: BadgeVariant = trackStatus
     ? CANDIDATE_STATUS_TAG_VARIANT[trackStatus]
     : stage === "joined" || stage === "offer"
       ? "success"
@@ -97,9 +98,9 @@ function StagePill({
             : "neutral";
 
   return (
-    <Tag variant={variant} size={size}>
+    <Badge variant={variant} size={size}>
       {text}
-    </Tag>
+    </Badge>
   );
 }
 
@@ -429,7 +430,7 @@ export function RecruiterDashboard({
                 label: "On hold",
                 count: snapshot.onHoldCount,
                 description: "Submissions temporarily paused by employer",
-                color: "var(--semantics-border-warning)",
+                color: "var(--color-border-warning)",
                 onClick: () =>
                   onNavigateToCandidates(["on-hold"], "Submissions on hold"),
               },
@@ -438,7 +439,7 @@ export function RecruiterDashboard({
                 label: "Rejected",
                 count: snapshot.unsuccessfulCount,
                 description: "Unsuccessful submissions closed for this role",
-                color: "var(--semantics-text-danger)",
+                color: "var(--color-fg-danger)",
                 onClick: () =>
                   onNavigateToCandidates(
                     ["rejected"],
@@ -490,14 +491,14 @@ export function RecruiterDashboard({
                       legendLabel: "Earn per closure",
                       value: earnings.closureModelEarned,
                       detail: `${earnings.closureModelCount} ${earnings.closureModelCount === 1 ? "submission" : "submissions"}`,
-                      color: "var(--primitives-success-500)",
+                      color: "var(--color-fg-success-accent)",
                     },
                     {
                       label: "Shortlist",
                       legendLabel: "Earn per shortlist",
                       value: earnings.shortlistModelEarned,
                       detail: `${earnings.shortlistModelCount} ${earnings.shortlistModelCount === 1 ? "submission" : "submissions"}`,
-                      color: "var(--primitives-success-300)",
+                      color: "var(--color-border-success-subtle)",
                     },
                   ]}
                 />

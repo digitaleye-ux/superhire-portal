@@ -1,72 +1,53 @@
-/* Job Card — recruiter portal.
-   Layout and values mirror Figma node 374:2067.
-   All colors / spacing / typography come from design tokens (src/tokens). */
-
 .card {
   box-sizing: border-box;
-  /* Fill the grid cell (was a fixed 368px). Fixed width is now owned by the
-     layout/grid, so the card is fluid and fills available width. */
   width: 100%;
-  /* Fixed height defined by the 2-line-title layout, so EVERY card is this
-     exact height regardless of its row or its own title length. Derived from
-     the tokens that make up the card:
-
-       header  = 12 (pt) + 32 (kebab button / header row) + 8 (pb) = 52
-       body    = 8 (pt) + 48 (title 2 lines) + 8 (main gap)
-                 + 20 (meta) + 24 (gap) + 1 (divider) + 12 (gap)
-                 + 20 (footer) + 12 (pb)                         = 153
-       borders = 1 + 1                                           = 2
-                                                           total = 207px        */
   height: calc(
-      /* header: 12px pt + 32px kebab button + 8px pb */
-      var(--space-3x) + var(--icon-button-size-sm) + var(--space-2x) +
-      /* body */
-      var(--space-2x) + (2 * var(--line-height-16)) + var(--space-2x) + var(--line-height-14) + var(--space-6x) + var(--border-width-thin) + var(--space-3x) + var(--line-height-14) + var(--space-3x) +
-      /* borders */
-      (2 * var(--border-width-thin)));
+    var(--space-3) + var(--icon-button-size-sm) + var(--space-2) +
+    var(--space-2) + (2 * var(--line-height-24)) + var(--space-2) + var(--line-height-20) + var(--space-6) + var(--border-width-thin) + var(--space-3) + var(--line-height-20) + var(--space-3) +
+    (2 * var(--border-width-thin))
+  );
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   overflow: visible;
-  background: var(--semantics-background-primary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
-  border-radius: var(--radius-md);
-  transition: border-color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard), background-color var(--duration-fast) var(--easing-standard);
+  background: var(--card-bg);
+  border: var(--border-width-thin) solid var(--card-border);
+  border-radius: var(--card-radius-compact);
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-out);
 }
 
-/* Interactive card (when onClaim is provided) gets focus-colored border
-   on hover / keyboard focus — the Figma "Hover" state. */
-.interactive {
-  cursor: pointer;
-}
-
+.interactive,
 .clickable {
   cursor: pointer;
 }
 
 .interactive:hover {
-  border-color: var(--semantics-border-focus);
+  border-color: var(--color-border-focus);
 }
 
 .interactive:active {
-  background-color: var(--semantics-surface-secondary);
+  background-color: var(--color-bg-subtle);
+  transform: scale(0.99);
 }
 
 .interactive:focus-visible {
-  border-color: var(--semantics-border-focus);
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: var(--space-x-4);
+  border-color: var(--color-border-focus);
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset-tight);
 }
 
-/* Selected state (e.g. active card in split-screen detail view) */
 .selected {
-  border-color: var(--semantics-interactive-primary);
-  box-shadow: 0 0 0 var(--border-width-thin) var(--semantics-interactive-primary);
+  border-color: var(--card-border-selected);
+  box-shadow: 0 0 0 var(--border-width-thin) var(--card-border-selected);
 }
 
-/* Disabled state */
 .disabled {
-  opacity: 0.55;
+  background: var(--color-bg-disabled);
+  color: var(--color-fg-disabled);
   cursor: not-allowed;
   pointer-events: none;
   user-select: none;
@@ -74,15 +55,14 @@
 
 .cardMenuOpen {
   overflow: visible;
-  z-index: 20;
+  z-index: var(--z-sticky);
 }
 
-/* ---- Header ---- */
 .header {
   display: flex;
   align-items: center;
   width: 100%;
-  padding: var(--space-3x) var(--space-3x) var(--space-2x);
+  padding: var(--space-3) var(--space-3) var(--space-2);
 }
 
 .headerLeft {
@@ -90,16 +70,14 @@
   flex: 1 0 0;
   min-width: 0;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .companyLogo {
   flex-shrink: 0;
   width: var(--size-icon-md);
   height: var(--size-icon-md);
-  /* Don't force a circle — keep the logo's real shape (a square stays square).
-     A small radius just softens the corners. */
-  border-radius: var(--radius-4);
+  border-radius: var(--radius-sm);
   object-fit: contain;
 }
 
@@ -107,8 +85,8 @@
   flex-shrink: 0;
   width: var(--size-icon-md);
   height: var(--size-icon-md);
-  border-radius: var(--radius-4);
-  background: var(--semantics-border-default);
+  border-radius: var(--radius-sm);
+  background: var(--color-border-default);
 }
 
 .company {
@@ -119,12 +97,10 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
 }
 
-/* ---- Trending badge ---- */
-/* Badge sits beside the flexible company name — keep it from shrinking. */
 .badge {
   flex-shrink: 0;
 }
@@ -132,175 +108,42 @@
 .tagContent {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1x);
+  gap: var(--space-1);
 }
 
 .headerRight {
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   margin-left: auto;
   flex-shrink: 0;
 }
 
-/* ---- Kebab menu & dropdown ---- */
 .menuContainer {
   position: relative;
   display: inline-flex;
   align-items: center;
 }
 
-.kebabBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-icon-lg);
-  height: var(--size-icon-lg);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  border-radius: var(--radius-4);
-  color: var(--semantics-text-tertiary);
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard);
-}
-
-.kebabBtn:hover,
-.kebabBtnActive {
-  background: var(--semantics-surface-secondary);
-  color: var(--semantics-text-primary);
-}
-
-.kebabBtn:active {
-  background: var(--semantics-surface-tertiary);
-}
-
-.kebabBtn:focus-visible {
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: var(--space-x-4);
-}
-
-.dropdown {
-  position: absolute;
-  top: calc(100% + var(--space-1x));
-  right: 0;
-  z-index: 100;
-  box-sizing: border-box;
-  width: max-content;
-  min-width: 196px;
-  background: var(--semantics-surface-primary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
-  border-radius: var(--radius-md);
-  box-shadow: var(--elevation-md);
-  padding: var(--space-1x);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-x-2);
-  animation: dropdownIn var(--duration-fast) var(--easing-standard);
-}
-
-@keyframes dropdownIn {
-  from {
-    opacity: 0;
-    transform: translateY(calc(-1 * var(--space-1x))) scale(0.98);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* Dropdown Item: matches Dropdown.module.css .item padding (var(--space-1x) var(--space-2x)) */
-.dropdownItem {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2x);
-  width: 100%;
-  padding: var(--space-2x) var(--space-3x);
-  border: 0;
-  background: transparent;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-none);
-  color: var(--semantics-text-primary);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--easing-standard);
-  white-space: nowrap;
-}
-
-.dropdownItem:hover {
-  background: var(--semantics-surface-secondary);
-  color: var(--semantics-text-primary);
-}
-
-.dropdownItem svg {
-  flex-shrink: 0;
-  color: var(--semantics-text-tertiary);
-  transition: color var(--duration-fast) var(--easing-standard);
-}
-
-.dropdownItem:hover svg {
-  color: var(--semantics-text-primary);
-}
-
-.dropdownDivider {
-  margin: var(--space-1x) 0;
-  border: 0;
-  border-top: var(--border-width-thin) solid var(--semantics-divider-subtle);
-}
-
-.dropdownItemDanger {
-  color: var(--semantics-text-danger);
-}
-
-.dropdownItemDanger svg {
-  color: var(--semantics-text-danger);
-}
-
-.dropdownItemDanger:hover {
-  background: var(--semantics-surface-danger-subtle);
-  color: var(--semantics-text-danger);
-}
-
-.dropdownItemDanger:hover svg {
-  color: var(--semantics-text-danger);
-}
-
-/* ---- Body ---- */
 .body {
   display: flex;
   flex-direction: column;
   width: 100%;
-  /* Fill the card so the footer sits at the bottom. Title + meta stay tight at
-     the top; leftover height falls between the meta and the footer. */
   flex: 1;
-  padding: var(--space-2x) var(--space-3x) var(--space-3x);
+  padding: var(--space-2) var(--space-3) var(--space-3);
 }
 
 .main {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   width: 100%;
-  /* Resting gap after the meta is 24px (the minimum, hit by the tallest card
-     in a row). Shorter cards get more here as the footer is pushed to the
-     bottom for equal height. */
-  margin-bottom: var(--space-6x);
+  margin-bottom: var(--space-6);
 }
 
 .roleTitle {
   width: 100%;
-  margin: 0;
-  /* Always reserve two lines so a 1-line and a 2-line title occupy the same
-     height — keeps every card in a grid the same height. Clamp + ellipsis
-     past two lines. (2 × 24px line-height) */
+  margin: var(--space-0);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -310,26 +153,23 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-16);
-  line-height: var(--line-height-16);
-  color: var(--semantics-text-primary);
+  line-height: var(--line-height-24);
+  color: var(--color-fg-primary);
 }
 
-/* ---- Meta row (package · experience · location · job type) ---- */
 .meta {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   width: 100%;
-  /* Single line always — never wrap to a second row, so card height is
-     consistent. Overflow is clipped; the last item ellipsizes. */
   overflow: hidden;
 }
 
 .metaItem {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1x);
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -342,19 +182,18 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
   white-space: nowrap;
 }
 
 .metaSeparator {
   flex-shrink: 0;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
 }
 
-/* ---- Icons ---- */
 .icon {
   flex-shrink: 0;
   display: inline-block;
@@ -376,32 +215,24 @@
 .metaItem .icon,
 .metaItem .iconSm,
 .metaItem .iconXs {
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
-/* ---- Divider ---- */
 .divider {
   width: 100%;
   height: var(--border-width-thin);
-  border: 0;
-  /* Push the divider + footer to the bottom. Combined with .main's 24px
-     margin-bottom, the meta→divider gap is 24px at minimum and grows on
-     shorter cards so footers align and all cards are equal height. */
-  margin: auto 0 0;
-  background: var(--semantics-divider-subtle);
+  border: var(--border-width-none);
+  margin: auto var(--space-0) var(--space-0);
+  background: var(--divider-subtle);
 }
 
-/* ---- Footer ---- */
 .footer {
   display: flex;
   align-items: center;
-  gap: var(--space-1x);
+  gap: var(--space-1);
   width: 100%;
-  /* 12px below the divider (matches Figma body spacing). */
-  margin-top: var(--space-3x);
-  /* Reserve the footer row height even when it has no commission, so a card
-     without commission stays the same height as one with it. (text line-height = 20px) */
-  min-height: var(--line-height-14);
+  margin-top: var(--space-3);
+  min-height: var(--line-height-20);
 }
 
 .commission {
@@ -409,24 +240,24 @@
   flex: 1 0 0;
   min-width: 0;
   align-items: center;
-  gap: var(--space-1x);
+  gap: var(--space-1);
 }
 
 .commission .icon {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .commissionInfo {
   display: inline-flex;
   align-items: center;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   cursor: default;
   transition: color var(--duration-fast) var(--easing-standard);
 }
 
 .commissionInfo:hover,
 .commissionInfo:focus-visible {
-  color: var(--semantics-text-secondary);
+  color: var(--color-fg-secondary);
 }
 
 .commissionAmount {
@@ -436,9 +267,8 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-primary);
-  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-20);
+  color: var(--color-fg-primary);
   white-space: nowrap;
 }
 
@@ -447,12 +277,11 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
   white-space: nowrap;
 }
 
-/* ---- Claim action (revealed on hover / focus of interactive card) ---- */
 .claim {
   display: none;
   flex-shrink: 0;

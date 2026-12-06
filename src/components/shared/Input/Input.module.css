@@ -1,12 +1,15 @@
-/* Input component — Figma node 438:5522.
-   Sizes: sm (32px) | md (36px) | lg (40px, default).
-   States: default | hover | focus | invalid/error | disabled. */
-
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   width: 100%;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
 .label {
@@ -14,36 +17,74 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--input-label-fg);
   cursor: pointer;
 }
 
+.optional {
+  color: var(--input-hint-fg);
+  font-weight: var(--font-weight-regular);
+}
+
 .root:has(.input:disabled) .label {
-  color: var(--semantics-text-disabled);
+  color: var(--input-fg-disabled);
   cursor: not-allowed;
 }
 
 .control {
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   width: 100%;
+}
+
+.inputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.prefix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-0) var(--space-3);
+  background: var(--input-addon-bg);
+  color: var(--input-addon-fg);
+  border: var(--border-width-thin) solid var(--input-border);
+  border-right: none;
+  border-radius: var(--input-radius) 0 0 var(--input-radius);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-medium);
+  flex-shrink: 0;
+}
+
+.hasPrefix .input {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.control[data-invalid] .prefix {
+  border-color: var(--input-border-error);
 }
 
 .input {
   box-sizing: border-box;
   width: 100%;
-  height: var(--control-height-lg);
-  padding: 0 var(--space-3x);
-  background: var(--semantics-control-bg);
-  border: var(--border-width-thin) solid var(--semantics-control-border);
-  border-radius: var(--radius-md);
+  height: var(--input-height-lg);
+  padding: var(--space-0) var(--input-padding-x);
+  background: var(--input-bg);
+  border: var(--border-width-thin) solid var(--input-border);
+  border-radius: var(--input-radius);
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-regular);
   font-size: var(--font-size-16);
-  line-height: var(--line-height-16);
-  color: var(--semantics-text-primary);
+  line-height: var(--line-height-24);
+  color: var(--input-fg);
   outline: none;
   transition:
     border-color var(--duration-fast) var(--easing-standard),
@@ -54,30 +95,20 @@
 }
 
 .inputMd {
-  height: var(--control-height-md);
+  height: var(--input-height-md);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  letter-spacing: var(--letter-spacing-none);
+  line-height: var(--line-height-20);
 }
 
 .inputSm {
-  height: var(--control-height-sm);
-  font-family: var(--font-family-sans);
+  height: var(--input-height-sm);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: var(--letter-spacing-none);
+  line-height: var(--line-height-20);
 }
 
-.inputSm::placeholder,
-.inputMd::placeholder {
-  font-family: var(--font-family-sans);
+.mono {
+  font-family: var(--font-family-mono);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: var(--letter-spacing-none);
-  color: var(--semantics-text-placeholder);
-  opacity: 1;
 }
 
 .input[type="search"]::-webkit-search-cancel-button,
@@ -90,59 +121,59 @@
 }
 
 .input::placeholder {
-  color: var(--semantics-text-placeholder);
+  color: var(--input-fg-placeholder);
   font-weight: var(--font-weight-regular);
   opacity: 1;
 }
 
 .input:hover:not(:disabled) {
-  border-color: var(--semantics-control-border-hover);
+  border-color: var(--input-border-hover);
 }
 
 .input:focus-visible:not(:disabled),
 .input:focus:not(:disabled) {
-  border-color: var(--semantics-control-border-focus);
-  box-shadow: var(--semantics-focus-ring);
+  border-color: var(--input-border-focus);
+  box-shadow: var(--input-shadow-focus);
 }
 
 .control[data-invalid] .input:not(:disabled),
 .control[data-invalid] .input:focus:not(:disabled) {
-  border-color: var(--semantics-control-border-error);
+  border-color: var(--input-border-error);
 }
 
 .control[data-invalid] .input:focus:not(:disabled) {
-  box-shadow: var(--semantics-focus-ring-danger);
+  box-shadow: var(--input-shadow-error);
 }
 
 .input:disabled {
-  background: var(--semantics-control-bg-disabled);
-  color: var(--semantics-text-disabled);
-  border-color: var(--semantics-border-disabled);
+  background: var(--input-bg-disabled);
+  color: var(--input-fg-disabled);
+  border-color: var(--input-border-disabled);
   cursor: not-allowed;
 }
 
 .leadingIcon {
   position: absolute;
-  left: var(--space-3x);
+  left: var(--input-padding-x);
   display: inline-flex;
   align-items: center;
   pointer-events: none;
-  color: var(--semantics-text-placeholder);
+  color: var(--input-fg-placeholder);
 }
 
 .trailingIcon {
   position: absolute;
-  right: var(--space-3x);
+  right: var(--input-padding-x);
   display: inline-flex;
   align-items: center;
-  color: var(--semantics-text-placeholder);
+  color: var(--input-fg-placeholder);
   pointer-events: none;
 }
 
 .control:has(.input:disabled) .leadingIcon,
 .control:has(.input:disabled) .trailingIcon,
 .control:has(.input:disabled) .suffix {
-  color: var(--semantics-text-disabled);
+  color: var(--input-fg-disabled);
 }
 
 .trailingIcon button,
@@ -152,24 +183,24 @@
 
 .suffix {
   position: absolute;
-  right: var(--space-3x);
+  right: var(--input-padding-x);
   display: inline-flex;
   align-items: center;
   pointer-events: none;
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  color: var(--semantics-text-tertiary);
+  color: var(--input-hint-fg);
 }
 
 .message {
-  margin: 0;
+  margin: var(--space-0);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-16);
+  color: var(--input-hint-fg);
 }
 
 .error {
-  color: var(--semantics-text-danger);
+  color: var(--input-error-fg);
 }

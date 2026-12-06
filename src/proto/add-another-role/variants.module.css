@@ -8,10 +8,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3x);
-  padding: var(--space-3x) var(--space-4x);
-  background: var(--semantics-surface-secondary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-subtle);
+  border: var(--border-width-thin) solid var(--color-border-default);
   border-radius: var(--radius-lg);
 }
 
@@ -27,18 +27,18 @@
   font-size: var(--font-size-15);
   line-height: var(--line-height-15);
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .candidateMeta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-16);
+  color: var(--color-fg-tertiary);
 }
 
 .metaItem {
@@ -52,13 +52,13 @@
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   font-family: var(--font-family-sans);
   font-size: 11px;
   line-height: 1;
   font-weight: var(--font-weight-medium);
-  background: var(--semantics-surface-success-subtle);
-  color: var(--semantics-text-success);
+  background: var(--color-bg-success-subtle);
+  color: var(--color-fg-success);
   border: 1px solid rgba(22, 163, 74, 0.2);
   flex-shrink: 0;
 }
@@ -76,7 +76,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-6x);
+  padding: var(--space-6);
   animation: fadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -87,8 +87,8 @@
   max-height: 85vh;
   display: flex;
   flex-direction: column;
-  background: var(--semantics-surface-primary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  background: var(--color-bg-surface);
+  border: var(--border-width-thin) solid var(--color-border-default);
   border-radius: var(--radius-xl, 16px);
   box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.05);
   overflow: hidden;
@@ -97,11 +97,11 @@
 
 .commandHeader {
   flex-shrink: 0;
-  padding: var(--space-4x) var(--space-6x) var(--space-3x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
+  padding: var(--space-4) var(--space-6) var(--space-3);
+  border-bottom: var(--border-width-thin) solid var(--color-border-default);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3x);
+  gap: var(--space-3);
 }
 
 .commandTopRow {
@@ -115,15 +115,15 @@
   font-family: var(--font-family-sans);
   font-size: var(--font-size-18);
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .kbdBadge {
   font-family: var(--font-family-mono, monospace);
   font-size: 11px;
-  color: var(--semantics-text-tertiary);
-  background: var(--semantics-surface-secondary);
-  border: 1px solid var(--semantics-border-default);
+  color: var(--color-fg-tertiary);
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border-default);
   padding: 2px 6px;
   border-radius: var(--radius-sm);
 }
@@ -131,10 +131,10 @@
 .modalBody {
   flex: 1;
   overflow-y: auto;
-  padding: var(--space-5x) var(--space-6x);
+  padding: var(--space-5) var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4x);
+  gap: var(--space-4);
 }
 
 .matchBadge {
@@ -142,35 +142,35 @@
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   font-family: var(--font-family-sans);
   font-size: 11px;
   font-weight: var(--font-weight-medium);
-  background: var(--semantics-surface-success-subtle);
-  color: var(--semantics-text-success);
+  background: var(--color-bg-success-subtle);
+  color: var(--color-fg-success);
   border: 1px solid rgba(22, 163, 74, 0.2);
 }
 
 .commandRoleCard {
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  border: var(--border-width-thin) solid var(--color-border-default);
   border-radius: var(--radius-lg);
-  padding: var(--space-4x);
-  background: var(--semantics-surface-primary);
+  padding: var(--space-4);
+  background: var(--color-bg-surface);
   transition: border-color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard);
 }
 
 .commandRoleCardActive {
-  border-color: var(--semantics-border-interactive);
+  border-color: var(--color-border-brand);
   box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08);
 }
 
 .accordionContent {
-  margin-top: var(--space-3x);
-  padding-top: var(--space-3x);
-  border-top: var(--border-width-thin) solid var(--semantics-border-default);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-width-thin) solid var(--color-border-default);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3x);
+  gap: var(--space-3);
   animation: expandDown 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -180,60 +180,60 @@
 .diffContainer {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4x);
+  gap: var(--space-4);
 }
 
 .diffRoleSelector {
   display: flex;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   overflow-x: auto;
-  padding-bottom: var(--space-2x);
+  padding-bottom: var(--space-2);
 }
 
 .diffRolePill {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2x);
-  padding: var(--space-2x) var(--space-3x);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-lg);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
-  background: var(--semantics-surface-primary);
+  border: var(--border-width-thin) solid var(--color-border-default);
+  background: var(--color-bg-surface);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-13);
-  color: var(--semantics-text-secondary);
+  color: var(--color-fg-secondary);
   cursor: pointer;
   white-space: nowrap;
   transition: all var(--duration-fast) var(--easing-standard);
 }
 
 .diffRolePillActive {
-  border-color: var(--semantics-border-interactive);
-  background: var(--semantics-surface-brand-subtle);
-  color: var(--semantics-text-brand);
+  border-color: var(--color-border-brand);
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-fg-brand);
   font-weight: var(--font-weight-medium);
 }
 
 .diffComparisonCard {
-  background: var(--semantics-surface-primary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  background: var(--color-bg-surface);
+  border: var(--border-width-thin) solid var(--color-border-default);
   border-radius: var(--radius-lg);
-  padding: var(--space-5x);
+  padding: var(--space-5);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4x);
+  gap: var(--space-4);
 }
 
 .diffGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-3x);
+  gap: var(--space-3);
 }
 
 .diffCriterion {
-  background: var(--semantics-surface-secondary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  background: var(--color-bg-subtle);
+  border: var(--border-width-thin) solid var(--color-border-default);
   border-radius: var(--radius-md);
-  padding: var(--space-3x);
+  padding: var(--space-3);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -245,14 +245,14 @@
   font-weight: var(--font-weight-medium);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .diffCriterionValue {
   font-family: var(--font-family-sans);
   font-size: var(--font-size-13);
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .diffCriterionMatch {
@@ -260,31 +260,31 @@
   align-items: center;
   gap: 3px;
   font-size: 11px;
-  color: var(--semantics-text-success);
+  color: var(--color-fg-success);
   margin-top: 2px;
 }
 
 .quickChipsRow {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .quickChip {
   font-family: var(--font-family-sans);
   font-size: var(--font-size-12);
-  color: var(--semantics-text-secondary);
-  background: var(--semantics-surface-secondary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
-  border-radius: var(--radius-pill);
+  color: var(--color-fg-secondary);
+  background: var(--color-bg-subtle);
+  border: var(--border-width-thin) solid var(--color-border-default);
+  border-radius: var(--radius-full);
   padding: 3px 10px;
   cursor: pointer;
   transition: all var(--duration-fast) var(--easing-standard);
 }
 
 .quickChip:hover {
-  border-color: var(--semantics-border-interactive);
-  color: var(--semantics-text-brand);
+  border-color: var(--color-border-brand);
+  color: var(--color-fg-brand);
 }
 
 .pitchTextarea {
@@ -292,11 +292,11 @@
   box-sizing: border-box;
   font-family: var(--font-family-sans);
   font-size: var(--font-size-13);
-  color: var(--semantics-text-primary);
-  background: var(--semantics-surface-primary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  color: var(--color-fg-primary);
+  background: var(--color-bg-surface);
+  border: var(--border-width-thin) solid var(--color-border-default);
   border-radius: var(--radius-md);
-  padding: var(--space-3x);
+  padding: var(--space-3);
   resize: vertical;
   min-height: 64px;
   outline: none;
@@ -304,7 +304,7 @@
 }
 
 .pitchTextarea:focus {
-  border-color: var(--semantics-border-interactive);
+  border-color: var(--color-border-brand);
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
 }
 
@@ -317,7 +317,7 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--semantics-surface-primary);
+  background: var(--color-bg-surface);
   overflow: hidden;
 }
 
@@ -326,33 +326,33 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-4x) var(--space-6x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
-  background: var(--semantics-surface-primary);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: var(--border-width-thin) solid var(--color-border-default);
+  background: var(--color-bg-surface);
 }
 
 .batchTitle {
   font-family: var(--font-family-sans);
   font-size: var(--font-size-18);
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
   margin: 0;
 }
 
 .batchSubtitle {
   font-family: var(--font-family-sans);
   font-size: var(--font-size-13);
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   margin: 2px 0 0;
 }
 
 .batchScrollArea {
   flex: 1;
   overflow-y: auto;
-  padding: var(--space-5x) var(--space-6x);
+  padding: var(--space-5) var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4x);
+  gap: var(--space-4);
 }
 
 .batchSectionHeading {
@@ -361,8 +361,8 @@
   font-weight: var(--font-weight-semibold);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--semantics-text-tertiary);
-  margin-bottom: var(--space-2x);
+  color: var(--color-fg-tertiary);
+  margin-bottom: var(--space-2);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -372,7 +372,7 @@
   font-size: var(--font-size-12);
   text-transform: none;
   font-weight: var(--font-weight-medium);
-  color: var(--semantics-text-brand);
+  color: var(--color-fg-brand);
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -386,50 +386,50 @@
 .batchRolesList {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3x);
+  gap: var(--space-3);
 }
 
 .batchRoleRow {
   display: flex;
   align-items: center;
-  gap: var(--space-3x);
-  padding: var(--space-3x) var(--space-4x);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-thin) solid var(--color-border-default);
   border-radius: var(--radius-lg);
-  background: var(--semantics-surface-primary);
+  background: var(--color-bg-surface);
   cursor: pointer;
   transition: border-color var(--duration-fast) var(--easing-standard), background-color var(--duration-fast) var(--easing-standard);
 }
 
 .batchRoleRow[data-checked="true"] {
-  border-color: var(--semantics-border-interactive);
-  background: var(--semantics-surface-brand-subtle);
+  border-color: var(--color-border-brand);
+  background: var(--color-bg-brand-subtle);
 }
 
 .batchDealbreakersBox {
-  background: var(--semantics-surface-secondary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  background: var(--color-bg-subtle);
+  border: var(--border-width-thin) solid var(--color-border-default);
   border-radius: var(--radius-lg);
-  padding: var(--space-4x);
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3x);
+  gap: var(--space-3);
   animation: expandDown 150ms ease-out;
 }
 
 .batchReqList {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .batchReqItem {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-13);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
   line-height: 1.4;
   cursor: pointer;
 }
@@ -439,9 +439,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-4x) var(--space-6x);
-  background: var(--semantics-surface-secondary);
-  border-top: var(--border-width-thin) solid var(--semantics-border-default);
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-bg-subtle);
+  border-top: var(--border-width-thin) solid var(--color-border-default);
 }
 
 .batchTotal {
@@ -453,7 +453,7 @@
 .batchTotalLabel {
   font-family: var(--font-family-sans);
   font-size: 11px;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -462,7 +462,7 @@
   font-family: var(--font-family-sans);
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 /* Drawer Shell */
@@ -482,7 +482,7 @@
   width: 100%;
   max-width: 640px;
   height: 100%;
-  background: var(--semantics-surface-primary);
+  background: var(--color-bg-surface);
   box-shadow: -8px 0 32px rgba(0, 0, 0, 0.15);
   animation: slideInRight 220ms cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;

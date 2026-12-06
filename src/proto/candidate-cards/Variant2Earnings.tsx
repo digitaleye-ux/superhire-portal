@@ -99,10 +99,10 @@ export function Variant2Earnings({
         <div className={styles.main}>
           <div className={styles.titleArea}>
             <p className={styles.roleAndCompany} title={`Applied for ${candidate.role} at ${candidate.company}`}>
-              <span style={{ color: "var(--semantics-text-tertiary)", fontWeight: "normal" }}>for </span>
-              <span style={{ color: "var(--semantics-text-primary)", fontWeight: "medium" }}>{candidate.role}</span>
-              <span style={{ color: "var(--semantics-text-tertiary)", fontWeight: "normal" }}> at </span>
-              <span style={{ color: "var(--semantics-text-primary)", fontWeight: "medium" }}>{candidate.company}</span>
+              <span style={{ color: "var(--color-fg-tertiary)", fontWeight: "normal" }}>for </span>
+              <span style={{ color: "var(--color-fg-primary)", fontWeight: "medium" }}>{candidate.role}</span>
+              <span style={{ color: "var(--color-fg-tertiary)", fontWeight: "normal" }}> at </span>
+              <span style={{ color: "var(--color-fg-primary)", fontWeight: "medium" }}>{candidate.company}</span>
             </p>
           </div>
 

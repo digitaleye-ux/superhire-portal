@@ -5,11 +5,11 @@ import s from "./DonutChart.module.css";
 const ACTIVE_GROW = 1.06;
 
 const SERIES_COLORS = [
-  "var(--semantics-interactive-primary)",
-  "var(--semantics-border-brand-muted)",
-  "var(--semantics-border-success)",
-  "var(--semantics-text-link)",
-  "var(--semantics-text-warning)",
+  "var(--color-bg-brand)",
+  "var(--color-border-brand-muted)",
+  "var(--color-border-success)",
+  "var(--color-fg-link)",
+  "var(--color-fg-warning)",
 ];
 
 const defaultFormatValue = (value: number): string =>
@@ -241,7 +241,7 @@ export function DonutChart({
               cy={c}
               r={maskR}
               fill="none"
-              stroke="var(--semantics-surface-secondary)"
+              stroke="var(--donut-chart-track)"
               strokeWidth={r1 - r0}
             />
           )}
@@ -256,7 +256,7 @@ export function DonutChart({
                   key={slice.label}
                   d={slice.path}
                   fill={slice.color}
-                  stroke="var(--semantics-surface-primary)"
+                  stroke="var(--color-bg-surface)"
                   strokeWidth={2}
                   strokeLinejoin="round"
                   className={[

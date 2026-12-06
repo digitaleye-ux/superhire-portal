@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell } from "lucide-react";
+import { BellIcon } from "@/components/shared/Icon";
 import { Avatar } from "@/components/shared/Avatar";
 import { LinkButton } from "@/components/shared/LinkButton";
 import { NavItem } from "@/components/shared/NavItem";
@@ -121,7 +121,7 @@ export function SideNavbar({
           <div className={styles.updatesWrap} ref={updatesWrapRef}>
             <NavItem
               label={updates.label || "Updates"}
-              icon={Bell}
+              icon={BellIcon}
               open={updatesOpen}
               badge={unreadCount > 0}
               hasPopup="dialog"

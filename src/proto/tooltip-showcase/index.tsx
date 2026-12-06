@@ -134,7 +134,7 @@ export default function TooltipShowcase() {
               1. Dark Contrast (Default)
             </h2>
             <p className={`${s.cardDesc} text-style-caption`}>
-              High contrast over busy cards. Token: <code>--semantics-text-primary</code>.
+              High contrast over busy cards. Token: <code>--color-fg-primary</code>.
             </p>
           </div>
           <div className={s.demoList}>
@@ -180,7 +180,7 @@ export default function TooltipShowcase() {
               2. Light Elevated
             </h2>
             <p className={`${s.cardDesc} text-style-caption`}>
-              Softer surface matching dropdowns. Token: <code>--semantics-surface-primary</code>.
+              Softer surface matching dropdowns. Token: <code>--color-bg-surface</code>.
             </p>
           </div>
           <div className={s.demoList}>

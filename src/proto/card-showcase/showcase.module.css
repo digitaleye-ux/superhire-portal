@@ -1,82 +1,82 @@
 .container {
   min-height: 100vh;
-  background-color: var(--semantics-surface-page);
-  padding: var(--space-8x);
+  background-color: var(--color-bg-canvas);
+  padding: var(--space-8);
   box-sizing: border-box;
   font-family: var(--font-family-sans);
 }
 
 .header {
   max-width: 1200px;
-  margin: 0 auto var(--space-8x);
+  margin: 0 auto var(--space-8);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4x);
+  gap: var(--space-4);
 }
 
 .headerTitleArea {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .badge {
   display: inline-flex;
   align-self: flex-start;
-  padding: var(--space-x-2) var(--space-2x);
-  border-radius: var(--radius-pill);
-  background: var(--semantics-surface-brand-subtle);
-  color: var(--semantics-text-brand);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-fg-brand);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  line-height: var(--line-height-16);
   font-weight: var(--font-weight-medium);
 }
 
 .title {
   margin: 0;
   font-size: var(--font-size-24);
-  line-height: var(--line-height-24);
+  line-height: var(--line-height-32);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-heading);
-  color: var(--semantics-text-primary);
+  letter-spacing: var(--tracking-heading);
+  color: var(--color-fg-primary);
 }
 
 .subtitle {
   margin: 0;
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-secondary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-secondary);
   max-width: 720px;
 }
 
 .tabBar {
   display: inline-flex;
-  gap: var(--space-2x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
-  padding-bottom: var(--space-x-2);
+  gap: var(--space-2);
+  border-bottom: var(--border-width-thin) solid var(--color-border-default);
+  padding-bottom: var(--space-0-5);
 }
 
 .tabBtn {
   background: none;
   border: none;
-  padding: var(--space-2x) var(--space-4x);
+  padding: var(--space-2) var(--space-4);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
   font-weight: var(--font-weight-medium);
-  color: var(--semantics-text-secondary);
+  color: var(--color-fg-secondary);
   cursor: pointer;
   border-bottom: var(--border-width-thick) solid transparent;
   transition: all var(--duration-fast) var(--easing-standard);
 }
 
 .tabBtn:hover {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .tabBtnActive {
-  color: var(--semantics-interactive-primary);
-  border-bottom-color: var(--semantics-interactive-primary);
+  color: var(--color-action-primary-bg);
+  border-bottom-color: var(--color-action-primary-bg);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -85,46 +85,46 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8x);
+  gap: var(--space-8);
 }
 
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4x);
+  gap: var(--space-4);
 }
 
 .sectionHeader {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1x);
+  gap: var(--space-1);
 }
 
 .sectionTitle {
   margin: 0;
   font-size: var(--font-size-18, 18px);
-  line-height: var(--line-height-20, 24px);
+  line-height: var(--line-height-28, 24px);
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .sectionDesc {
   margin: 0;
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  gap: var(--space-4x);
+  gap: var(--space-4);
 }
 
 .cardContainer {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .cardLabel {
@@ -132,16 +132,16 @@
   align-items: center;
   justify-content: space-between;
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  line-height: var(--line-height-16);
   font-weight: var(--font-weight-medium);
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .cardLabelTag {
   font-family: var(--font-family-mono, monospace);
   font-size: var(--font-size-10);
-  background: var(--semantics-surface-secondary);
-  padding: var(--space-x-2) var(--space-1x);
-  border-radius: var(--radius-4);
-  color: var(--semantics-text-secondary);
+  background: var(--color-bg-subtle);
+  padding: var(--space-0-5) var(--space-1);
+  border-radius: var(--radius-sm);
+  color: var(--color-fg-secondary);
 }

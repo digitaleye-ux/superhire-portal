@@ -48,7 +48,7 @@ export function Variant3SplitCallout({
                   </div>
                 </div>
 
-                <span style={{ fontSize: 12, color: "var(--semantics-text-tertiary)" }}>
+                <span style={{ fontSize: 12, color: "var(--color-fg-tertiary)" }}>
                   {act.requestedAt}
                 </span>
               </div>

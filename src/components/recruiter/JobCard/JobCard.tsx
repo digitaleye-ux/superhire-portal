@@ -1,31 +1,32 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import type { ComponentType } from "react";
-import { Info } from "lucide-react";
+import { ActionMenu } from "@/components/shared/ActionMenu";
+import type { ActionMenuItem } from "@/components/shared/ActionMenu";
+import { Badge } from "@/components/shared/Badge";
+import type { BadgeType, BadgeVariant } from "@/components/shared/Badge";
 import {
   BookmarkXIcon,
   BriefcaseBusinessIcon,
   CheckIcon,
   DownloadIcon,
   IndianRupeeIcon,
+  InfoIcon,
   LinkIcon,
   MapPinIcon,
   MoreVerticalIcon,
   UploadIcon,
 } from "@/components/shared/Icon";
 import type { IconBaseProps } from "@/components/shared/Icon";
-import type { BadgeType } from "@/components/shared/Badge";
 import { IconButton } from "@/components/shared/IconButton";
 import { LinkButton } from "@/components/shared/LinkButton";
-import { Tag } from "@/components/shared/Tag";
-import type { TagProps } from "@/components/shared/Tag";
 import { Tooltip } from "@/components/shared/Tooltip";
 import type { TooltipPlacement } from "@/components/shared/Tooltip";
 import type { EarningModel, JobCardProps } from "./JobCard.types";
 import styles from "./JobCard.module.css";
 
-const BADGE_TO_TAG: Record<
+const BADGE_META: Record<
   BadgeType,
-  { label: string; variant: NonNullable<TagProps["variant"]>; tooltip: string }
+  { label: string; variant: BadgeVariant; tooltip: string }
 > = {
   priority: {
     label: "Priority",
@@ -73,15 +74,15 @@ export function JobStatusTag({
   className?: string;
   placement?: TooltipPlacement;
 }) {
-  const meta = BADGE_TO_TAG[badge];
+  const meta = BADGE_META[badge];
   return (
     <Tooltip content={meta.tooltip} placement={placement}>
-      <Tag variant={meta.variant} size="md" className={className}>
+      <Badge variant={meta.variant} size="md" className={className}>
         <span className={styles.tagContent}>
           <span>{meta.label}</span>
-          <Info size={12} strokeWidth={2} aria-hidden="true" />
+          <InfoIcon size="xs" />
         </span>
-      </Tag>
+      </Badge>
     </Tooltip>
   );
 }
@@ -106,7 +107,7 @@ export function CommissionInfoIcon({
         aria-label={text}
         onClick={(e) => e.stopPropagation()}
       >
-        <Info size={13} strokeWidth={2} aria-hidden="true" />
+        <InfoIcon size="xs" />
       </span>
     </Tooltip>
   );
@@ -166,33 +167,54 @@ export function JobCard({
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Close kebab dropdown when clicking outside or pressing Escape
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handleDown = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    document.addEventListener("mousedown", handleDown);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("mousedown", handleDown);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [menuOpen]);
+  const menuItems: ActionMenuItem[] = [
+    ...(!isCardClaimed && handleClaim
+      ? [
+          {
+            id: "claim",
+            label: "Claim role",
+            icon: <CheckIcon size="sm" />,
+            onSelect: () => handleClaim(),
+          },
+        ]
+      : []),
+    ...(isCardClaimed && handleSubmitCandidate
+      ? [
+          {
+            id: "submit",
+            label: "Submit candidate",
+            icon: <UploadIcon size="sm" />,
+            onSelect: () => handleSubmitCandidate(),
+          },
+        ]
+      : []),
+    {
+      id: "copy",
+      label: "Copy job link",
+      icon: <LinkIcon size="sm" />,
+      onSelect: () => onCopyLink?.(),
+    },
+    {
+      id: "download",
+      label: "Download job details",
+      icon: <DownloadIcon size="sm" />,
+      onSelect: () => onDownloadJd?.(),
+    },
+    ...(onUnclaim || isCardClaimed
+      ? [
+          {
+            id: "unclaim",
+            label: "Unclaim role",
+            icon: <BookmarkXIcon size="sm" />,
+            variant: "danger" as const,
+            dividerBefore: true,
+            onSelect: () => onUnclaim?.(),
+          },
+        ]
+      : []),
+  ];
 
-  const hasMenu = !disabled && Boolean(
-    (!isCardClaimed && handleClaim) ||
-    (isCardClaimed && handleSubmitCandidate) ||
-    isCardClaimed ||
-    onUnclaim ||
-    onCopyLink ||
-    onDownloadJd
-  );
+  const hasMenu = !disabled && menuItems.length > 0;
 
   const cardClassName = [
     styles.card,
@@ -293,94 +315,12 @@ export function JobCard({
                   setMenuOpen((prev) => !prev);
                 }}
               />
-
-              {menuOpen && (
-                <div
-                  className={styles.dropdown}
-                  role="menu"
-                  aria-orientation="vertical"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {!isClaimed && handleClaim && (
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className={styles.dropdownItem}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setMenuOpen(false);
-                        handleClaim();
-                      }}
-                    >
-                      <CheckIcon size={16} />
-                      <span>Claim role</span>
-                    </button>
-                  )}
-
-                  {isClaimed && handleSubmitCandidate && (
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className={styles.dropdownItem}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setMenuOpen(false);
-                        handleSubmitCandidate();
-                      }}
-                    >
-                      <UploadIcon size={16} />
-                      <span>Submit candidate</span>
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={styles.dropdownItem}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setMenuOpen(false);
-                      onCopyLink?.();
-                    }}
-                  >
-                    <LinkIcon size={16} />
-                    <span>Copy job link</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={styles.dropdownItem}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setMenuOpen(false);
-                      onDownloadJd?.();
-                    }}
-                  >
-                    <DownloadIcon size={16} />
-                    <span>Download job details</span>
-                  </button>
-
-                  {(onUnclaim || isClaimed) && (
-                    <>
-                      <hr className={styles.dropdownDivider} />
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className={`${styles.dropdownItem} ${styles.dropdownItemDanger}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setMenuOpen(false);
-                          onUnclaim?.();
-                        }}
-                      >
-                        <BookmarkXIcon size={16} />
-                        <span>Unclaim role</span>
-                      </button>
-                    </>
-                  )}
-                </div>
-              )}
+              <ActionMenu
+                open={menuOpen}
+                onOpenChange={setMenuOpen}
+                items={menuItems}
+                ariaLabel="Job options"
+              />
             </div>
           )}
         </div>

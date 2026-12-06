@@ -1,6 +1,11 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentType, FormEvent, ReactNode } from "react";
-import { AlertTriangle, Eye, X } from "lucide-react";
+import {
+  AlertTriangleIcon,
+  CheckIcon,
+  EyeIcon,
+  MailIcon,
+} from "@/components/shared/Icon";
 import { toast } from "@/components/shared/Toast";
 import { CommissionInfoIcon, JobStatusTag } from "@/components/recruiter/JobCard";
 import { IconButton } from "@/components/shared/IconButton";
@@ -28,7 +33,7 @@ import {
   TextAreaField,
   TextField,
 } from "./fields";
-import { CheckIcon, MailIcon, XIcon as XCloseIcon } from "./icons";
+import { XIcon as XCloseIcon } from "@/components/shared/Icon";
 import {
   DEGREE_OPTIONS,
   EXPERIENCE_WORK_MODE_OPTIONS,
@@ -300,7 +305,12 @@ export function SubmitCandidate({
   const handleResumeChange = (file: File | null) => {
     set("resume", file);
     touch("resume");
-    if (!file) return;
+    if (!file) {
+      if (selectedExistingCandidate) {
+        setSelectedExistingCandidate(null);
+      }
+      return;
+    }
     setParsing(true);
     const toastId = toast.loading("Reading resume…", {
       description: file.name,
@@ -490,8 +500,8 @@ export function SubmitCandidate({
   );
   const companyCooldownMatch = !exactDuplicate
     ? duplicateCandidates.find(
-        (c) => c.company.toLowerCase() === job.company.toLowerCase()
-      )
+      (c) => c.company.toLowerCase() === job.company.toLowerCase()
+    )
     : undefined;
 
   const handleSubmit = async (e?: FormEvent) => {
@@ -692,10 +702,10 @@ export function SubmitCandidate({
                       </div>
                       <div className={styles.resumeActions}>
                         <IconButton
-                          icon={<Eye size={16} strokeWidth={1.75} />}
+                          icon={<EyeIcon size="xs" />}
                           ariaLabel="Preview resume"
                           title="Preview resume"
-                          size="sm"
+                          size="xs"
                           onClick={() => {
                             if (!values.resume) return;
                             const url = URL.createObjectURL(values.resume);
@@ -706,10 +716,10 @@ export function SubmitCandidate({
                           }}
                         />
                         <IconButton
-                          icon={<X size={16} strokeWidth={1.75} />}
+                          icon={<XIcon size="xs" />}
                           ariaLabel="Remove resume"
                           title="Remove resume"
-                          size="sm"
+                          size="xs"
                           onClick={() => handleResumeChange(null)}
                         />
                       </div>
@@ -779,7 +789,7 @@ export function SubmitCandidate({
                   )}
                   {exactDuplicate && (
                     <p className={styles.bannerDanger} role="alert">
-                      <AlertTriangle aria-hidden="true" />
+                      <AlertTriangleIcon size="sm" />
                       <span>
                         Already submitted to {exactDuplicate.role} at {exactDuplicate.company} ({exactDuplicate.submitted}). Duplicate submissions are blocked.
                       </span>
@@ -787,7 +797,7 @@ export function SubmitCandidate({
                   )}
                   {companyCooldownMatch && (
                     <p className={styles.bannerWarning} role="status">
-                      <AlertTriangle aria-hidden="true" />
+                      <AlertTriangleIcon size="sm" />
                       <span>
                         Submitted to {companyCooldownMatch.role} at {companyCooldownMatch.company} ({companyCooldownMatch.submitted}). Confirm concurrent role submissions are allowed.
                       </span>

@@ -5,7 +5,7 @@
 .fieldset {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -17,29 +17,29 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
 }
 
 .optional {
   font-weight: var(--font-weight-regular);
-  color: var(--semantics-text-placeholder);
+  color: var(--color-fg-placeholder);
 }
 
 .hint,
 .error {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   margin: 0;
   font-family: var(--font-family-sans);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-16);
+  color: var(--color-fg-tertiary);
 }
 
 .error {
-  color: var(--semantics-text-danger);
+  color: var(--color-fg-danger);
 }
 
 .count {
@@ -58,22 +58,22 @@
   box-sizing: border-box;
   width: 100%;
   height: 40px;
-  padding: 0 var(--space-3x);
-  border: 1px solid var(--semantics-border-strong);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
-  background: var(--semantics-background-primary);
+  background: var(--color-bg-surface);
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-regular);
   font-size: var(--font-size-16);
-  line-height: var(--line-height-16);
-  color: var(--semantics-text-primary);
+  line-height: var(--line-height-24);
+  color: var(--color-fg-primary);
   transition: border-color 120ms ease, box-shadow 120ms ease;
   appearance: none;
   -webkit-appearance: none;
 }
 
 .input::placeholder {
-  color: var(--semantics-text-placeholder);
+  color: var(--color-fg-placeholder);
   opacity: 1;
 }
 
@@ -84,13 +84,13 @@
 .input:focus-visible,
 .input:focus {
   outline: none;
-  border-color: var(--semantics-border-focus);
+  border-color: var(--color-border-focus);
   box-shadow: 0 0 0 3px var(--primitives-primary-100);
 }
 
 .control[data-invalid] .input,
 .control[data-invalid] .input:focus {
-  border-color: var(--semantics-text-danger);
+  border-color: var(--color-fg-danger);
 }
 
 .control[data-invalid] .input:focus {
@@ -103,16 +103,16 @@
   display: inline-flex;
   align-items: center;
   pointer-events: none;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .prefix {
-  left: var(--space-3x);
-  color: var(--semantics-text-placeholder);
+  left: var(--space-3);
+  color: var(--color-fg-placeholder);
 }
 
 .suffix {
-  right: var(--space-3x);
+  right: var(--space-3);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-medium);
@@ -121,7 +121,7 @@
 .textarea {
   height: auto;
   min-height: 96px;
-  padding: var(--space-2x) var(--space-3x);
+  padding: var(--space-2) var(--space-3);
   resize: vertical;
 }
 
@@ -133,20 +133,20 @@
   align-items: center;
   width: 100%;
   height: 40px;
-  border: 1px solid var(--semantics-control-border);
+  border: 1px solid var(--input-border);
   border-radius: var(--radius-md);
-  background: var(--semantics-control-bg);
+  background: var(--input-bg);
   transition: border-color 120ms ease, box-shadow 120ms ease;
   position: relative;
 }
 
 .phoneControl:focus-within {
-  border-color: var(--semantics-border-focus);
+  border-color: var(--color-border-focus);
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
 }
 
 .phoneControl[data-invalid] {
-  border-color: var(--semantics-text-danger);
+  border-color: var(--color-fg-danger);
 }
 
 .phoneDropdownRoot {
@@ -159,12 +159,12 @@
   box-sizing: border-box !important;
   height: 100% !important;
   border: 0 !important;
-  border-right: 1px solid var(--semantics-control-border) !important;
+  border-right: 1px solid var(--input-border) !important;
   border-radius: var(--radius-md) 0 0 var(--radius-md) !important;
   background: transparent !important;
-  padding: 0 var(--space-3x) !important;
-  gap: var(--space-2x) !important;
-  color: var(--semantics-text-primary) !important;
+  padding: 0 var(--space-3) !important;
+  gap: var(--space-2) !important;
+  color: var(--color-fg-primary) !important;
   font-family: var(--font-family-sans) !important;
   font-size: var(--font-size-16) !important;
   font-weight: var(--font-weight-medium) !important;
@@ -175,7 +175,7 @@
 }
 
 .phoneDropdownTrigger:hover {
-  background: var(--semantics-surface-secondary, #f8fafc) !important;
+  background: var(--color-bg-subtle, #f8fafc) !important;
 }
 
 .phoneDropdownMenu {
@@ -193,16 +193,16 @@
   border: 0 !important;
   outline: none !important;
   background: transparent !important;
-  padding: 0 var(--space-3x) !important;
+  padding: 0 var(--space-3) !important;
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-regular);
   font-size: var(--font-size-16);
-  line-height: var(--line-height-16);
-  color: var(--semantics-text-primary);
+  line-height: var(--line-height-24);
+  color: var(--color-fg-primary);
 }
 
 .phoneInput::placeholder {
-  color: var(--semantics-text-placeholder);
+  color: var(--color-fg-placeholder);
 }
 
 /* ---- Full-width designed Dropdown adapter ---- */
@@ -220,7 +220,7 @@
   width: 100%;
   height: 40px;
   justify-content: space-between;
-  border-color: var(--semantics-border-strong);
+  border-color: var(--color-border-strong);
 }
 
 .dropdownFull>div>div:first-child>span:first-child {
@@ -230,7 +230,7 @@
 }
 
 .dropdownFull[data-invalid]>div>div:first-child {
-  border-color: var(--semantics-text-danger);
+  border-color: var(--color-fg-danger);
 }
 
 .dropdownFull [role="listbox"] {
@@ -242,24 +242,24 @@
 .radioInline {
   display: flex;
   align-items: center;
-  gap: var(--space-6x);
+  gap: var(--space-6);
   min-height: 40px;
 }
 
 .radioCardGroup {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .radioCard {
   display: flex;
   align-items: center;
   min-height: 40px;
-  padding: 0 var(--space-3x);
-  border: 1px solid var(--semantics-border-strong);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
-  background: var(--semantics-background-primary);
+  background: var(--color-bg-surface);
   cursor: pointer;
   transition: border-color 120ms ease, background-color 120ms ease;
 }
@@ -269,19 +269,19 @@
 }
 
 .radioCard[data-on] {
-  border-color: var(--semantics-border-interactive);
+  border-color: var(--color-border-brand);
   background: var(--primitives-primary-50);
 }
 
 .radioCardGroup[data-invalid] .radioCard {
-  border-color: var(--semantics-text-danger);
+  border-color: var(--color-fg-danger);
 }
 
 /* ---- Designed Checkbox layouts ---- */
 .checkListPlain {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3x);
+  gap: var(--space-3);
 }
 
 .checkListRow {
@@ -293,17 +293,17 @@
 .checkListBoxed {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .checkCard {
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 8px var(--space-3x);
-  border: 1px solid var(--semantics-border-strong);
+  padding: 8px var(--space-3);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
-  background: var(--semantics-background-primary);
+  background: var(--color-bg-surface);
   transition: border-color 120ms ease, background-color 120ms ease;
 }
 
@@ -312,27 +312,27 @@
 }
 
 .checkCard[data-on] {
-  border-color: var(--semantics-border-interactive);
+  border-color: var(--color-border-brand);
   background: var(--primitives-primary-50);
 }
 
 .checkListBoxed[data-invalid] .checkCard:not([data-on]) {
-  border-color: var(--semantics-text-danger);
+  border-color: var(--color-fg-danger);
 }
 
 .legendRow {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .legendCount {
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-16);
+  color: var(--color-fg-tertiary);
   font-variant-numeric: tabular-nums;
 }
 

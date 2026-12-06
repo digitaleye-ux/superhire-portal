@@ -1,8 +1,12 @@
 import { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { Badge } from "@/components/shared/Badge";
 import { Button } from "@/components/shared/Button";
-import { Checkbox } from "@/components/shared/Checkbox";
+import { Card } from "@/components/shared/Card";
+import { Dropdown } from "@/components/shared/Dropdown";
+import { CheckCircle2Icon } from "@/components/shared/Icon";
+import { Input } from "@/components/shared/Input";
 import { SegmentedControl } from "@/components/shared/SegmentedControl";
+import { Switch } from "@/components/shared/Switch";
 import { Tab } from "@/components/shared/Tab";
 import { Tag } from "@/components/shared/Tag";
 import { toast } from "@/components/shared/Toast";
@@ -10,28 +14,30 @@ import s from "./RecruiterSettings.module.css";
 
 type SettingsTab = "payout" | "profile" | "notifications";
 
+const RECRUITER_TYPE_OPTIONS = [
+  { value: "Independent Recruiter", label: "Independent Recruiter" },
+  { value: "Boutique Agency", label: "Boutique Agency" },
+  { value: "Staffing Partner", label: "Staffing Partner" },
+];
+
 export function RecruiterSettings() {
   const [tab, setTab] = useState<SettingsTab>("payout");
   const [payoutMethod, setPayoutMethod] = useState<"bank" | "upi">("bank");
 
-  // Profile state
   const [fullName, setFullName] = useState("Aisha Khan");
   const [email] = useState("aisha.khan@superhire.ai");
   const [phone, setPhone] = useState("+91 98450 61834");
   const [recruiterType, setRecruiterType] = useState("Independent Recruiter");
 
-  // Bank / UPI state
   const [accountHolder, setAccountHolder] = useState("Aisha Khan");
   const [accountNumber, setAccountNumber] = useState("50100482910432");
   const [ifsc, setIfsc] = useState("HDFC0001204");
   const [bankName, setBankName] = useState("HDFC Bank");
   const [upiId, setUpiId] = useState("aishakhan@okhdfcbank");
 
-  // Tax state
   const [pan, setPan] = useState("ABCDE1234F");
   const [gstin, setGstin] = useState("");
 
-  // Notification preferences
   const [notifyShortlist, setNotifyShortlist] = useState(true);
   const [notifyInterview, setNotifyInterview] = useState(true);
   const [notifyPayout, setNotifyPayout] = useState(true);
@@ -58,12 +64,10 @@ export function RecruiterSettings() {
             Manage your recruiter profile, payout bank & tax details, and alerts.
           </p>
         </div>
-        <Tag variant="success" size="md">
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-            <CheckCircle2 size={12} aria-hidden="true" />
-            KYC Verified
-          </span>
-        </Tag>
+        <Badge variant="success" size="md">
+          <CheckCircle2Icon size="xs" />
+          KYC Verified
+        </Badge>
       </header>
 
       <div className={s.tabs} role="tablist" aria-label="Settings sections">
@@ -74,8 +78,8 @@ export function RecruiterSettings() {
 
       {tab === "payout" && (
         <>
-          <section className={s.card}>
-            <div className={s.cardHeader}>
+          <Card padding="lg">
+            <Card.Header>
               <div className={s.cardTitleGroup}>
                 <h2 className={`${s.cardTitle} text-style-heading-4`}>
                   Payout method
@@ -93,64 +97,48 @@ export function RecruiterSettings() {
                   { value: "upi", label: "UPI" },
                 ]}
               />
-            </div>
+            </Card.Header>
 
             {payoutMethod === "bank" ? (
               <div className={s.grid}>
-                <div className={s.field}>
-                  <label className={`${s.label} text-style-label-2`} htmlFor="set-holder">
-                    Account holder name
-                  </label>
-                  <input
-                    id="set-holder"
-                    className={s.input}
-                    value={accountHolder}
-                    onChange={(e) => setAccountHolder(e.target.value)}
-                  />
-                </div>
-                <div className={s.field}>
-                  <label className={`${s.label} text-style-label-2`} htmlFor="set-bank">
-                    Bank name
-                  </label>
-                  <input
-                    id="set-bank"
-                    className={s.input}
-                    value={bankName}
-                    onChange={(e) => setBankName(e.target.value)}
-                  />
-                </div>
-                <div className={s.field}>
-                  <label className={`${s.label} text-style-label-2`} htmlFor="set-acc">
-                    Account number
-                  </label>
-                  <input
-                    id="set-acc"
-                    className={`${s.input} ${s.inputMono}`}
-                    value={accountNumber}
-                    onChange={(e) => setAccountNumber(e.target.value)}
-                  />
-                </div>
-                <div className={s.field}>
-                  <label className={`${s.label} text-style-label-2`} htmlFor="set-ifsc">
-                    IFSC code
-                  </label>
-                  <input
-                    id="set-ifsc"
-                    className={`${s.input} ${s.inputMono}`}
-                    value={ifsc}
-                    onChange={(e) => setIfsc(e.target.value.toUpperCase())}
-                  />
-                </div>
+                <Input
+                  id="set-holder"
+                  size="md"
+                  label="Account holder name"
+                  value={accountHolder}
+                  onChange={(e) => setAccountHolder(e.target.value)}
+                />
+                <Input
+                  id="set-bank"
+                  size="md"
+                  label="Bank name"
+                  value={bankName}
+                  onChange={(e) => setBankName(e.target.value)}
+                />
+                <Input
+                  id="set-acc"
+                  size="md"
+                  mono
+                  label="Account number"
+                  value={accountNumber}
+                  onChange={(e) => setAccountNumber(e.target.value)}
+                />
+                <Input
+                  id="set-ifsc"
+                  size="md"
+                  mono
+                  label="IFSC code"
+                  value={ifsc}
+                  onChange={(e) => setIfsc(e.target.value.toUpperCase())}
+                />
               </div>
             ) : (
               <div className={s.grid}>
-                <div className={`${s.field} ${s.full}`}>
-                  <label className={`${s.label} text-style-label-2`} htmlFor="set-upi">
-                    Verified UPI ID
-                  </label>
-                  <input
+                <div className={s.full}>
+                  <Input
                     id="set-upi"
-                    className={s.input}
+                    size="md"
+                    label="Verified UPI ID"
                     value={upiId}
                     onChange={(e) => setUpiId(e.target.value)}
                     placeholder="name@bank"
@@ -158,10 +146,10 @@ export function RecruiterSettings() {
                 </div>
               </div>
             )}
-          </section>
+          </Card>
 
-          <section className={s.card}>
-            <div className={s.cardHeader}>
+          <Card padding="lg">
+            <Card.Header>
               <div className={s.cardTitleGroup}>
                 <h2 className={`${s.cardTitle} text-style-heading-4`}>
                   Tax & compliance
@@ -173,41 +161,36 @@ export function RecruiterSettings() {
               <Tag variant="neutral" size="md">
                 10% TDS
               </Tag>
-            </div>
+            </Card.Header>
 
             <div className={s.grid}>
-              <div className={s.field}>
-                <label className={`${s.label} text-style-label-2`} htmlFor="set-pan">
-                  PAN number
-                </label>
-                <input
-                  id="set-pan"
-                  className={`${s.input} ${s.inputMono}`}
-                  value={pan}
-                  onChange={(e) => setPan(e.target.value.toUpperCase())}
-                  maxLength={10}
-                />
-              </div>
-              <div className={s.field}>
-                <label className={`${s.label} text-style-label-2`} htmlFor="set-gst">
-                  GSTIN (optional)
-                </label>
-                <input
-                  id="set-gst"
-                  className={`${s.input} ${s.inputMono}`}
-                  value={gstin}
-                  onChange={(e) => setGstin(e.target.value.toUpperCase())}
-                  placeholder="29ABCDE1234F1Z5"
-                  maxLength={15}
-                />
-              </div>
+              <Input
+                id="set-pan"
+                size="md"
+                mono
+                label="PAN number"
+                value={pan}
+                onChange={(e) => setPan(e.target.value.toUpperCase())}
+                maxLength={10}
+              />
+              <Input
+                id="set-gst"
+                size="md"
+                mono
+                optional
+                label="GSTIN"
+                value={gstin}
+                onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                placeholder="29ABCDE1234F1Z5"
+                maxLength={15}
+              />
             </div>
-          </section>
+          </Card>
         </>
       )}
 
       {tab === "profile" && (
-        <section className={s.card}>
+        <Card padding="lg">
           <div className={s.cardTitleGroup}>
             <h2 className={`${s.cardTitle} text-style-heading-4`}>
               Recruiter profile
@@ -217,55 +200,52 @@ export function RecruiterSettings() {
             </p>
           </div>
           <div className={s.grid}>
+            <Input
+              id="set-name"
+              size="md"
+              label="Full name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+            />
+            <Input
+              id="set-email"
+              size="md"
+              label="Account email"
+              value={email}
+              disabled
+            />
+            <Input
+              id="set-phone"
+              size="md"
+              mono
+              label="Phone number"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
             <div className={s.field}>
-              <label className={`${s.label} text-style-label-2`} htmlFor="set-name">
-                Full name
-              </label>
-              <input
-                id="set-name"
-                className={s.input}
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-              />
-            </div>
-            <div className={s.field}>
-              <label className={`${s.label} text-style-label-2`} htmlFor="set-email">
-                Account email
-              </label>
-              <input id="set-email" className={s.input} value={email} disabled />
-            </div>
-            <div className={s.field}>
-              <label className={`${s.label} text-style-label-2`} htmlFor="set-phone">
-                Phone number
-              </label>
-              <input
-                id="set-phone"
-                className={`${s.input} ${s.inputMono}`}
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
-            </div>
-            <div className={s.field}>
-              <label className={`${s.label} text-style-label-2`} htmlFor="set-type">
+              <span className={`${s.fieldLabel} text-style-label-2`}>
                 Partner type
-              </label>
-              <select
-                id="set-type"
-                className={s.select}
-                value={recruiterType}
-                onChange={(e) => setRecruiterType(e.target.value)}
-              >
-                <option value="Independent Recruiter">Independent Recruiter</option>
-                <option value="Boutique Agency">Boutique Agency</option>
-                <option value="Staffing Partner">Staffing Partner</option>
-              </select>
+              </span>
+              <Dropdown
+                variant="form"
+                size="md"
+                fullWidth
+                label="Partner type"
+                options={RECRUITER_TYPE_OPTIONS}
+                selected={[recruiterType]}
+                multiple={false}
+                singleShowsValue
+                onChange={(vals) => {
+                  if (vals[0]) setRecruiterType(vals[0]);
+                }}
+              />
             </div>
           </div>
-        </section>
+        </Card>
       )}
 
       {tab === "notifications" && (
-        <section className={s.card}>
+        <Card padding="lg">
           <div className={s.cardTitleGroup}>
             <h2 className={`${s.cardTitle} text-style-heading-4`}>
               Alert preferences
@@ -276,47 +256,39 @@ export function RecruiterSettings() {
           </div>
           <div className={s.checkList}>
             <div className={s.checkRow}>
-              <Checkbox
+              <Switch
                 label="Candidate shortlisted by employer"
+                description="Notifies you immediately when a shortlist triggers a commission."
                 checked={notifyShortlist}
-                onChange={(e) => setNotifyShortlist(e.target.checked)}
+                onCheckedChange={setNotifyShortlist}
               />
-              <p className={`${s.checkDesc} text-style-caption`}>
-                Notifies you immediately when a shortlist triggers a commission.
-              </p>
             </div>
             <div className={s.checkRow}>
-              <Checkbox
+              <Switch
                 label="Interview & offer updates"
+                description="Alerts when a candidate moves rounds, goes on hold, or receives an offer."
                 checked={notifyInterview}
-                onChange={(e) => setNotifyInterview(e.target.checked)}
+                onCheckedChange={setNotifyInterview}
               />
-              <p className={`${s.checkDesc} text-style-caption`}>
-                Alerts when a candidate moves rounds, goes on hold, or receives an offer.
-              </p>
             </div>
             <div className={s.checkRow}>
-              <Checkbox
+              <Switch
                 label="Payouts & disbursements"
+                description="Confirmation when monthly or shortlist payouts settle to your account."
                 checked={notifyPayout}
-                onChange={(e) => setNotifyPayout(e.target.checked)}
+                onCheckedChange={setNotifyPayout}
               />
-              <p className={`${s.checkDesc} text-style-caption`}>
-                Confirmation when monthly or shortlist payouts settle to your account.
-              </p>
             </div>
             <div className={s.checkRow}>
-              <Checkbox
+              <Switch
                 label="New Priority roles"
+                description="Daily digest of urgent openings matching your claimed domains."
                 checked={notifyPriority}
-                onChange={(e) => setNotifyPriority(e.target.checked)}
+                onCheckedChange={setNotifyPriority}
               />
-              <p className={`${s.checkDesc} text-style-caption`}>
-                Daily digest of urgent openings matching your claimed domains.
-              </p>
             </div>
           </div>
-        </section>
+        </Card>
       )}
 
       <div className={s.footer}>

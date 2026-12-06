@@ -1,5 +1,7 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useState } from "react";
 import type { ComponentType } from "react";
+import { ActionMenu } from "@/components/shared/ActionMenu";
+import type { ActionMenuItem } from "@/components/shared/ActionMenu";
 import { toast } from "@/components/shared/Toast";
 import { CommissionInfoIcon, JobStatusTag } from "@/components/recruiter/JobCard";
 import { Button } from "@/components/shared/Button";
@@ -49,26 +51,46 @@ export function JobDetail({
   const [tab, setTab] = useState<Tab>("job");
   const [logoFailed, setLogoFailed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
 
-  // Close kebab dropdown when clicking outside or pressing Escape
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handleDown = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    document.addEventListener("mousedown", handleDown);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("mousedown", handleDown);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [menuOpen]);
+  const menuItems: ActionMenuItem[] = [
+    {
+      id: "copy",
+      label: "Copy job link",
+      icon: <LinkIcon size="sm" />,
+      onSelect: () => {
+        if (onCopyLink) {
+          onCopyLink();
+        } else {
+          navigator.clipboard?.writeText(window.location.href);
+          toast.success("Job link copied to clipboard");
+        }
+      },
+    },
+    {
+      id: "download",
+      label: "Download job details",
+      icon: <DownloadIcon size="sm" />,
+      onSelect: () => {
+        if (onDownloadJd) {
+          onDownloadJd();
+        } else {
+          toast.success(`Downloaded job details for ${job.role}`);
+        }
+      },
+    },
+    ...(onUnclaim
+      ? [
+          {
+            id: "unclaim",
+            label: unclaimLabel,
+            icon: <BookmarkXIcon size="sm" />,
+            variant: "danger" as const,
+            dividerBefore: true,
+            onSelect: () => onUnclaim(job.id),
+          },
+        ]
+      : []),
+  ];
 
   const c = job.companyInfo;
 
@@ -166,7 +188,7 @@ export function JobDetail({
               />
             )}
             <div className={styles.headerActions}>
-              <div className={styles.menuContainer} ref={menuRef}>
+              <div className={styles.menuContainer}>
                 <IconButton
                   icon={<MoreVerticalIcon size="md" />}
                   ariaLabel="Job options"
@@ -175,66 +197,12 @@ export function JobDetail({
                   aria-expanded={menuOpen}
                   onClick={() => setMenuOpen((prev) => !prev)}
                 />
-                {menuOpen && (
-                  <div
-                    className={styles.dropdown}
-                    role="menu"
-                    aria-orientation="vertical"
-                  >
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className={styles.dropdownItem}
-                      onClick={() => {
-                        setMenuOpen(false);
-                        if (onCopyLink) {
-                          onCopyLink();
-                        } else {
-                          navigator.clipboard?.writeText(window.location.href);
-                          toast.success("Job link copied to clipboard");
-                        }
-                      }}
-                    >
-                      <LinkIcon size={16} />
-                      <span>Copy job link</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className={styles.dropdownItem}
-                      onClick={() => {
-                        setMenuOpen(false);
-                        if (onDownloadJd) {
-                          onDownloadJd();
-                        } else {
-                          toast.success(`Downloaded job details for ${job.role}`);
-                        }
-                      }}
-                    >
-                      <DownloadIcon size={16} />
-                      <span>Download job details</span>
-                    </button>
-
-                    {onUnclaim && (
-                      <>
-                        <hr className={styles.dropdownDivider} />
-                        <button
-                          type="button"
-                          role="menuitem"
-                          className={`${styles.dropdownItem} ${styles.dropdownItemDanger}`}
-                          onClick={() => {
-                            setMenuOpen(false);
-                            onUnclaim(job.id);
-                          }}
-                        >
-                          <BookmarkXIcon size={16} />
-                          <span>{unclaimLabel}</span>
-                        </button>
-                      </>
-                    )}
-                  </div>
-                )}
+                <ActionMenu
+                  open={menuOpen}
+                  onOpenChange={setMenuOpen}
+                  items={menuItems}
+                  ariaLabel="Job options"
+                />
               </div>
               <IconButton
                 icon={<XIcon size="md" />}

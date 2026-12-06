@@ -1,26 +1,10 @@
-import { forwardRef, useState, useEffect } from "react";
+import { forwardRef, useEffect, useState } from "react";
 import type { ChangeEvent, MouseEvent } from "react";
 import { Input } from "@/components/shared/Input";
-import type { InputProps } from "@/components/shared/Input";
 import { SearchIcon, XIcon } from "@/components/shared/Icon";
+import type { SearchInputProps } from "./SearchInput.types";
 import styles from "./SearchInput.module.css";
 
-export interface SearchInputProps
-  extends Omit<InputProps, "leadingIcon" | "trailingIcon" | "label" | "showLabel"> {
-  /** Placeholder text. */
-  placeholder?: string;
-  /** Accessible label (defaults to "Search"). */
-  ariaLabel?: string;
-  /** Extra class for the wrapper. */
-  className?: string;
-  /** Callback fired when the clear (x) button is clicked. */
-  onClear?: () => void;
-}
-
-/**
- * Search input — built with our standard Input component without label.
- * Includes a leading Lucide Search icon and a trailing Lucide X icon to clear text.
- */
 export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
   function SearchInput(
     {

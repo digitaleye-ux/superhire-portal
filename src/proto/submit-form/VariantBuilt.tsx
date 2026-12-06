@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Checkbox } from "@/components/shared/Checkbox";
 import { SegmentedControl } from "@/components/shared/SegmentedControl";
-import { CheckIcon, MailIcon } from "@/components/recruiter/SubmitCandidate/icons";
+import { CheckIcon, MailIcon } from "@/components/shared/Icon";
 import {
   EDUCATION_OPTIONS,
   NOTICE_OPTIONS,
@@ -60,7 +60,7 @@ function Stepper({
         </div>
         <button type="button" className={v.stepBtn} aria-label="Increase by half a year" onClick={() => bump(0.5)}>+</button>
       </div>
-      {error && <p className={v.sub} style={{ color: "var(--semantics-text-danger)" }}>{error}</p>}
+      {error && <p className={v.sub} style={{ color: "var(--color-fg-danger)" }}>{error}</p>}
     </div>
   );
 }
@@ -88,7 +88,7 @@ function ChipChoice({
         size="sm"
         options={options.map((o) => ({ value: o, label: o }))}
       />
-      {error && <p className={v.sub} style={{ color: "var(--semantics-text-danger)" }}>{error}</p>}
+      {error && <p className={v.sub} style={{ color: "var(--color-fg-danger)" }}>{error}</p>}
     </div>
   );
 }

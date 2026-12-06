@@ -1,71 +1,53 @@
-/* ==========================================================================
-   PipelineFunnel Component — Bolt Design System
-   Multi-stage recruitment & candidate pipeline funnel card with segmented
-   stage cells, metric counters, interactive filters, and summary footer.
-   ========================================================================== */
-
 .container {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   width: 100%;
-  border-radius: var(--radius-lg);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
-  background: var(--semantics-surface-primary);
+  border-radius: var(--pipeline-funnel-radius);
+  border: var(--border-width-thin) solid var(--pipeline-funnel-border);
+  background: var(--pipeline-funnel-bg);
   overflow: hidden;
   user-select: none;
   font-family: var(--font-family-sans);
 }
 
-/* ------------------------------------------------------------------ */
-/* Variants                                                           */
-/* ------------------------------------------------------------------ */
-
 .variantDefault {
-  background: var(--semantics-surface-primary);
+  background: var(--pipeline-funnel-bg);
 }
 
 .variantSubtle {
-  background: var(--semantics-surface-secondary);
+  background: var(--pipeline-funnel-bg-subtle);
 }
 
-/* ------------------------------------------------------------------ */
-/* Sizes                                                              */
-/* ------------------------------------------------------------------ */
-
 .sizeSm .stageCell {
-  padding: var(--space-3x) var(--space-3x);
-  gap: var(--space-2x);
+  padding: var(--space-3);
+  gap: var(--space-2);
 }
 
 .sizeSm .stageCount {
   font-size: var(--font-size-20);
-  line-height: var(--line-height-20);
+  line-height: var(--line-height-28);
 }
 
 .sizeMd .stageCell {
-  padding: var(--space-4x) var(--space-3x);
-  gap: var(--space-3x);
+  padding: var(--space-4) var(--space-3);
+  gap: var(--space-3);
 }
 
 .sizeMd .stageCount {
   font-size: var(--font-size-24);
-  line-height: var(--line-height-24);
+  line-height: var(--line-height-32);
 }
 
 .sizeLg .stageCell {
-  padding: var(--space-5x) var(--space-5x);
-  gap: var(--space-4x);
+  padding: var(--space-5);
+  gap: var(--space-4);
 }
 
 .sizeLg .stageCount {
-  font-size: var(--font-size-28, 28px);
-  line-height: var(--line-height-28, 32px);
+  font-size: var(--font-size-28);
+  line-height: var(--line-height-36);
 }
-
-/* ------------------------------------------------------------------ */
-/* Stages Grid                                                        */
-/* ------------------------------------------------------------------ */
 
 .stagesGrid {
   display: grid;
@@ -88,18 +70,14 @@
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Stage Cell & Interactive States                                    */
-/* ------------------------------------------------------------------ */
-
 .stageCell {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  border: 0;
-  border-right: var(--border-width-thin) solid var(--semantics-divider-default);
+  border: var(--border-width-none);
+  border-right: var(--border-width-thin) solid var(--divider-default);
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -113,97 +91,87 @@
 }
 
 .stageCell:last-child {
-  border-right: 0;
+  border-right: var(--border-width-none);
 }
 
-/* Hover state (matches KpiCard: crisp brand border + arrow glide, zero shadow) */
 @media (hover: hover) and (pointer: fine) {
   .stageCell:not(.disabled):hover {
-    background-color: var(--semantics-surface-brand-subtle);
-    outline: var(--border-width-thin) solid var(--semantics-border-focus);
+    outline: var(--border-width-thin) solid var(--color-border-brand);
     outline-offset: calc(-1 * var(--border-width-thin));
-    z-index: 2;
+    z-index: var(--z-raised);
   }
 
   .stageCell:first-child:not(.disabled):hover {
-    border-top-left-radius: var(--radius-lg);
-    border-bottom-left-radius: var(--radius-lg);
+    border-top-left-radius: var(--pipeline-funnel-radius);
+    border-bottom-left-radius: var(--pipeline-funnel-radius);
   }
 
   .stageCell:last-child:not(.disabled):hover {
-    border-top-right-radius: var(--radius-lg);
-    border-bottom-right-radius: var(--radius-lg);
+    border-top-right-radius: var(--pipeline-funnel-radius);
+    border-bottom-right-radius: var(--pipeline-funnel-radius);
   }
 
   .stageCell:not(.disabled):hover .arrow {
-    color: var(--semantics-text-link);
-    transform: translateX(var(--space-x-2));
+    color: var(--color-fg-link);
+    transform: translateX(var(--space-0-5));
   }
 }
 
-/* Active / Pressed state */
 .stageCell:not(.disabled):active {
-  background-color: var(--semantics-surface-tertiary);
+  background-color: var(--color-bg-muted);
 }
 
-/* Focus visible */
 .stageCell:focus-visible {
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: calc(-1 * var(--border-width-thick));
-  z-index: 1;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+  z-index: var(--z-raised);
 }
 
-/* Selected active filter state */
 .stageCell.selected {
-  background-color: var(--semantics-surface-brand-subtle);
+  background-color: var(--color-bg-brand-subtle);
 }
 
 .stageCell.selected .stageCount {
-  color: var(--semantics-interactive-primary);
+  color: var(--pipeline-funnel-bar-fill);
 }
 
 .stageCell.selected::after {
   content: "";
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  bottom: var(--space-0);
+  left: var(--space-0);
+  right: var(--space-0);
   height: var(--border-width-thick);
-  background-color: var(--semantics-interactive-primary);
+  background-color: var(--pipeline-funnel-bar-fill);
 }
 
-/* Disabled state */
 .stageCell.disabled {
-  opacity: 0.5;
+  background-color: var(--color-bg-disabled);
+  color: var(--color-fg-disabled);
   cursor: not-allowed;
   pointer-events: none;
 }
 
-/* Non-interactive stage cell (e.g. read-only display) */
 .stageCell.readOnly {
   cursor: default;
 }
-
-/* ------------------------------------------------------------------ */
-/* Stage Header & Content Elements                                    */
-/* ------------------------------------------------------------------ */
 
 .stageHeader {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .stageLabel {
   font-family: var(--font-family-sans);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  line-height: var(--line-height-16);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-overline);
+  letter-spacing: var(--tracking-overline);
   text-transform: uppercase;
-  color: var(--semantics-text-tertiary);
+  color: var(--pipeline-funnel-stage-fg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -213,7 +181,7 @@
 .arrow {
   width: var(--size-icon-sm);
   height: var(--size-icon-sm);
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   flex-shrink: 0;
   transition:
     transform var(--duration-fast) var(--easing-out),
@@ -223,110 +191,101 @@
 .stageCount {
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-heading);
-  color: var(--semantics-text-primary);
-  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-heading);
+  color: var(--pipeline-funnel-count-fg);
   margin-top: auto;
 }
-
-/* ------------------------------------------------------------------ */
-/* Footer Meta Row                                                    */
-/* ------------------------------------------------------------------ */
 
 .footerRow {
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
-  padding: var(--space-2x) var(--space-4x);
-  border-top: var(--border-width-thin) solid var(--semantics-divider-default);
-  background: var(--semantics-surface-secondary);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-top: var(--border-width-thin) solid var(--divider-default);
+  background: var(--pipeline-funnel-bg-subtle);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-16);
+  color: var(--color-fg-tertiary);
   flex-wrap: wrap;
 }
 
 .footerItem {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1x);
+  gap: var(--space-1);
 }
 
 .footerCount {
-  color: var(--semantics-text-primary);
+  color: var(--pipeline-funnel-count-fg);
   font-weight: var(--font-weight-semibold);
-  font-variant-numeric: tabular-nums;
 }
 
 .footerLabel {
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .footerBtn {
-  border: 0;
+  border: var(--border-width-none);
   background: transparent;
-  padding: 0;
-  margin: 0;
+  padding: var(--space-0);
+  margin: var(--space-0);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
-  color: var(--semantics-text-secondary);
+  line-height: var(--line-height-16);
+  color: var(--color-fg-secondary);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1x);
+  gap: var(--space-1);
   transition: color var(--duration-fast) var(--easing-out);
   touch-action: manipulation;
   text-decoration: none;
 }
 
 .footerBtn:hover {
-  color: var(--semantics-text-link);
+  color: var(--color-fg-link);
   text-decoration: underline;
 }
 
 .footerBtn:focus-visible {
-  outline: var(--border-width-thin) solid var(--semantics-border-focus);
-  outline-offset: var(--space-x-2);
+  outline: var(--border-width-thin) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset-tight);
 }
 
 .footerDot {
-  color: var(--semantics-border-default);
+  color: var(--color-border-default);
   user-select: none;
-  margin: 0 var(--space-x-2);
+  margin: var(--space-0) var(--space-0-5);
 }
-
-/* ------------------------------------------------------------------ */
-/* Skeleton / Loading States                                          */
-/* ------------------------------------------------------------------ */
 
 .skeletonLabel {
   width: 60%;
   height: var(--font-size-12);
   border-radius: var(--radius-xs);
-  background: var(--semantics-surface-tertiary);
-  animation: pulse 1.5s ease-in-out infinite;
+  background: var(--color-bg-muted);
+  animation: pulse var(--duration-pulse) ease-in-out infinite;
 }
 
 .skeletonCount {
   width: 40%;
   height: var(--font-size-24);
   border-radius: var(--radius-xs);
-  background: var(--semantics-surface-tertiary);
-  animation: pulse 1.5s ease-in-out infinite;
+  background: var(--color-bg-muted);
+  animation: pulse var(--duration-pulse) ease-in-out infinite;
 }
 
 .skeletonFooter {
   width: 45%;
   height: var(--font-size-12);
   border-radius: var(--radius-xs);
-  background: var(--semantics-surface-tertiary);
-  animation: pulse 1.5s ease-in-out infinite;
+  background: var(--color-bg-muted);
+  animation: pulse var(--duration-pulse) ease-in-out infinite;
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
@@ -334,21 +293,17 @@
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* 100% Stacked Pipeline Bar (layout="chart")                         */
-/* ------------------------------------------------------------------ */
-
 .stageLabelGroup {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   min-width: 0;
 }
 
 .stageColorDot {
-  width: var(--space-2x);
-  height: var(--space-2x);
-  border-radius: var(--radius-pill);
+  width: var(--size-dot-md);
+  height: var(--size-dot-md);
+  border-radius: var(--radius-full);
   flex-shrink: 0;
 }
 
@@ -357,71 +312,70 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .stagePct {
-  color: var(--semantics-text-tertiary);
-  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-tertiary);
 }
 
 .stageCellHovered {
-  background: var(--semantics-surface-hover-subtle);
+  background: var(--color-bg-hover);
 }
 
 .stackedBarWrap {
   width: 100%;
-  padding: var(--space-5x) var(--space-6x) var(--space-4x);
-  background: var(--semantics-surface-primary);
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  background: var(--pipeline-funnel-bg);
 }
 
 .stackedBarTrack {
   display: flex;
   width: 100%;
-  height: var(--space-3x);
-  border-radius: var(--radius-pill);
+  height: var(--space-3);
+  border-radius: var(--radius-full);
   overflow: hidden;
-  gap: 3px;
-  background: var(--semantics-surface-secondary);
+  gap: var(--space-0-5);
+  background: var(--pipeline-funnel-bar-bg);
 }
 
 .chartStagesGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   width: 100%;
-  border-top: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  border-top: var(--border-width-thin) solid var(--divider-subtle);
 }
 
 .chartStagesGrid .stageCell {
-  border-radius: 0;
-  border-right: var(--border-width-thin) solid var(--semantics-divider-subtle);
-  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
-  padding: var(--space-4x) var(--space-5x);
-  gap: var(--space-2x);
+  border-radius: var(--radius-none);
+  border-right: var(--border-width-thin) solid var(--divider-subtle);
+  border-bottom: var(--border-width-thin) solid var(--divider-subtle);
+  padding: var(--space-4) var(--space-5);
+  gap: var(--space-2);
 }
 
 .chartStagesGrid .stageCell:first-child:not(.disabled):hover {
-  border-radius: 0;
+  border-radius: var(--radius-none);
 }
 
 .chartStagesGrid .stageCell:nth-child(4n + 1):nth-last-child(-n + 4) {
-  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-left-radius: var(--pipeline-funnel-radius);
 }
 
 .chartStagesGrid .stageCell:last-child {
-  border-bottom-right-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--pipeline-funnel-radius);
 }
 
 .chartStagesGrid .stageCell:not(.disabled):hover {
-  background: var(--semantics-surface-brand-subtle);
+  background: transparent;
 }
 
 .chartStagesGrid .stageCell:nth-child(4n) {
-  border-right: 0;
+  border-right: var(--border-width-none);
 }
 
 .chartStagesGrid .stageCell:nth-last-child(-n + 4) {
-  border-bottom: 0;
+  border-bottom: var(--border-width-none);
 }
 
 @media (max-width: 900px) {
@@ -430,37 +384,39 @@
   }
 
   .chartStagesGrid .stageCell:nth-child(4n) {
-    border-right: var(--border-width-thin) solid var(--semantics-divider-subtle);
+    border-right: var(--border-width-thin) solid var(--divider-subtle);
   }
 
   .chartStagesGrid .stageCell:nth-child(2n) {
-    border-right: 0;
+    border-right: var(--border-width-none);
   }
 
   .chartStagesGrid .stageCell:nth-last-child(-n + 4) {
-    border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+    border-bottom: var(--border-width-thin) solid var(--divider-subtle);
   }
 
   .chartStagesGrid .stageCell:nth-last-child(-n + 2) {
-    border-bottom: 0;
+    border-bottom: var(--border-width-none);
   }
 
   .chartStagesGrid .stageCell:nth-child(4n + 1):nth-last-child(-n + 4) {
-    border-bottom-left-radius: 0;
+    border-bottom-left-radius: var(--radius-none);
   }
 
   .chartStagesGrid .stageCell:nth-child(2n + 1):nth-last-child(-n + 2) {
-    border-bottom-left-radius: var(--radius-lg);
+    border-bottom-left-radius: var(--pipeline-funnel-radius);
   }
 }
 
 .stackedBarSegment {
   flex-basis: 0;
-  min-width: 6px;
+  min-width: var(--size-dot-sm);
   height: 100%;
-  border: 0;
-  padding: 0;
-  transition: opacity 150ms ease, transform 150ms ease;
+  border: var(--border-width-none);
+  padding: var(--space-0);
+  transition:
+    opacity var(--duration-fast) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-standard);
 }
 
 .stackedBarSegmentClickable {

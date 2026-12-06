@@ -3,53 +3,52 @@
   overflow: hidden;
   box-sizing: border-box;
   width: 100%;
-  max-width: calc(100vw - var(--space-8x));
+  max-width: calc(var(--layout-viewport-width) - var(--space-8));
   display: flex;
   align-items: center;
-  gap: var(--space-3x);
-  padding: var(--space-3x) var(--space-4x);
-  background: var(--toast-background);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--toast-bg);
   border: var(--border-width-thin) solid var(--toast-border);
   border-radius: var(--toast-radius);
   box-shadow: var(--toast-shadow);
   font-family: var(--font-family-sans);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
-.toast>* {
-  z-index: 1;
+.toast > * {
+  z-index: var(--z-raised);
 }
 
 .borderTrace {
   position: absolute;
-  inset: 0;
+  inset: var(--space-0);
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 2;
+  z-index: var(--z-raised);
 }
 
 .borderTraceRect {
-  x: 1px;
-  y: 1px;
-  width: calc(100% - 2px);
-  height: calc(100% - 2px);
-  rx: 11px;
-  ry: 11px;
+  x: var(--border-width-thin);
+  y: var(--border-width-thin);
+  width: calc(100% - var(--border-width-thick));
+  height: calc(100% - var(--border-width-thick));
+  rx: calc(var(--toast-radius) - var(--border-width-thin));
+  ry: calc(var(--toast-radius) - var(--border-width-thin));
   fill: none;
   stroke: var(--toast-bar-bg);
-  stroke-width: 2;
+  stroke-width: var(--border-width-thick);
   stroke-linecap: round;
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  animation: toastSvgTrace var(--toast-duration, 5000ms) linear forwards;
+  animation: toastSvgTrace var(--toast-duration) var(--easing-linear) forwards;
 }
 
 @keyframes toastSvgTrace {
   from {
     stroke-dashoffset: 100;
   }
-
   to {
     stroke-dashoffset: 0;
   }
@@ -62,7 +61,7 @@
   justify-content: center;
   width: var(--toast-icon-size);
   height: var(--toast-icon-size);
-  color: var(--semantics-text-secondary);
+  color: var(--color-fg-secondary);
 }
 
 .icon:not(:has(> svg:not(.borderTrace))) {
@@ -84,7 +83,7 @@
 }
 
 .success .icon {
-  color: var(--semantics-text-success);
+  color: var(--color-fg-success);
 }
 
 .error {
@@ -92,7 +91,7 @@
 }
 
 .error .icon {
-  color: var(--semantics-text-danger);
+  color: var(--color-fg-danger);
 }
 
 .warning {
@@ -100,7 +99,7 @@
 }
 
 .warning .icon {
-  color: var(--semantics-text-warning);
+  color: var(--color-fg-warning);
 }
 
 .info {
@@ -108,17 +107,17 @@
 }
 
 .info .icon {
-  color: var(--semantics-text-info);
+  color: var(--color-fg-info);
 }
 
 .loading .icon {
-  color: var(--semantics-text-link);
+  color: var(--color-fg-link);
 }
 
 .spinnerSvg {
-  width: 20px;
-  height: 20px;
-  animation: toastSpinnerRotate 1.4s linear infinite;
+  width: var(--toast-icon-size);
+  height: var(--toast-icon-size);
+  animation: toastSpinnerRotate var(--duration-spin) var(--easing-linear) infinite;
 }
 
 .spinnerTrack {
@@ -129,7 +128,7 @@
   stroke-dasharray: 44;
   stroke-dashoffset: 34;
   transform-origin: center;
-  animation: toastSpinnerArc 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: toastSpinnerArc var(--duration-spin) var(--easing-standard) infinite;
 }
 
 @keyframes toastSpinnerRotate {
@@ -143,12 +142,10 @@
     stroke-dasharray: 1, 50;
     stroke-dashoffset: 0;
   }
-
   50% {
     stroke-dasharray: 34, 50;
     stroke-dashoffset: -10;
   }
-
   100% {
     stroke-dasharray: 34, 50;
     stroke-dashoffset: -44;
@@ -160,39 +157,39 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-x-2);
+  gap: var(--space-0-5);
 }
 
 .title {
   font-family: var(--font-family-sans);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-none);
-  color: var(--semantics-text-primary);
+  letter-spacing: var(--tracking-normal);
+  color: var(--color-fg-primary);
 }
 
 .description {
   font-family: var(--font-family-sans);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
   font-weight: var(--font-weight-regular);
-  letter-spacing: var(--letter-spacing-none);
-  color: var(--semantics-text-secondary);
+  letter-spacing: var(--tracking-normal);
+  color: var(--color-fg-secondary);
 }
 
 .actionButton {
   flex-shrink: 0;
-  height: 26px;
-  padding: 0 var(--space-2x);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  height: var(--size-control-xs);
+  padding: var(--space-0) var(--space-2);
+  border: var(--border-width-thin) solid var(--toast-border);
   border-radius: var(--radius-sm);
-  background: var(--semantics-surface-primary);
-  color: var(--semantics-text-primary);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  background: var(--toast-bg);
+  color: var(--color-fg-primary);
+  box-shadow: var(--shadow-xs);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  line-height: var(--line-height-16);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
   transition:
@@ -201,26 +198,26 @@
 }
 
 .actionButton:hover {
-  background: var(--semantics-surface-secondary);
-  border-color: var(--semantics-border-strong);
+  background: var(--color-bg-subtle);
+  border-color: var(--color-border-strong);
 }
 
 .actionButton:focus-visible {
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .cancelButton {
   flex-shrink: 0;
-  height: 26px;
-  padding: 0 var(--space-2x);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  height: var(--size-control-xs);
+  padding: var(--space-0) var(--space-2);
+  border: var(--border-width-thin) solid var(--toast-border);
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--semantics-text-secondary);
+  color: var(--color-fg-secondary);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  line-height: var(--line-height-16);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
   transition:
@@ -230,9 +227,9 @@
 }
 
 .cancelButton:hover {
-  background: var(--semantics-surface-secondary);
-  border-color: var(--semantics-border-strong);
-  color: var(--semantics-text-primary);
+  background: var(--color-bg-subtle);
+  border-color: var(--color-border-strong);
+  color: var(--color-fg-primary);
 }
 
 .closeButton {
@@ -243,11 +240,11 @@
   justify-content: center;
   width: var(--icon-button-size-xs);
   height: var(--icon-button-size-xs);
-  padding: 0;
-  border: 0;
+  padding: var(--space-0);
+  border: var(--border-width-none);
   border-radius: var(--icon-button-radius);
   background: transparent;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--easing-standard),
@@ -255,13 +252,13 @@
 }
 
 .closeButton:hover {
-  background: var(--icon-button-background-hover);
-  color: var(--icon-button-color-hover);
+  background: var(--icon-button-bg-hover);
+  color: var(--icon-button-fg-hover);
 }
 
 .closeButton:focus-visible {
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .toast:has(.actionButton) .closeButton,

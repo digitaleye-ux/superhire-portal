@@ -1,0 +1,73 @@
+.drawer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  background: var(--drawer-bg);
+  border-left: var(--border-width-thin) solid var(--drawer-border);
+  overflow: hidden;
+  will-change: transform, opacity;
+  animation: drawerEnter var(--duration-normal) var(--easing-out);
+}
+
+@keyframes drawerEnter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--space-3));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawerFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation-name: drawerFade;
+  }
+}
+
+.elevated {
+  box-shadow: var(--drawer-shadow);
+  z-index: var(--drawer-z);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--drawer-header-padding-y) var(--drawer-header-padding-x);
+  border-bottom: var(--border-width-thin) solid var(--drawer-border);
+  flex-shrink: 0;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--drawer-body-padding);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--drawer-footer-padding-y) var(--drawer-footer-padding-x);
+  border-top: var(--border-width-thin) solid var(--drawer-border);
+  background: var(--drawer-bg);
+  flex-shrink: 0;
+}

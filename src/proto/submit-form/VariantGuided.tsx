@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Checkbox } from "@/components/shared/Checkbox";
-import { CheckIcon, MailIcon } from "@/components/recruiter/SubmitCandidate/icons";
+import { CheckIcon, MailIcon } from "@/components/shared/Icon";
 import {
   EDUCATION_OPTIONS,
   NOTICE_OPTIONS,

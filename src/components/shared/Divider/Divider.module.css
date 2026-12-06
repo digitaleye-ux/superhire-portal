@@ -1,0 +1,65 @@
+.divider {
+  flex-shrink: 0;
+}
+
+.horizontal {
+  width: 100%;
+  height: var(--border-width-thin);
+}
+
+.vertical {
+  width: var(--border-width-thin);
+  align-self: stretch;
+  min-height: var(--space-4);
+}
+
+.subtle {
+  background: var(--divider-subtle);
+}
+
+.default {
+  background: var(--divider-default);
+}
+
+.strong {
+  background: var(--divider-strong);
+}
+
+.labeled {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.line {
+  flex: 1;
+  height: var(--border-width-thin);
+  background: inherit;
+}
+
+.labeled.subtle .line {
+  background: var(--divider-subtle);
+}
+
+.labeled.default .line {
+  background: var(--divider-default);
+}
+
+.labeled.strong .line {
+  background: var(--divider-strong);
+}
+
+.labeled.subtle,
+.labeled.default,
+.labeled.strong {
+  background: transparent;
+}
+
+.label {
+  color: var(--divider-label-fg);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}

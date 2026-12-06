@@ -143,8 +143,8 @@ export default function CandidateCardsProto() {
                 alignItems: "center",
                 justifyContent: "space-between",
                 padding: "12px 16px",
-                background: "var(--semantics-surface-secondary)",
-                border: "1px solid var(--semantics-border-default)",
+                background: "var(--color-bg-subtle)",
+                border: "1px solid var(--color-border-default)",
                 borderRadius: "var(--radius-md)",
               }}
             >
@@ -152,9 +152,9 @@ export default function CandidateCardsProto() {
                 <span
                   style={{
                     padding: "2px 8px",
-                    background: "var(--semantics-badge-spotlight-bg)",
-                    color: "var(--semantics-badge-spotlight-text)",
-                    borderRadius: "var(--radius-pill)",
+                    background: "var(--badge-brand-bg)",
+                    color: "var(--badge-brand-fg)",
+                    borderRadius: "var(--radius-full)",
                     fontSize: 12,
                     fontWeight: 600,
                   }}
@@ -164,7 +164,7 @@ export default function CandidateCardsProto() {
                 <span
                   style={{
                     fontSize: 13,
-                    color: "var(--semantics-text-secondary)",
+                    color: "var(--color-fg-secondary)",
                     lineHeight: 1.4,
                   }}
                 >
@@ -179,18 +179,18 @@ export default function CandidateCardsProto() {
                   style={{
                     padding: "6px 12px",
                     background: isCompareMode
-                      ? "var(--semantics-surface-brand-subtle)"
-                      : "var(--semantics-surface-primary)",
+                      ? "var(--color-bg-brand-subtle)"
+                      : "var(--color-bg-surface)",
                     border: `1px solid ${isCompareMode
-                        ? "var(--semantics-border-interactive)"
-                        : "var(--semantics-border-strong)"
+                        ? "var(--color-border-brand)"
+                        : "var(--color-border-strong)"
                       }`,
                     borderRadius: "var(--radius-md)",
                     fontSize: 13,
                     fontWeight: 500,
                     color: isCompareMode
-                      ? "var(--semantics-text-link)"
-                      : "var(--semantics-text-primary)",
+                      ? "var(--color-fg-link)"
+                      : "var(--color-fg-primary)",
                     cursor: "pointer",
                     whiteSpace: "nowrap",
                   }}
@@ -211,7 +211,7 @@ export default function CandidateCardsProto() {
                       margin: 0,
                       fontSize: 16,
                       fontWeight: 600,
-                      color: "var(--semantics-text-primary)",
+                      color: "var(--color-fg-primary)",
                     }}
                   >
                     Side-by-Side Spec Comparison — Company Header Preserved
@@ -220,7 +220,7 @@ export default function CandidateCardsProto() {
                     style={{
                       margin: 0,
                       fontSize: 13,
-                      color: "var(--semantics-text-tertiary)",
+                      color: "var(--color-fg-tertiary)",
                     }}
                   >
                     Every variant has Company Logo + Status Tag in the Header, hand-coins commission in the Footer, and exactly 191px height.
@@ -256,7 +256,7 @@ export default function CandidateCardsProto() {
                             style={{
                               fontSize: 13,
                               fontWeight: 600,
-                              color: "var(--semantics-text-primary)",
+                              color: "var(--color-fg-primary)",
                             }}
                           >
                             {v.name}
@@ -265,9 +265,9 @@ export default function CandidateCardsProto() {
                             style={{
                               fontSize: 11,
                               padding: "2px 6px",
-                              borderRadius: "var(--radius-pill)",
-                              background: "var(--semantics-badge-neutral-bg)",
-                              color: "var(--semantics-badge-neutral-text)",
+                              borderRadius: "var(--radius-full)",
+                              background: "var(--badge-neutral-bg)",
+                              color: "var(--badge-neutral-fg)",
                             }}
                           >
                             {v.badge}
@@ -285,12 +285,12 @@ export default function CandidateCardsProto() {
                         <div
                           style={{
                             fontSize: 12,
-                            color: "var(--semantics-text-tertiary)",
+                            color: "var(--color-fg-tertiary)",
                             lineHeight: 1.4,
                           }}
                         >
                           <div>
-                            <span style={{ color: "var(--semantics-text-link)" }}>
+                            <span style={{ color: "var(--color-fg-link)" }}>
                               Anatomy:
                             </span>{" "}
                             {v.structure}

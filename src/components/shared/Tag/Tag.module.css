@@ -1,78 +1,58 @@
-/* ==========================================================================
-   Tag Component — Bolt Design System
-   Non-interactive informational metadata (skills, categories, taxonomies).
-   Borderless with soft neutral surface fill.
-   ========================================================================== */
-
 .tag {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1x);
-  border: var(--tag-border);
+  gap: var(--space-1);
+  background-color: var(--tag-bg);
+  border: var(--border-width-thin) solid var(--tag-neutral-border);
   border-radius: var(--tag-radius);
-  background-color: var(--tag-background);
-  color: var(--tag-color);
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-none);
   white-space: nowrap;
   user-select: none;
-  box-sizing: border-box;
 }
 
-/* Size Variants */
 .sizeSm {
-  height: var(--space-5x);
-  padding: var(--space-x-2) var(--space-2x);
+  height: var(--space-5);
+  padding: var(--space-0-5) var(--space-2);
   font-size: var(--font-size-10);
-  line-height: var(--line-height-10);
-}
-
-.sizeMd {
-  height: var(--space-6x);
-  padding: var(--space-x-2) var(--space-2x);
-  font-size: var(--font-size-12);
   line-height: var(--line-height-12);
 }
 
-/* Semantic Status Variants (borderless, soft tinted surface + high-contrast text) */
+.sizeMd {
+  height: var(--space-6);
+  padding: var(--space-0-5) var(--space-2);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+}
+
 .variantNeutral {
-  background-color: var(--semantics-surface-secondary);
-  color: var(--semantics-text-secondary);
+  border-color: var(--tag-neutral-border);
+  color: var(--tag-neutral-fg);
 }
 
 .variantBrand {
-  background-color: var(--semantics-surface-brand-subtle);
-  color: var(--semantics-text-brand);
+  border-color: var(--tag-brand-border);
+  color: var(--tag-brand-fg);
 }
 
 .variantSuccess {
-  background-color: var(--semantics-surface-success-subtle);
-  color: var(--semantics-text-success);
+  border-color: var(--tag-success-border);
+  color: var(--tag-success-fg);
 }
 
 .variantWarning {
-  background-color: var(--semantics-surface-warning-subtle);
-  color: var(--semantics-text-warning);
+  border-color: var(--tag-warning-border);
+  color: var(--tag-warning-fg);
 }
 
 .variantDanger {
-  background-color: var(--semantics-surface-danger-subtle);
-  color: var(--semantics-text-danger);
+  border-color: var(--tag-danger-border);
+  color: var(--tag-danger-fg);
 }
 
 .variantInfo {
-  background-color: var(--semantics-surface-info-subtle);
-  color: var(--semantics-text-info);
-}
-
-/* Status Dot */
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-pill);
-  background-color: currentColor;
-  flex-shrink: 0;
+  border-color: var(--tag-info-border);
+  color: var(--tag-info-fg);
 }
 
 .icon {
@@ -83,27 +63,39 @@
   color: inherit;
 }
 
-/* Optional Remove button for editable tag lists */
 .removeBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-inline-start: var(--space-x-2);
-  margin-inline-end: calc(-1 * var(--space-1x));
-  padding: 0;
-  border: none;
+  margin-inline-start: var(--space-0-5);
+  margin-inline-end: calc(-1 * var(--space-1));
+  padding: var(--space-0-5);
+  border: var(--border-width-none);
   background: transparent;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   cursor: pointer;
-  border-radius: var(--radius-pill);
-  transition: color var(--duration-fast) var(--easing-standard);
+  border-radius: var(--tag-radius);
+  transition:
+    color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-standard);
 }
 
-.removeBtn:hover {
-  color: var(--semantics-text-primary);
+.removeBtn:hover:not(:disabled) {
+  color: var(--tag-remove-fg-hover);
+  background-color: var(--tag-remove-bg-hover);
+}
+
+.removeBtn:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .removeBtn:focus-visible {
-  outline: 2px solid var(--semantics-border-focus);
-  outline-offset: 1px;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset-tight);
+}
+
+.removeBtn:disabled {
+  color: var(--color-fg-disabled);
+  cursor: not-allowed;
 }

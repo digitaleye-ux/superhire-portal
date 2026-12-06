@@ -1,21 +1,18 @@
-/* Tab — Figma node 486:3426.
-   States: default | hover | active (pressed) | selected (.active) | focus-visible | disabled. */
-
 .root {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2x);
-  padding: var(--space-3x) var(--space-4x);
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
   position: relative;
-  border: 0;
+  border: var(--border-width-none);
   background: transparent;
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
   white-space: nowrap;
-  color: var(--semantics-text-tertiary);
+  color: var(--tab-fg);
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
@@ -27,44 +24,44 @@
 .root::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
+  left: var(--space-0);
+  right: var(--space-0);
   bottom: calc(-1 * var(--border-width-thin));
   height: var(--border-width-thick);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background: transparent;
   transition: background-color var(--duration-fast) var(--easing-standard);
 }
 
 .root:hover:not(:disabled) {
-  color: var(--semantics-text-primary);
+  color: var(--tab-fg-hover);
 }
 
 .root:hover:not(:disabled)::after {
-  background: var(--semantics-border-strong);
+  background: var(--tab-indicator-hover);
 }
 
 .root:active:not(:disabled) {
-  background: var(--semantics-surface-hover-subtle);
+  background: var(--tab-bg-active-press);
 }
 
 .root:focus-visible {
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: var(--space-x-2);
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .active,
 .active:hover:not(:disabled) {
-  color: var(--semantics-text-link);
+  color: var(--tab-fg-active);
 }
 
 .active::after,
 .active:hover:not(:disabled)::after {
-  background: var(--semantics-border-interactive);
+  background: var(--tab-indicator-active);
 }
 
 .root:disabled {
-  color: var(--semantics-text-disabled);
+  color: var(--tab-fg-disabled);
   cursor: not-allowed;
 }
 
@@ -74,24 +71,23 @@
 
 .count {
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  line-height: var(--line-height-16);
   font-weight: var(--font-weight-medium);
-  font-variant-numeric: tabular-nums;
-  padding: var(--space-x-2) var(--space-2x);
-  border-radius: var(--radius-pill);
-  background: var(--semantics-surface-secondary);
-  color: var(--semantics-text-tertiary);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--tab-count-bg);
+  color: var(--tab-fg);
   transition:
     background-color var(--duration-fast) var(--easing-standard),
     color var(--duration-fast) var(--easing-standard);
 }
 
 .active .count {
-  background: var(--semantics-surface-brand-subtle);
-  color: var(--semantics-text-link);
+  background: var(--tab-count-bg-active);
+  color: var(--tab-count-fg-active);
 }
 
 .root:disabled .count {
-  background: var(--semantics-surface-disabled);
-  color: var(--semantics-text-disabled);
+  background: var(--color-bg-disabled);
+  color: var(--tab-fg-disabled);
 }

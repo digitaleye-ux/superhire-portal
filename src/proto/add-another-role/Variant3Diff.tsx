@@ -128,7 +128,7 @@ export default function Variant3Diff({
 
           {/* Role Selector Tabs */}
           <div>
-            <span style={{ fontSize: 12, fontWeight: 600, color: "var(--semantics-text-secondary)", display: "block", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: "var(--color-fg-secondary)", display: "block", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>
               Select Target Role
             </span>
             <div className={s.diffRoleSelector}>
@@ -153,11 +153,11 @@ export default function Variant3Diff({
           <div className={s.diffComparisonCard}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "var(--semantics-text-primary)" }}>
+                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "var(--color-fg-primary)" }}>
                   {selectedJob.role} at {selectedJob.company}
                 </h3>
               </div>
-              <span style={{ fontSize: 13, fontWeight: 600, color: "var(--semantics-text-primary)" }}>
+              <span style={{ fontSize: 13, fontWeight: 600, color: "var(--color-fg-primary)" }}>
                 {selectedJob.commission} bounty
               </span>
             </div>
@@ -191,7 +191,7 @@ export default function Variant3Diff({
             {/* Must-Haves Checklist */}
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span style={{ fontSize: 12, fontWeight: 600, color: "var(--semantics-text-secondary)" }}>
+                <span style={{ fontSize: 12, fontWeight: 600, color: "var(--color-fg-secondary)" }}>
                   Must-have dealbreakers ({checkedMustHaves.length}/{selectedJob.mustHaves.length}):
                 </span>
                 {!allVerified && (
@@ -201,7 +201,7 @@ export default function Variant3Diff({
                     style={{
                       background: "transparent",
                       border: 0,
-                      color: "var(--semantics-text-brand)",
+                      color: "var(--color-fg-brand)",
                       fontSize: 12,
                       fontWeight: 500,
                       cursor: "pointer",
@@ -227,7 +227,7 @@ export default function Variant3Diff({
 
             {/* Recruiter Pitch Note */}
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--semantics-text-secondary)" }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--color-fg-secondary)" }}>
                 Recruiter Pitch Note (optional):
               </span>
               <div className={s.quickChipsRow}>
@@ -258,10 +258,10 @@ export default function Variant3Diff({
         {/* Footer */}
         <div className={s.batchFooter}>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ fontSize: 11, color: "var(--semantics-text-tertiary)", textTransform: "uppercase" }}>
+            <span style={{ fontSize: 11, color: "var(--color-fg-tertiary)", textTransform: "uppercase" }}>
               Bounty on Shortlist
             </span>
-            <span style={{ fontSize: 16, fontWeight: 600, color: "var(--semantics-text-primary)" }}>
+            <span style={{ fontSize: 16, fontWeight: 600, color: "var(--color-fg-primary)" }}>
               {selectedJob.commission}
             </span>
           </div>

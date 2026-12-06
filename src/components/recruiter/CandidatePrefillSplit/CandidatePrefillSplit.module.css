@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: start;
-  gap: var(--space-3x);
+  gap: var(--space-3);
 }
 
 .splitCol {
@@ -12,7 +12,6 @@
   min-width: 0;
 }
 
-/* Match left FileField dropzone height, padding, and calm resting surface to the right card */
 .splitColDrop > div {
   flex: 1;
   display: flex;
@@ -21,12 +20,12 @@
 
 .splitColDrop > div > label,
 .splitColDrop > div > div:first-child {
-  height: 66px;
+  min-height: var(--space-16);
   box-sizing: border-box;
-  padding: var(--space-3x) var(--space-4x);
-  background: var(--semantics-surface-primary);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-surface);
   border-style: solid;
-  border-color: var(--semantics-border-default);
+  border-color: var(--color-border-default);
   transition:
     border-color var(--duration-fast) var(--easing-standard),
     background-color var(--duration-fast) var(--easing-standard),
@@ -34,57 +33,55 @@
 }
 
 .splitColDrop > div > label:hover {
-  border-color: var(--semantics-border-interactive);
-  background: var(--semantics-surface-brand-subtle);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border-color: var(--color-border-brand);
+  background: var(--color-bg-surface);
 }
 
 .splitColDrop > div > label[data-drag] {
-  border-color: var(--semantics-border-interactive);
-  background: var(--semantics-surface-brand-subtle);
+  border-color: var(--color-border-brand);
+  background: var(--color-bg-brand-subtle);
 }
 
-/* Match FileField .dropText gap and .dropHelp to text-style-label-3 */
 .splitColDrop > div > label > span:last-child {
-  gap: var(--space-x-2);
+  gap: var(--space-0-5);
 }
 
 .splitColDrop > div > label > span:last-child > span:last-child {
   font-family: var(--font-family-sans);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-none);
+  line-height: var(--line-height-16);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--tracking-normal);
 }
 
 .splitOr {
-  height: 66px;
+  height: var(--space-16);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1x);
-  padding: var(--space-1x) 0;
-  color: var(--semantics-text-tertiary);
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-0);
+  color: var(--color-fg-tertiary);
   user-select: none;
 }
 
 .splitOrLine {
-  width: 1px;
+  width: var(--border-width-thin);
   flex: 1;
-  min-height: var(--space-2x);
-  background: var(--semantics-divider-subtle);
+  min-height: var(--space-2);
+  background: var(--divider-subtle);
 }
 
 .splitCardWrap {
-  height: 66px;
+  min-height: var(--space-16);
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  gap: var(--space-2);
+  border: var(--border-width-thin) solid var(--color-border-default);
   border-radius: var(--radius-md);
-  background: var(--semantics-surface-primary);
+  background: var(--color-bg-surface);
   transition:
     border-color var(--duration-fast) var(--easing-standard),
     background-color var(--duration-fast) var(--easing-standard),
@@ -92,19 +89,18 @@
 }
 
 .splitCardWrap:hover {
-  border-color: var(--semantics-border-interactive);
-  background: var(--semantics-surface-brand-subtle);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border-color: var(--color-border-brand);
+  background: var(--color-bg-surface);
 }
 
 .splitCardWrap:has(.splitCardBtn:focus-visible) {
-  border-color: var(--semantics-border-focus);
-  box-shadow: var(--semantics-focus-ring);
+  border-color: var(--color-border-focus);
+  box-shadow: var(--shadow-focus-brand);
 }
 
 .splitCardWrapActive {
-  border-color: var(--semantics-border-interactive);
-  background: var(--semantics-surface-brand-subtle);
+  border-color: var(--color-border-brand);
+  background: var(--color-bg-brand-subtle);
 }
 
 .splitCardBtn {
@@ -113,11 +109,11 @@
   height: 100%;
   display: flex;
   align-items: center;
-  gap: var(--space-3x);
-  padding: var(--space-3x) var(--space-4x);
-  border: 0;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-none);
   background: transparent;
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
   text-align: left;
   cursor: pointer;
 }
@@ -131,18 +127,18 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: var(--control-height-md);
-  height: var(--control-height-md);
+  width: var(--size-control-md);
+  height: var(--size-control-md);
   border-radius: var(--radius-md);
-  background: var(--semantics-interactive-subtle-hover);
-  color: var(--semantics-text-link);
+  background: var(--file-upload-icon-bg);
+  color: var(--file-upload-icon-fg);
 }
 
 .splitText {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-x-2);
+  gap: var(--space-0-5);
   min-width: 0;
 }
 
@@ -150,15 +146,15 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-primary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .splitHelp {
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -168,7 +164,7 @@
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   transition: transform var(--duration-fast) var(--easing-standard);
 }
 
@@ -177,48 +173,47 @@
 }
 
 .clearBtn {
-  border: 0;
+  border: var(--border-width-none);
   background: transparent;
-  padding: 0;
+  padding: var(--space-0);
   cursor: pointer;
-  color: var(--semantics-text-link);
+  color: var(--color-fg-link);
   flex-shrink: 0;
-  margin-right: var(--space-3x);
+  margin-right: var(--space-3);
 }
 
 .clearBtn:hover {
-  color: var(--semantics-text-link-hover);
+  color: var(--color-fg-link-hover);
   text-decoration: underline;
 }
 
-/* Popover */
 .popover {
   position: absolute;
-  top: calc(100% + var(--space-2x));
-  left: 0;
-  right: 0;
-  z-index: 40;
+  top: calc(100% + var(--space-2));
+  left: var(--space-0);
+  right: var(--space-0);
+  z-index: var(--z-dropdown);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--semantics-surface-primary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
-  border-radius: var(--radius-md);
-  box-shadow: var(--elevation-md);
+  background: var(--dropdown-menu-bg);
+  border: var(--border-width-thin) solid var(--dropdown-menu-border);
+  border-radius: var(--dropdown-radius);
+  box-shadow: var(--dropdown-menu-shadow);
 }
 
 .popoverSearch {
-  padding: var(--space-2x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  padding: var(--space-2);
+  border-bottom: var(--border-width-thin) solid var(--divider-subtle);
 }
 
 .popoverList {
-  max-height: 224px;
+  max-height: var(--layout-menu-max-height);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-x-2);
-  padding: var(--space-1x);
+  gap: var(--space-0-5);
+  padding: var(--space-1);
 }
 
 .optionRow {
@@ -226,9 +221,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2x);
-  padding: var(--space-2x) var(--space-3x);
-  border: 0;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-none);
   border-radius: var(--radius-sm);
   background: transparent;
   text-align: left;
@@ -237,22 +232,31 @@
 }
 
 .optionRow:hover:not(:disabled) {
-  background: var(--semantics-surface-secondary);
+  background: var(--color-bg-subtle);
 }
 
 .optionRowSelected {
-  background: var(--semantics-surface-brand-subtle);
+  background: var(--color-bg-brand-subtle);
 }
 
 .optionRow:disabled {
-  opacity: 0.6;
+  background: var(--color-bg-subtle);
   cursor: not-allowed;
+}
+
+.optionRow:disabled .optionName,
+.optionRow:disabled .optionMeta {
+  color: var(--color-fg-disabled);
+}
+
+.optionRow:disabled .optionLeft {
+  opacity: 0.6;
 }
 
 .optionLeft {
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   min-width: 0;
   flex: 1;
 }
@@ -265,29 +269,29 @@
 }
 
 .optionName {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .optionMeta {
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .emptyText {
-  padding: var(--space-4x);
+  padding: var(--space-4);
   text-align: center;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 @container (max-width: 540px) {
   .splitGrid {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2x);
+    gap: var(--space-2);
   }
 
   .splitOr {
@@ -296,7 +300,7 @@
 
   .splitOrLine {
     width: auto;
-    height: 1px;
+    height: var(--border-width-thin);
     min-height: 0;
     flex: 1;
   }

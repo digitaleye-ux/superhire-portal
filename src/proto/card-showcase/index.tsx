@@ -71,9 +71,9 @@ export default function CardShowcase() {
                 </p>
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6x)" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
                 <div>
-                  <div className={styles.cardLabel} style={{ marginBottom: "var(--space-2x)" }}>
+                  <div className={styles.cardLabel} style={{ marginBottom: "var(--space-2)" }}>
                     <span>Candidate Pipeline Funnel</span>
                     <span className={styles.cardLabelTag}>exact reference match</span>
                   </div>
@@ -107,9 +107,9 @@ export default function CardShowcase() {
                 </p>
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6x)" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
                 <div>
-                  <div className={styles.cardLabel} style={{ marginBottom: "var(--space-2x)" }}>
+                  <div className={styles.cardLabel} style={{ marginBottom: "var(--space-2)" }}>
                     <span>Active Stage Filter (Selected: {selectedFunnelStageId ?? "None"})</span>
                     <span className={styles.cardLabelTag}>interactive filter</span>
                   </div>
@@ -147,9 +147,9 @@ export default function CardShowcase() {
                 </p>
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6x)" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
                 <div>
-                  <div className={styles.cardLabel} style={{ marginBottom: "var(--space-2x)" }}>
+                  <div className={styles.cardLabel} style={{ marginBottom: "var(--space-2)" }}>
                     <span>Subtle Variant (size="sm", 4 Stages)</span>
                     <span className={styles.cardLabelTag}>variant: "subtle"</span>
                   </div>
@@ -181,9 +181,9 @@ export default function CardShowcase() {
                 </p>
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6x)" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
                 <div>
-                  <div className={styles.cardLabel} style={{ marginBottom: "var(--space-2x)" }}>
+                  <div className={styles.cardLabel} style={{ marginBottom: "var(--space-2)" }}>
                     <span>Loading Skeleton</span>
                     <span className={styles.cardLabelTag}>loading: true</span>
                   </div>

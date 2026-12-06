@@ -1,10 +1,10 @@
 .page {
   min-height: 100vh;
-  background: var(--semantics-surface-secondary);
-  padding: var(--space-8x);
+  background: var(--color-bg-subtle);
+  padding: var(--space-8);
   display: flex;
   flex-direction: column;
-  gap: var(--space-6x);
+  gap: var(--space-6);
   font-family: var(--font-family-sans);
 }
 
@@ -14,22 +14,22 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1x);
+  gap: var(--space-1);
 }
 
 .pageTitle {
   margin: 0;
   font-size: var(--font-size-20);
-  line-height: var(--line-height-20);
+  line-height: var(--line-height-28);
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .pageSubtitle {
   margin: 0;
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
 }
 
 .grid {
@@ -38,14 +38,14 @@
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(520px, 1fr));
-  gap: var(--space-6x);
+  gap: var(--space-6);
   align-items: start;
 }
 
 .cardWrap {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3x);
+  gap: var(--space-3);
 }
 
 .variantMeta {
@@ -56,22 +56,22 @@
 
 .variantLabel {
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .variantNote {
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-16);
+  color: var(--color-fg-tertiary);
 }
 
 .panelFrame {
-  background: var(--semantics-background-primary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  background: var(--color-bg-surface);
+  border: var(--border-width-thin) solid var(--color-border-default);
   border-radius: var(--radius-md);
-  box-shadow: var(--elevation-sm);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -82,9 +82,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4x);
-  padding: var(--space-4x) var(--space-6x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
 }
 
 .segments {
@@ -94,36 +94,36 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .segment {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   min-width: 0;
 }
 
 .track {
   width: 100%;
   height: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--semantics-border-default);
+  border-radius: var(--radius-full);
+  background: var(--color-border-default);
 }
 
 .trackFilled {
-  background: var(--semantics-interactive-primary);
+  background: var(--color-action-primary-bg);
 }
 
 .segmentLabel {
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  line-height: var(--line-height-16);
   font-weight: var(--font-weight-medium);
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .segmentLabelActive {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -131,14 +131,14 @@
 .candHeader {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3x);
-  padding: var(--space-5x) var(--space-6x) var(--space-3x);
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6) var(--space-3);
 }
 
 .candRow {
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .avatar {
@@ -146,11 +146,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--space-8x);
-  height: var(--space-8x);
-  border-radius: var(--radius-pill);
-  background: var(--semantics-surface-brand-subtle);
-  color: var(--semantics-text-brand);
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-fg-brand);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-semibold);
 }
@@ -158,16 +158,16 @@
 .candName {
   margin: 0;
   font-size: var(--font-size-20);
-  line-height: var(--line-height-20);
+  line-height: var(--line-height-28);
   font-weight: var(--font-weight-semibold);
   letter-spacing: -0.1px;
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .meta {
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   flex-wrap: nowrap;
   overflow: hidden;
   white-space: nowrap;
@@ -176,23 +176,23 @@
 .metaItem {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1x);
-  color: var(--semantics-text-tertiary);
+  gap: var(--space-1);
+  color: var(--color-fg-tertiary);
 }
 
 .metaIcon {
   flex-shrink: 0;
   width: var(--size-icon-sm);
   height: var(--size-icon-sm);
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .metaText,
 .metaSeparator {
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
 }
 
 /* Toolbar Row */
@@ -200,30 +200,30 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3x);
-  padding: var(--space-3x) var(--space-6x) var(--space-4x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-6) var(--space-4);
+  border-bottom: var(--border-width-thin) solid var(--color-border-default);
 }
 
 .countGroup {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .sectionTitle {
   margin: 0;
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .countText {
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
   font-weight: var(--font-weight-medium);
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -242,40 +242,40 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4x);
-  padding: var(--space-4x) var(--space-6x);
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
 }
 
 .row:not(:last-child) {
-  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
 }
 
 .rowLeft {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1x);
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .rowCompany {
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-medium);
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .rowRole {
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-medium);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .rowRight {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3x);
-  padding-left: var(--space-4x);
-  border-left: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  gap: var(--space-3);
+  padding-left: var(--space-4);
+  border-left: var(--border-width-thin) solid var(--color-border-subtle);
 }
 
 .comm {
@@ -287,18 +287,18 @@
 .commVal {
   font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
   font-variant-numeric: tabular-nums;
 }
 
 .commUnit {
   font-size: var(--font-size-12);
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .emptyRow {
-  padding: var(--space-8x) var(--space-6x);
+  padding: var(--space-8) var(--space-6);
   text-align: center;
   font-size: var(--font-size-14);
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }

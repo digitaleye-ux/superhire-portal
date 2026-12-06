@@ -56,7 +56,7 @@ export function Variant4CompactBanner({
             </div>
           </div>
 
-          <span style={{ fontSize: 12, color: "var(--semantics-text-tertiary)" }}>
+          <span style={{ fontSize: 12, color: "var(--color-fg-tertiary)" }}>
             Select an item to resolve
           </span>
         </div>
@@ -69,7 +69,7 @@ export function Variant4CompactBanner({
                 <span className={s.v4DrawerTitle}>
                   {activeAction.candidateName} — {activeAction.roleTitle} ({activeAction.company})
                 </span>
-                <span style={{ fontSize: 11, color: "var(--semantics-text-tertiary)" }}>
+                <span style={{ fontSize: 11, color: "var(--color-fg-tertiary)" }}>
                   {activeAction.requestedAt}
                 </span>
               </div>

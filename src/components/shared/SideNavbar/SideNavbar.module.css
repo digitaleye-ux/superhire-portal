@@ -1,24 +1,20 @@
-/* Side navigation rail — Figma node 361:24862.
-   80px wide, full height, white bg with a right border.
-   Colors / spacing from tokens. */
-
 .navbar {
   position: relative;
-  z-index: 100;
+  z-index: var(--side-navbar-z);
   box-sizing: border-box;
-  width: var(--space-20x);
-  height: 100vh;
+  width: var(--side-navbar-width);
+  height: var(--layout-viewport-height);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  background: var(--semantics-background-primary);
-  border-right: 1px solid var(--semantics-border-default);
+  background: var(--side-navbar-bg);
+  border-right: var(--border-width-thin) solid var(--side-navbar-border);
 }
 
 .top {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-raised);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -27,7 +23,7 @@
 
 .footer {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-raised);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -38,8 +34,8 @@
   width: 100%;
 }
 
-.itemWrap>button[aria-current="page"],
-.itemWrap>a[aria-current="page"] {
+.itemWrap > button[aria-current="page"],
+.itemWrap > a[aria-current="page"] {
   box-shadow: none;
 }
 
@@ -50,78 +46,75 @@
   width: 100%;
 }
 
-/* Logo tile — 80x80 square, centered logo (32x40). */
 .logoTile {
   box-sizing: border-box;
   width: 100%;
-  height: var(--space-20x);
+  height: var(--side-navbar-width);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
-  border: 0;
+  padding: var(--space-0);
+  border: var(--border-width-none);
   background: transparent;
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--easing-standard);
 }
 
 .logoTile:hover {
-  background: var(--nav-item-background-hover);
+  background: var(--nav-item-bg-hover);
 }
 
 .logoTile:active {
-  background: var(--semantics-surface-tertiary);
+  background: var(--color-bg-muted);
 }
 
 .logoTile:focus-visible {
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: calc(-1 * var(--border-width-thick));
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
 .logo {
-  width: var(--space-8x);
-  height: var(--space-10x);
+  width: var(--space-8);
+  height: var(--space-10);
   display: block;
 }
 
-/* User tile — 80x80 square, centered 32x32 rounded avatar. */
 .userTile {
   box-sizing: border-box;
   width: 100%;
-  height: var(--space-20x);
+  height: var(--side-navbar-width);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
-  border: 0;
+  padding: var(--space-0);
+  border: var(--border-width-none);
   background: transparent;
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--easing-standard);
 }
 
 .userTile:hover {
-  background: var(--nav-item-background-hover);
+  background: var(--nav-item-bg-hover);
 }
 
 .userTile:active {
-  background: var(--semantics-surface-tertiary);
+  background: var(--color-bg-muted);
 }
 
 .userTile:focus-visible {
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: calc(-1 * var(--border-width-thick));
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
 .avatar {
-  width: var(--space-8x);
-  height: var(--space-8x);
+  width: var(--space-8);
+  height: var(--space-8);
   border-radius: var(--radius-md);
-  border: 1px solid var(--semantics-border-strong);
+  border: var(--border-width-thin) solid var(--color-border-strong);
   object-fit: cover;
   pointer-events: none;
 }
 
-/* ---- User Menu Popover ---- */
 .userWrap {
   position: relative;
   width: 100%;
@@ -129,26 +122,27 @@
 
 .userMenu {
   position: absolute;
-  left: calc(100% + var(--space-2x));
-  bottom: var(--space-3x);
-  z-index: 150;
-  min-width: 224px;
+  left: calc(100% + var(--space-2));
+  bottom: var(--space-3);
+  z-index: var(--side-navbar-drawer-z);
+  min-width: var(--layout-tooltip-max-width);
   display: flex;
   flex-direction: column;
-  background: var(--semantics-surface-primary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
-  border-radius: var(--radius-md);
-  box-shadow: var(--elevation-md);
+  background: var(--action-menu-bg);
+  border: var(--border-width-thin) solid var(--action-menu-border);
+  border-radius: var(--action-menu-radius);
+  box-shadow: var(--action-menu-shadow);
   overflow: hidden;
-  animation: userMenuIn 120ms var(--easing-standard);
+  transform-origin: bottom left;
+  will-change: transform, opacity;
+  animation: userMenuIn var(--duration-fast) var(--easing-out);
 }
 
 @keyframes userMenuIn {
   from {
     opacity: 0;
-    transform: translateX(-4px) scale(0.98);
+    transform: translateX(calc(-1 * var(--space-1))) scale(0.98);
   }
-
   to {
     opacity: 1;
     transform: translateX(0) scale(1);
@@ -158,17 +152,17 @@
 .userMenuHeader {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: var(--space-3x) var(--space-4x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  gap: var(--space-0-5);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-width-thin) solid var(--divider-subtle);
 }
 
 .userMenuCaption {
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .userMenuEmail {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -177,20 +171,20 @@
 .userMenuList {
   display: flex;
   flex-direction: column;
-  gap: var(--space-x-2);
-  padding: var(--space-1x);
+  gap: var(--space-0-5);
+  padding: var(--space-1);
 }
 
 .userMenuItem {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
-  padding: var(--space-2x) var(--space-3x);
-  border: 0;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-none);
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
   text-align: left;
   cursor: pointer;
   transition:
@@ -199,41 +193,40 @@
 }
 
 .userMenuItem:hover {
-  background: var(--semantics-surface-secondary);
+  background: var(--action-menu-item-bg-hover);
 }
 
 .userMenuItem:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--semantics-border-focus);
+  box-shadow: inset 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
 }
 
 .userMenuIcon {
   flex-shrink: 0;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   transition: color var(--duration-fast) var(--easing-standard);
 }
 
 .userMenuItem:hover .userMenuIcon {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .userMenuItemDanger {
-  color: var(--semantics-text-danger);
+  color: var(--action-menu-item-danger-fg);
 }
 
 .userMenuItemDanger .userMenuIcon {
-  color: var(--semantics-text-danger);
+  color: var(--action-menu-item-danger-fg);
 }
 
 .userMenuItemDanger:hover {
-  background: var(--semantics-surface-danger-subtle);
+  background: var(--action-menu-item-danger-bg-hover);
 }
 
 .userMenuItemDanger:hover .userMenuIcon {
-  color: var(--semantics-text-danger);
+  color: var(--action-menu-item-danger-fg);
 }
 
-/* ---- Updates Popover ---- */
 .updatesWrap {
   position: relative;
   width: 100%;
@@ -241,18 +234,17 @@
 
 .updatesPopover {
   position: absolute;
-  left: calc(100% + var(--space-2x));
-  bottom: 0;
-  z-index: 150;
-  width: min(420px, calc(100vw - var(--space-20x) - var(--space-6x)));
-  height: min(480px, calc(100vh - var(--space-8x)));
+  left: calc(100% + var(--space-2));
+  bottom: var(--space-0);
+  z-index: var(--side-navbar-drawer-z);
+  width: min(var(--side-navbar-drawer-width), calc(var(--layout-viewport-width) - var(--side-navbar-width) - var(--space-6)));
+  height: min(var(--layout-popover-max-height), calc(var(--layout-viewport-height) - var(--space-8)));
   display: flex;
   flex-direction: column;
-  background: var(--semantics-surface-primary);
+  background: var(--color-bg-surface);
+  border: var(--border-width-thin) solid var(--color-border-default);
   border-radius: var(--radius-md);
-  box-shadow:
-    0 0 0 var(--border-width-thin) rgba(15, 23, 42, 0.08),
-    var(--elevation-lg);
+  box-shadow: var(--shadow-lg);
   overflow: hidden;
   transform-origin: bottom left;
   will-change: transform, opacity;
@@ -260,15 +252,14 @@
 }
 
 .updatesPopoverFlush {
-  bottom: var(--space-2x);
+  bottom: var(--space-2);
 }
 
 @keyframes updatesPopIn {
   from {
     opacity: 0;
-    transform: translateX(calc(-1 * var(--space-1x))) scale(0.96);
+    transform: translateX(calc(-1 * var(--space-1))) scale(0.96);
   }
-
   to {
     opacity: 1;
     transform: translateX(0) scale(1);
@@ -276,7 +267,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .updatesPopover,
   .userMenu {
     animation: none;
@@ -287,15 +277,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2x);
-  min-height: var(--space-10x);
-  padding: var(--space-3x) var(--space-4x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
+  gap: var(--space-2);
+  min-height: var(--space-10);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-width-thin) solid var(--color-border-default);
 }
 
 .updatesTitle {
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .updatesList {
@@ -303,9 +293,9 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: var(--space-0);
   overflow-y: auto;
-  padding: 0;
+  padding: var(--space-0);
 }
 
 .updatesEmpty {
@@ -313,19 +303,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-8x) var(--space-4x);
+  padding: var(--space-8) var(--space-4);
   text-align: center;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .updateRow {
   width: 100%;
   display: flex;
   align-items: flex-start;
-  gap: var(--space-3x);
-  padding: var(--space-3x) var(--space-4x);
-  border: 0;
-  border-radius: 0;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-none);
+  border-radius: var(--radius-none);
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -333,72 +323,72 @@
 }
 
 .updateRow:not(:last-child) {
-  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  border-bottom: var(--border-width-thin) solid var(--divider-subtle);
 }
 
 .updateRowUnread {
-  background: color-mix(in srgb, var(--semantics-surface-brand-subtle) 55%, transparent);
+  background: var(--color-bg-brand-subtle);
 }
 
 .updateRow:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 var(--border-width-thick) var(--semantics-border-focus);
+  box-shadow: inset 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .updateRow:hover,
   .updateRowUnread:hover {
-    background: var(--semantics-surface-secondary);
+    background: var(--color-bg-subtle);
   }
 }
 
 .updateAnchor {
   flex-shrink: 0;
-  width: var(--space-8x);
-  height: var(--space-8x);
-  border-radius: var(--radius-pill);
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--semantics-surface-brand-subtle);
-  color: var(--semantics-text-link);
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-fg-link);
 }
 
 .updateAnchorSuccess {
-  background: var(--semantics-surface-success-subtle);
-  color: var(--semantics-text-success);
+  background: var(--color-bg-success-subtle);
+  color: var(--color-fg-success);
 }
 
 .updateAnchorImage {
-  border-radius: var(--radius-4);
+  border-radius: var(--radius-sm);
   background: transparent;
 }
 
 .updateAvatarImg {
   width: var(--size-icon-md);
   height: var(--size-icon-md);
-  border-radius: var(--radius-4);
+  border-radius: var(--radius-sm);
   object-fit: contain;
   display: block;
 }
 
 .updateInitials {
   font-weight: var(--font-weight-semibold);
-  color: var(--semantics-text-link);
+  color: var(--color-fg-link);
 }
 
 .updateTimeGroup {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
 }
 
 .updateUnreadDot {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--semantics-interactive-primary);
+  width: var(--size-dot-sm);
+  height: var(--size-dot-sm);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-brand);
 }
 
 .updateBody {
@@ -406,14 +396,14 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1x);
+  gap: var(--space-1);
 }
 
 .updateTopRow {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-4x);
+  gap: var(--space-4);
 }
 
 .updateTitle {
@@ -423,21 +413,20 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  color: var(--semantics-text-secondary);
+  color: var(--color-fg-secondary);
 }
 
 .updateRowUnread .updateTitle {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .updateTime {
   flex-shrink: 0;
-  color: var(--semantics-text-tertiary);
-  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-tertiary);
 }
 
 .updateDesc {
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

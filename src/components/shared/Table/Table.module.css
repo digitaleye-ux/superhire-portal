@@ -1,26 +1,20 @@
-/* ==========================================================================
-   Table Component — Bolt Design System
-   Zero hardcoded values: strictly consumes semantic, spacing, radius,
-   border, typography, icon, and motion tokens.
-   ========================================================================== */
-
 .container {
   box-sizing: border-box;
   width: 100%;
-  border-radius: var(--radius-lg);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
-  background: var(--semantics-surface-primary);
+  border-radius: var(--table-radius);
+  border: var(--border-width-thin) solid var(--table-border);
+  background: var(--table-bg);
   overflow: hidden;
   font-family: var(--font-family-sans);
 }
 
 .variantSubtle {
-  background: var(--semantics-surface-secondary);
+  background: var(--table-bg-subtle);
 }
 
 .embedded {
-  border: 0;
-  border-radius: 0;
+  border: var(--border-width-none);
+  border-radius: var(--radius-none);
   background: transparent;
 }
 
@@ -36,49 +30,45 @@
   text-align: left;
 }
 
-/* ------------------------------------------------------------------ */
-/* Header Cells                                                       */
-/* ------------------------------------------------------------------ */
-
 .th {
-  padding: var(--space-3x) var(--space-4x);
-  background: var(--semantics-surface-secondary);
-  border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
+  padding: var(--space-3) var(--space-4);
+  background: var(--table-header-bg);
+  border-bottom: var(--border-width-thin) solid var(--table-border);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  line-height: var(--line-height-16);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-overline);
+  letter-spacing: var(--tracking-overline);
   text-transform: uppercase;
-  color: var(--semantics-text-tertiary);
+  color: var(--table-header-fg);
   vertical-align: middle;
   white-space: nowrap;
 }
 
 .stickyHeader .th {
   position: sticky;
-  top: 0;
-  z-index: 2;
+  top: var(--space-0);
+  z-index: var(--z-raised);
 }
 
 .variantBordered .th,
 .variantBordered .td {
-  border-right: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  border-right: var(--border-width-thin) solid var(--table-row-border);
 }
 
 .variantBordered .th:last-child,
 .variantBordered .td:last-child {
-  border-right: 0;
+  border-right: var(--border-width-none);
 }
 
 .sortBtn {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1x);
-  border: 0;
+  gap: var(--space-1);
+  border: var(--border-width-none);
   background: transparent;
-  padding: 0;
-  margin: 0;
+  padding: var(--space-0);
+  margin: var(--space-0);
   font: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
@@ -89,62 +79,57 @@
 }
 
 .sortBtn:focus-visible {
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: var(--space-x-2);
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
   border-radius: var(--radius-xs);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .sortBtn:hover {
-    color: var(--semantics-text-primary);
+    color: var(--table-header-fg-hover);
   }
 }
 
 .sortIcon {
   width: var(--size-icon-xs);
   height: var(--size-icon-xs);
-  color: var(--semantics-text-tertiary);
+  color: var(--table-header-fg);
   flex-shrink: 0;
 }
 
 .sortIconActive {
-  color: var(--semantics-text-link);
+  color: var(--color-fg-link);
 }
-
-/* ------------------------------------------------------------------ */
-/* Body Cells & Density                                               */
-/* ------------------------------------------------------------------ */
 
 .tr {
   vertical-align: middle;
 }
 
 .td {
-  border-bottom: var(--border-width-thin) solid var(--semantics-divider-default);
+  border-bottom: var(--border-width-thin) solid var(--table-row-border);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-secondary);
+  line-height: var(--line-height-20);
+  color: var(--table-cell-fg);
   vertical-align: middle;
 }
 
 .densityCompact .td {
-  padding: var(--space-2x) var(--space-4x);
+  padding: var(--space-2) var(--space-4);
 }
 
 .densityDefault .td {
-  padding: var(--space-3x) var(--space-4x);
+  padding: var(--space-3) var(--space-4);
 }
 
 .densityComfortable .td {
-  padding: var(--space-4x) var(--space-4x);
+  padding: var(--space-4);
 }
 
 .tbody .tr:last-child .td {
-  border-bottom: 0;
+  border-bottom: var(--border-width-none);
 }
 
-/* Alignment & Numerics */
 .alignLeft {
   text-align: left;
 }
@@ -161,10 +146,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ------------------------------------------------------------------ */
-/* Interactive Row States                                             */
-/* ------------------------------------------------------------------ */
-
 .rowInteractive {
   cursor: pointer;
   touch-action: manipulation;
@@ -173,52 +154,48 @@
 
 @media (hover: hover) and (pointer: fine) {
   .rowInteractive:hover {
-    background-color: var(--semantics-surface-secondary);
+    background-color: var(--table-row-bg-hover);
   }
 }
 
 .rowInteractive:active {
-  background-color: var(--semantics-surface-tertiary);
+  background-color: var(--table-row-bg-active);
 }
 
 .rowInteractive:focus-visible {
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: calc(-1 * var(--border-width-thick));
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
 .rowSelected {
-  background-color: var(--semantics-surface-brand-subtle);
+  background-color: var(--color-bg-brand-subtle);
 }
 
 .rowExpanded .td {
-  border-bottom: 0;
+  border-bottom: var(--border-width-none);
 }
 
 .expandedRow {
-  background-color: var(--semantics-surface-secondary);
+  background-color: var(--table-bg-subtle);
 }
 
 .expandedCell {
-  padding: var(--space-4x) var(--space-6x) var(--space-6x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  border-bottom: var(--border-width-thin) solid var(--table-row-border);
   vertical-align: top;
 }
 
 .expandedRow:last-child .expandedCell {
-  border-bottom: 0;
+  border-bottom: var(--border-width-none);
 }
-
-/* ------------------------------------------------------------------ */
-/* Skeleton & Empty States                                            */
-/* ------------------------------------------------------------------ */
 
 .skeletonBar {
   display: block;
   width: 75%;
   height: var(--font-size-14);
   border-radius: var(--radius-xs);
-  background: var(--semantics-surface-tertiary);
-  animation: pulse 1.5s ease-in-out infinite;
+  background: var(--color-bg-muted);
+  animation: pulse var(--duration-pulse) ease-in-out infinite;
 }
 
 .alignRight .skeletonBar {
@@ -232,27 +209,24 @@
 }
 
 .emptyCell {
-  padding: var(--space-10x) var(--space-6x);
+  padding: var(--space-10) var(--space-6);
   text-align: center;
-  color: var(--semantics-text-tertiary);
+  color: var(--table-header-fg);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
 }
 
 @keyframes pulse {
-
   0%,
   100% {
     opacity: 1;
   }
-
   50% {
     opacity: 0.45;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .rowInteractive,
   .sortBtn,
   .skeletonBar {

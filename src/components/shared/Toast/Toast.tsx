@@ -1,8 +1,13 @@
 import type { CSSProperties } from "react";
 import { Toaster as SonnerToaster, toast as sonnerToast } from "sonner";
 import type { ExternalToast } from "sonner";
-import { AlertCircle, AlertTriangle, CheckCircle2, Info } from "lucide-react";
-import { XIcon } from "@/components/shared/Icon";
+import {
+  AlertCircleIcon,
+  AlertTriangleIcon,
+  CheckCircle2Icon,
+  InfoIcon,
+  XIcon,
+} from "@/components/shared/Icon";
 import type { AppToasterProps } from "./Toast.types";
 import s from "./Toast.module.css";
 
@@ -75,25 +80,25 @@ export function Toaster({
         success: (
           <>
             <ToastBorderTrace />
-            <CheckCircle2 size={20} />
+            <CheckCircle2Icon size="md" />
           </>
         ),
         error: (
           <>
             <ToastBorderTrace />
-            <AlertCircle size={20} />
+            <AlertCircleIcon size="md" />
           </>
         ),
         warning: (
           <>
             <ToastBorderTrace />
-            <AlertTriangle size={20} />
+            <AlertTriangleIcon size="md" />
           </>
         ),
         info: (
           <>
             <ToastBorderTrace />
-            <Info size={20} />
+            <InfoIcon size="md" />
           </>
         ),
         loading: <ToastSpinner />,

@@ -1,17 +1,16 @@
 .shell {
   display: flex;
-  /* App shell: fill the viewport, never scroll the page itself. */
-  height: 100vh;
+  height: var(--layout-viewport-height);
   overflow: hidden;
 }
 
 .content {
   flex: 1;
   min-width: 0;
-  height: 100vh;
+  height: var(--layout-viewport-height);
   display: flex;
   overflow: hidden;
-  background: var(--semantics-surface-primary);
+  background: var(--color-bg-surface);
   scrollbar-width: none;
 }
 
@@ -19,12 +18,10 @@
   display: none;
 }
 
-/* Split view: content becomes a row — left column + full-height detail panel. */
 .contentSplit {
   flex-direction: row;
 }
 
-/* Left column holds header + filter bar (pinned) and the scrolling card body. */
 .leftCol {
   flex: 1;
   min-width: 0;
@@ -34,76 +31,71 @@
   overflow: hidden;
 }
 
-/* In split view the left and right sides each take 50%. */
 .contentSplit .leftCol {
   flex: 1 1 50%;
   min-width: 0;
 }
 
-/* The scrollable region below the fixed header/filters. */
 .body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-8x);
+  padding: var(--space-8);
   display: flex;
   flex-direction: column;
-  gap: var(--space-6x);
-  background: var(--semantics-surface-primary);
+  gap: var(--space-6);
+  background: var(--color-bg-surface);
   scrollbar-width: none;
 }
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  gap: var(--space-4x);
+  grid-template-columns: repeat(auto-fill, minmax(var(--layout-card-min-width), 1fr));
+  gap: var(--space-4);
   align-items: start;
 }
 
-/* The card list collapses to a single column when a card is selected. */
 .cardsColumn {
   display: flex;
   flex-direction: column;
 }
 
 .cardSelected {
-  border-color: var(--semantics-border-interactive) !important;
-  background: var(--semantics-surface-brand-subtle) !important;
-  scroll-margin-block: var(--space-4x);
+  border-color: var(--color-border-brand) !important;
+  background: var(--color-bg-brand-subtle) !important;
+  scroll-margin-block: var(--space-4);
 }
 
-/* Full-height detail panel — 50%, beside the left column; scrolls independently. */
 .detail {
   flex: 1 1 50%;
   min-width: 0;
   height: 100%;
-  border-left: var(--border-width-thin) solid var(--semantics-border-strong);
+  border-left: var(--border-width-thin) solid var(--color-border-strong);
   overflow: hidden;
 }
 
-/* Empty state block for Explore / Claimed / Track lists */
 .emptyState {
-  padding: var(--space-12x) var(--space-6x);
+  padding: var(--space-12) var(--space-6);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3x);
+  gap: var(--space-3);
 }
 
 .emptyTitle {
-  margin: 0;
+  margin: var(--space-0);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-16);
-  line-height: var(--line-height-16);
+  line-height: var(--line-height-24);
   font-weight: var(--font-weight-medium);
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .emptyBody {
-  margin: 0;
+  margin: var(--space-0);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
 }

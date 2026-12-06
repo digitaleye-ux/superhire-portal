@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { Badge } from "@/components/shared/Badge";
+import { IconButton } from "@/components/shared/IconButton";
+import { Tag } from "@/components/shared/Tag";
 import {
   BriefcaseBusinessIcon,
   CircleCheckBigIcon,
+  DownloadIcon,
+  EyeIcon,
   FileTextIcon,
   FolderGit2Icon,
   GraduationCapIcon,
@@ -449,30 +454,30 @@ export function CandidateProfileSections({
             </span>
           </div>
           <div className={s.resumeActions}>
-            <button
-              type="button"
-              className={s.resumeBtnSecondary}
+            <IconButton
+              icon={<EyeIcon size="xs" />}
+              ariaLabel="Preview resume"
+              title="Preview resume"
+              size="xs"
+              variant="bordered"
               onClick={() =>
                 toast("Opening resume preview", {
                   description: profile.resumeFileName,
                 })
               }
-            >
-              <EyeMiniIcon />
-              <span>Preview</span>
-            </button>
-            <button
-              type="button"
-              className={s.resumeBtnSecondary}
+            />
+            <IconButton
+              icon={<DownloadIcon size="xs" />}
+              ariaLabel="Download resume"
+              title="Download resume"
+              size="xs"
+              variant="bordered"
               onClick={() =>
                 toast.success("Downloading resume", {
                   description: profile.resumeFileName,
                 })
               }
-            >
-              <DownloadMiniIcon />
-              <span>Download</span>
-            </button>
+            />
           </div>
         </div>
       </section>
@@ -518,9 +523,9 @@ export function CandidateProfileSections({
       >
         <div className={s.sectionHeader}>
           <h3 className={s.sectionTitle}>Work experience</h3>
-          <span className={s.sectionCountBadge}>
+          <Badge variant="neutral">
             {profile.totalExperience} total
-          </span>
+          </Badge>
         </div>
         <div className={s.experienceList}>
           {profile.workExperience.map((exp) => (
@@ -612,9 +617,9 @@ export function CandidateProfileSections({
         </div>
         <div className={s.skillChipsWrap}>
           {profile.skills.map((skill) => (
-            <span key={skill} className={s.skillChip}>
+            <Tag key={skill}>
               {skill}
-            </span>
+            </Tag>
           ))}
         </div>
       </section>

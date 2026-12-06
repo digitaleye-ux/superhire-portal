@@ -10,7 +10,7 @@ import s from "./ActionsRequiredVariants.module.css";
  * Strict alignment to Bolt Design System foundations:
  * - Spacing: Bolt spatial scale (4px, 8px, 12px, 16px, 20px)
  * - Typescale: .text-style-heading-4 (title), .text-style-label-2 (candidate), .text-style-label-3 (role/company), .text-style-caption (time/desc)
- * - Colors: --semantics-surface-primary, --semantics-border-default, --semantics-border-warning, --semantics-text-*
+ * - Colors: --color-bg-surface, --color-border-default, --color-border-warning, --semantics-text-*
  * - Buttons: Design System <Button> component (variant primary/secondary, size sm)
  * - Tags: Design System <Badge> component (type priority with --semantics-badge-urgent-*)
  */

@@ -1,10 +1,10 @@
 .searchRoot {
-  width: 320px;
+  width: var(--search-input-width);
   max-width: 100%;
 }
 
 .searchIcon {
-  color: var(--semantics-text-placeholder);
+  color: var(--search-input-icon-fg);
   pointer-events: none;
 }
 
@@ -14,11 +14,11 @@
   justify-content: center;
   width: var(--size-icon-md);
   height: var(--size-icon-md);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
+  padding: var(--space-0);
+  border: var(--border-width-none);
+  border-radius: var(--search-input-clear-radius);
   background: transparent;
-  color: var(--semantics-text-placeholder);
+  color: var(--search-input-clear-fg);
   cursor: pointer;
   pointer-events: auto;
   transition:
@@ -29,27 +29,21 @@
 
 @media (hover: hover) and (pointer: fine) {
   .clearBtn:hover:not(:disabled) {
-    color: var(--semantics-text-primary);
-    background: var(--semantics-surface-tertiary);
+    color: var(--search-input-clear-fg-hover);
+    background: var(--search-input-clear-bg-hover);
   }
 }
 
 .clearBtn:active:not(:disabled) {
-  transform: scale(0.92);
+  transform: scale(0.96);
 }
 
 .clearBtn:focus-visible {
-  outline: var(--border-width-thick) solid var(--semantics-border-focus);
-  outline-offset: var(--space-x-4);
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset-tight);
 }
 
 .clearBtn:disabled {
-  color: var(--semantics-text-disabled);
+  color: var(--input-fg-disabled);
   cursor: not-allowed;
-}
-
-/* Hide the native clear button so the field matches the design. */
-.input::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-  appearance: none;
 }

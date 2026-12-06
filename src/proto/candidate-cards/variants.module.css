@@ -5,13 +5,13 @@
 .card {
   box-sizing: border-box;
   width: 100%;
-  height: calc(var(--spacing-3x) + var(--line-height-16) + var(--spacing-2x) + var(--spacing-2x) + (2 * var(--line-height-16)) + var(--spacing-2x) + var(--line-height-14) + var(--spacing-6x) + 1px + var(--spacing-3x) + var(--line-height-14) + var(--spacing-3x) + 2px);
+  height: calc(var(--space-3) + var(--line-height-24) + var(--space-2) + var(--space-2) + (2 * var(--line-height-24)) + var(--space-2) + var(--line-height-20) + var(--space-6) + 1px + var(--space-3) + var(--line-height-20) + var(--space-3) + 2px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   overflow: clip;
-  background: var(--semantics-background-primary);
-  border: 1px solid var(--semantics-border-default);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-md);
   transition: border-color 120ms ease, box-shadow 120ms ease;
   cursor: pointer;
@@ -20,7 +20,7 @@
 
 .card:hover,
 .card:focus-visible {
-  border-color: var(--semantics-border-focus);
+  border-color: var(--color-border-focus);
   outline: none;
 }
 
@@ -47,14 +47,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--spacing-8x);
+  width: var(--space-8);
   /* 32px */
-  height: var(--spacing-8x);
+  height: var(--space-8);
   /* 32px */
-  padding: var(--spacing-1x);
-  border-radius: var(--radius-pill);
-  background: var(--semantics-surface-brand-subtle);
-  color: var(--semantics-text-brand);
+  padding: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-fg-brand);
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-semibold);
   font-size: var(--font-size-12);
@@ -67,7 +67,7 @@
 .headerActions {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1x);
+  gap: var(--space-1);
   flex-shrink: 0;
 }
 
@@ -80,19 +80,19 @@
   padding: 0;
   border: 0;
   background: transparent;
-  border-radius: var(--radius-4, 4px);
-  color: var(--semantics-text-tertiary);
+  border-radius: var(--radius-sm, 4px);
+  color: var(--color-fg-tertiary);
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease;
 }
 
 .headerActionBtn:hover {
-  background: var(--semantics-surface-secondary, #f4f4f5);
-  color: var(--semantics-text-primary);
+  background: var(--color-bg-subtle, #f4f4f5);
+  color: var(--color-fg-primary);
 }
 
 .headerActionBtn:focus-visible {
-  outline: 2px solid var(--semantics-border-focus);
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 1px;
 }
 
@@ -108,7 +108,7 @@
   flex-shrink: 0;
   width: var(--size-icon-md);
   height: var(--size-icon-md);
-  border-radius: var(--radius-4);
+  border-radius: var(--radius-sm);
 }
 
 .companyLogo {
@@ -116,7 +116,7 @@
 }
 
 .companyLogoFallback {
-  background: var(--semantics-border-default);
+  background: var(--color-border-default);
 }
 
 .company {
@@ -127,8 +127,8 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
 }
 
 /* Status Pill */
@@ -138,42 +138,42 @@
   align-items: center;
   gap: var(--semantics-spacing-gap-inline-xs);
   padding: 2px var(--semantics-spacing-gap-inline-sm);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
+  line-height: var(--line-height-16);
   white-space: nowrap;
 }
 
 .statusNeutral {
-  background: var(--semantics-badge-neutral-bg);
-  color: var(--semantics-badge-neutral-text);
+  background: var(--badge-neutral-bg);
+  color: var(--badge-neutral-fg);
 }
 
 .statusInfo {
-  background: var(--semantics-badge-info-bg);
-  color: var(--semantics-badge-info-text);
+  background: var(--badge-info-bg);
+  color: var(--badge-info-fg);
 }
 
 .statusBrand {
-  background: var(--semantics-badge-spotlight-bg);
-  color: var(--semantics-badge-spotlight-text);
+  background: var(--badge-brand-bg);
+  color: var(--badge-brand-fg);
 }
 
 .statusWarning {
-  background: var(--semantics-badge-urgent-bg);
-  color: var(--semantics-badge-urgent-text);
+  background: var(--badge-warning-bg);
+  color: var(--badge-warning-fg);
 }
 
 .statusSuccess {
-  background: var(--semantics-badge-success-bg);
-  color: var(--semantics-badge-success-text);
+  background: var(--badge-success-bg);
+  color: var(--badge-success-fg);
 }
 
 .statusDanger {
-  background: var(--semantics-badge-trending-bg);
-  color: var(--semantics-badge-trending-text);
+  background: var(--badge-danger-bg);
+  color: var(--badge-danger-fg);
 }
 
 /* ---- Common Body ---- */
@@ -199,7 +199,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  min-height: calc(2 * var(--line-height-16));
+  min-height: calc(2 * var(--line-height-24));
 }
 
 .primaryTitle {
@@ -210,8 +210,8 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-16);
-  line-height: var(--line-height-16);
-  color: var(--semantics-text-primary);
+  line-height: var(--line-height-24);
+  color: var(--color-fg-primary);
 }
 
 .roleAndCompany {
@@ -225,9 +225,9 @@
   overflow-wrap: anywhere;
   font-family: var(--font-family-sans);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  line-height: var(--line-height-20);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-spacing-none);
+  letter-spacing: var(--tracking-normal);
 }
 
 .meta {
@@ -244,7 +244,7 @@
   align-items: center;
   gap: var(--semantics-spacing-gap-inline-xs);
   min-width: 0;
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 .metaText,
@@ -252,8 +252,8 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
   white-space: nowrap;
 }
 
@@ -275,7 +275,7 @@
 
 .metaItem svg,
 .metaItem .icon {
-  color: var(--semantics-text-tertiary);
+  color: var(--color-fg-tertiary);
 }
 
 /* ---- Divider & Footer ---- */
@@ -283,9 +283,9 @@
   width: 100%;
   height: 1px;
   border: 0;
-  border-top: 1px solid var(--semantics-border-default);
+  border-top: 1px solid var(--color-border-default);
   margin: auto 0 0;
-  background: var(--semantics-border-default);
+  background: var(--color-border-default);
 }
 
 .footer {
@@ -294,7 +294,7 @@
   gap: var(--semantics-spacing-gap-inline-xs);
   width: 100%;
   margin-top: var(--semantics-spacing-padding-control-x);
-  min-height: var(--line-height-14);
+  min-height: var(--line-height-20);
 }
 
 .commission {
@@ -306,7 +306,7 @@
 }
 
 .commission .icon {
-  color: var(--semantics-text-primary);
+  color: var(--color-fg-primary);
 }
 
 .commissionAmount {
@@ -316,8 +316,8 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-primary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-primary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -327,8 +327,8 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-tertiary);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
   white-space: nowrap;
 }
 
@@ -342,7 +342,7 @@
   border: 0;
   padding: 0;
   cursor: pointer;
-  color: var(--semantics-text-link);
+  color: var(--color-fg-link);
 }
 
 .card:hover .footer,
@@ -365,11 +365,11 @@
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
-  color: var(--semantics-text-link);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-link);
   white-space: nowrap;
 }
 
 .action .icon {
-  color: var(--semantics-text-link);
+  color: var(--color-fg-link);
 }

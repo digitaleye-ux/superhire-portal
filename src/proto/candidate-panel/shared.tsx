@@ -1,10 +1,9 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
+import { Badge, type BadgeVariant } from "@/components/shared/Badge";
 import { IconButton } from "@/components/shared/IconButton";
 import { Tab as TabButton } from "@/components/shared/Tab";
-import { Tag } from "@/components/shared/Tag";
-import type { TagVariant } from "@/components/shared/Tag";
 import {
   BookmarkXIcon,
   BriefcaseBusinessIcon,
@@ -55,7 +54,7 @@ export const STATUS_LABEL: Record<CandidateStatus, string> = {
   rejected: "Rejected",
 };
 
-export const STATUS_TAG_VARIANT: Record<CandidateStatus, TagVariant> = {
+export const STATUS_TAG_VARIANT: Record<CandidateStatus, BadgeVariant> = {
   submitted: "neutral",
   "superhire-review": "brand",
   "employer-review": "info",
@@ -69,7 +68,7 @@ export const STATUS_TAG_VARIANT: Record<CandidateStatus, TagVariant> = {
 };
 
 export function StatusTag({ status, label }: { status: CandidateStatus; label?: string }) {
-  return <Tag variant={STATUS_TAG_VARIANT[status]}>{label ?? STATUS_LABEL[status]}</Tag>;
+  return <Badge variant={STATUS_TAG_VARIANT[status]}>{label ?? STATUS_LABEL[status]}</Badge>;
 }
 
 /* ------------------------------ 1. Candidate Overview Header ------------------------------ */

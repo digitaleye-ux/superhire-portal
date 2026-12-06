@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
-import { Download } from "lucide-react";
 import { toast } from "@/components/shared/Toast";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
+import { Badge, type BadgeSize, type BadgeVariant } from "@/components/shared/Badge";
 import { Button } from "@/components/shared/Button";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { IconButton } from "@/components/shared/IconButton";
@@ -10,13 +10,14 @@ import { LinkButton } from "@/components/shared/LinkButton";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { Table } from "@/components/shared/Table";
-import { Tag, type TagSize, type TagVariant } from "@/components/shared/Tag";
+import { Tag, type TagVariant } from "@/components/shared/Tag";
 import { Tooltip } from "@/components/shared/Tooltip";
 import {
   ArrowRightIcon,
   CheckIcon,
   ChevronDownIcon,
   CopyIcon,
+  DownloadIcon,
 } from "@/components/shared/Icon";
 import {
   BASE_PAYOUT_RECORDS,
@@ -79,9 +80,9 @@ function PaymentStatusBadge({
   size = "md",
 }: {
   status: CommissionPaymentStatus;
-  size?: TagSize;
+  size?: BadgeSize;
 }) {
-  const variant =
+  const variant: BadgeVariant =
     status === "paid"
       ? "success"
       : status === "processing"
@@ -91,9 +92,9 @@ function PaymentStatusBadge({
           : "neutral";
 
   return (
-    <Tag variant={variant} size={size}>
+    <Badge variant={variant} size={size}>
       {PAYMENT_STATUS_LABELS[status]}
-    </Tag>
+    </Badge>
   );
 }
 
@@ -102,9 +103,9 @@ function PayoutStatusBadge({
   size = "md",
 }: {
   status: PayoutRecordStatus;
-  size?: TagSize;
+  size?: BadgeSize;
 }) {
-  const variant =
+  const variant: BadgeVariant =
     status === "paid"
       ? "success"
       : status === "scheduled"
@@ -114,9 +115,9 @@ function PayoutStatusBadge({
           : "danger";
 
   return (
-    <Tag variant={variant} size={size}>
+    <Badge variant={variant} size={size}>
       {PAYOUT_STATUS_LABELS[status]}
-    </Tag>
+    </Badge>
   );
 }
 
@@ -596,7 +597,19 @@ export function RecruiterEarnings({
     <div className={s.workspaceSplit}>
       {/* Left Main Financial Workspace */}
       <div className={s.pageScroll}>
-        <PageHeader title="Earnings" />
+        <PageHeader
+          title="Earnings"
+          actions={
+            <Button
+              variant="secondary"
+              size="md"
+              leadingIcon={<DownloadIcon size="sm" />}
+              onClick={handleDownloadReport}
+            >
+              Download report
+            </Button>
+          }
+        />
         <div className={s.container}>
           {/* ================================================================
               2. Earnings Summary KPI Cards
@@ -1036,15 +1049,6 @@ export function RecruiterEarnings({
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onClear={() => setSearchQuery("")}
                   />
-
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    leadingIcon={<Download size={16} strokeWidth={1.75} />}
-                    onClick={handleDownloadReport}
-                  >
-                    Download report
-                  </Button>
                 </div>
               </div>
 
@@ -1126,7 +1130,7 @@ export function RecruiterEarnings({
                       width: "152px",
                       align: "right",
                       render: (row) => (
-                        <Tag
+                        <Badge
                           variant={
                             HIRING_STAGE_TAG_VARIANT[row.hiringStageLabel] ??
                             "neutral"
@@ -1134,7 +1138,7 @@ export function RecruiterEarnings({
                           size="md"
                         >
                           {row.hiringStageLabel}
-                        </Tag>
+                        </Badge>
                       ),
                     },
                     {

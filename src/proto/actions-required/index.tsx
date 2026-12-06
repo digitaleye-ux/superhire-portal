@@ -32,7 +32,7 @@ export default function ActionsRequiredProtoStandalone() {
     <div
       style={{
         minHeight: "100vh",
-        backgroundColor: "var(--semantics-surface-page)",
+        backgroundColor: "var(--color-bg-canvas)",
         padding: "48px 24px 120px 24px",
         display: "flex",
         flexDirection: "column",
@@ -52,14 +52,14 @@ export default function ActionsRequiredProtoStandalone() {
                   letterSpacing: "0.05em",
                   padding: "2px 8px",
                   borderRadius: 999,
-                  background: "var(--semantics-badge-spotlight-bg)",
-                  color: "var(--semantics-badge-spotlight-text)",
-                  border: "1px solid var(--semantics-badge-spotlight-border)",
+                  background: "var(--badge-brand-bg)",
+                  color: "var(--badge-brand-fg)",
+                  border: "1px solid var(--badge-brand-border)",
                 }}
               >
                 Emil Kowalski Craft Prototype
               </span>
-              <span style={{ fontSize: 13, color: "var(--semantics-text-tertiary)" }}>
+              <span style={{ fontSize: 13, color: "var(--color-fg-tertiary)" }}>
                 Use 1–4 keys or bottom floating dock to switch
               </span>
             </div>
@@ -67,7 +67,7 @@ export default function ActionsRequiredProtoStandalone() {
               style={{
                 fontSize: 24,
                 fontWeight: 600,
-                color: "var(--semantics-text-primary)",
+                color: "var(--color-fg-primary)",
                 margin: 0,
               }}
             >
@@ -82,9 +82,9 @@ export default function ActionsRequiredProtoStandalone() {
               style={{
                 padding: "6px 12px",
                 borderRadius: 6,
-                border: "1px solid var(--semantics-border-default)",
-                background: "var(--semantics-surface-primary)",
-                color: "var(--semantics-text-primary)",
+                border: "1px solid var(--color-border-default)",
+                background: "var(--color-bg-surface)",
+                color: "var(--color-fg-primary)",
                 fontSize: 13,
                 fontWeight: 500,
                 cursor: "pointer",

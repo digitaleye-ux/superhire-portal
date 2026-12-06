@@ -1,9 +1,9 @@
 import { Fragment, useMemo, useState } from "react";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
+import { Badge } from "@/components/shared/Badge";
 import { Button } from "@/components/shared/Button";
 import { IconButton } from "@/components/shared/IconButton";
 import { SearchInput } from "@/components/shared/SearchInput";
-import { Tag } from "@/components/shared/Tag";
 import {
   ArrowRightIcon,
   BriefcaseBusinessIcon,
@@ -308,13 +308,13 @@ export function SelectRoleForCandidate({
                     }
                   >
                     {submitted ? (
-                      <Tag variant="neutral" size="md">
+                      <Badge variant="neutral" size="md">
                         Submitted
-                      </Tag>
+                      </Badge>
                     ) : closed ? (
-                      <Tag variant="danger" size="md">
+                      <Badge variant="danger" size="md">
                         Closed
-                      </Tag>
+                      </Badge>
                     ) : (
                       <>
                         <div className={styles.commissionBlock}>

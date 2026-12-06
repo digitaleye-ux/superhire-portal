@@ -108,7 +108,7 @@ export default function AddAnotherRolePrototypes() {
         <PageHeader
           title="Add Another Role Prototypes"
           actions={
-            <div style={{ fontSize: 13, color: "var(--semantics-text-secondary)" }}>
+            <div style={{ fontSize: 13, color: "var(--color-fg-secondary)" }}>
               Use <kbd style={{ padding: "2px 6px", background: "#e2e8f0", borderRadius: 4 }}>1</kbd>–
               <kbd style={{ padding: "2px 6px", background: "#e2e8f0", borderRadius: 4 }}>4</kbd> keys to switch variants
             </div>
@@ -120,7 +120,7 @@ export default function AddAnotherRolePrototypes() {
           <div
             style={{
               background: "#fff",
-              border: "1px solid var(--semantics-border-default)",
+              border: "1px solid var(--color-border-default)",
               borderRadius: 12,
               padding: "20px 24px",
               marginBottom: 24,
@@ -135,15 +135,15 @@ export default function AddAnotherRolePrototypes() {
                     fontWeight: 600,
                     textTransform: "uppercase",
                     letterSpacing: "0.06em",
-                    color: "var(--semantics-text-brand)",
-                    background: "var(--semantics-surface-brand-subtle)",
+                    color: "var(--color-fg-brand)",
+                    background: "var(--color-bg-brand-subtle)",
                     padding: "3px 8px",
                     borderRadius: 6,
                   }}
                 >
                   {meta.badge}
                 </span>
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: "var(--semantics-text-primary)" }}>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: "var(--color-fg-primary)" }}>
                   {meta.headline}
                 </h2>
               </div>
@@ -157,7 +157,7 @@ export default function AddAnotherRolePrototypes() {
                   gap: 6,
                   padding: "8px 14px",
                   borderRadius: 8,
-                  background: "var(--button-primary-background)",
+                  background: "var(--button-primary-bg)",
                   color: "#fff",
                   fontSize: 13,
                   fontWeight: 500,
@@ -171,18 +171,18 @@ export default function AddAnotherRolePrototypes() {
               </button>
             </div>
 
-            <p style={{ margin: "0 0 16px", fontSize: 14, color: "var(--semantics-text-secondary)", lineHeight: 1.5 }}>
+            <p style={{ margin: "0 0 16px", fontSize: 14, color: "var(--color-fg-secondary)", lineHeight: 1.5 }}>
               {meta.description}
             </p>
 
-            <div style={{ display: "flex", gap: 24, fontSize: 13, borderTop: "1px solid var(--semantics-border-default)", paddingTop: 12 }}>
+            <div style={{ display: "flex", gap: 24, fontSize: 13, borderTop: "1px solid var(--color-border-default)", paddingTop: 12 }}>
               <div>
-                <strong style={{ color: "var(--semantics-text-success, #16a34a)" }}>Key Pros:</strong>{" "}
-                <span style={{ color: "var(--semantics-text-secondary)" }}>{meta.pros.join(" · ")}</span>
+                <strong style={{ color: "var(--color-fg-success, #16a34a)" }}>Key Pros:</strong>{" "}
+                <span style={{ color: "var(--color-fg-secondary)" }}>{meta.pros.join(" · ")}</span>
               </div>
               <div>
-                <strong style={{ color: "var(--semantics-text-warning, #d97706)" }}>Trade-off:</strong>{" "}
-                <span style={{ color: "var(--semantics-text-secondary)" }}>{meta.cons.join(" · ")}</span>
+                <strong style={{ color: "var(--color-fg-warning, #d97706)" }}>Trade-off:</strong>{" "}
+                <span style={{ color: "var(--color-fg-secondary)" }}>{meta.cons.join(" · ")}</span>
               </div>
             </div>
           </div>
@@ -191,17 +191,17 @@ export default function AddAnotherRolePrototypes() {
           <div
             style={{
               background: "#fff",
-              border: "1px solid var(--semantics-border-default)",
+              border: "1px solid var(--color-border-default)",
               borderRadius: 12,
               padding: 24,
             }}
           >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
               <div>
-                <span style={{ fontSize: 14, fontWeight: 600, color: "var(--semantics-text-primary)" }}>
+                <span style={{ fontSize: 14, fontWeight: 600, color: "var(--color-fg-primary)" }}>
                   Interactive Track Card Demo
                 </span>
-                <span style={{ display: "block", fontSize: 12, color: "var(--semantics-text-tertiary)" }}>
+                <span style={{ display: "block", fontSize: 12, color: "var(--color-fg-tertiary)" }}>
                   Click <strong>"Add another role →"</strong> on the candidate card below to test the current flow.
                 </span>
               </div>

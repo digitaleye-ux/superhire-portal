@@ -1,92 +1,56 @@
-/* Badge — Figma node 374:1871. Pill, 8px/2px padding, 12px/16 medium text.
-   Zero raw px values; adheres strictly to semantic & spatial tokens. */
-
 .badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-x-2) var(--space-2x);
-  border-radius: var(--radius-pill);
+  gap: var(--space-1);
+  border-radius: var(--badge-radius);
+  border: var(--border-width-none);
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
-  font-size: var(--font-size-12);
-  line-height: var(--line-height-12);
   white-space: nowrap;
-  border: var(--border-width-thin) solid transparent;
+  user-select: none;
 }
 
-.dot {
-  width: var(--space-x-2);
-  height: var(--space-x-2);
-  border-radius: var(--radius-pill);
-  background: currentColor;
-  margin-right: var(--space-1x);
-  display: inline-block;
-  flex-shrink: 0;
+.sm {
+  height: var(--space-5);
+  padding: var(--space-0-5) var(--space-1-5);
+  font-size: var(--font-size-10);
+  line-height: var(--line-height-12);
 }
 
-.trending {
-  background: var(--semantics-badge-trending-bg);
-  color: var(--semantics-badge-trending-text);
-  border-color: var(--semantics-badge-trending-border);
-}
-
-.priority {
-  background: var(--semantics-badge-urgent-bg);
-  color: var(--semantics-badge-urgent-text);
-  border-color: var(--semantics-badge-urgent-border);
-}
-
-.spotlight {
-  background: var(--semantics-badge-spotlight-bg);
-  color: var(--semantics-badge-spotlight-text);
-  border-color: var(--semantics-badge-spotlight-border);
-}
-
-.justIn {
-  background: var(--semantics-badge-info-bg);
-  color: var(--semantics-badge-info-text);
-  border-color: var(--semantics-badge-info-border);
-}
-
-.paused {
-  background: var(--semantics-badge-urgent-bg);
-  color: var(--semantics-badge-urgent-text);
-  border-color: var(--semantics-badge-urgent-border);
-}
-
-.closed {
-  background: var(--semantics-badge-neutral-bg);
-  color: var(--semantics-badge-neutral-text);
-  border-color: var(--semantics-badge-neutral-border);
-}
-
-.success {
-  background: var(--semantics-badge-success-bg);
-  color: var(--semantics-badge-success-text);
-  border-color: var(--semantics-badge-success-border);
-}
-
-.warning {
-  background: var(--semantics-badge-urgent-bg);
-  color: var(--semantics-badge-urgent-text);
-  border-color: var(--semantics-badge-urgent-border);
-}
-
-.error {
-  background: var(--semantics-badge-trending-bg);
-  color: var(--semantics-badge-trending-text);
-  border-color: var(--semantics-badge-trending-border);
-}
-
-.info {
-  background: var(--semantics-badge-info-bg);
-  color: var(--semantics-badge-info-text);
-  border-color: var(--semantics-badge-info-border);
+.md {
+  height: var(--space-6);
+  padding: var(--space-0-5) var(--space-2);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
 }
 
 .neutral {
-  background: var(--semantics-badge-neutral-bg);
-  color: var(--semantics-badge-neutral-text);
-  border-color: var(--semantics-badge-neutral-border);
+  background: var(--badge-neutral-bg);
+  color: var(--badge-neutral-fg);
+}
+
+.brand {
+  background: var(--badge-brand-bg);
+  color: var(--badge-brand-fg);
+}
+
+.info {
+  background: var(--badge-info-bg);
+  color: var(--badge-info-fg);
+}
+
+.success {
+  background: var(--badge-success-bg);
+  color: var(--badge-success-fg);
+}
+
+.warning {
+  background: var(--badge-warning-bg);
+  color: var(--badge-warning-fg);
+}
+
+.danger {
+  background: var(--badge-danger-bg);
+  color: var(--badge-danger-fg);
 }

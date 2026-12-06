@@ -1,45 +1,41 @@
-/* Page header — Figma node 444:5556.
-   White bg; 32px top / 16px bottom / 32px side padding; title left, search right. */
-
 .header {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-6x);
+  gap: var(--space-6);
   width: 100%;
-  padding: var(--space-8x) var(--space-8x) var(--space-4x);
-  background: var(--semantics-background-primary);
+  padding: var(--page-header-padding-x) var(--page-header-padding-x) var(--space-4);
+  background: var(--page-header-bg);
 }
 
 .row {
   display: flex;
   align-items: center;
-  gap: var(--space-4x);
+  gap: var(--space-4);
   width: 100%;
 }
 
 .title {
   flex: 1 0 0;
   min-width: 0;
-  margin: 0;
+  margin: var(--space-0);
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-semibold);
   font-size: var(--font-size-24);
-  line-height: var(--line-height-24);
-  letter-spacing: var(--letter-spacing-heading);
-  color: var(--semantics-text-primary);
+  line-height: var(--line-height-32);
+  letter-spacing: var(--tracking-heading);
+  color: var(--page-header-title-fg);
   white-space: nowrap;
 }
 
 .right {
   display: flex;
   align-items: center;
-  gap: var(--space-2x);
+  gap: var(--space-2);
   flex-shrink: 0;
 }
 
-/* Search field — standardized to 320px matching Figma node 443:5544 */
 .search {
-  width: 320px;
+  width: var(--search-input-width);
   max-width: 100%;
 }

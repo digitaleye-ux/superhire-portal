@@ -5,12 +5,12 @@
   justify-content: center;
   border-radius: var(--icon-button-radius);
   border: none;
-  background-color: var(--icon-button-background);
-  color: var(--icon-button-color);
+  background-color: var(--icon-button-bg);
+  color: var(--icon-button-fg);
   cursor: pointer;
   touch-action: manipulation;
-  padding: 0;
-  margin: 0;
+  padding: var(--space-0);
+  margin: var(--space-0);
   flex-shrink: 0;
   appearance: none;
   -webkit-appearance: none;
@@ -18,50 +18,39 @@
     background-color var(--duration-fast) var(--easing-standard),
     color var(--duration-fast) var(--easing-standard),
     transform var(--duration-fast) var(--easing-standard),
-    box-shadow var(--duration-fast) var(--easing-standard);
+    border-color var(--duration-fast) var(--easing-standard);
 }
 
-/* Hover micro-state: primitives/neutral/50 fill, text/primary icon */
 @media (hover: hover) and (pointer: fine) {
   .button:hover:not(:disabled):not([aria-disabled="true"]) {
-    background-color: var(--icon-button-background-hover);
-    color: var(--icon-button-color-hover);
+    background-color: var(--icon-button-bg-hover);
+    color: var(--icon-button-fg-hover);
   }
 }
 
-/* Active / Pressed micro-state */
 .button:active:not(:disabled):not([aria-disabled="true"]),
 .button[data-active="true"] {
-  background-color: var(--icon-button-background-active);
-  color: var(--icon-button-color-active);
+  background-color: var(--icon-button-bg-active);
+  color: var(--icon-button-fg-active);
   transform: scale(0.96);
 }
 
-/* Focus-visible micro-state */
 .button:focus-visible {
-  outline: var(--border-width-thick) solid var(--icon-button-focus-ring);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--icon-button-focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
-/* Disabled micro-state */
 .button:disabled,
 .button[aria-disabled="true"] {
-  background-color: var(--icon-button-background-disabled);
-  color: var(--icon-button-color-disabled);
+  background-color: var(--icon-button-bg-disabled);
+  color: var(--icon-button-fg-disabled);
   cursor: not-allowed;
   transform: none;
-  box-shadow: none;
 }
 
-/* ---- Size Variants ---- */
 .sizeXs {
   width: var(--icon-button-size-xs);
   height: var(--icon-button-size-xs);
-}
-
-.sizeXs svg {
-  width: var(--icon-button-icon-size-xs);
-  height: var(--icon-button-icon-size-xs);
 }
 
 .sizeSm {
@@ -69,19 +58,9 @@
   height: var(--icon-button-size-sm);
 }
 
-.sizeSm svg {
-  width: var(--icon-button-icon-size-sm);
-  height: var(--icon-button-icon-size-sm);
-}
-
 .sizeMd {
   width: var(--icon-button-size-md);
   height: var(--icon-button-size-md);
-}
-
-.sizeMd svg {
-  width: var(--icon-button-icon-size-md);
-  height: var(--icon-button-icon-size-md);
 }
 
 .sizeLg {
@@ -89,20 +68,18 @@
   height: var(--icon-button-size-lg);
 }
 
-.sizeLg svg {
-  width: var(--icon-button-icon-size-lg);
-  height: var(--icon-button-icon-size-lg);
-}
-
-/* ---- Visual Variants ---- */
 .variantDefault {
-  background-color: var(--icon-button-background);
+  background-color: var(--icon-button-bg);
   border: none;
 }
 
 .variantBordered {
-  background-color: var(--icon-button-background);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  background-color: var(--icon-button-bg);
+  border: var(--border-width-thin) solid var(--icon-button-border-default);
+}
+
+.variantBordered:hover:not(:disabled):not([aria-disabled="true"]) {
+  border-color: var(--icon-button-border-hover);
 }
 
 .variantGhost {
@@ -112,6 +89,6 @@
 
 @media (hover: hover) and (pointer: fine) {
   .variantGhost:hover:not(:disabled):not([aria-disabled="true"]) {
-    background-color: var(--icon-button-background-hover);
+    background-color: var(--icon-button-bg-hover);
   }
 }

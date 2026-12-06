@@ -17,8 +17,10 @@ body,
 
 body {
   font-family: var(--font-family-sans);
-  color: var(--semantics-text-primary);
-  background: var(--semantics-surface-page);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  color: var(--color-fg-primary);
+  background: var(--color-bg-canvas);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -28,4 +30,15 @@ textarea,
 select,
 button {
   font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: var(--duration-instant);
+    --duration-normal: var(--duration-instant);
+    --duration-slow: var(--duration-instant);
+    --duration-slower: var(--duration-instant);
+  }
 }

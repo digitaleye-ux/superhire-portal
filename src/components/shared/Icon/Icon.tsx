@@ -1,17 +1,22 @@
 import { forwardRef } from "react";
 import type { CSSProperties, ComponentType } from "react";
 import {
+  AlertCircle,
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Bell,
   BookOpen,
   BookmarkX,
   BriefcaseBusiness,
   Check,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   CircleCheckBig,
   CircleHelp,
+  Cookie,
   Copy,
   Download,
   ExternalLink,
@@ -22,14 +27,17 @@ import {
   GraduationCap,
   HandCoins,
   IndianRupee,
+  Info,
   LayoutGrid,
   Link,
   Link2,
+  LogOut,
   Mail,
   MapPin,
   MoreVertical,
   Pause,
   Search,
+  Settings,
   Sparkles,
   SquarePen,
   Upload,
@@ -39,8 +47,8 @@ import {
 } from "lucide-react";
 import type { LucideProps } from "lucide-react";
 import type { IconBaseProps, IconName, IconProps, IconSize } from "./Icon.types";
-import linkedinImg from "@/components/recruiter/CandidateCard/assets/linkedin.png";
-import githubImg from "@/components/recruiter/CandidateCard/assets/github.png";
+import linkedinImg from "./assets/linkedin.png";
+import githubImg from "./assets/github.png";
 import styles from "./Icon.module.css";
 
 /** Design token icon sizes mapped to pixels */
@@ -99,17 +107,22 @@ function createIconComponent(
 /* Design System Icons (Proper Design System Naming Convention: <Name>Icon)   */
 /* -------------------------------------------------------------------------- */
 
+export const AlertCircleIcon = createIconComponent(AlertCircle, "AlertCircleIcon");
+export const AlertTriangleIcon = createIconComponent(AlertTriangle, "AlertTriangleIcon");
 export const ArrowLeftIcon = createIconComponent(ArrowLeft, "ArrowLeftIcon");
 export const ArrowRightIcon = createIconComponent(ArrowRight, "ArrowRightIcon");
 export const ArrowUpRightIcon = createIconComponent(ArrowUpRight, "ArrowUpRightIcon");
+export const BellIcon = createIconComponent(Bell, "BellIcon");
 export const BookOpenIcon = createIconComponent(BookOpen, "BookOpenIcon");
 export const BookmarkXIcon = createIconComponent(BookmarkX, "BookmarkXIcon");
 export const BriefcaseBusinessIcon = createIconComponent(BriefcaseBusiness, "BriefcaseBusinessIcon");
 export const CheckIcon = createIconComponent(Check, "CheckIcon");
+export const CheckCircle2Icon = createIconComponent(CheckCircle2, "CheckCircle2Icon");
 export const ChevronDownIcon = createIconComponent(ChevronDown, "ChevronDownIcon");
 export const ChevronUpIcon = createIconComponent(ChevronUp, "ChevronUpIcon");
 export const CircleCheckBigIcon = createIconComponent(CircleCheckBig, "CircleCheckBigIcon");
 export const CircleHelpIcon = createIconComponent(CircleHelp, "CircleHelpIcon");
+export const CookieIcon = createIconComponent(Cookie, "CookieIcon");
 export const CopyIcon = createIconComponent(Copy, "CopyIcon");
 export const DownloadIcon = createIconComponent(Download, "DownloadIcon");
 export const ExternalLinkIcon = createIconComponent(ExternalLink, "ExternalLinkIcon");
@@ -120,14 +133,17 @@ export const FolderGit2Icon = createIconComponent(FolderGit2, "FolderGit2Icon");
 export const GraduationCapIcon = createIconComponent(GraduationCap, "GraduationCapIcon");
 export const HandCoinsIcon = createIconComponent(HandCoins, "HandCoinsIcon");
 export const IndianRupeeIcon = createIconComponent(IndianRupee, "IndianRupeeIcon");
+export const InfoIcon = createIconComponent(Info, "InfoIcon");
 export const LayoutGridIcon = createIconComponent(LayoutGrid, "LayoutGridIcon");
 export const LinkIcon = createIconComponent(Link, "LinkIcon");
 export const Link2Icon = createIconComponent(Link2, "Link2Icon");
+export const LogOutIcon = createIconComponent(LogOut, "LogOutIcon");
 export const MailIcon = createIconComponent(Mail, "MailIcon");
 export const MapPinIcon = createIconComponent(MapPin, "MapPinIcon");
 export const MoreVerticalIcon = createIconComponent(MoreVertical, "MoreVerticalIcon");
 export const PauseIcon = createIconComponent(Pause, "PauseIcon");
 export const SearchIcon = createIconComponent(Search, "SearchIcon");
+export const SettingsIcon = createIconComponent(Settings, "SettingsIcon");
 export const SparklesIcon = createIconComponent(Sparkles, "SparklesIcon");
 export const SquarePenIcon = createIconComponent(SquarePen, "SquarePenIcon");
 export const UploadIcon = createIconComponent(Upload, "UploadIcon");

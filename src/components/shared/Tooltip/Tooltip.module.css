@@ -1,10 +1,3 @@
-/* ==========================================================================
-   Tooltip Component — Bolt Design System
-   Floating informational tooltip anchored to a trigger element.
-   Zero hardcoded values: strictly consumes semantic, spacing, radius,
-   elevation, border, typography, and motion tokens.
-   ========================================================================== */
-
 .wrapper {
   position: relative;
   display: inline-flex;
@@ -14,16 +7,16 @@
 
 .tooltip {
   position: fixed;
-  z-index: 9999;
+  z-index: var(--tooltip-z);
   pointer-events: none;
   width: max-content;
-  max-width: 220px;
+  max-width: var(--tooltip-max-width);
   white-space: normal;
   text-align: left;
-  padding: var(--space-2x) var(--space-3x);
-  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--tooltip-radius);
   font-family: var(--font-family-sans);
-  box-shadow: var(--elevation-md);
+  box-shadow: var(--tooltip-shadow);
   opacity: 0;
   visibility: hidden;
   transition:
@@ -33,12 +26,12 @@
 }
 
 .placementTop {
-  transform: translate(-50%, calc(-100% + var(--space-1x))) scale(0.96);
+  transform: translate(-50%, calc(-100% + var(--space-1))) scale(0.96);
   transform-origin: bottom center;
 }
 
 .placementBottom {
-  transform: translate(-50%, calc(-1 * var(--space-1x))) scale(0.96);
+  transform: translate(-50%, calc(-1 * var(--space-1))) scale(0.96);
   transform-origin: top center;
 }
 
@@ -55,50 +48,48 @@
   transform: translate(-50%, 0) scale(1);
 }
 
-/* Variants */
 .variantDark {
-  background: var(--semantics-text-primary);
-  color: var(--semantics-text-inverse);
+  background: var(--tooltip-dark-bg);
+  color: var(--tooltip-dark-fg);
 }
 
 .variantLight {
-  background: var(--semantics-surface-primary);
-  color: var(--semantics-text-primary);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
+  background: var(--tooltip-light-bg);
+  color: var(--tooltip-light-fg);
+  border: var(--border-width-thin) solid var(--tooltip-light-border);
 }
 
-/* Caret Arrow */
 .arrow {
   position: absolute;
   left: 50%;
-  width: var(--space-2x);
-  height: var(--space-2x);
+  width: var(--space-2);
+  height: var(--space-2);
   transform: translateX(-50%) rotate(45deg);
 }
 
 .placementTop .arrow {
-  bottom: calc(-1 * var(--space-1x));
+  bottom: calc(-1 * var(--space-1));
 }
 
 .placementBottom .arrow {
-  top: calc(-1 * var(--space-1x));
+  top: calc(-1 * var(--space-1));
 }
 
 .variantDark .arrow {
-  background: var(--semantics-text-primary);
+  background: var(--tooltip-dark-bg);
 }
 
 .variantLight .arrow {
-  background: var(--semantics-surface-primary);
-  border-right: var(--border-width-thin) solid var(--semantics-border-default);
-  border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
+  background: var(--tooltip-light-bg);
+  border-right: var(--border-width-thin) solid var(--tooltip-light-border);
+  border-bottom: var(--border-width-thin) solid var(--tooltip-light-border);
 }
 
 .placementBottom.variantLight .arrow {
-  border-right: 0;
-  border-bottom: 0;
-  border-left: var(--border-width-thin) solid var(--semantics-border-default);
-  border-top: var(--border-width-thin) solid var(--semantics-border-default);
+  border-right: var(--border-width-none);
+  border-bottom: var(--border-width-none);
+  border-left: var(--border-width-thin) solid var(--tooltip-light-border);
+  border-top: var(--border-width-thin) solid var(--tooltip-light-border);
 }
 
 @media (prefers-reduced-motion: reduce) {

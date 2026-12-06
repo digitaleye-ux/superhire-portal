@@ -54,7 +54,7 @@ export function Variant2InboxStack({
               <div className={s.v2IssueCell}>
                 <div className={s.v2IssueHeader}>
                   <span className={s.v2IssueBadge}>{act.badgeLabel}</span>
-                  <span style={{ fontSize: 11, color: "var(--semantics-text-tertiary)" }}>
+                  <span style={{ fontSize: 11, color: "var(--color-fg-tertiary)" }}>
                     {act.requestedAt}
                   </span>
                 </div>
