@@ -64,6 +64,8 @@ export interface JobDetailData {
 
   /** Requirements and essential qualifications (What we're looking for) */
   requirements?: string[];
+  /** Non-negotiable must-have requirements recruiters must confirm before submitting */
+  mustHaves?: string[];
   /** Legacy fallbacks for requirements */
   skills?: string[];
   criteria?: string[];

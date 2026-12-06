@@ -11,6 +11,7 @@ import { Tag } from "@/components/shared/Tag";
 import {
   BookmarkXIcon,
   BriefcaseBusinessIcon,
+  CheckCircle2Icon,
   DownloadIcon,
   ExternalLinkIcon,
   IndianRupeeIcon,
@@ -102,6 +103,8 @@ export function JobDetail({
     job.requirements && job.requirements.length > 0
       ? job.requirements
       : Array.from(new Set([...(job.criteria || []), ...(job.skills || [])]));
+  const mustHaves =
+    job.mustHaves && job.mustHaves.length > 0 ? job.mustHaves : [];
   const niceToHave = job.niceToHave || [];
   const compAndBenefits = job.compensationAndBenefits;
   const disclaimer = job.disclaimer;
@@ -255,6 +258,20 @@ export function JobDetail({
       <div className={styles.scroll} role="tabpanel">
         {tab === "job" ? (
           <>
+            {/* Must-have requirements (dealbreakers confirmed on candidate submission) */}
+            {mustHaves.length > 0 && (
+              <Block title="Must-have requirements">
+                <ul className={styles.mustHaveList}>
+                  {mustHaves.map((item, i) => (
+                    <li key={i} className={styles.mustHaveItem}>
+                      <CheckCircle2Icon size="sm" className={styles.mustHaveIcon} aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Block>
+            )}
+
             {/* Skills */}
             {skills.length > 0 && (
               <Block title="Skills">

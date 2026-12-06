@@ -345,6 +345,12 @@ function detailFor(job: DummyJob): JobDetailData {
         "Improve application performance, accessibility, and code quality.",
         "Mentor engineers and contribute to technical decisions.",
       ],
+      mustHaves: [
+        "5+ years of frontend engineering experience",
+        "Production experience with React and TypeScript",
+        "Notice period of 30 days or less",
+        "Able to work on-site in Bengaluru",
+      ],
       requirements: [
         "5+ years of experience in frontend development.",
         "Strong proficiency in React, JavaScript, and TypeScript.",
@@ -413,6 +419,12 @@ function detailFor(job: DummyJob): JobDetailData {
       "Collaborate across product, design, and infrastructure teams to scope and sequence work.",
       "Raise the bar on software reliability, testing, documentation, and operational excellence.",
       "Mentor team members and contribute to technical architectural choices.",
+    ],
+    mustHaves: [
+      `${job.experience} of experience in a similar role`,
+      `Production experience with ${defaultSkillsForRole(job.role).slice(0, 2).join(" and ")}`,
+      `Able to work ${job.mode.toLowerCase()} in ${formatLocations(job.locations)}`,
+      "Notice period of 30 days or less",
     ],
     requirements: [
       `${job.experience} of relevant industry experience in software engineering or design.`,
@@ -825,6 +837,7 @@ export function RecruiterShellPreview({
       commission: j.commission,
       earningModel: j.earningModel,
       badge: j.badge,
+      mustHaves: detailFor(j).mustHaves,
     }));
 
   const handleCreateCandidateSubmission = (

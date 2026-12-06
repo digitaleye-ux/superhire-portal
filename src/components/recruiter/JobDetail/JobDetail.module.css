@@ -259,6 +259,31 @@
   color: var(--color-fg-secondary);
 }
 
+.mustHaveList {
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+  max-width: var(--layout-prose-max-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mustHaveItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-primary);
+}
+
+.mustHaveIcon {
+  flex-shrink: 0;
+  margin-top: var(--space-0-5);
+  color: var(--color-fg-brand);
+}
+
 .disclaimer {
   margin: var(--space-2) var(--space-0) var(--space-0);
   font-family: var(--font-family-sans);

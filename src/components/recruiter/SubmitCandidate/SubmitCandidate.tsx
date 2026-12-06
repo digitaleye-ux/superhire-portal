@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentType, FormEvent, ReactNode } from "react";
 import {
   AlertTriangleIcon,
+  CheckCircle2Icon,
   CheckIcon,
   EyeIcon,
   MailIcon,
@@ -161,9 +162,11 @@ export function SubmitCandidate({
     job.requirements && job.requirements.length > 0
       ? job.requirements
       : Array.from(new Set([...(job.criteria || []), ...(job.skills || [])]));
+  const mustHaves =
+    job.mustHaves && job.mustHaves.length > 0 ? job.mustHaves : requirements;
   const skills = job.skills || [];
   const form = useCandidateForm(
-    requirements.length,
+    mustHaves.length,
     (vals) => onSubmit?.(vals, job.id),
     initialValues
   );
@@ -780,10 +783,10 @@ export function SubmitCandidate({
                   )}
                   {(prefillSourceLabel || selectedExistingCandidate) && (
                     <p className={styles.banner} role="status">
-                      <CheckIcon />
+                      <CheckCircle2Icon size="sm" aria-hidden="true" />
                       <span>
                         {prefillSourceLabel ||
-                          `Prefilled from ${selectedExistingCandidate!.name} — verify must-have requirements before submitting.`}
+                          `Prefilled all relevant details of ${selectedExistingCandidate!.name}. Please verify must-have requirements before submitting.`}
                       </span>
                     </p>
                   )}
@@ -1499,15 +1502,15 @@ export function SubmitCandidate({
                     </h3>
                   </div>
 
-                  {requirements.length > 0 && (
+                  {mustHaves.length > 0 && (
                     <ChecklistGroup
                       id="cf-requirements"
-                      options={requirements}
+                      options={mustHaves}
                       values={values.verifiedRequirements}
                       onChange={(v) => set("verifiedRequirements", v)}
                       onBlur={() => touch("verifiedRequirements")}
-                      error={form.attempted && values.verifiedRequirements.length < requirements.length ? "Confirm all must-have requirements before submitting" : undefined}
-                      footer="Confirm the candidate meets all dealbreakers before submitting."
+                      error={form.attempted && values.verifiedRequirements.length < mustHaves.length ? "Confirm all must-have requirements before submitting" : undefined}
+                      footer="Confirm the candidate meets each requirement before submitting."
                     />
                   )}
 
@@ -1529,6 +1532,18 @@ export function SubmitCandidate({
 
             {tab === "details" && (
               <>
+                {mustHaves.length > 0 && (
+                  <Block title="Must-have requirements">
+                    <ul className={styles.mustHaveList}>
+                      {mustHaves.map((req) => (
+                        <li key={req} className={styles.mustHaveItem}>
+                          <CheckCircle2Icon size="sm" className={styles.mustHaveIcon} aria-hidden="true" />
+                          <span>{req}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Block>
+                )}
                 {skills.length > 0 && (
                   <Block title="Skills">
                     <div className={styles.chips}>
@@ -1558,8 +1573,8 @@ export function SubmitCandidate({
                     {job.openings === 1 ? "opening" : "openings"}
                   </p>
                 </Block>
-                {requirements.length > 0 && (
-                  <Block title="Must-have requirements">
+                {job.mustHaves && job.mustHaves.length > 0 && requirements.length > 0 && (
+                  <Block title="What we're looking for">
                     <ul className={styles.bullets}>
                       {requirements.map((req) => (
                         <li key={req}>{req}</li>
