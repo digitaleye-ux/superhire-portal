@@ -22,13 +22,6 @@
 }
 
 /* ---- Sizes ---- */
-.size-xs {
-  width: var(--avatar-size-xs);
-  height: var(--avatar-size-xs);
-  padding: var(--space-x-2);
-  font-size: var(--font-size-10);
-}
-
 .size-sm {
   width: var(--avatar-size-sm);
   height: var(--avatar-size-sm);
@@ -39,13 +32,6 @@
 .size-md {
   width: var(--avatar-size-md);
   height: var(--avatar-size-md);
-  padding: var(--space-1x);
-  font-size: var(--font-size-12);
-}
-
-.size-lg {
-  width: var(--avatar-size-lg);
-  height: var(--avatar-size-lg);
   padding: var(--space-1x);
   font-size: var(--font-size-14);
 }

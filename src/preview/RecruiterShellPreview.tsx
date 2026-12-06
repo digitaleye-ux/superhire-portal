@@ -51,6 +51,7 @@ import avatar from "@/components/shared/SideNavbar/assets/avatar-sample.png";
 import { RecruiterDashboard } from "@/components/recruiter/RecruiterDashboard";
 import { RecruiterEarnings } from "@/components/recruiter/RecruiterEarnings";
 import type { EarningsNavigationPreset } from "@/components/recruiter/RecruiterEarnings";
+import { RecruiterSettings } from "@/components/recruiter/RecruiterSettings";
 
 const navItems: NavEntry[] = [
   { id: "dashboard", label: "Overview", icon: LayoutGridIcon },
@@ -118,7 +119,7 @@ function parseSubmittedDays(sub: string): number {
   return 999;
 }
 
-type BadgeKind = "trending" | "priority" | "spotlight" | "just-in" | "closed";
+type BadgeKind = "trending" | "priority" | "spotlight" | "just-in" | "paused" | "closed";
 
 interface DummyJob {
   id: number;
@@ -144,9 +145,9 @@ function logoUrl(domain: string): string {
 /** Dummy jobs to fill the Explore grid. */
 const DUMMY_JOBS: DummyJob[] = [
   // 1-line title
-  { id: 1, company: "Google", domain: "google.com", role: "Senior Frontend Engineer", pkg: { min: 3200000, max: 4800000 }, experience: "5–8 yrs", locations: ["Bengaluru"], mode: "On-site", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist", badge: "trending" },
+  { id: 1, company: "Google", domain: "google.com", role: "Senior Frontend Engineer", pkg: { min: 3200000, max: 4800000 }, experience: "5–8 yrs", locations: ["Bengaluru"], mode: "On-site", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist" },
   // 2-line title
-  { id: 2, company: "Razorpay", domain: "razorpay.com", role: "Senior Backend Engineer, Payments Platform", pkg: { min: 2800000, max: 4200000 }, experience: "5–8 yrs", locations: ["Bengaluru", "Hyderabad", "Pune", "Remote"], mode: "Hybrid", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist", badge: "spotlight" },
+  { id: 2, company: "Razorpay", domain: "razorpay.com", role: "Senior Backend Engineer, Payments Platform", pkg: { min: 2800000, max: 4200000 }, experience: "5–8 yrs", locations: ["Bengaluru", "Hyderabad", "Pune", "Remote"], mode: "Hybrid", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist" },
   // long title — overflows 2 lines, should truncate with ellipsis
   { id: 3, company: "Stripe", domain: "stripe.com", role: "Staff Software Engineer, Payments Reliability & Developer Experience Platform", pkg: { min: 6000000, max: 8000000 }, experience: "9+ yrs", locations: ["Remote"], mode: "Remote", jobType: "Full-time", commission: "₹90,000", earningModel: "closure", badge: "priority" },
   { id: 4, company: "Atlassian", domain: "atlassian.com", role: "Product Designer, Design Systems & Core Workflows", pkg: { min: 2400000, max: 3600000 }, experience: "3–5 yrs", locations: ["Remote"], mode: "Remote", jobType: "Contract", commission: "₹39,000", earningModel: "closure" },
@@ -154,9 +155,9 @@ const DUMMY_JOBS: DummyJob[] = [
   { id: 5, company: "Swiggy", domain: "swiggy.com", role: "Engineering Manager, Consumer Growth", pkg: { min: 5500000, max: 7500000 }, experience: "9+ yrs", locations: ["Bengaluru"], mode: "On-site", jobType: "Full-time", commission: "₹2,500", earningModel: "shortlist", badge: "just-in" },
   { id: 6, company: "Zerodha", domain: "zerodha.com", role: "DevOps Engineer", pkg: { min: 2000000, max: 2800000 }, experience: "3–5 yrs", locations: ["Bengaluru", "Remote"], mode: "Hybrid", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist" },
   { id: 7, company: "Notion", domain: "notion.so", role: "Data Analyst, Core Product", pkg: { min: 1400000, max: 2000000 }, experience: "1–2 yrs", locations: ["Hyderabad"], mode: "On-site", jobType: "Full-time", commission: "₹1,800", earningModel: "shortlist" },
-  { id: 8, company: "Figma", domain: "figma.com", role: "Design Systems Engineer", pkg: { min: 3500000, max: 5000000 }, experience: "6–8 yrs", locations: ["Remote"], mode: "Remote", jobType: "Full-time", commission: "₹55,000", earningModel: "closure", badge: "trending" },
+  { id: 8, company: "Figma", domain: "figma.com", role: "Design Systems Engineer", pkg: { min: 3500000, max: 5000000 }, experience: "6–8 yrs", locations: ["Remote"], mode: "Remote", jobType: "Full-time", commission: "₹55,000", earningModel: "closure" },
   // 2-line title
-  { id: 9, company: "Linear", domain: "linear.app", role: "Senior Full-Stack Product Engineer", pkg: { min: 2600000, max: 3800000 }, experience: "3–5 yrs", locations: ["Remote", "Bengaluru"], mode: "Hybrid", jobType: "Full-time", commission: "₹42,000", earningModel: "closure", badge: "spotlight" },
+  { id: 9, company: "Linear", domain: "linear.app", role: "Senior Full-Stack Product Engineer", pkg: { min: 2600000, max: 3800000 }, experience: "3–5 yrs", locations: ["Remote", "Bengaluru"], mode: "Hybrid", jobType: "Full-time", commission: "₹42,000", earningModel: "closure" },
   { id: 10, company: "Freshworks", domain: "freshworks.com", role: "QA Automation Engineer", pkg: { min: 1200000, max: 1800000 }, experience: "1–2 yrs", locations: ["Chennai"], mode: "On-site", jobType: "Full-time", commission: "₹1,500", earningModel: "shortlist" },
   { id: 11, company: "Postman", domain: "postman.com", role: "Developer Advocate", pkg: { min: 2200000, max: 3000000 }, experience: "3–5 yrs", locations: ["Bengaluru", "Remote"], mode: "Hybrid", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist" },
   { id: 12, company: "Cred", domain: "cred.club", role: "iOS Engineer", pkg: { min: 3000000, max: 4500000 }, experience: "5–8 yrs", locations: ["Bengaluru"], mode: "On-site", jobType: "Full-time", commission: "₹50,000", earningModel: "closure", badge: "priority" },
@@ -164,14 +165,14 @@ const DUMMY_JOBS: DummyJob[] = [
   { id: 13, company: "Meesho", domain: "meesho.com", role: "Machine Learning Engineer, Recommendations", pkg: { min: 2800000, max: 4200000 }, experience: "4–7 yrs", locations: ["Bengaluru", "Remote"], mode: "Hybrid", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist", badge: "just-in" },
   { id: 14, company: "Groww", domain: "groww.in", role: "Backend Engineer", pkg: { min: 2400000, max: 3400000 }, experience: "3–5 yrs", locations: ["Bengaluru"], mode: "On-site", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist" },
   { id: 15, company: "Zomato", domain: "zomato.com", role: "Product Manager", pkg: { min: 4000000, max: 6000000 }, experience: "6–8 yrs", locations: ["Gurugram"], mode: "On-site", jobType: "Full-time", commission: "₹65,000", earningModel: "closure" },
-  { id: 16, company: "PhonePe", domain: "phonepe.com", role: "Site Reliability Engineer", pkg: { min: 3200000, max: 4600000 }, experience: "5–8 yrs", locations: ["Bengaluru", "Pune"], mode: "Hybrid", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist", badge: "trending" },
+  { id: 16, company: "PhonePe", domain: "phonepe.com", role: "Site Reliability Engineer", pkg: { min: 3200000, max: 4600000 }, experience: "5–8 yrs", locations: ["Bengaluru", "Pune"], mode: "Hybrid", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist", badge: "paused" },
   { id: 17, company: "Dunzo", domain: "dunzo.in", role: "Frontend Engineer", pkg: { min: 1600000, max: 2400000 }, experience: "1–2 yrs", locations: ["Remote"], mode: "Remote", jobType: "Contract", commission: "₹1,800", earningModel: "shortlist" },
   { id: 18, company: "BrowserStack", domain: "browserstack.com", role: "Technical Writer", pkg: { min: 1200000, max: 1600000 }, experience: "1–2 yrs", locations: ["Remote"], mode: "Remote", jobType: "Part-time", commission: "₹1,500", earningModel: "shortlist", badge: "closed" },
-  { id: 19, company: "Zepto", domain: "zeptonow.com", role: "Senior Backend Engineer, Quick Commerce", pkg: { min: 3000000, max: 4400000 }, experience: "4–7 yrs", locations: ["Bengaluru", "Mumbai"], mode: "On-site", jobType: "Full-time", commission: "₹2,500", earningModel: "shortlist", badge: "trending" },
+  { id: 19, company: "Zepto", domain: "zeptonow.com", role: "Senior Backend Engineer, Quick Commerce", pkg: { min: 3000000, max: 4400000 }, experience: "4–7 yrs", locations: ["Bengaluru", "Mumbai"], mode: "On-site", jobType: "Full-time", commission: "₹2,500", earningModel: "shortlist" },
   { id: 20, company: "Flipkart", domain: "flipkart.com", role: "Staff Data Engineer, Supply Chain", pkg: { min: 4500000, max: 6200000 }, experience: "7–10 yrs", locations: ["Bengaluru"], mode: "Hybrid", jobType: "Full-time", commission: "₹60,000", earningModel: "closure", badge: "priority" },
   { id: 21, company: "Nykaa", domain: "nykaa.com", role: "Lead Product Designer, Beauty Commerce", pkg: { min: 3200000, max: 4500000 }, experience: "5–8 yrs", locations: ["Mumbai", "Gurugram"], mode: "Hybrid", jobType: "Full-time", commission: "₹45,000", earningModel: "closure" },
   { id: 22, company: "Urban Company", domain: "urbancompany.com", role: "Android Engineer, Partner App", pkg: { min: 2400000, max: 3600000 }, experience: "3–6 yrs", locations: ["Gurugram"], mode: "On-site", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist" },
-  { id: 23, company: "ShareChat", domain: "sharechat.com", role: "Applied ML Scientist, Feed Ranking", pkg: { min: 3800000, max: 5400000 }, experience: "4–8 yrs", locations: ["Bengaluru", "Remote"], mode: "Hybrid", jobType: "Full-time", commission: "₹55,000", earningModel: "closure", badge: "spotlight" },
+  { id: 23, company: "ShareChat", domain: "sharechat.com", role: "Applied ML Scientist, Feed Ranking", pkg: { min: 3800000, max: 5400000 }, experience: "4–8 yrs", locations: ["Bengaluru", "Remote"], mode: "Hybrid", jobType: "Full-time", commission: "₹55,000", earningModel: "closure" },
   { id: 24, company: "Slice", domain: "sliceit.com", role: "Platform Security Engineer", pkg: { min: 2600000, max: 3800000 }, experience: "3–6 yrs", locations: ["Bengaluru"], mode: "On-site", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist" },
   { id: 25, company: "Acko", domain: "acko.com", role: "Principal Frontend Architect", pkg: { min: 4800000, max: 6500000 }, experience: "8+ yrs", locations: ["Bengaluru"], mode: "Hybrid", jobType: "Full-time", commission: "₹70,000", earningModel: "closure" },
   { id: 26, company: "Darwinbox", domain: "darwinbox.com", role: "Senior Full-Stack Engineer", pkg: { min: 2200000, max: 3200000 }, experience: "3–5 yrs", locations: ["Hyderabad", "Remote"], mode: "Hybrid", jobType: "Full-time", commission: "₹2,000", earningModel: "shortlist", badge: "just-in" },
@@ -491,6 +492,7 @@ function buildInitialCandidateValues(c: CandidateItem): Partial<CandidateFormVal
     company: detail.designation.includes(" at ") ? detail.designation.split(" at ")[1] : "Zeta",
     currentCtc: curCtcMatch ? curCtcMatch[0] : "32",
     expectedCtc: expCtcMatch ? expCtcMatch[0] : "45",
+    expectedCtcNegotiable: "No",
     notice: c.noticePeriod || "30 days",
     noticeNegotiable: "Yes",
     education: "BE/B.Tech from Tier 1 College (IIT, BITS, NIT, DTU etc)",
@@ -543,7 +545,7 @@ function buildInitialCandidateValues(c: CandidateItem): Partial<CandidateFormVal
   };
 }
 
-const DEFAULT_CLAIMED_JOB_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 16];
+const DEFAULT_CLAIMED_JOB_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 16, 18];
 
 export function RecruiterShellPreview({
   initialTab,
@@ -554,7 +556,8 @@ export function RecruiterShellPreview({
   | "explore"
   | "claimed"
   | "track"
-  | "earnings";
+  | "earnings"
+  | "settings";
 } = {}) {
   const [candidates, setCandidates] = useState<CandidateItem[]>(DUMMY_CANDIDATE_ITEMS);
   const [addRoleCandidate, setAddRoleCandidate] = useState<CandidateItem | null>(null);
@@ -573,7 +576,8 @@ export function RecruiterShellPreview({
         tab === "claimed" ||
         tab === "explore" ||
         tab === "track" ||
-        tab === "earnings"
+        tab === "earnings" ||
+        tab === "settings"
       )
         return tab === "overview" ? "dashboard" : tab;
     }
@@ -659,6 +663,7 @@ export function RecruiterShellPreview({
 
   const isDashboard = active === "dashboard";
   const isEarnings = active === "earnings";
+  const isSettings = active === "settings";
   const isClaimed = active === "claimed";
   const isTrack = active === "track";
 
@@ -771,7 +776,7 @@ export function RecruiterShellPreview({
           noticePeriod: values.notice || item.noticePeriod,
           location: values.location?.split(",")[0]?.trim() || item.location,
           currentCtc: values.currentCtc ? `₹${values.currentCtc} LPA` : item.currentCtc,
-          expectedCtc: values.expectedCtc ? `₹${values.expectedCtc} LPA` : item.expectedCtc,
+          expectedCtc: values.expectedCtc ? `₹${values.expectedCtc.trim()} LPA` : item.expectedCtc,
           topSkills:
             values.skillsList && values.skillsList.length > 0
               ? values.skillsList.slice(0, 4)
@@ -791,13 +796,13 @@ export function RecruiterShellPreview({
     });
   };
 
-  const isSplit = !isDashboard && !isEarnings && selectedId !== null;
+  const isSplit = !isDashboard && !isEarnings && !isSettings && selectedId !== null;
   const selectedJob =
-    !isDashboard && !isEarnings && !isTrack
+    !isDashboard && !isEarnings && !isSettings && !isTrack
       ? DUMMY_JOBS.find((j) => j.id === selectedId) ?? null
       : null;
   const selectedCandidate =
-    !isDashboard && !isEarnings && isTrack
+    !isDashboard && !isEarnings && !isSettings && isTrack
       ? candidates.find((c) => c.id === selectedId) ?? null
       : null;
 
@@ -847,7 +852,7 @@ export function RecruiterShellPreview({
       noticePeriod: values.notice || sourceCandidate?.noticePeriod || "30 days",
       location: values.location?.split(",")[0]?.trim() || formatLocations(targetJob.locations),
       currentCtc: values.currentCtc ? `₹${values.currentCtc} LPA` : sourceCandidate?.currentCtc || "₹30 LPA",
-      expectedCtc: values.expectedCtc ? `₹${values.expectedCtc} LPA` : sourceCandidate?.expectedCtc || "₹42 LPA",
+      expectedCtc: values.expectedCtc ? `₹${values.expectedCtc.trim()} LPA` : sourceCandidate?.expectedCtc || "₹42 LPA",
       status: "submitted",
       stageName: "Application Dispatched",
       stageSubtext: "Pending employer acknowledgment",
@@ -890,8 +895,9 @@ export function RecruiterShellPreview({
       // Only show jobs in the claimed list
       if (!claimedJobIds.includes(job.id)) return false;
     } else {
-      // In explore mode, exclude jobs that have already been claimed
+      // In explore mode, exclude jobs that have already been claimed or are closed/paused
       if (claimedJobIds.includes(job.id)) return false;
+      if (job.badge === "closed" || job.badge === "paused") return false;
     }
 
     if (query.trim()) {
@@ -953,8 +959,20 @@ export function RecruiterShellPreview({
       case "highest-salary":
         return b.pkg.max - a.pkg.max;
       case "recommended":
-      default:
-        return 0;
+      default: {
+        const tier = (badge?: BadgeKind) => {
+          if (badge === "priority") return 0;
+          if (badge === "just-in") return 1;
+          if (badge === "paused") return 3;
+          if (badge === "closed") return 4;
+          return 2;
+        };
+        const tierDiff = tier(a.badge) - tier(b.badge);
+        if (tierDiff !== 0) return tierDiff;
+        const commDiff =
+          parseCommissionAmount(b.commission) - parseCommissionAmount(a.commission);
+        return commDiff !== 0 ? commDiff : a.id - b.id;
+      }
     }
   });
 
@@ -1325,7 +1343,7 @@ export function RecruiterShellPreview({
               id: "settings",
               label: "Settings",
               icon: Settings,
-              onClick: () => toast("Settings"),
+              onClick: () => handleNavSelect("settings"),
             },
             {
               id: "sign-out",
@@ -1342,7 +1360,9 @@ export function RecruiterShellPreview({
         {/* Left column: header + filter bar + card list. In split view this
             column narrows; the detail panel sits beside it at full height. */}
         <div className={styles.leftCol}>
-          {isDashboard ? (
+          {isSettings ? (
+            <RecruiterSettings />
+          ) : isDashboard ? (
             <RecruiterDashboard
               liveCandidates={candidates}
               claimedJobs={claimedJobsList}
@@ -1569,6 +1589,14 @@ export function RecruiterShellPreview({
                         jobType={job.jobType}
                         commission={job.commission}
                         earningModel={job.earningModel}
+                        badge={
+                          job.badge === "priority" || job.badge === "just-in"
+                            ? job.badge
+                            : isClaimed &&
+                                (job.badge === "closed" || job.badge === "paused")
+                              ? job.badge
+                              : undefined
+                        }
                         actionLabel={actionLabel}
                         isClaimed={isClaimed}
                         onClaim={!isClaimed && job.badge !== "closed" ? () => claimJob(job) : undefined}
@@ -1609,7 +1637,7 @@ export function RecruiterShellPreview({
                   key={`${addRoleCandidate.id}-${addRoleJob.id}`}
                   job={detailFor(addRoleJob)}
                   initialValues={buildInitialCandidateValues(addRoleCandidate)}
-                  prefillSourceLabel={`Prefilled profile and resume from ${addRoleCandidate.name}'s application for ${addRoleCandidate.role} — verify must-have requirements before submitting.`}
+                  prefillSourceLabel={`Prefilled from ${addRoleCandidate.name}'s ${addRoleCandidate.role} application. Confirm must-have requirements before submitting.`}
                   onBack={() => setAddRoleJob(null)}
                   onClose={() => {
                     setAddRoleCandidate(null);

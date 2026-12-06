@@ -225,7 +225,7 @@ export function saveSubmittedCandidateProfile(
     preferredLocations: values.location?.trim() || "Bengaluru, Remote",
     workModePreference: values.workModePreference || "Any",
     currentCtc: values.currentCtc ? `₹${values.currentCtc} LPA` : "₹30 LPA",
-    expectedCtc: values.expectedCtc ? `₹${values.expectedCtc} LPA` : "₹42 LPA",
+    expectedCtc: values.expectedCtc ? `₹${values.expectedCtc.trim()} LPA` : "₹42 LPA",
     noticePeriod: values.notice || "30 days",
     totalExperience: expFormatted,
     summary: "",

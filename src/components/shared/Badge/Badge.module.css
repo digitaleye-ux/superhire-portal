@@ -49,6 +49,12 @@
   border-color: var(--semantics-badge-info-border);
 }
 
+.paused {
+  background: var(--semantics-badge-urgent-bg);
+  color: var(--semantics-badge-urgent-text);
+  border-color: var(--semantics-badge-urgent-border);
+}
+
 .closed {
   background: var(--semantics-badge-neutral-bg);
   color: var(--semantics-badge-neutral-text);

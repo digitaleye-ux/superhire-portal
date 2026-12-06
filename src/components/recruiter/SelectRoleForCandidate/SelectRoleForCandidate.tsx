@@ -1,9 +1,17 @@
-import { useMemo, useState } from "react";
-import { Avatar } from "@/components/shared/Avatar";
+import { Fragment, useMemo, useState } from "react";
+import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { Button } from "@/components/shared/Button";
 import { IconButton } from "@/components/shared/IconButton";
 import { SearchInput } from "@/components/shared/SearchInput";
-import { ArrowRightIcon, XIcon } from "@/components/shared/Icon";
+import { Tag } from "@/components/shared/Tag";
+import {
+  ArrowRightIcon,
+  BriefcaseBusinessIcon,
+  IndianRupeeIcon,
+  MapPinIcon,
+  XIcon,
+} from "@/components/shared/Icon";
+import { formatCandidateCtc } from "@/components/recruiter/CandidateCard";
 import type { ClaimedRoleItem, SelectRoleForCandidateProps } from "./SelectRoleForCandidate.types";
 import styles from "./SelectRoleForCandidate.module.css";
 
@@ -34,11 +42,11 @@ export function SelectRoleForCandidate({
     const q = searchQuery.trim().toLowerCase();
     const list = q
       ? claimedJobs.filter(
-          (job) =>
-            job.role.toLowerCase().includes(q) ||
-            job.company.toLowerCase().includes(q) ||
-            job.location.toLowerCase().includes(q)
-        )
+        (job) =>
+          job.role.toLowerCase().includes(q) ||
+          job.company.toLowerCase().includes(q) ||
+          job.location.toLowerCase().includes(q)
+      )
       : claimedJobs;
 
     return [...list].sort((a, b) => {
@@ -49,53 +57,113 @@ export function SelectRoleForCandidate({
     });
   }, [claimedJobs, existingSubmissions, searchQuery]);
 
-  const contextMeta = [candidate.name, candidate.experience, candidate.location]
-    .filter(Boolean)
-    .join(" · ");
+  const initials =
+    candidate.initials ||
+    candidate.name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("");
+
+  const ctcText = formatCandidateCtc(
+    candidate.ctcRange,
+    candidate.currentCtc,
+    candidate.expectedCtc
+  );
+  const noticeText = candidate.noticePeriod?.trim()
+    ? candidate.noticePeriod.toLowerCase().includes("notice")
+      ? candidate.noticePeriod.trim()
+      : `${candidate.noticePeriod.trim()} notice`
+    : "";
+
+  const candidateMetaItems = [
+    ctcText ? { key: "ctc", icon: IndianRupeeIcon, text: ctcText } : null,
+    candidate.experience?.trim()
+      ? { key: "exp", icon: BriefcaseBusinessIcon, text: candidate.experience.trim() }
+      : null,
+    noticeText ? { key: "notice", text: noticeText } : null,
+    candidate.location?.trim()
+      ? { key: "loc", icon: MapPinIcon, text: candidate.location.trim() }
+      : null,
+  ].filter(Boolean) as { key: string; icon?: typeof IndianRupeeIcon; text: string }[];
 
   return (
     <section
       className={[styles.panel, className].filter(Boolean).join(" ")}
       aria-label={`Add ${candidate.name} to another role`}
     >
-      {/* Compact Header */}
-      <header
-        className={[
-          styles.header,
-          claimedJobs.length === 0 ? styles.headerSolo : "",
-        ]
-          .filter(Boolean)
-          .join(" ")}
-      >
-        <div className={styles.identity}>
-          <Avatar
-            initials={candidate.initials || candidate.name.slice(0, 2).toUpperCase()}
-            size="sm"
-          />
-          <div className={styles.titleBlock}>
-            <h2 className={`${styles.title} text-style-heading-4`}>
-              Add to another role
-            </h2>
-            <p className={`${styles.subtitle} text-style-body-3`}>
-              {contextMeta}
-            </p>
+      {/* Candidate Header */}
+      <header className={styles.header}>
+        <div className={styles.panelTopRow}>
+          <div className={styles.candidateRow}>
+            <Avatar
+              initials={initials}
+              size="md"
+              variant={getAvatarVariant(candidate.name)}
+            />
+            <span className={styles.candidateName} title={candidate.name}>
+              {candidate.name}
+            </span>
           </div>
+
+          <IconButton
+            icon={<XIcon size="md" />}
+            size="md"
+            onClick={onClose}
+            ariaLabel="Close add another role"
+          />
         </div>
-        <IconButton
-          icon={<XIcon size="md" />}
-          size="sm"
-          onClick={onClose}
-          ariaLabel="Close add to another role"
-        />
+
+        <div className={styles.headTitle}>
+          <p
+            className={styles.roleAndCompany}
+            title={`Applied for ${candidate.role} at ${candidate.company}`}
+          >
+            <span className={styles.conjunction}>for </span>
+            <span className={styles.entityText}>{candidate.role}</span>{" "}
+            <span className={styles.companyLine}>
+              <span className={styles.conjunction}>at </span>
+              <span className={styles.entityText}>{candidate.company}</span>
+            </span>
+          </p>
+
+          {candidateMetaItems.length > 0 && (
+            <div
+              className={styles.candidateMeta}
+              title={candidateMetaItems.map((m) => m.text).join(" · ")}
+            >
+              {candidateMetaItems.map((m, i) => (
+                <Fragment key={m.key}>
+                  {i > 0 && (
+                    <span className={styles.metaSeparator} aria-hidden="true">
+                      ·
+                    </span>
+                  )}
+                  <span className={styles.metaItem}>
+                    {m.icon && <m.icon size="sm" className={styles.metaIcon} />}
+                    <span className={styles.metaText}>{m.text}</span>
+                  </span>
+                </Fragment>
+              ))}
+            </div>
+          )}
+        </div>
       </header>
 
-      {/* Search */}
+      {/* Toolbar: Claimed roles + Counter on the left, compact Search on the right */}
       {claimedJobs.length > 0 && (
-        <div className={styles.searchBar}>
+        <div className={styles.rolesToolbar}>
+          <div className={styles.countGroup}>
+            <h3 className={styles.sectionTitle}>Add another role</h3>
+            <span className={styles.counter} aria-label={`${filteredJobs.length} claimed roles`}>
+              {filteredJobs.length}
+            </span>
+          </div>
           <SearchInput
             className={styles.searchInput}
             size="sm"
-            placeholder="Search claimed roles..."
+            placeholder="Search claimed roles"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onClear={() => setSearchQuery("")}
@@ -141,12 +209,32 @@ export function SelectRoleForCandidate({
               const disabled = submitted || closed;
               const unit =
                 job.earningModel === "closure" ? "per closure" : "per shortlist";
-              const metaParts = [
-                job.packageLabel,
-                job.experience,
-                job.location,
-                job.mode,
-              ].filter(Boolean);
+              const locationText = job.location?.trim() ?? "";
+              const modeText = job.mode?.trim() ?? "";
+              const modeDuplicatesLocation =
+                locationText.toLowerCase() === modeText.toLowerCase();
+
+              const metaEntries = [
+                {
+                  key: "package",
+                  icon: IndianRupeeIcon,
+                  text: (job.packageLabel?.trim() ?? "").replace(/^₹\s*/, ""),
+                },
+                {
+                  key: "experience",
+                  icon: BriefcaseBusinessIcon,
+                  text: job.experience?.trim() ?? "",
+                },
+                {
+                  key: "location",
+                  icon: MapPinIcon,
+                  text: locationText,
+                },
+                {
+                  key: "mode",
+                  text: modeDuplicatesLocation ? "" : modeText,
+                },
+              ].filter((entry) => entry.text.length > 0);
 
               return (
                 <button
@@ -179,24 +267,54 @@ export function SelectRoleForCandidate({
                       </span>
                     </div>
 
-                    <span className={styles.roleTitle}>
-                      {job.role}
-                    </span>
+                    <div className={styles.roleMain}>
+                      <span className={styles.roleTitle}>
+                        {job.role}
+                      </span>
 
-                    <span className={styles.roleMeta}>
-                      {metaParts.join(" · ")}
-                    </span>
+                      {metaEntries.length > 0 && (
+                        <div className={styles.roleMeta}>
+                          {metaEntries.map((entry, i) => (
+                            <Fragment key={entry.key}>
+                              {i > 0 && (
+                                <span
+                                  className={styles.metaSeparator}
+                                  aria-hidden="true"
+                                >
+                                  ·
+                                </span>
+                              )}
+                              <span className={styles.metaItem}>
+                                {entry.icon && (
+                                  <entry.icon
+                                    size="sm"
+                                    className={styles.metaIcon}
+                                  />
+                                )}
+                                <span className={styles.metaText}>
+                                  {entry.text}
+                                </span>
+                              </span>
+                            </Fragment>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
-                  <div className={styles.rowRight}>
+                  <div
+                    className={
+                      submitted || closed ? styles.rowRightPlain : styles.rowRight
+                    }
+                  >
                     {submitted ? (
-                      <span className={styles.statusLabel}>
+                      <Tag variant="neutral" size="md">
                         Submitted
-                      </span>
+                      </Tag>
                     ) : closed ? (
-                      <span className={styles.statusLabel}>
+                      <Tag variant="danger" size="md">
                         Closed
-                      </span>
+                      </Tag>
                     ) : (
                       <>
                         <div className={styles.commissionBlock}>

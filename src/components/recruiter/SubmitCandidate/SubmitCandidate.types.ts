@@ -51,6 +51,7 @@ export interface CandidateFormValues {
   company: string;
   currentCtc: string;
   expectedCtc: string;
+  expectedCtcNegotiable: string; // "Yes" | "No" | ""
   notice: string;
   noticeNegotiable: string; // "Yes" | "No" | ""
   education: string;

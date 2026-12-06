@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from "react";
 
-export type AvatarSize = "xs" | "sm" | "md" | "lg";
+export type AvatarSize = "sm" | "md";
 
 export type AvatarVariant =
   | "brand"
@@ -19,7 +19,7 @@ export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
   initials?: string;
   /** Full name used to derive initials when `initials` is omitted. */
   name?: string;
-  /** Size token: "xs" (24px) | "sm" (28px) | "md" (32px, default) | "lg" (40px). */
+  /** Size token: "sm" (28px) | "md" (32px, default). */
   size?: AvatarSize;
   /** Semantic color variant. Defaults to "brand". */
   variant?: AvatarVariant;

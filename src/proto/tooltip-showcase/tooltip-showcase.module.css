@@ -1,0 +1,176 @@
+.page {
+  min-height: 100vh;
+  overflow-y: auto;
+  background: var(--semantics-surface-page);
+  padding: var(--space-8x) var(--space-6x);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8x);
+}
+
+.header {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4x);
+  flex-wrap: wrap;
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1x);
+}
+
+.title {
+  margin: 0;
+  color: var(--semantics-text-primary);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--semantics-text-secondary);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2x);
+}
+
+.grid {
+  width: 100%;
+  max-width: 960px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-5x);
+}
+
+.card {
+  background: var(--semantics-surface-primary);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5x);
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1x);
+}
+
+.cardTitle {
+  margin: 0;
+  color: var(--semantics-text-primary);
+}
+
+.cardDesc {
+  margin: 0;
+  color: var(--semantics-text-tertiary);
+}
+
+.demoList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6x);
+  padding: var(--space-4x) 0;
+}
+
+.demoRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3x);
+}
+
+.rowLabel {
+  color: var(--semantics-text-secondary);
+}
+
+.tagContent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1x);
+}
+
+.infoTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1x);
+  color: var(--semantics-text-secondary);
+  cursor: default;
+}
+
+/* ---- Variant 3: Tinted Status-Matched Tooltips (prototype-only) ---- */
+.anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.tintedTip {
+  position: absolute;
+  left: 50%;
+  z-index: 20;
+  width: max-content;
+  max-width: 220px;
+  padding: var(--space-2x) var(--space-3x);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-sm);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-fast) var(--easing-out),
+    transform var(--duration-fast) var(--easing-out);
+}
+
+.tintedTop {
+  bottom: calc(100% + var(--space-2x));
+  transform: translate(-50%, var(--space-1x)) scale(0.97);
+}
+
+.tintedBottom {
+  top: calc(100% + var(--space-2x));
+  transform: translate(-50%, calc(-1 * var(--space-1x))) scale(0.97);
+}
+
+.tintedOpen {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tintedOpen.tintedTop,
+.tintedOpen.tintedBottom {
+  transform: translate(-50%, 0) scale(1);
+}
+
+.tintedBrand {
+  background: var(--semantics-surface-brand-subtle);
+  color: var(--semantics-text-brand);
+  border: var(--border-width-thin) solid var(--semantics-badge-spotlight-border);
+}
+
+.tintedInfo {
+  background: var(--semantics-surface-info-subtle);
+  color: var(--semantics-text-info);
+  border: var(--border-width-thin) solid var(--semantics-badge-info-border);
+}
+
+.tintedWarning {
+  background: var(--semantics-surface-warning-subtle);
+  color: var(--semantics-text-warning);
+  border: var(--border-width-thin) solid var(--semantics-badge-urgent-border);
+}
+
+.tintedDanger {
+  background: var(--semantics-surface-danger-subtle);
+  color: var(--semantics-text-danger);
+  border: var(--border-width-thin) solid var(--semantics-badge-trending-border);
+}

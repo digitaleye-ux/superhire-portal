@@ -1,0 +1,440 @@
+.page {
+  min-height: 100vh;
+  background: var(--semantics-surface-secondary);
+  padding: var(--space-8x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6x);
+  font-family: var(--font-family-sans);
+}
+
+.topBar {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4x);
+}
+
+.topBarText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1x);
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-semibold);
+  color: var(--semantics-text-primary);
+}
+
+.pageSubtitle {
+  margin: 0;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  color: var(--semantics-text-tertiary);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3x);
+  flex-wrap: wrap;
+}
+
+.grid {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+  gap: var(--space-6x);
+  align-items: start;
+}
+
+.cardWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3x);
+}
+
+.variantMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.variantLabel {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  font-weight: var(--font-weight-semibold);
+  color: var(--semantics-text-primary);
+}
+
+.variantNote {
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-12);
+  color: var(--semantics-text-tertiary);
+}
+
+.panelFrame {
+  background: var(--semantics-background-primary);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Mock body context below the progress header */
+.mockContext {
+  padding: var(--space-5x) var(--space-6x);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3x);
+}
+
+.mockLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3x);
+  min-width: 0;
+}
+
+.avatar {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-8x);
+  height: var(--space-8x);
+  border-radius: var(--radius-pill);
+  background: var(--semantics-surface-brand-subtle);
+  color: var(--semantics-text-brand);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+}
+
+.mockText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mockTitle {
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-16);
+  font-weight: var(--font-weight-semibold);
+  color: var(--semantics-text-primary);
+}
+
+.mockSub {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  color: var(--semantics-text-tertiary);
+}
+
+/* ==========================================================================
+   1. Segmented Progress Bars (Linear / Stripe style)
+   ========================================================================== */
+.v1Wrap {
+  padding: var(--space-4x) var(--space-6x);
+  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4x);
+}
+
+.v1Segments {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2x);
+}
+
+.v1SegBtn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2x);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.v1SegBtn:disabled {
+  cursor: default;
+}
+
+.v1Track {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--semantics-border-default);
+  transition: background-color var(--duration-normal) var(--easing-out);
+}
+
+.v1TrackFilled {
+  background: var(--semantics-interactive-primary);
+}
+
+.v1LabelRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1x);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-12);
+  font-weight: var(--font-weight-medium);
+  color: var(--semantics-text-tertiary);
+}
+
+.v1LabelActive {
+  color: var(--semantics-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.v1LabelDone {
+  color: var(--semantics-text-link);
+}
+
+/* ==========================================================================
+   2. Flush Top Progress Line + Step 1 of 2 Header
+   ========================================================================== */
+.v2Root {
+  display: flex;
+  flex-direction: column;
+  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+}
+
+.v2Track {
+  width: 100%;
+  height: 3px;
+  background: var(--semantics-surface-tertiary);
+  overflow: hidden;
+}
+
+.v2Fill {
+  height: 100%;
+  background: var(--semantics-interactive-primary);
+  transition: width var(--duration-normal) var(--easing-out);
+}
+
+.v2Row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3x);
+  padding: var(--space-3x) var(--space-6x);
+}
+
+.v2Left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2x);
+}
+
+.v2StepBadge {
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-12);
+  font-weight: var(--font-weight-semibold);
+  color: var(--semantics-text-link);
+  font-variant-numeric: tabular-nums;
+}
+
+.v2Dot {
+  color: var(--semantics-text-tertiary);
+}
+
+.v2Title {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  font-weight: var(--font-weight-medium);
+  color: var(--semantics-text-primary);
+}
+
+.v2Right {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3x);
+}
+
+/* ==========================================================================
+   3. Tab-Style Stepper (Bottom Active Border)
+   ========================================================================== */
+.v3Bar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 0 var(--space-6x);
+  border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
+}
+
+.v3Tabs {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-6x);
+}
+
+.v3Tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2x);
+  padding: var(--space-4x) 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  font-weight: var(--font-weight-medium);
+  color: var(--semantics-text-tertiary);
+  cursor: pointer;
+}
+
+.v3Tab:disabled {
+  cursor: default;
+}
+
+.v3TabActive {
+  color: var(--semantics-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.v3TabActive::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--semantics-interactive-primary);
+  border-radius: var(--radius-pill);
+}
+
+.v3TabDone {
+  color: var(--semantics-text-secondary);
+}
+
+.v3CloseWrap {
+  display: flex;
+  align-items: center;
+  padding-left: var(--space-3x);
+}
+
+/* ==========================================================================
+   4. Node-Over-Label Track (MilestoneNode above centered labels)
+   ========================================================================== */
+.v4Bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4x);
+  padding: var(--space-4x) var(--space-6x);
+  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+}
+
+.v4TrackWrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2x);
+}
+
+.v4NodesRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2x);
+}
+
+.v4Rail {
+  flex: 1;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--semantics-border-default);
+  transition: background-color var(--duration-normal) var(--easing-out);
+}
+
+.v4RailDone {
+  background: var(--semantics-interactive-primary);
+}
+
+.v4LabelsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2x);
+}
+
+.v4Label {
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-12);
+  font-weight: var(--font-weight-medium);
+  color: var(--semantics-text-tertiary);
+}
+
+.v4LabelActive {
+  color: var(--semantics-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ==========================================================================
+   5. Soft Pill Stepper
+   ========================================================================== */
+.v5Bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3x);
+  padding: var(--space-4x) var(--space-6x);
+  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+}
+
+.v5Pills {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2x);
+  flex-wrap: wrap;
+}
+
+.v5Pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1x);
+  padding: var(--space-1x) var(--space-3x);
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: transparent;
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  font-weight: var(--font-weight-medium);
+  color: var(--semantics-text-tertiary);
+  cursor: pointer;
+}
+
+.v5Pill:disabled {
+  cursor: default;
+}
+
+.v5PillActive {
+  background: var(--semantics-surface-brand-subtle);
+  color: var(--semantics-text-brand);
+  font-weight: var(--font-weight-semibold);
+}
+
+.v5PillDone {
+  background: var(--semantics-surface-secondary);
+  color: var(--semantics-text-secondary);
+}
+
+.v5Chevron {
+  color: var(--semantics-text-tertiary);
+}

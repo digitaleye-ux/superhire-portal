@@ -89,6 +89,8 @@
 
   /* ---- Primitives: typography (Figma collection 'typography', node 32:2825) ---- */
   --font-family-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-numeric-tabular: tabular-nums;
+  --font-feature-tabular: "tnum" 1;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
@@ -466,17 +468,15 @@
   --dropdown-focus-ring: var(--semantics-border-focus);
 
   /* ---- NavItem / SideNavbar component tokens ---- */
-  --nav-item-background-hover: var(--semantics-surface-brand-subtle);
+  --nav-item-background-hover: var(--semantics-surface-secondary);
   --nav-item-color-hover: var(--semantics-text-primary);
   --nav-item-background-active: var(--semantics-surface-brand-subtle);
   --nav-item-color-active: var(--semantics-text-link);
   --nav-item-border-active: var(--semantics-border-interactive);
 
   /* ---- Avatar component tokens ---- */
-  --avatar-size-xs: var(--space-6x);
   --avatar-size-sm: var(--space-7x);
   --avatar-size-md: var(--space-8x);
-  --avatar-size-lg: var(--space-10x);
   --avatar-radius-circle: var(--radius-pill);
   --avatar-radius-rounded: var(--radius-md);
 

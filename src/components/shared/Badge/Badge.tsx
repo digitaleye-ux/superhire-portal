@@ -7,6 +7,7 @@ export type BadgeType =
   | "priority"
   | "spotlight"
   | "just-in"
+  | "paused"
   | "closed"
   | "success"
   | "warning"
@@ -29,6 +30,7 @@ const DEFAULT_LABEL: Record<BadgeType, string> = {
   priority: "Priority",
   spotlight: "Spotlight",
   "just-in": "Just In",
+  paused: "Paused",
   closed: "Closed",
   success: "Success",
   warning: "Warning",
@@ -42,6 +44,7 @@ const TYPE_CLASS: Record<BadgeType, string> = {
   priority: styles.priority,
   spotlight: styles.spotlight,
   "just-in": styles.justIn,
+  paused: styles.paused,
   closed: styles.closed,
   success: styles.success,
   warning: styles.warning,

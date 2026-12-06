@@ -12,7 +12,7 @@ export interface ClaimedRoleItem {
   jobType?: string;
   commission: string;
   earningModel?: "shortlist" | "closure";
-  badge?: "trending" | "priority" | "spotlight" | "just-in" | "closed";
+  badge?: "trending" | "priority" | "spotlight" | "just-in" | "paused" | "closed";
   matchScore?: string;
   matchReason?: string;
   mustHaves?: string[];

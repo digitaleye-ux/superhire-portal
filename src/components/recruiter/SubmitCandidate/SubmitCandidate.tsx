@@ -1,14 +1,14 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentType, FormEvent, ReactNode } from "react";
-import { Eye, X } from "lucide-react";
+import { AlertTriangle, Eye, X } from "lucide-react";
 import { toast } from "@/components/shared/Toast";
-import { Badge } from "@/components/shared/Badge";
+import { CommissionInfoIcon, JobStatusTag } from "@/components/recruiter/JobCard";
 import { IconButton } from "@/components/shared/IconButton";
 import { Checkbox } from "@/components/shared/Checkbox";
+import { Button } from "@/components/shared/Button";
 import { Tab as TabButton } from "@/components/shared/Tab";
 import { Tag } from "@/components/shared/Tag";
 import {
-  ArrowLeftIcon,
   BriefcaseBusinessIcon,
   IndianRupeeIcon,
   MapPinIcon,
@@ -286,7 +286,8 @@ export function SubmitCandidate({
   ].filter((entry) => entry.text.length > 0);
 
   const { values, set, bind, touch, shown } = form;
-  const showNegotiable = values.notice !== "" && values.notice !== "Immediately";
+  const showNegotiable =
+    values.notice !== "" && values.notice !== "Immediately";
 
   useEffect(() => {
     if (values.github) setShowGithub(true);
@@ -473,11 +474,37 @@ export function SubmitCandidate({
     (sk) => !values.skillsList.some((existing) => existing.toLowerCase() === sk.toLowerCase())
   );
 
+  const normalizedEmail = values.email.trim().toLowerCase();
+  const duplicateCandidates = (existingCandidates ?? []).filter((c) => {
+    if (selectedExistingCandidate && c.id === selectedExistingCandidate.id) return true;
+    if (!normalizedEmail) return false;
+    const candidateEmail = (
+      c.email ?? `${c.name.toLowerCase().replace(/\s+/g, ".")}@gmail.com`
+    ).toLowerCase();
+    return candidateEmail === normalizedEmail;
+  });
+  const exactDuplicate = duplicateCandidates.find(
+    (c) =>
+      c.company.toLowerCase() === job.company.toLowerCase() &&
+      c.role.toLowerCase() === job.role.toLowerCase()
+  );
+  const companyCooldownMatch = !exactDuplicate
+    ? duplicateCandidates.find(
+        (c) => c.company.toLowerCase() === job.company.toLowerCase()
+      )
+    : undefined;
+
   const handleSubmit = async (e?: FormEvent) => {
     e?.preventDefault();
     if (form.status === "submitting" || parsing) return;
     if (tab !== "submit") {
       setTab("submit");
+      return;
+    }
+    if (exactDuplicate) {
+      toast.error("Duplicate submission", {
+        description: `${exactDuplicate.name} was already submitted to this role (${exactDuplicate.submitted}).`,
+      });
       return;
     }
     const ok = await form.submit();
@@ -499,18 +526,6 @@ export function SubmitCandidate({
         <div className={styles.headMain}>
           <div className={styles.topRow}>
             <div className={styles.headerLeft}>
-              {onBack && (
-                <button
-                  type="button"
-                  className={styles.backBtn}
-                  onClick={onBack}
-                  title="Change role"
-                  aria-label="Change role"
-                >
-                  <ArrowLeftIcon size="sm" />
-                  <span>Change role</span>
-                </button>
-              )}
               {job.companyLogoUrl && !logoFailed ? (
                 <img
                   className={styles.logo}
@@ -525,7 +540,23 @@ export function SubmitCandidate({
                 {job.company}
               </span>
             </div>
-            {job.badge && <Badge type={job.badge} className={styles.badge} />}
+            {job.badge && (
+              <JobStatusTag
+                badge={job.badge}
+                className={styles.badge}
+                placement="bottom"
+              />
+            )}
+            {onBack && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={onBack}
+              >
+                Change role
+              </Button>
+            )}
             <IconButton
               icon={<XIcon size="md" />}
               ariaLabel="Close candidate submission"
@@ -684,6 +715,7 @@ export function SubmitCandidate({
                       </div>
                     </div>
                   ) : !prefillSourceLabel &&
+                    !selectedExistingCandidate &&
                     existingCandidates &&
                     existingCandidates.length > 0 &&
                     getExistingCandidateValues ? (
@@ -691,7 +723,7 @@ export function SubmitCandidate({
                       existingCandidates={existingCandidates}
                       currentJobCompany={job.company}
                       currentJobRole={job.role}
-                      selectedCandidateId={selectedExistingCandidate?.id ?? null}
+                      selectedCandidateId={null}
                       onSelectCandidate={(candidate) => {
                         const mapped = getExistingCandidateValues(candidate);
                         form.prefill({
@@ -699,6 +731,7 @@ export function SubmitCandidate({
                           verifiedRequirements: [],
                           remarks: "",
                         });
+                        if (mapped.resume) form.set("resume", mapped.resume);
                         setSelectedExistingCandidate(candidate);
                         if (mapped.github) setShowGithub(true);
                         if (mapped.portfolio) setShowPortfolio(true);
@@ -741,6 +774,22 @@ export function SubmitCandidate({
                       <span>
                         {prefillSourceLabel ||
                           `Prefilled from ${selectedExistingCandidate!.name} — verify must-have requirements before submitting.`}
+                      </span>
+                    </p>
+                  )}
+                  {exactDuplicate && (
+                    <p className={styles.bannerDanger} role="alert">
+                      <AlertTriangle aria-hidden="true" />
+                      <span>
+                        Already submitted to {exactDuplicate.role} at {exactDuplicate.company} ({exactDuplicate.submitted}). Duplicate submissions are blocked.
+                      </span>
+                    </p>
+                  )}
+                  {companyCooldownMatch && (
+                    <p className={styles.bannerWarning} role="status">
+                      <AlertTriangle aria-hidden="true" />
+                      <span>
+                        Submitted to {companyCooldownMatch.role} at {companyCooldownMatch.company} ({companyCooldownMatch.submitted}). Confirm concurrent role submissions are allowed.
                       </span>
                     </p>
                   )}
@@ -802,41 +851,56 @@ export function SubmitCandidate({
                       suffix="Years"
                       placeholder="e.g. 5"
                     />
-                    <SelectField
-                      {...bind("notice")}
-                      label="Notice period"
-                      options={NOTICE_OPTIONS}
-                    />
-                    {showNegotiable && (
-                      <div className={`${styles.full} ${styles.checkboxRow}`}>
+                    <div className={styles.endDateWithCheckboxCol}>
+                      <SelectField
+                        {...bind("notice")}
+                        label="Notice period"
+                        options={NOTICE_OPTIONS}
+                      />
+                      {showNegotiable && (
+                        <div className={styles.checkboxRow}>
+                          <Checkbox
+                            label="Notice period is negotiable"
+                            checked={values.noticeNegotiable === "Yes"}
+                            onChange={(e) => set("noticeNegotiable", e.target.checked ? "Yes" : "No")}
+                          />
+                        </div>
+                      )}
+                    </div>
+                    <div className={styles.endDateWithCheckboxCol}>
+                      <TextField
+                        {...bind("currentCtc")}
+                        label={values.working === "No" ? "Last CTC" : "Current CTC"}
+                        numeric
+                        suffix="Lakhs"
+                        placeholder="e.g. 24"
+                      />
+                      <div className={styles.checkboxRow}>
                         <Checkbox
-                          label="Notice period is negotiable / buyout possible"
-                          checked={values.noticeNegotiable === "Yes"}
-                          onChange={(e) => set("noticeNegotiable", e.target.checked ? "Yes" : "No")}
+                          label="Candidate is not currently employed"
+                          checked={values.working === "No"}
+                          onChange={(e) =>
+                            set("working", e.target.checked ? "No" : "Yes")
+                          }
                         />
                       </div>
-                    )}
-                    <div className={`${styles.full} ${styles.checkboxRow}`}>
-                      <Checkbox
-                        label="Candidate is not currently employed / on a career break"
-                        checked={values.working === "No"}
-                        onChange={(e) => set("working", e.target.checked ? "No" : "Yes")}
-                      />
                     </div>
-                    <TextField
-                      {...bind("currentCtc")}
-                      label={values.working === "No" ? "Last CTC" : "Current CTC"}
-                      numeric
-                      suffix="Lakhs"
-                      placeholder="e.g. 24"
-                    />
-                    <TextField
-                      {...bind("expectedCtc")}
-                      label="Expected CTC"
-                      numeric
-                      suffix="Lakhs"
-                      placeholder="e.g. 35"
-                    />
+                    <div className={styles.endDateWithCheckboxCol}>
+                      <TextField
+                        {...bind("expectedCtc")}
+                        label="Expected CTC"
+                        numeric
+                        suffix="Lakhs"
+                        placeholder="e.g. 35"
+                      />
+                      <div className={styles.checkboxRow}>
+                        <Checkbox
+                          label="Expected CTC is negotiable"
+                          checked={values.expectedCtcNegotiable === "Yes"}
+                          onChange={(e) => set("expectedCtcNegotiable", e.target.checked ? "Yes" : "No")}
+                        />
+                      </div>
+                    </div>
                   </div>
                 </section>
 
@@ -1498,16 +1562,10 @@ export function SubmitCandidate({
           </div>
 
           <footer className={styles.footer}>
-            <span
-              className={`${styles.footerNote} text-style-label-2`}
-              title={
-                job.earningModel === "closure"
-                  ? "Earn per closure · Paid when candidate joins and completes one month"
-                  : "Earn per shortlist · Paid when candidate is shortlisted by employer"
-              }
-            >
+            <span className={`${styles.footerNote} text-style-label-2`}>
               Earn <strong>{job.commission}</strong>{" "}
               {job.earningModel === "closure" ? "per closure" : "per shortlist"}
+              <CommissionInfoIcon earningModel={job.earningModel} />
             </span>
             <div className={styles.actions}>
               {tab === "submit" ? (
@@ -1515,7 +1573,7 @@ export function SubmitCandidate({
                   type="submit"
                   form="submit-candidate-form"
                   className={`${styles.btn} ${styles.primary}`}
-                  aria-disabled={form.status === "submitting" || parsing}
+                  aria-disabled={form.status === "submitting" || parsing || Boolean(exactDuplicate)}
                   onClick={(e) => (form.status === "submitting" || parsing) && e.preventDefault()}
                 >
                   {form.status === "submitting" && (

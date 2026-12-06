@@ -13,11 +13,13 @@
 }
 
 .tooltip {
-  position: absolute;
-  left: 50%;
-  z-index: var(--z-tooltip, 300);
+  position: fixed;
+  z-index: 9999;
   pointer-events: none;
-  white-space: nowrap;
+  width: max-content;
+  max-width: 220px;
+  white-space: normal;
+  text-align: left;
   padding: var(--space-2x) var(--space-3x);
   border-radius: var(--radius-md);
   font-family: var(--font-family-sans);
@@ -31,14 +33,12 @@
 }
 
 .placementTop {
-  bottom: calc(100% + var(--space-2x));
-  transform: translateX(-50%) translateY(var(--space-1x)) scale(0.96);
+  transform: translate(-50%, calc(-100% + var(--space-1x))) scale(0.96);
   transform-origin: bottom center;
 }
 
 .placementBottom {
-  top: calc(100% + var(--space-2x));
-  transform: translateX(-50%) translateY(calc(-1 * var(--space-1x))) scale(0.96);
+  transform: translate(-50%, calc(-1 * var(--space-1x))) scale(0.96);
   transform-origin: top center;
 }
 
@@ -48,11 +48,11 @@
 }
 
 .placementTop.open {
-  transform: translateX(-50%) translateY(0) scale(1);
+  transform: translate(-50%, -100%) scale(1);
 }
 
 .placementBottom.open {
-  transform: translateX(-50%) translateY(0) scale(1);
+  transform: translate(-50%, 0) scale(1);
 }
 
 /* Variants */

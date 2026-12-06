@@ -13,7 +13,7 @@ Bolt is SuperHire's high-density workspace design system (`Inter` typography, re
 2. **Reuse `@/components/shared` before writing custom controls.** Never build a `<button>`, `<input>`, badge `<span>`, tab strip, or toggle pill by hand when a shared component exists.
 3. **Close every variant and size union.** Documented variants map 1:1 to TypeScript union types in `src/components/shared/`. An unlisted variant or size is a bug, not an option.
 4. **Every interactive component must define all 6 states via tokens:** `default`, `:hover:not(:disabled)`, `:active:not(:disabled)`, `:focus-visible`, `:disabled` / `[aria-disabled="true"]`, and (for form controls) `[aria-invalid="true"]` / `data-invalid`.
-5. **Financial figures, counts, and timestamps always set `font-variant-numeric: tabular-nums`.** Column alignment breaks without tabular numerals.
+5. **All numbers use Inter tabular numerals (`--font-numeric-tabular` / `--font-feature-tabular`).** Set globally across all elements and form controls in `src/index.css` so digits align cleanly everywhere (financial figures, counts, CTCs, dates, and inputs).
 6. **Figma parity (`R4SLa0NOU3UHMfnEFJJmxp`).** Any new token or component added in code must be mirrored in the **Bolt | Design System** Figma file with explicit variable scopes (never `ALL_SCOPES`) and `WEB` `codeSyntax` (`var(--...)`).
 
 ---

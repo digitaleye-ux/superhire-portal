@@ -8,60 +8,137 @@
   overflow: hidden;
 }
 
-/* ---- Compact Header ---- */
+/* ---- Candidate Overview Header ---- */
 .header {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4x);
+  padding: var(--space-6x) var(--space-6x) var(--space-5x);
+}
+
+.headTitle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2x);
+  width: 100%;
+  min-width: 0;
+}
+
+.roleAndCompany {
+  margin: 0;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-22);
+  letter-spacing: var(--letter-spacing-none);
+  overflow-wrap: anywhere;
+}
+
+.companyLine {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.conjunction {
+  font-weight: var(--font-weight-regular);
+  color: var(--semantics-text-tertiary);
+}
+
+.entityText {
+  font-weight: var(--font-weight-medium);
+  color: var(--semantics-text-primary);
+}
+
+.panelTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3x);
+  width: 100%;
+}
+
+.candidateRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3x);
+  min-width: 0;
+  flex: 1;
+}
+
+.candidateName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-20);
+  letter-spacing: -0.1px;
+  color: var(--semantics-text-primary);
+}
+
+.candidateMeta {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2x);
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* ---- Toolbar: Claimed roles + Counter + Compact Search ---- */
+.rolesToolbar {
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3x);
-  padding: var(--space-4x) var(--space-5x) var(--space-3x);
-}
-
-.headerSolo {
-  padding: var(--space-4x) var(--space-5x);
+  padding: var(--space-3x) var(--space-6x) var(--space-4x);
+  padding: var(--space-4x) var(--space-6x) var(--space-4x);
   border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
 }
 
-.identity {
-  display: flex;
+.countGroup {
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-3x);
+  gap: var(--space-2x);
   min-width: 0;
 }
 
-.titleBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.title {
+.sectionTitle {
   margin: 0;
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-16);
   color: var(--semantics-text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.subtitle {
-  margin: 0;
-  color: var(--semantics-text-tertiary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* ---- Search ---- */
-.searchBar {
+.counter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-5x);
+  height: var(--space-5x);
+  padding: 0 var(--space-2x);
+  border-radius: var(--radius-pill);
+  background: var(--semantics-surface-secondary);
+  color: var(--semantics-text-secondary);
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-12);
+  font-variant-numeric: tabular-nums;
   flex-shrink: 0;
-  padding: 0 var(--space-5x) var(--space-3x);
-  border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
 }
 
 .searchInput {
-  width: 100%;
+  width: 220px;
+  max-width: 100%;
+  flex-shrink: 0;
 }
 
 /* ---- Scrollable List ---- */
@@ -84,7 +161,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4x);
-  padding: var(--space-4x) var(--space-5x);
+  padding: var(--space-4x) var(--space-6x);
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -109,14 +186,17 @@
 }
 
 .roleRow:disabled {
-  opacity: 0.55;
   cursor: not-allowed;
+}
+
+.roleRow:disabled .rowLeft {
+  opacity: 0.6;
 }
 
 .rowLeft {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1x);
+  gap: var(--space-4x);
   min-width: 0;
   flex: 1;
 }
@@ -130,26 +210,26 @@
 
 .logoAnchor {
   flex-shrink: 0;
-  width: var(--size-icon-sm);
-  height: var(--size-icon-sm);
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
 .logo {
-  width: var(--size-icon-sm);
-  height: var(--size-icon-sm);
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
   border-radius: var(--radius-4);
   object-fit: contain;
   display: block;
 }
 
 .logoFallback {
-  width: var(--size-icon-sm);
-  height: var(--size-icon-sm);
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
   border-radius: var(--radius-4);
-  background: var(--semantics-surface-tertiary);
+  background: var(--semantics-border-default);
 }
 
 .companyName {
@@ -163,6 +243,13 @@
   text-overflow: ellipsis;
 }
 
+.roleMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2x);
+  min-width: 0;
+}
+
 .roleTitle {
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
@@ -172,11 +259,48 @@
 }
 
 .roleMeta {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2x);
+  width: 100%;
+  overflow: hidden;
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1x);
+  min-width: 0;
+  color: var(--semantics-text-tertiary);
+}
+
+.metaItem .metaText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.metaText {
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
   line-height: var(--line-height-14);
   color: var(--semantics-text-tertiary);
+  white-space: nowrap;
+}
+
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  color: var(--semantics-text-tertiary);
+}
+
+.metaSeparator {
+  flex-shrink: 0;
+  color: var(--semantics-text-tertiary);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
 }
 
 .statusLabel {
@@ -189,23 +313,33 @@
 
 .rowRight {
   flex-shrink: 0;
+  align-self: stretch;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3x);
+  gap: var(--space-4x);
+  padding-left: var(--space-4x);
+  border-left: var(--border-width-thin) solid var(--semantics-divider-subtle);
+}
+
+.rowRightPlain {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding-left: var(--space-4x);
 }
 
 .commissionBlock {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 1px;
+  gap: var(--space-x-2);
 }
 
 .commissionValue {
   font-family: var(--font-family-sans);
-  font-weight: var(--font-weight-medium);
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-16);
   color: var(--semantics-text-primary);
   font-variant-numeric: tabular-nums;
 }
@@ -213,23 +347,27 @@
 .commissionUnit {
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-medium);
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-14);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-12);
   color: var(--semantics-text-tertiary);
 }
 
 .rowArrow {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   color: var(--semantics-text-tertiary);
+  will-change: transform;
   transition:
     color var(--duration-fast) var(--easing-standard),
-    transform var(--duration-fast) var(--easing-standard);
+    transform var(--duration-normal) var(--easing-out);
 }
 
-.roleRow:hover:not(:disabled) .rowArrow {
-  color: var(--semantics-text-primary);
-  transform: translateX(2px);
+@media (hover: hover) and (pointer: fine) {
+  .roleRow:hover:not(:disabled) .rowArrow {
+    color: var(--semantics-text-primary);
+    transform: translate3d(3px, 0, 0);
+  }
 }
 
 /* ---- Empty State ---- */

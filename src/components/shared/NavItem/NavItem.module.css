@@ -46,7 +46,7 @@
   color: var(--nav-item-color-active);
 }
 
-/* In-place center-out border reveal + icon spring pop */
+/* In-place center-out border reveal */
 .item::after {
   content: "";
   position: absolute;
@@ -68,29 +68,10 @@
   opacity: 1;
 }
 
-.active .icon {
-  animation: navIconPop 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes navIconPop {
-  0% {
-    transform: scale(0.9);
-  }
-  55% {
-    transform: scale(1.08);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .item,
   .item::after {
     transition: none;
-  }
-  .active .icon {
-    animation: none;
   }
 }
 

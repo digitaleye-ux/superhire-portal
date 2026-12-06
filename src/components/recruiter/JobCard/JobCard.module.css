@@ -27,7 +27,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  overflow: clip;
+  overflow: visible;
   background: var(--semantics-background-primary);
   border: var(--border-width-thin) solid var(--semantics-border-default);
   border-radius: var(--radius-md);
@@ -127,6 +127,12 @@
 /* Badge sits beside the flexible company name — keep it from shrinking. */
 .badge {
   flex-shrink: 0;
+}
+
+.tagContent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1x);
 }
 
 .headerRight {
@@ -408,6 +414,19 @@
 
 .commission .icon {
   color: var(--semantics-text-primary);
+}
+
+.commissionInfo {
+  display: inline-flex;
+  align-items: center;
+  color: var(--semantics-text-tertiary);
+  cursor: default;
+  transition: color var(--duration-fast) var(--easing-standard);
+}
+
+.commissionInfo:hover,
+.commissionInfo:focus-visible {
+  color: var(--semantics-text-secondary);
 }
 
 .commissionAmount {

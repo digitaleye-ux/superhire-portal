@@ -9,6 +9,7 @@ Source of truth: [`src/tokens/tokens.css`](../../src/tokens/tokens.css). Font fa
 Only **8 font sizes** and **3 font weights** exist in Bolt. Never use `11px`, `13px`, `15px`, `18px`, `28px`, or `font-weight: 700`.
 
 - Weights: `--font-weight-regular` (`400`), `--font-weight-medium` (`500`), `--font-weight-semibold` (`600`).
+- Tabular numerals (all numbers): `--font-numeric-tabular` (`tabular-nums`) and `--font-feature-tabular` (`"tnum" 1`), applied globally in `src/index.css` so all digits use Inter's monospaced tabular figures.
 - Minimum readable size: `12px` (`--font-size-12`). `--font-size-10` (`10px`) is restricted strictly to compact count pills inside `SegmentedControl` or micro-badges.
 - Every font size MUST pair with its matching line-height token (`--font-size-14` $\rightarrow$ `--line-height-14`).
 

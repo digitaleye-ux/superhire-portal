@@ -241,6 +241,10 @@
   border-bottom: 1px solid var(--semantics-border-default);
 }
 
+.tabs > * {
+  flex: 1;
+}
+
 /* ---- Scrollable content (matches JobDetail.module.css) ---- */
 .scroll {
   position: relative;
@@ -295,8 +299,8 @@
   gap: var(--space-3x);
   padding: var(--space-4x);
   border-radius: var(--radius-md);
-  border: var(--border-width-thin) solid var(--semantics-border-default);
-  background: var(--semantics-surface-primary);
+  border: var(--border-width-thin) dashed var(--semantics-border-strong);
+  background: var(--semantics-surface-secondary);
 }
 
 .resumeFileMeta {
@@ -354,6 +358,40 @@
 .banner svg {
   flex-shrink: 0;
   color: var(--semantics-text-success);
+}
+
+.bannerWarning,
+.bannerDanger {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2x);
+  margin: 0;
+  padding: var(--space-2x) var(--space-3x);
+  border-radius: var(--radius-md);
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-12);
+}
+
+.bannerWarning {
+  background: var(--semantics-surface-warning-subtle);
+  color: var(--semantics-text-warning);
+  border: var(--border-width-thin) solid var(--semantics-badge-urgent-border);
+}
+
+.bannerDanger {
+  background: var(--semantics-surface-danger-subtle);
+  color: var(--semantics-text-danger);
+  border: var(--border-width-thin) solid var(--semantics-badge-trending-border);
+}
+
+.bannerWarning svg,
+.bannerDanger svg {
+  width: var(--size-icon-xs);
+  height: var(--size-icon-xs);
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 @keyframes fadeIn {
@@ -881,7 +919,7 @@
   gap: var(--space-5x);
 }
 
-.repeatableItem + .repeatableItem {
+.repeatableItem+.repeatableItem {
   padding-top: var(--space-6x);
   border-top: 1px dashed var(--semantics-border-default);
 }

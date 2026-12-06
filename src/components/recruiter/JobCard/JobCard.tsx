@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { ComponentType } from "react";
+import { Info } from "lucide-react";
 import {
   BookmarkXIcon,
   BriefcaseBusinessIcon,
@@ -12,11 +13,104 @@ import {
   UploadIcon,
 } from "@/components/shared/Icon";
 import type { IconBaseProps } from "@/components/shared/Icon";
-import { Badge } from "@/components/shared/Badge";
+import type { BadgeType } from "@/components/shared/Badge";
 import { IconButton } from "@/components/shared/IconButton";
 import { LinkButton } from "@/components/shared/LinkButton";
-import type { JobCardProps } from "./JobCard.types";
+import { Tag } from "@/components/shared/Tag";
+import type { TagProps } from "@/components/shared/Tag";
+import { Tooltip } from "@/components/shared/Tooltip";
+import type { TooltipPlacement } from "@/components/shared/Tooltip";
+import type { EarningModel, JobCardProps } from "./JobCard.types";
 import styles from "./JobCard.module.css";
+
+const BADGE_TO_TAG: Record<
+  BadgeType,
+  { label: string; variant: NonNullable<TagProps["variant"]>; tooltip: string }
+> = {
+  priority: {
+    label: "Priority",
+    variant: "brand",
+    tooltip: "Employer is hiring urgently for this role.",
+  },
+  "just-in": {
+    label: "Just In",
+    variant: "info",
+    tooltip: "Recently added role.",
+  },
+  closed: {
+    label: "Closed",
+    variant: "danger",
+    tooltip: "Not accepting new submissions.",
+  },
+  paused: {
+    label: "Paused",
+    variant: "warning",
+    tooltip: "Hiring is temporarily on hold.",
+  },
+  trending: {
+    label: "Trending",
+    variant: "danger",
+    tooltip: "High recruiter interest and active shortlist movement.",
+  },
+  spotlight: {
+    label: "Spotlight",
+    variant: "brand",
+    tooltip: "Featured role highlighted by SuperHire.",
+  },
+  success: { label: "Success", variant: "success", tooltip: "Success" },
+  warning: { label: "Warning", variant: "warning", tooltip: "Warning" },
+  error: { label: "Error", variant: "danger", tooltip: "Error" },
+  info: { label: "Info", variant: "info", tooltip: "Info" },
+  neutral: { label: "Neutral", variant: "neutral", tooltip: "Neutral" },
+};
+
+export function JobStatusTag({
+  badge,
+  className,
+  placement = "top",
+}: {
+  badge: BadgeType;
+  className?: string;
+  placement?: TooltipPlacement;
+}) {
+  const meta = BADGE_TO_TAG[badge];
+  return (
+    <Tooltip content={meta.tooltip} placement={placement}>
+      <Tag variant={meta.variant} size="md" className={className}>
+        <span className={styles.tagContent}>
+          <span>{meta.label}</span>
+          <Info size={12} strokeWidth={2} aria-hidden="true" />
+        </span>
+      </Tag>
+    </Tooltip>
+  );
+}
+
+export function CommissionInfoIcon({
+  earningModel = "shortlist",
+  placement = "top",
+}: {
+  earningModel?: EarningModel;
+  placement?: TooltipPlacement;
+}) {
+  const text =
+    earningModel === "closure"
+      ? "Paid when candidate joins and completes 1 month."
+      : "Paid when employer shortlists candidate.";
+
+  return (
+    <Tooltip content={text} placement={placement}>
+      <span
+        className={styles.commissionInfo}
+        tabIndex={0}
+        aria-label={text}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <Info size={13} strokeWidth={2} aria-hidden="true" />
+      </span>
+    </Tooltip>
+  );
+}
 
 /** A single meta entry; icon is optional (job type has none). */
 interface MetaEntry {
@@ -182,7 +276,9 @@ export function JobCard({
         </div>
 
         <div className={styles.headerRight}>
-          {effectiveBadge && <Badge type={effectiveBadge} className={styles.badge} />}
+          {effectiveBadge && (
+            <JobStatusTag badge={effectiveBadge} className={styles.badge} />
+          )}
 
           {hasMenu && (
             <div className={styles.menuContainer} ref={menuRef}>
@@ -331,19 +427,13 @@ export function JobCard({
 
         <div className={styles.footer}>
           {hasCommission && (
-            <span
-              className={styles.commission}
-              title={
-                earningModel === "closure"
-                  ? "Earn per closure · Paid when candidate joins and completes one month"
-                  : "Earn per shortlist · Paid when candidate is shortlisted by employer"
-              }
-            >
+            <span className={styles.commission}>
               <span className={styles.commissionUnit}>Earn</span>
               <span className={styles.commissionAmount}>{commission}</span>
               <span className={styles.commissionUnit}>
                 {earningModel === "closure" ? "per closure" : "per shortlist"}
               </span>
+              <CommissionInfoIcon earningModel={earningModel} />
             </span>
           )}
 

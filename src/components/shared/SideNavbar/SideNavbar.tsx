@@ -185,7 +185,7 @@ export function SideNavbar({
                             item.initials && !item.avatarUrl ? (
                               <Avatar
                                 initials={item.initials}
-                                size="md"
+                                size="sm"
                                 variant={item.avatarVariant ?? "brand"}
                               />
                             ) : (

@@ -28,6 +28,10 @@ if (import.meta.env.DEV && proto === "form") {
   (proto === "add-role" || proto === "another-role" || proto === "role")
 ) {
   import("./proto/add-another-role").then(({ default: Proto }) => root.render(<Proto />));
+} else if (import.meta.env.DEV && proto === "role-header") {
+  import("./proto/add-role-header").then(({ default: Proto }) => root.render(<Proto />));
+} else if (import.meta.env.DEV && proto === "progress-bar") {
+  import("./proto/horizontal-progress").then(({ default: Proto }) => root.render(<Proto />));
 } else if (
   import.meta.env.DEV &&
   (proto === "actions" || proto === "action" || proto === "action-required")
@@ -48,6 +52,11 @@ if (import.meta.env.DEV && proto === "form") {
   (proto === "toast" || proto === "toasts")
 ) {
   import("./proto/toast-showcase").then(({ default: Proto }) => root.render(<Proto />));
+} else if (
+  import.meta.env.DEV &&
+  (proto === "tooltip" || proto === "tooltips")
+) {
+  import("./proto/tooltip-showcase").then(({ default: Proto }) => root.render(<Proto />));
 } else {
   root.render(app);
 }

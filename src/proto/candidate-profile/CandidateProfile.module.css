@@ -175,7 +175,7 @@
   gap: var(--space-3x);
   padding: var(--space-4x);
   border-radius: var(--radius-md);
-  border: 1px dashed var(--semantics-border-strong);
+  border: var(--border-width-thin) dashed var(--semantics-border-strong);
   background: var(--semantics-surface-secondary);
 }
 

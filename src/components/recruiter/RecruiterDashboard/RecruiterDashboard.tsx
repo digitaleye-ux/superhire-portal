@@ -539,7 +539,7 @@ export function RecruiterDashboard({
                       <div className={s.candidateIdentity}>
                         <Avatar
                           initials={getInitials(sub.candidateName)}
-                          size="md"
+                          size="sm"
                           variant={getAvatarVariant(sub.candidateName)}
                         />
                         <span

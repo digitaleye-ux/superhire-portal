@@ -1081,7 +1081,7 @@ export function RecruiterEarnings({
                         <div className={s.candidateCell}>
                           <Avatar
                             initials={row.initials}
-                            size="md"
+                            size="sm"
                             variant={getAvatarVariant(row.candidateName)}
                           />
                           <span

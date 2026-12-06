@@ -77,6 +77,7 @@ export const EMPTY: CandidateFormValues = {
   company: "",
   currentCtc: "",
   expectedCtc: "",
+  expectedCtcNegotiable: "No",
   notice: "",
   noticeNegotiable: "No",
   education: "",

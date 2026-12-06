@@ -45,33 +45,25 @@ export const STATUS_TAG_VARIANT: Record<CandidateStatus, TagVariant> = {
 };
 
 /**
- * Formats a candidate's CTC or CTC range for the card meta row.
- * Handles explicit `ctcRange`, or combines `currentCtc` and `expectedCtc`
- * (e.g. "32 LPA" + "45 LPA" -> "32–45 LPA"), falling back to single CTC value.
+ * Formats a candidate's expected CTC (single value or range) for the card meta row.
+ * Shows `expectedCtc` directly without combining `currentCtc`, falling back to
+ * `ctcRange` or `currentCtc` only if `expectedCtc` is absent.
  */
 export function formatCandidateCtc(
   ctcRange?: string,
   currentCtc?: string,
   expectedCtc?: string
 ): string {
+  const exp = expectedCtc?.trim().replace(/^₹\s*/, "") ?? "";
+  if (exp) {
+    return exp;
+  }
+
   if (ctcRange?.trim()) {
     return ctcRange.trim().replace(/^₹\s*/, "");
   }
 
-  const cur = currentCtc?.trim().replace(/^₹\s*/, "") ?? "";
-  const exp = expectedCtc?.trim().replace(/^₹\s*/, "") ?? "";
-
-  if (cur && exp) {
-    const curNum = cur.match(/[\d.]+/)?.[0];
-    const expNum = exp.match(/[\d.]+/)?.[0];
-    if (curNum && expNum && curNum !== expNum) {
-      const unit = exp.includes("LPA") || cur.includes("LPA") ? "LPA" : "L";
-      return `${curNum}–${expNum} ${unit}`;
-    }
-    return exp || cur;
-  }
-
-  return exp || cur;
+  return currentCtc?.trim().replace(/^₹\s*/, "") ?? "";
 }
 
 function getInitials(name: string): string {
@@ -178,7 +170,7 @@ export function CandidateCard({
         <div className={styles.headerLeft}>
           <Avatar
             initials={getInitials(candidateName)}
-            size="md"
+            size="sm"
             variant={getAvatarVariant(candidateName)}
           />
           <span className={styles.candidateHeaderName} title={candidateName}>

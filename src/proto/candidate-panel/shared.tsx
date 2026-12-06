@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { IconButton } from "@/components/shared/IconButton";
 import { Tab as TabButton } from "@/components/shared/Tab";
 import { Tag } from "@/components/shared/Tag";
@@ -156,9 +157,11 @@ export function CandidateOverviewHeader({
         {/* Top row: Avatar + Candidate Name + LinkedIn on left | Status tag + Close button on right */}
         <div className={s.topRow}>
           <div className={s.candidateRow}>
-            <span className={s.avatar} aria-hidden="true">
-              {initials}
-            </span>
+            <Avatar
+              initials={initials}
+              size="md"
+              variant={getAvatarVariant(detail.name)}
+            />
             <h2 className={s.candidateTitle} title={detail.name}>
               {detail.name}
             </h2>

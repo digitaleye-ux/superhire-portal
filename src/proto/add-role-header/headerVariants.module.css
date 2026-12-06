@@ -1,0 +1,304 @@
+.page {
+  min-height: 100vh;
+  background: var(--semantics-surface-secondary);
+  padding: var(--space-8x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6x);
+  font-family: var(--font-family-sans);
+}
+
+.topBar {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1x);
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-semibold);
+  color: var(--semantics-text-primary);
+}
+
+.pageSubtitle {
+  margin: 0;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  color: var(--semantics-text-tertiary);
+}
+
+.grid {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(520px, 1fr));
+  gap: var(--space-6x);
+  align-items: start;
+}
+
+.cardWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3x);
+}
+
+.variantMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.variantLabel {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  font-weight: var(--font-weight-semibold);
+  color: var(--semantics-text-primary);
+}
+
+.variantNote {
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-12);
+  color: var(--semantics-text-tertiary);
+}
+
+.panelFrame {
+  background: var(--semantics-background-primary);
+  border: var(--border-width-thin) solid var(--semantics-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Segmented Progress Bar at Top */
+.milestoneBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4x);
+  padding: var(--space-4x) var(--space-6x);
+  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+}
+
+.segments {
+  flex: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2x);
+}
+
+.segment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2x);
+  min-width: 0;
+}
+
+.track {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--semantics-border-default);
+}
+
+.trackFilled {
+  background: var(--semantics-interactive-primary);
+}
+
+.segmentLabel {
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-12);
+  font-weight: var(--font-weight-medium);
+  color: var(--semantics-text-tertiary);
+}
+
+.segmentLabelActive {
+  color: var(--semantics-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Candidate Header */
+.candHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3x);
+  padding: var(--space-5x) var(--space-6x) var(--space-3x);
+}
+
+.candRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2x);
+}
+
+.avatar {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-8x);
+  height: var(--space-8x);
+  border-radius: var(--radius-pill);
+  background: var(--semantics-surface-brand-subtle);
+  color: var(--semantics-text-brand);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+}
+
+.candName {
+  margin: 0;
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.1px;
+  color: var(--semantics-text-primary);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2x);
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1x);
+  color: var(--semantics-text-tertiary);
+}
+
+.metaIcon {
+  flex-shrink: 0;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  color: var(--semantics-text-tertiary);
+}
+
+.metaText,
+.metaSeparator {
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  color: var(--semantics-text-tertiary);
+}
+
+/* Toolbar Row */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3x);
+  padding: var(--space-3x) var(--space-6x) var(--space-4x);
+  border-bottom: var(--border-width-thin) solid var(--semantics-border-default);
+}
+
+.countGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2x);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  font-weight: var(--font-weight-semibold);
+  color: var(--semantics-text-primary);
+}
+
+.countText {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-14);
+  font-weight: var(--font-weight-medium);
+  color: var(--semantics-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.compactSearch {
+  width: 220px;
+  flex-shrink: 0;
+}
+
+/* Role List Preview */
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4x);
+  padding: var(--space-4x) var(--space-6x);
+}
+
+.row:not(:last-child) {
+  border-bottom: var(--border-width-thin) solid var(--semantics-divider-subtle);
+}
+
+.rowLeft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1x);
+  min-width: 0;
+}
+
+.rowCompany {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+  color: var(--semantics-text-tertiary);
+}
+
+.rowRole {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-medium);
+  color: var(--semantics-text-primary);
+}
+
+.rowRight {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3x);
+  padding-left: var(--space-4x);
+  border-left: var(--border-width-thin) solid var(--semantics-divider-subtle);
+}
+
+.comm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.commVal {
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
+  color: var(--semantics-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.commUnit {
+  font-size: var(--font-size-12);
+  color: var(--semantics-text-tertiary);
+}
+
+.emptyRow {
+  padding: var(--space-8x) var(--space-6x);
+  text-align: center;
+  font-size: var(--font-size-14);
+  color: var(--semantics-text-tertiary);
+}

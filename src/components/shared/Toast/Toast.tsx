@@ -49,7 +49,7 @@ export function ToastSpinner() {
  */
 export function Toaster({
   position = "top-right",
-  duration = 5000,
+  duration = 4000,
   gap = 8,
   expand = false,
   visibleToasts = 6,

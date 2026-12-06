@@ -85,7 +85,7 @@ export function NotesPrivateScratchpad({ detail }: { detail: CandidateDetail }) 
         </div>
 
         <p className={s.headerDescription}>
-          Notes are private and won’t be shared with the candidate or employer.
+          Notes are private and won’t be shared with the employer.
         </p>
       </div>
 

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { ComponentType } from "react";
 import { toast } from "@/components/shared/Toast";
-import { Badge } from "@/components/shared/Badge";
+import { CommissionInfoIcon, JobStatusTag } from "@/components/recruiter/JobCard";
 import { Button } from "@/components/shared/Button";
 import { IconButton } from "@/components/shared/IconButton";
 import { Tab as TabButton } from "@/components/shared/Tab";
@@ -158,7 +158,13 @@ export function JobDetail({
                 }
               />
             </div>
-            {job.badge && <Badge type={job.badge} className={styles.badge} />}
+            {job.badge && (
+              <JobStatusTag
+                badge={job.badge}
+                className={styles.badge}
+                placement="bottom"
+              />
+            )}
             <div className={styles.headerActions}>
               <div className={styles.menuContainer} ref={menuRef}>
                 <IconButton
@@ -401,15 +407,10 @@ export function JobDetail({
       </div>
 
       <footer className={styles.footer}>
-        <span
-          className={`${styles.earn} text-style-label-2`}
-          title={
-            job.earningModel === "closure"
-              ? "Earn per closure · Paid when candidate joins and completes one month"
-              : "Earn per shortlist · Paid when candidate is shortlisted by employer"
-          }
-        >
-          Earn <strong>{job.commission}</strong> {job.earningModel === "closure" ? "per closure" : "per shortlist"}
+        <span className={`${styles.earn} text-style-label-2`}>
+          Earn <strong>{job.commission}</strong>{" "}
+          {job.earningModel === "closure" ? "per closure" : "per shortlist"}
+          <CommissionInfoIcon earningModel={job.earningModel} />
         </span>
         <div className={styles.footerActions}>
           {onUnclaim && (
