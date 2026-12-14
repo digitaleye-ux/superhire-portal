@@ -1,0 +1,176 @@
+/* Cover-reel isolated slide harness.
+   Each slide floats ONE real component on a shared soft gradient ground.
+   Dev-only; filmed by cover-reel/reel.mjs. Not part of the product. */
+
+.ground {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  /* Soft brand-orb ground: two faint violet orbs (top-left, bottom-right) and
+     a mint orb, blended into a near-white canvas. Kept low-opacity so it reads
+     as atmosphere behind the floating surface, never harsh. */
+  background:
+    radial-gradient(38% 42% at 16% 20%, rgba(105, 56, 239, 0.10) 0%, rgba(105, 56, 239, 0) 70%),
+    radial-gradient(42% 46% at 86% 82%, rgba(122, 90, 248, 0.09) 0%, rgba(122, 90, 248, 0) 72%),
+    radial-gradient(34% 38% at 78% 16%, rgba(18, 183, 106, 0.06) 0%, rgba(18, 183, 106, 0) 70%),
+    radial-gradient(120% 110% at 50% 30%, #ffffff 0%, var(--color-bg-canvas) 66%, #eef1f6 100%);
+}
+
+/* ---- Alternative background options (pick via ?bg=<name> on the harness) --
+   Each overrides only the `background` of .ground so the floating surface,
+   camera and confetti stay identical. */
+
+/* A — Violet wash: a warmer, more saturated brand gradient sweeping from a
+   soft lilac top-left into white, with a single large violet orb. */
+.bgViolet {
+  background:
+    radial-gradient(60% 65% at 12% 8%, rgba(105, 56, 239, 0.18) 0%, rgba(105, 56, 239, 0) 68%),
+    radial-gradient(55% 60% at 90% 95%, rgba(124, 58, 237, 0.14) 0%, rgba(124, 58, 237, 0) 70%),
+    linear-gradient(135deg, #f3effe 0%, #ffffff 48%, #f6f3fd 100%);
+}
+
+/* B — Mesh glow: multiple colored orbs (violet + mint + soft amber) blended
+   into a richer, more "designed" mesh-gradient canvas. */
+.bgMesh {
+  background:
+    radial-gradient(40% 44% at 20% 18%, rgba(105, 56, 239, 0.16) 0%, rgba(105, 56, 239, 0) 66%),
+    radial-gradient(44% 48% at 84% 24%, rgba(18, 183, 106, 0.14) 0%, rgba(18, 183, 106, 0) 68%),
+    radial-gradient(48% 52% at 78% 88%, rgba(124, 58, 237, 0.13) 0%, rgba(124, 58, 237, 0) 70%),
+    radial-gradient(42% 46% at 14% 86%, rgba(251, 191, 36, 0.10) 0%, rgba(251, 191, 36, 0) 68%),
+    linear-gradient(180deg, #fbfaff 0%, #ffffff 55%, #f4f6fb 100%);
+}
+
+/* ---- Mesh palette variants (same 4-orb mesh structure, different colors) --
+   Select via ?bg=mesh-<name>. */
+
+/* Sunset: coral + amber + soft pink, warm and energetic. */
+.bgMeshSunset {
+  background:
+    radial-gradient(40% 44% at 20% 18%, rgba(244, 63, 94, 0.14) 0%, rgba(244, 63, 94, 0) 66%),
+    radial-gradient(44% 48% at 84% 24%, rgba(251, 146, 60, 0.15) 0%, rgba(251, 146, 60, 0) 68%),
+    radial-gradient(48% 52% at 78% 88%, rgba(236, 72, 153, 0.12) 0%, rgba(236, 72, 153, 0) 70%),
+    radial-gradient(42% 46% at 14% 86%, rgba(250, 204, 21, 0.12) 0%, rgba(250, 204, 21, 0) 68%),
+    linear-gradient(180deg, #fffaf7 0%, #ffffff 55%, #fef6f3 100%);
+}
+
+/* Ocean: teal + sky-blue + indigo, cool and calm. */
+.bgMeshOcean {
+  background:
+    radial-gradient(40% 44% at 20% 18%, rgba(45, 212, 191, 0.15) 0%, rgba(45, 212, 191, 0) 66%),
+    radial-gradient(44% 48% at 84% 24%, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0) 68%),
+    radial-gradient(48% 52% at 78% 88%, rgba(79, 70, 229, 0.12) 0%, rgba(79, 70, 229, 0) 70%),
+    radial-gradient(42% 46% at 14% 86%, rgba(14, 165, 233, 0.10) 0%, rgba(14, 165, 233, 0) 68%),
+    linear-gradient(180deg, #f6fcff 0%, #ffffff 55%, #f1f8fc 100%);
+}
+
+/* Candy: pink + violet + blue, playful and vivid. */
+.bgMeshCandy {
+  background:
+    radial-gradient(40% 44% at 20% 18%, rgba(236, 72, 153, 0.15) 0%, rgba(236, 72, 153, 0) 66%),
+    radial-gradient(44% 48% at 84% 24%, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0) 68%),
+    radial-gradient(48% 52% at 78% 88%, rgba(59, 130, 246, 0.13) 0%, rgba(59, 130, 246, 0) 70%),
+    radial-gradient(42% 46% at 14% 86%, rgba(217, 70, 239, 0.11) 0%, rgba(217, 70, 239, 0) 68%),
+    linear-gradient(180deg, #fdf8ff 0%, #ffffff 55%, #faf5ff 100%);
+}
+
+/* Forest: emerald + lime + teal, all-green brand-adjacent. */
+.bgMeshForest {
+  background:
+    radial-gradient(40% 44% at 20% 18%, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 66%),
+    radial-gradient(44% 48% at 84% 24%, rgba(132, 204, 22, 0.13) 0%, rgba(132, 204, 22, 0) 68%),
+    radial-gradient(48% 52% at 78% 88%, rgba(20, 184, 166, 0.14) 0%, rgba(20, 184, 166, 0) 70%),
+    radial-gradient(42% 46% at 14% 86%, rgba(5, 150, 105, 0.11) 0%, rgba(5, 150, 105, 0) 68%),
+    linear-gradient(180deg, #f6fdf9 0%, #ffffff 55%, #f1fbf5 100%);
+}
+
+/* Aurora: indigo + teal + magenta, deep jewel tones on a cool white. */
+.bgMeshAurora {
+  background:
+    radial-gradient(40% 44% at 20% 18%, rgba(99, 102, 241, 0.16) 0%, rgba(99, 102, 241, 0) 66%),
+    radial-gradient(44% 48% at 84% 24%, rgba(45, 212, 191, 0.15) 0%, rgba(45, 212, 191, 0) 68%),
+    radial-gradient(48% 52% at 78% 88%, rgba(192, 38, 211, 0.12) 0%, rgba(192, 38, 211, 0) 70%),
+    radial-gradient(42% 46% at 14% 86%, rgba(124, 58, 237, 0.11) 0%, rgba(124, 58, 237, 0) 68%),
+    linear-gradient(180deg, #f8fafe 0%, #ffffff 55%, #f4f6fd 100%);
+}
+
+/* C — Dark slate: a deep navy canvas with faint brand orbs so the white
+   surface pops with high contrast (premium / "focus" look). */
+.bgDark {
+  background:
+    radial-gradient(48% 52% at 18% 16%, rgba(124, 92, 255, 0.28) 0%, rgba(124, 92, 255, 0) 66%),
+    radial-gradient(50% 54% at 86% 86%, rgba(45, 212, 191, 0.18) 0%, rgba(45, 212, 191, 0) 70%),
+    radial-gradient(120% 120% at 50% 20%, #1b2238 0%, #121829 60%, #0c1120 100%);
+}
+
+/* D — Subtle grid: the default soft wash plus a faint dot grid for a crisp,
+   technical product feel without drawing attention from the surface. */
+.bgGrid {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(38% 42% at 16% 20%, rgba(105, 56, 239, 0.08) 0%, rgba(105, 56, 239, 0) 70%),
+    radial-gradient(42% 46% at 86% 82%, rgba(18, 183, 106, 0.06) 0%, rgba(18, 183, 106, 0) 72%),
+    radial-gradient(rgba(79, 70, 229, 0.10) 1px, transparent 1.4px),
+    linear-gradient(120% 110% at 50% 30%, #ffffff 0%, #f3f4f8 70%, #eceef4 100%);
+  background-size: auto, auto, 28px 28px, auto;
+  background-position: center, center, center, center;
+}
+
+/* The floating surface that holds the component. White card, soft shadow,
+   generous inner padding, rounded. The component itself keeps its own look. */
+.surface {
+  background: var(--color-bg-surface);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Slide-specific surface sizing (design size; the camera zooms to fit).
+   Real drawers (JobDetail, SubmitCandidate) are full-height side panels; we
+   give them a fixed drawer width + viewport-ish height and let the component's
+   own header / scroll area / sticky footer render exactly as designed. */
+.jobCardSurface { width: 460px; padding: var(--space-4); }
+/* Drawer surface matches the real split-view detail pane width so the real
+   sticky footer (Submit + Unclaim, side by side) renders without clipping. */
+.drawerSurface  {
+  width: 640px;
+  height: 680px;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+/* let the real panel fill the drawer surface */
+.drawerSurface > * { flex: 1 1 auto; min-height: 0; }
+/* Tracker shows the real Track-panel header above the hiring progress; match
+   the drawer width so it reads as the same side panel. */
+.trackerSurface {
+  width: 640px;
+  /* Fixed height (not max-height) so the panel never resizes as milestones
+     advance — every stage shows its description from the start. */
+  height: 640px;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+/* Pad the tracker to the header's inset so the "Hiring progress" title and the
+   milestone timeline line up with the candidate name / job line above. */
+.trackerBody {
+  padding: var(--space-5) var(--space-6) var(--space-6);
+}
+.donutSurface   { width: 560px; padding: var(--space-8); display: grid; place-items: center; }
+
+/* Celebration confetti canvas — full-bleed, above the floating surface,
+   drawn frame-by-frame by the film script. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2147483645;
+}
+
+

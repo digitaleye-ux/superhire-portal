@@ -1,0 +1,304 @@
+.drawerHeader {
+  padding: var(--space-6) var(--space-8);
+}
+
+.drawerBody {
+  padding: var(--space-6) var(--space-8);
+  container-type: inline-size;
+  scrollbar-width: none;
+}
+
+.drawerBody::-webkit-scrollbar {
+  display: none;
+}
+
+.drawerFooter {
+  padding: var(--space-4) var(--space-8);
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-28);
+  letter-spacing: var(--tracking-heading);
+  color: var(--color-fg-primary);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.sectionTitle {
+  color: var(--color-fg-primary);
+  margin: 0;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-6);
+  align-items: start;
+}
+
+.full {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+@container (max-width: 479px) {
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  color: var(--input-label-fg);
+}
+
+.modelCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.modelHint {
+  color: var(--color-fg-tertiary);
+  margin: 0;
+}
+
+.planWarning {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-warning-subtle);
+  border: var(--border-width-thin) solid var(--color-border-warning-subtle);
+  color: var(--color-fg-warning);
+  margin: 0;
+}
+
+.switchInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.payoutRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sectionHeaderRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.payoutLabelWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-fg-secondary);
+}
+
+.infoTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-fg-tertiary);
+  cursor: help;
+}
+
+.infoTrigger:hover,
+.infoTrigger:focus-visible {
+  color: var(--color-fg-primary);
+  outline: none;
+}
+
+.payoutValue {
+  color: var(--color-fg-primary);
+}
+
+.payoutValueMuted {
+  color: var(--color-fg-disabled);
+}
+
+.radioGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.radioOptionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.radioOptionLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.priorityLabel {
+  color: var(--color-fg-secondary);
+}
+
+.prioritySlotsHint {
+  color: var(--color-fg-tertiary);
+}
+
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.chipWell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--input-height-lg);
+  padding: var(--space-2) var(--space-3);
+  background: var(--input-bg);
+  border: var(--border-width-thin) solid var(--input-border);
+  border-radius: var(--input-radius);
+  cursor: text;
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard);
+}
+
+.chipWell:hover {
+  border-color: var(--input-border-hover);
+}
+
+.chipWell:focus-within {
+  border-color: var(--input-border-focus);
+  box-shadow: var(--input-shadow-focus);
+}
+
+.chipInput {
+  flex: 1;
+  min-width: 140px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  color: var(--input-fg);
+  padding: 0;
+}
+
+.chipInput::placeholder {
+  color: var(--input-fg-placeholder);
+}
+
+.checklistCard {
+  display: flex;
+  flex-direction: column;
+  border: var(--border-width-thin) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  overflow: hidden;
+}
+
+.checklistRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.checklistRowText {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-fg-primary);
+}
+
+.checklistInputRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.checklistIcon {
+  flex-shrink: 0;
+  color: var(--color-fg-tertiary);
+}
+
+.checklistCheckIcon {
+  flex-shrink: 0;
+  color: var(--color-fg-brand);
+}
+
+.inlineTextInput {
+  flex: 1;
+  min-width: 0;
+  height: var(--space-6);
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  color: var(--input-fg);
+  padding: 0;
+}
+
+.inlineTextInput::placeholder {
+  color: var(--input-fg-placeholder);
+}
+
+.footerRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  width: 100%;
+}

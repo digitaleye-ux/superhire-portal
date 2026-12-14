@@ -42,6 +42,7 @@ const prodCssFiles = [
 const prodTsFiles = [
   ...walk(path.join(ROOT, "src/components"), [".ts", ".tsx"]),
   ...walk(path.join(ROOT, "src/preview"), [".ts", ".tsx"]),
+  ...walk(path.join(ROOT, "src/store"), [".ts", ".tsx"]),
 ];
 
 const varRe = /var\(\s*(--[a-zA-Z0-9_-]+)(?:\s*,\s*([^)]+))?\)/g;

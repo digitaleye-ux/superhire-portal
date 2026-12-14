@@ -96,7 +96,7 @@ export function CommissionInfoIcon({
 }) {
   const text =
     earningModel === "closure"
-      ? "Paid when candidate joins and completes 1 month."
+      ? "1.33% of the candidate's accepted CTC, paid after 30 days on the job."
       : "Paid when employer shortlists candidate.";
 
   return (
@@ -141,6 +141,7 @@ export function JobCard({
   locationFull,
   mode,
   actionLabel,
+  revealActions = false,
   onClaim,
   onAction,
   onClick,
@@ -223,6 +224,7 @@ export function JobCard({
     isSelected ? styles.selected : "",
     disabled ? styles.disabled : "",
     menuOpen ? styles.cardMenuOpen : "",
+    revealActions ? styles.revealed : "",
     className,
   ]
     .filter(Boolean)
@@ -368,7 +370,9 @@ export function JobCard({
         <div className={styles.footer}>
           {hasCommission && (
             <span className={styles.commission}>
-              <span className={styles.commissionUnit}>Earn</span>
+              <span className={styles.commissionUnit}>
+                {earningModel === "closure" ? "Earn up to" : "Earn"}
+              </span>
               <span className={styles.commissionAmount}>{commission}</span>
               <span className={styles.commissionUnit}>
                 {earningModel === "closure" ? "per closure" : "per shortlist"}

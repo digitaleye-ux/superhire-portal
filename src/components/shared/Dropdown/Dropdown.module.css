@@ -96,6 +96,7 @@
   background: var(--dropdown-bg);
   border: var(--border-width-thin) solid var(--dropdown-border);
   color: var(--dropdown-fg);
+  font-weight: var(--font-weight-regular);
 }
 
 .variantForm:hover:not(.disabled) {

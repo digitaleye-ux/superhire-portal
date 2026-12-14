@@ -4,12 +4,15 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowLeft,
+  ArrowLeftRight,
   ArrowRight,
   ArrowUpRight,
+  Ban,
   Bell,
   BookOpen,
   BookmarkX,
   BriefcaseBusiness,
+  Building2,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -36,8 +39,14 @@ import {
   MapPin,
   MoreVertical,
   Pause,
+  Phone,
+  Play,
+  Plus,
+  ReceiptText,
+  RotateCcw,
   Search,
   Settings,
+  ShieldCheck,
   Sparkles,
   SquarePen,
   Upload,
@@ -110,12 +119,15 @@ function createIconComponent(
 export const AlertCircleIcon = createIconComponent(AlertCircle, "AlertCircleIcon");
 export const AlertTriangleIcon = createIconComponent(AlertTriangle, "AlertTriangleIcon");
 export const ArrowLeftIcon = createIconComponent(ArrowLeft, "ArrowLeftIcon");
+export const ArrowLeftRightIcon = createIconComponent(ArrowLeftRight, "ArrowLeftRightIcon");
 export const ArrowRightIcon = createIconComponent(ArrowRight, "ArrowRightIcon");
 export const ArrowUpRightIcon = createIconComponent(ArrowUpRight, "ArrowUpRightIcon");
+export const BanIcon = createIconComponent(Ban, "BanIcon");
 export const BellIcon = createIconComponent(Bell, "BellIcon");
 export const BookOpenIcon = createIconComponent(BookOpen, "BookOpenIcon");
 export const BookmarkXIcon = createIconComponent(BookmarkX, "BookmarkXIcon");
 export const BriefcaseBusinessIcon = createIconComponent(BriefcaseBusiness, "BriefcaseBusinessIcon");
+export const Building2Icon = createIconComponent(Building2, "Building2Icon");
 export const CheckIcon = createIconComponent(Check, "CheckIcon");
 export const CheckCircle2Icon = createIconComponent(CheckCircle2, "CheckCircle2Icon");
 export const ChevronDownIcon = createIconComponent(ChevronDown, "ChevronDownIcon");
@@ -142,8 +154,14 @@ export const MailIcon = createIconComponent(Mail, "MailIcon");
 export const MapPinIcon = createIconComponent(MapPin, "MapPinIcon");
 export const MoreVerticalIcon = createIconComponent(MoreVertical, "MoreVerticalIcon");
 export const PauseIcon = createIconComponent(Pause, "PauseIcon");
+export const PhoneIcon = createIconComponent(Phone, "PhoneIcon");
+export const PlayIcon = createIconComponent(Play, "PlayIcon");
+export const PlusIcon = createIconComponent(Plus, "PlusIcon");
+export const ReceiptTextIcon = createIconComponent(ReceiptText, "ReceiptTextIcon");
+export const RotateCcwIcon = createIconComponent(RotateCcw, "RotateCcwIcon");
 export const SearchIcon = createIconComponent(Search, "SearchIcon");
 export const SettingsIcon = createIconComponent(Settings, "SettingsIcon");
+export const ShieldCheckIcon = createIconComponent(ShieldCheck, "ShieldCheckIcon");
 export const SparklesIcon = createIconComponent(Sparkles, "SparklesIcon");
 export const SquarePenIcon = createIconComponent(SquarePen, "SquarePenIcon");
 export const UploadIcon = createIconComponent(Upload, "UploadIcon");
@@ -222,12 +240,15 @@ export const HelpCircleIcon = CircleHelpIcon;
 
 export const ICON_REGISTRY: Record<IconName, ComponentType<IconBaseProps>> = {
   "arrow-left": ArrowLeftIcon,
+  "arrow-left-right": ArrowLeftRightIcon,
   "arrow-right": ArrowRightIcon,
   "arrow-up-right": ArrowUpRightIcon,
+  "ban": BanIcon,
   "book-open": BookOpenIcon,
   "bookmark-x": BookmarkXIcon,
   "briefcase": BriefcaseBusinessIcon,
   "briefcase-business": BriefcaseBusinessIcon,
+  "building-2": Building2Icon,
   "check": CheckIcon,
   "chevron-down": ChevronDownIcon,
   "chevron-up": ChevronUpIcon,
@@ -254,9 +275,15 @@ export const ICON_REGISTRY: Record<IconName, ComponentType<IconBaseProps>> = {
   "map-pin": MapPinIcon,
   "more-vertical": MoreVerticalIcon,
   "pause": PauseIcon,
+  "phone": PhoneIcon,
+  "play": PlayIcon,
+  "plus": PlusIcon,
+  "receipt-text": ReceiptTextIcon,
   "resume": Link2Icon,
+  "rotate-ccw": RotateCcwIcon,
   "rupee": IndianRupeeIcon,
   "search": SearchIcon,
+  "shield-check": ShieldCheckIcon,
   "sparkles": SparklesIcon,
   "square-pen": SquarePenIcon,
   "edit": SquarePenIcon,

@@ -2,19 +2,25 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Toaster } from "@/components/shared/Toast";
 import "./index.css";
-import RecruiterShellPreview from "./preview/RecruiterShellPreview";
+import PortalAppShell from "./preview/PortalAppShell";
 
 const root = createRoot(document.getElementById("root")!);
 const app = (
   <StrictMode>
-    <RecruiterShellPreview />
+    <PortalAppShell />
     <Toaster />
   </StrictMode>
 );
 
 // >>> PROTO switchers (dev-only; delete with src/proto/) >>>
-const proto = new URLSearchParams(location.search).get("proto");
-if (import.meta.env.DEV && proto === "form") {
+const params = new URLSearchParams(location.search);
+// Cover-reel isolated slide harness (filmed by cover-reel/reel.mjs).
+const proto = params.get("proto");
+if (params.get("walkthrough")) {
+  import("./proto/walkthrough").then(({ default: Walkthrough }) => root.render(<Walkthrough />));
+} else if (params.get("reel")) {
+  import("./proto/cover-reel/ReelSlides").then(({ default: Reel }) => root.render(<Reel />));
+} else if (import.meta.env.DEV && proto === "form") {
   import("./proto/submit-form").then(({ default: Proto }) => root.render(<Proto />));
 } else if (
   import.meta.env.DEV &&
@@ -57,6 +63,11 @@ if (import.meta.env.DEV && proto === "form") {
   (proto === "tooltip" || proto === "tooltips")
 ) {
   import("./proto/tooltip-showcase").then(({ default: Proto }) => root.render(<Proto />));
+} else if (
+  import.meta.env.DEV &&
+  (proto === "stage" || proto === "shortlist" || proto === "shortlist-decision")
+) {
+  import("./proto/shortlist-decision").then(({ default: Proto }) => root.render(<Proto />));
 } else {
   root.render(app);
 }

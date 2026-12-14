@@ -22,7 +22,7 @@
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
   line-height: var(--line-height-20);
-  color: var(--color-fg-tertiary);
+  color: var(--input-label-fg);
 }
 .optional {
   color: var(--color-fg-tertiary);

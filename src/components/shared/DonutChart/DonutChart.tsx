@@ -94,6 +94,9 @@ export function DonutChart({
   formatValue = defaultFormatValue,
   title,
   className,
+  ringRotation = 0,
+  sweep,
+  totalValueOverride,
 }: DonutChartProps) {
   const uid = useId().replace(/:/g, "");
   const viewRef = useRef<HTMLDivElement>(null);
@@ -149,7 +152,7 @@ export function DonutChart({
     : {
       key: "total",
       overline: totalOverline,
-      value: formatValue(total),
+      value: formatValue(totalValueOverride ?? total),
       label: totalOverline ? totalBadge : totalLabel,
       subtext: totalSubtext,
     };
@@ -157,6 +160,10 @@ export function DonutChart({
   const maskR = (r1 + r0) / 2;
   const maskW = r1 - r0 + 8;
   const maskCirc = 2 * Math.PI * maskR;
+  // Reveal progress drives the clockwise top-start sweep. When `sweep` is
+  // supplied (dev reel, frame-by-frame), it overrides the in-view auto-reveal.
+  const revealed = sweep !== undefined ? Math.min(1, Math.max(0, sweep)) : inView ? 1 : 0;
+  const maskOffset = maskCirc * (1 - revealed);
 
   const readout = (
     <div key={center.key} className={s.readout}>
@@ -228,9 +235,9 @@ export function DonutChart({
                 stroke="white"
                 strokeWidth={maskW}
                 strokeDasharray={maskCirc}
-                strokeDashoffset={inView ? 0 : maskCirc}
+                strokeDashoffset={maskOffset}
                 transform={`rotate(-90 ${c} ${c})`}
-                className={s.maskCircle}
+                className={sweep !== undefined ? undefined : s.maskCircle}
               />
             </mask>
           </defs>
@@ -246,7 +253,10 @@ export function DonutChart({
             />
           )}
 
-          <g mask={`url(#${uid}-sweep)`}>
+          <g
+            mask={`url(#${uid}-sweep)`}
+            transform={ringRotation ? `rotate(${ringRotation} ${c} ${c})` : undefined}
+          >
             {slices.map((slice, i) => {
               if (!slice.path) return null;
               const isActive = active === i;

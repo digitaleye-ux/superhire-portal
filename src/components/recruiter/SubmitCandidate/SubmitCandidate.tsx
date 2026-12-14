@@ -175,6 +175,7 @@ export function SubmitCandidate({
   const [tab, setTab] = useState<PanelTab>("submit");
   const [logoFailed, setLogoFailed] = useState(false);
   const [parsing, setParsing] = useState(false);
+  const [resumePrefilled, setResumePrefilled] = useState(false);
   const [selectedExistingCandidate, setSelectedExistingCandidate] =
     useState<CandidateItem | null>(null);
   const [showGithub, setShowGithub] = useState(() => Boolean(form.values.github));
@@ -309,11 +310,13 @@ export function SubmitCandidate({
     set("resume", file);
     touch("resume");
     if (!file) {
+      setResumePrefilled(false);
       if (selectedExistingCandidate) {
         setSelectedExistingCandidate(null);
       }
       return;
     }
+    setResumePrefilled(false);
     setParsing(true);
     const toastId = toast.loading("Reading resume…", {
       description: file.name,
@@ -324,6 +327,7 @@ export function SubmitCandidate({
       if (sample.github) setShowGithub(true);
       if (sample.portfolio) setShowPortfolio(true);
       setParsing(false);
+      setResumePrefilled(true);
       toast.dismiss(toastId);
     }, 1400);
   };
@@ -746,11 +750,13 @@ export function SubmitCandidate({
                         });
                         if (mapped.resume) form.set("resume", mapped.resume);
                         setSelectedExistingCandidate(candidate);
+                        setResumePrefilled(false);
                         if (mapped.github) setShowGithub(true);
                         if (mapped.portfolio) setShowPortfolio(true);
                       }}
                       onClearCandidate={() => {
                         setSelectedExistingCandidate(null);
+                        setResumePrefilled(false);
                         form.reset();
                       }}
                     >
@@ -781,12 +787,14 @@ export function SubmitCandidate({
                       error={shown("resume")}
                     />
                   )}
-                  {(prefillSourceLabel || selectedExistingCandidate) && (
+                  {(prefillSourceLabel || selectedExistingCandidate || resumePrefilled) && (
                     <p className={styles.banner} role="status">
                       <CheckCircle2Icon size="sm" aria-hidden="true" />
                       <span>
                         {prefillSourceLabel ||
-                          `Prefilled all relevant details of ${selectedExistingCandidate!.name}. Please verify must-have requirements before submitting.`}
+                          (selectedExistingCandidate
+                            ? `Prefilled all relevant details of ${selectedExistingCandidate.name}. Please verify must-have requirements before submitting.`
+                            : "Prefilled all relevant details. Please verify must-have requirements before submitting.")}
                       </span>
                     </p>
                   )}

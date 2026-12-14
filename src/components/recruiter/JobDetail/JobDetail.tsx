@@ -393,7 +393,8 @@ export function JobDetail({
 
       <footer className={styles.footer}>
         <span className={`${styles.earn} text-style-label-2`}>
-          Earn <strong>{job.commission}</strong>{" "}
+          {job.earningModel === "closure" ? "Earn up to " : "Earn "}
+          <strong>{job.commission}</strong>{" "}
           {job.earningModel === "closure" ? "per closure" : "per shortlist"}
           <CommissionInfoIcon earningModel={job.earningModel} />
         </span>

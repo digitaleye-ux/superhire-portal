@@ -52,6 +52,18 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+function formatUpdatedTime(raw: string): string {
+  const cleaned = raw
+    .replace(
+      /^(Vetted|In stage for|In stage|Shortlisted|Offered|Joined|Closed|Submitted|Updated|Verified)\s+/i,
+      ""
+    )
+    .trim();
+  if (!cleaned) return raw;
+  if (/^\d+[hdw]$/i.test(cleaned)) return `${cleaned} ago`;
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+}
+
 const STAGE_CHART_COLORS: Record<string, string> = {
   submitted: "var(--color-border-strong)",
   "profile-approved": "var(--color-bg-brand)",
@@ -594,7 +606,7 @@ export function RecruiterDashboard({
                     numeric: true,
                     render: (sub) => (
                       <span className={`${s.timestamp} text-style-label-3`}>
-                        {sub.lastUpdatedLabel}
+                        {formatUpdatedTime(sub.lastUpdatedLabel)}
                       </span>
                     ),
                   },

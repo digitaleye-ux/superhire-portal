@@ -82,8 +82,9 @@
   border-radius: var(--input-radius);
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-regular);
-  font-size: var(--font-size-16);
-  line-height: var(--line-height-24);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  letter-spacing: var(--tracking-normal);
   color: var(--input-fg);
   outline: none;
   transition:
@@ -109,6 +110,10 @@
 .mono {
   font-family: var(--font-family-mono);
   font-size: var(--font-size-14);
+}
+
+.mono::placeholder {
+  font-family: var(--font-family-sans);
 }
 
 .input[type="search"]::-webkit-search-cancel-button,

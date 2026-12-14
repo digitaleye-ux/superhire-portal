@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { PillNav } from "@/components/shared/PillNav";
 import type { CandidateDetail } from "@/proto/candidate-panel/data";
 import {
@@ -21,8 +22,12 @@ import s from "./CandidateProfile.module.css";
  */
 export function ProfileHorizontalPills({
   detail,
+  beforeSections,
+  afterSections,
 }: {
   detail: CandidateDetail;
+  beforeSections?: ReactNode;
+  afterSections?: ReactNode;
 }) {
   const profile = buildCandidateProfile(detail);
   const {
@@ -47,11 +52,13 @@ export function ProfileHorizontalPills({
       />
 
       <div ref={scrollContainerRef} className={s.tocScrollArea}>
+        {beforeSections}
         <CandidateProfileSections
           profile={profile}
           registerSection={registerSection}
           variant="editorial"
         />
+        {afterSections}
       </div>
     </div>
   );

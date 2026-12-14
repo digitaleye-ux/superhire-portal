@@ -288,17 +288,20 @@
 }
 
 .interactive:hover .footer,
-.interactive:focus-visible .footer {
+.interactive:focus-visible .footer,
+.revealed .footer {
   justify-content: space-between;
 }
 
 .interactive:hover .commission,
-.interactive:focus-visible .commission {
+.interactive:focus-visible .commission,
+.revealed .commission {
   flex: 0 0 auto;
 }
 
 .interactive:hover .claim,
 .interactive:focus-visible .claim,
-.claim:focus-visible {
+.claim:focus-visible,
+.revealed .claim {
   display: inline-flex;
 }

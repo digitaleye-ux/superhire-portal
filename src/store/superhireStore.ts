@@ -1,0 +1,1683 @@
+import { useSyncExternalStore } from "react";
+import type { CandidateStatus } from "@/components/recruiter/CandidateCard";
+import type { JobDetailCompany } from "@/components/recruiter/JobDetail";
+import type { CandidateFormValues } from "@/components/recruiter/SubmitCandidate";
+import { formatLocations, formatPackage, locationsTitle } from "@/lib/format";
+import type { CandidateNote, TimelineStage } from "@/proto/candidate-panel/data";
+import { saveSubmittedCandidateProfile } from "@/proto/candidate-profile/profileData";
+import {
+  canMemberAccessJob,
+  canMemberManageJob,
+  canMemberTransitionCandidate,
+  EMPLOYER_ROLE_LABEL,
+  getEmployerPermissions,
+  getEstimatedClosureFeeRange,
+  getSubscriptionPlanConfig,
+} from "./employerPermissions";
+import type {
+  CreateJobInput,
+  EmployerBillingProfile,
+  EmployerBillableRecord,
+  EmployerJobStatus,
+  EmployerMember,
+  EmployerNotificationSettings,
+  EmployerRole,
+  EmployerTeam,
+  MarketplaceCandidate,
+  MarketplaceJob,
+  MarketplaceState,
+  PortalMode,
+  StageTransitionInput,
+} from "./marketplace.types";
+import {
+  createInitialMarketplaceState,
+  formatInr,
+  GOOGLE_SEED_MEMBERS,
+  GOOGLE_SEED_TEAMS,
+  logoUrl,
+} from "./seedData";
+
+const STORAGE_KEY = "superhire_marketplace_v1";
+const SESSION_MEMBER_KEY = "superhire_active_employer_member_v1";
+const CHANNEL_NAME = "superhire_marketplace_sync_v1";
+
+function todayIso(): string {
+  return "2026-12-08";
+}
+
+function todayLabel(): string {
+  return "8 Dec";
+}
+
+function nowTimeLabel(): string {
+  return new Date().toLocaleTimeString("en-IN", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
+  if (
+    parsed.version >= 3 &&
+    Array.isArray(parsed.employerTeams) &&
+    Array.isArray(parsed.employerMembers) &&
+    parsed.activeEmployerMemberId &&
+    parsed.employerSubscription
+  ) {
+    return parsed;
+  }
+
+  const seed = createInitialMarketplaceState();
+  const seedJobById = new Map(seed.jobs.map((j) => [j.id, j]));
+  const seedCandById = new Map(seed.candidates.map((c) => [c.id, c]));
+  const existingCandIds = new Set(parsed.candidates.map((c) => c.id));
+  const missingSeedCandidates = seed.candidates.filter(
+    (c) => !existingCandIds.has(c.id)
+  );
+  const existingInvoiceIds = new Set((parsed.invoices ?? []).map((i) => i.id));
+  const missingSeedInvoices = seed.invoices.filter(
+    (i) => !existingInvoiceIds.has(i.id)
+  );
+
+  return {
+    ...parsed,
+    version: 3,
+    employerSubscription:
+      parsed.employerSubscription ?? seed.employerSubscription,
+    employerTeams:
+      Array.isArray(parsed.employerTeams) && parsed.employerTeams.length > 0
+        ? parsed.employerTeams
+        : GOOGLE_SEED_TEAMS,
+    employerMembers:
+      Array.isArray(parsed.employerMembers) && parsed.employerMembers.length > 0
+        ? parsed.employerMembers
+        : GOOGLE_SEED_MEMBERS,
+    activeEmployerMemberId: parsed.activeEmployerMemberId || "emp-sa-arvind",
+    invoices: [...missingSeedInvoices, ...(parsed.invoices ?? [])],
+    jobs: parsed.jobs.map((j) => {
+      const seeded = seedJobById.get(j.id);
+      return {
+        ...j,
+        teamId: j.teamId ?? seeded?.teamId,
+        reviewerIds: j.reviewerIds ?? seeded?.reviewerIds ?? [],
+        createdByMemberId: j.createdByMemberId ?? seeded?.createdByMemberId,
+      };
+    }),
+    candidates: [
+      ...parsed.candidates.map((c) => {
+        const seeded = seedCandById.get(c.id);
+        const actActor = c.activities
+          ?.find((a) => a.title.toLowerCase().includes("shortlisted") && a.detail?.includes("Updated by "))
+          ?.detail?.split("Updated by ")[1]
+          ?.trim();
+        const parsedName = actActor?.replace(/\s*\([^)]+\)\s*$/, "").trim();
+        const parsedRole = actActor?.match(/\(([^)]+)\)/)?.[1];
+        return {
+          ...c,
+          shortlistedByName: c.shortlistedByName ?? parsedName ?? seeded?.shortlistedByName,
+          shortlistedByRole: c.shortlistedByRole ?? parsedRole ?? seeded?.shortlistedByRole,
+        };
+      }),
+      ...missingSeedCandidates,
+    ],
+  };
+}
+
+function loadInitialState(): MarketplaceState {
+  if (typeof window === "undefined") return createInitialMarketplaceState();
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as MarketplaceState;
+      if (
+        parsed &&
+        (parsed.version === 1 || parsed.version === 2 || parsed.version === 3) &&
+        Array.isArray(parsed.jobs) &&
+        Array.isArray(parsed.candidates)
+      ) {
+        const hydrated = hydrateMarketplaceState(parsed);
+        if (hydrated.version !== parsed.version) {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(hydrated));
+        }
+        return hydrated;
+      }
+    }
+  } catch {
+    // ignore corrupted storage
+  }
+  const initial = createInitialMarketplaceState();
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+  } catch {
+    // ignore storage quota errors
+  }
+  return initial;
+}
+
+let state: MarketplaceState = loadInitialState();
+const listeners = new Set<() => void>();
+const channel =
+  typeof window !== "undefined" && "BroadcastChannel" in window
+    ? new BroadcastChannel(CHANNEL_NAME)
+    : null;
+
+if (channel) {
+  channel.onmessage = (event) => {
+    if (event.data?.type === "STATE_SYNC" && event.data.state) {
+      state = event.data.state as MarketplaceState;
+      listeners.forEach((l) => l());
+    }
+  };
+}
+
+function commit(updater: (prev: MarketplaceState) => MarketplaceState, broadcast = true) {
+  state = updater(state);
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // ignore
+    }
+    if (broadcast && channel) {
+      channel.postMessage({ type: "STATE_SYNC", state });
+    }
+  }
+  listeners.forEach((l) => l());
+}
+
+export function useMarketplaceStore(): MarketplaceState {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => state,
+    () => state
+  );
+}
+
+function getTabActiveMemberId(s: MarketplaceState): string {
+  if (typeof window !== "undefined") {
+    try {
+      const tabId = window.sessionStorage.getItem(SESSION_MEMBER_KEY);
+      if (tabId && s.employerMembers.some((m) => m.id === tabId)) {
+        return tabId;
+      }
+    } catch {
+      // ignore sessionStorage errors
+    }
+  }
+  return s.activeEmployerMemberId;
+}
+
+export function selectActiveEmployerMember(
+  s: MarketplaceState = state
+): EmployerMember {
+  const targetId = getTabActiveMemberId(s);
+  const found = s.employerMembers.find((m) => m.id === targetId);
+  if (found) return found;
+  const companyMember = s.employerMembers.find(
+    (m) => m.company.toLowerCase() === s.activeEmployerCompany.toLowerCase()
+  );
+  return companyMember ?? GOOGLE_SEED_MEMBERS[0];
+}
+
+export function useActiveEmployerMember(): EmployerMember {
+  const store = useMarketplaceStore();
+  return selectActiveEmployerMember(store);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Selectors                                                                  */
+/* -------------------------------------------------------------------------- */
+
+export function selectEmployerJobs(
+  s: MarketplaceState,
+  company = s.activeEmployerCompany
+): MarketplaceJob[] {
+  return s.jobs.filter(
+    (j) => j.company.toLowerCase() === company.toLowerCase()
+  );
+}
+
+export function selectVisibleEmployerTeams(
+  s: MarketplaceState,
+  member: EmployerMember = selectActiveEmployerMember(s)
+): EmployerTeam[] {
+  const companyTeams = s.employerTeams.filter(
+    (t) => t.company.toLowerCase() === member.company.toLowerCase()
+  );
+  if (member.role === "super-admin") return companyTeams;
+  return companyTeams.filter((t) => member.teamIds.includes(t.id));
+}
+
+export function selectScopedEmployerJobs(
+  s: MarketplaceState,
+  member: EmployerMember = selectActiveEmployerMember(s)
+): MarketplaceJob[] {
+  return s.jobs.filter((j) => canMemberAccessJob(member, j));
+}
+
+export function selectScopedEmployerCandidates(
+  s: MarketplaceState,
+  member: EmployerMember = selectActiveEmployerMember(s)
+): MarketplaceCandidate[] {
+  const scopedJobIds = new Set(selectScopedEmployerJobs(s, member).map((j) => j.id));
+  return s.candidates.filter(
+    (c) =>
+      c.company.toLowerCase() === member.company.toLowerCase() &&
+      c.status !== "submitted" &&
+      c.status !== "superhire-review" &&
+      scopedJobIds.has(c.jobId)
+  );
+}
+
+export function selectVisibleEmployerMembers(
+  s: MarketplaceState,
+  member: EmployerMember = selectActiveEmployerMember(s)
+): EmployerMember[] {
+  const companyMembers = s.employerMembers.filter(
+    (m) => m.company.toLowerCase() === member.company.toLowerCase()
+  );
+  if (member.role === "super-admin") return companyMembers;
+  if (member.role === "team-admin") {
+    return companyMembers.filter((m) =>
+      m.teamIds.some((tid) => member.teamIds.includes(tid))
+    );
+  }
+  return companyMembers.filter((m) => m.id === member.id);
+}
+
+export function selectEmployerVettedCandidates(
+  s: MarketplaceState,
+  company = s.activeEmployerCompany
+): MarketplaceCandidate[] {
+  return s.candidates.filter(
+    (c) =>
+      c.company.toLowerCase() === company.toLowerCase() &&
+      c.status !== "submitted" &&
+      c.status !== "superhire-review"
+  );
+}
+
+export function selectPendingSuperHireVetting(
+  s: MarketplaceState
+): MarketplaceCandidate[] {
+  return s.candidates.filter(
+    (c) => c.status === "submitted" || c.status === "superhire-review"
+  );
+}
+
+export function selectEmployerBilling(
+  s: MarketplaceState,
+  company = s.activeEmployerCompany
+) {
+  const vetted = selectEmployerVettedCandidates(s, company);
+  const billables: EmployerBillableRecord[] = [];
+
+  for (const c of vetted) {
+    if (c.earningModel === "shortlist") {
+      const isShortlisted =
+        c.status === "shortlisted" ||
+        c.status === "interview" ||
+        c.status === "offered" ||
+        c.status === "joined" ||
+        Boolean(c.shortlistedDateIso);
+      if (!isShortlisted) continue;
+
+      const amt = c.commissionAmount;
+      const gst = Math.round(amt * 0.18);
+      const inv = c.invoiceId
+        ? s.invoices.find((i) => i.id === c.invoiceId)
+        : undefined;
+      billables.push({
+        id: `BILL-${c.id}`,
+        candidateId: c.id,
+        candidateName: c.name,
+        initials: c.initials,
+        jobId: c.jobId,
+        roleTitle: c.role,
+        commissionModel: "shortlist",
+        amount: amt,
+        gstAmount: gst,
+        totalAmount: amt + gst,
+        status: inv ? (inv.status === "paid" ? "paid" : "invoiced") : "unbilled",
+        triggerLabel: "Shortlisted by hiring team",
+        triggeredDateIso: c.shortlistedDateIso ?? todayIso(),
+        triggeredDateLabel: c.shortlistedDateIso ? "20 Nov 2026" : "Today",
+        invoiceId: inv?.id,
+        invoiceReference: inv?.reference,
+      });
+    } else {
+      // Closure model: billable once joined (in-retention until verified)
+      if (c.status !== "joined") continue;
+      const amt = c.commissionAmount;
+      const gst = Math.round(amt * 0.18);
+      const inv = c.invoiceId
+        ? s.invoices.find((i) => i.id === c.invoiceId)
+        : undefined;
+
+      const status = !c.retentionVerified
+        ? "in-retention"
+        : inv
+          ? inv.status === "paid"
+            ? "paid"
+            : "invoiced"
+          : "unbilled";
+
+      billables.push({
+        id: `BILL-${c.id}`,
+        candidateId: c.id,
+        candidateName: c.name,
+        initials: c.initials,
+        jobId: c.jobId,
+        roleTitle: c.role,
+        commissionModel: "closure",
+        amount: amt,
+        gstAmount: gst,
+        totalAmount: amt + gst,
+        status,
+        triggerLabel: c.retentionVerified
+          ? "30-day retention verified"
+          : "Joined · In 30-day retention",
+        triggeredDateIso: c.retentionVerifiedDateIso ?? c.joinedDateIso ?? todayIso(),
+        triggeredDateLabel: c.retentionVerified
+          ? c.id === 1006
+            ? "10 Nov 2026"
+            : "Today"
+          : "Day 21 of 30",
+        invoiceId: inv?.id,
+        invoiceReference: inv?.reference,
+      });
+    }
+  }
+
+  const paidSpend = billables
+    .filter((b) => b.status === "paid")
+    .reduce((sum, b) => sum + b.amount, 0);
+  const unbilledAccruals = billables
+    .filter((b) => b.status === "unbilled" || b.status === "invoiced")
+    .reduce((sum, b) => sum + b.amount, 0);
+  const inRetentionItems = billables.filter((b) => b.status === "in-retention");
+  const inRetentionAmount = inRetentionItems.reduce((sum, b) => sum + b.amount, 0);
+
+  const shortlistSpend = billables
+    .filter((b) => b.commissionModel === "shortlist" && b.status !== "in-retention")
+    .reduce((sum, b) => sum + b.amount, 0);
+  const closureSpend = billables
+    .filter((b) => b.commissionModel === "closure" && b.status !== "in-retention")
+    .reduce((sum, b) => sum + b.amount, 0);
+
+  return {
+    billables,
+    invoices: s.invoices,
+    totalBilledSpend: paidSpend + unbilledAccruals,
+    paidSpend,
+    unbilledAccruals,
+    inRetentionAmount,
+    inRetentionCount: inRetentionItems.length,
+    shortlistSpend,
+    closureSpend,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Employer Job & Company Actions                                             */
+/* -------------------------------------------------------------------------- */
+
+export function createEmployerJob(input: CreateJobInput): MarketplaceJob {
+  const actor = selectActiveEmployerMember(state);
+  const perms = getEmployerPermissions(actor);
+  if (!perms.canManageJobs) {
+    throw new Error("Only Super Admin or Team Admin can post roles.");
+  }
+
+  const company = state.activeEmployerCompany;
+  const plan = getSubscriptionPlanConfig(state.employerSubscription);
+  const companyActiveJobs = state.jobs.filter(
+    (j) => j.company.toLowerCase() === company.toLowerCase() && j.status === "active"
+  );
+  if (plan.maxActiveJobs !== null && companyActiveJobs.length >= plan.maxActiveJobs) {
+    throw new Error(
+      `Active role limit reached (${plan.maxActiveJobs} on ${plan.name}).`
+    );
+  }
+  const activePriorityCount = companyActiveJobs.filter(
+    (j) => j.badge === "priority"
+  ).length;
+  const resolvedPriority =
+    input.priority && activePriorityCount < plan.prioritySlots;
+  const resolvedEarningModel =
+    input.earningModel === "closure" && !plan.allowsClosure
+      ? "shortlist"
+      : input.earningModel;
+
+  const newId = Date.now();
+  const companyProfile = state.companyProfiles[company];
+  const domain = companyProfile?.website || "google.com";
+  const pkg = { min: input.pkgMin, max: input.pkgMax };
+  const closureRange = getEstimatedClosureFeeRange(pkg.min, pkg.max);
+  const commission =
+    resolvedEarningModel === "closure"
+      ? formatInr(closureRange.max)
+      : formatInr(input.commissionAmount);
+  const badge = resolvedPriority ? ("priority" as const) : undefined;
+  const fallbackTeamId =
+    actor.role === "team-admin"
+      ? actor.teamIds[0]
+      : state.employerTeams.find((t) => t.company === company)?.id;
+  const resolvedTeamId = input.teamId || fallbackTeamId;
+
+  const newJob: MarketplaceJob = {
+    id: newId,
+    company,
+    domain,
+    companyLogoUrl: logoUrl(domain),
+    role: input.role.trim(),
+    pkg,
+    packageLabel: formatPackage(pkg),
+    commission,
+    commissionAmount: input.commissionAmount,
+    earningModel: resolvedEarningModel,
+    status: "active",
+    badge,
+    jobType: input.jobType,
+    mode: input.mode,
+    locations: input.locations,
+    location: formatLocations(input.locations),
+    locationFull: locationsTitle(input.locations),
+    experience: input.experience,
+    noticePeriod: input.noticePeriod,
+    openings: input.openings,
+    filledCount: 0,
+    sourcingRecruitersCount: 1,
+    teamId: resolvedTeamId,
+    teamAdminIds: input.teamAdminIds ?? [],
+    reviewerIds: input.reviewerIds ?? [],
+    createdByMemberId: actor.id,
+    skills: input.skills,
+    aboutRole: input.aboutRole,
+    responsibilities: input.responsibilities,
+    mustHaves: input.mustHaves,
+    requirements: input.requirements,
+    niceToHave: input.niceToHave,
+    compensationAndBenefits: input.compensationAndBenefits,
+    companyInfo: companyProfile,
+    createdAtIso: todayIso(),
+    updatedAtIso: todayIso(),
+  };
+
+  commit((prev) => ({
+    ...prev,
+    jobs: [newJob, ...prev.jobs],
+    notifications: [
+      {
+        id: `rec-job-${newId}`,
+        portal: "recruiter",
+        title: `New role posted by ${company}`,
+        description: `${newJob.role} · ${newJob.commission} ${
+          newJob.earningModel === "closure" ? "per closure" : "per shortlist"
+        }`,
+        time: "Just now",
+        unread: true,
+        jobId: newId,
+        kind: "job",
+        avatarUrl: logoUrl(domain),
+      },
+      ...prev.notifications,
+    ],
+  }));
+
+  return newJob;
+}
+
+export function updateEmployerJob(
+  jobId: number,
+  input: CreateJobInput
+): void {
+  const actor = selectActiveEmployerMember(state);
+  const existing = state.jobs.find((j) => j.id === jobId);
+  if (!existing || !canMemberManageJob(actor, existing)) return;
+
+  const pkg = { min: input.pkgMin, max: input.pkgMax };
+  const closureRange = getEstimatedClosureFeeRange(pkg.min, pkg.max);
+  const commission =
+    input.earningModel === "closure"
+      ? formatInr(closureRange.max)
+      : formatInr(input.commissionAmount);
+
+  commit((prev) => ({
+    ...prev,
+    jobs: prev.jobs.map((j) => {
+      if (j.id !== jobId) return j;
+      const nextBadge =
+        j.status === "paused"
+          ? "paused"
+          : j.status === "closed"
+            ? "closed"
+            : input.priority
+              ? "priority"
+              : j.badge === "priority"
+                ? undefined
+                : j.badge;
+      return {
+        ...j,
+        role: input.role.trim(),
+        pkg,
+        packageLabel: formatPackage(pkg),
+        commission,
+        commissionAmount: input.commissionAmount,
+        earningModel: input.earningModel,
+        badge: nextBadge,
+        jobType: input.jobType,
+        mode: input.mode,
+        locations: input.locations,
+        location: formatLocations(input.locations),
+        locationFull: locationsTitle(input.locations),
+        experience: input.experience,
+        noticePeriod: input.noticePeriod,
+        openings: input.openings,
+        teamId: input.teamId ?? j.teamId,
+        teamAdminIds: input.teamAdminIds ?? j.teamAdminIds,
+        reviewerIds: input.reviewerIds ?? j.reviewerIds,
+        skills: input.skills,
+        aboutRole: input.aboutRole,
+        responsibilities: input.responsibilities,
+        mustHaves: input.mustHaves,
+        requirements: input.requirements,
+        niceToHave: input.niceToHave,
+        compensationAndBenefits: input.compensationAndBenefits,
+        updatedAtIso: todayIso(),
+      };
+    }),
+    notifications: [
+      {
+        id: `rec-upd-job-${Date.now()}`,
+        portal: "recruiter",
+        title: `Role requirements updated by ${prev.activeEmployerCompany}`,
+        description: `${input.role.trim()} · ${commission} ${
+          input.earningModel === "closure" ? "per closure" : "per shortlist"
+        }`,
+        time: "Just now",
+        unread: true,
+        jobId,
+        kind: "job",
+        avatarUrl: logoUrl(prev.companyProfiles[prev.activeEmployerCompany]?.website || "google.com"),
+      },
+      ...prev.notifications,
+    ],
+  }));
+}
+
+export function setEmployerJobStatus(
+  jobId: number,
+  status: EmployerJobStatus
+): void {
+  const actor = selectActiveEmployerMember(state);
+  commit((prev) => {
+    const target = prev.jobs.find((j) => j.id === jobId);
+    if (!target || !canMemberManageJob(actor, target)) return prev;
+    return {
+      ...prev,
+      jobs: prev.jobs.map((j) => {
+        if (j.id !== jobId) return j;
+        return {
+          ...j,
+          status,
+          badge:
+            status === "paused"
+              ? "paused"
+              : status === "closed"
+                ? "closed"
+                : j.badge === "paused" || j.badge === "closed"
+                  ? undefined
+                  : j.badge,
+          updatedAtIso: todayIso(),
+        };
+      }),
+      notifications: [
+        {
+          id: `rec-status-${Date.now()}`,
+          portal: "recruiter",
+          title:
+            status === "paused"
+              ? `Role paused by ${target.company}`
+              : status === "closed"
+                ? `Role closed by ${target.company}`
+                : `Role reopened by ${target.company}`,
+          description: target.role,
+          time: "Just now",
+          unread: true,
+          jobId,
+          kind: "job",
+          avatarUrl: target.companyLogoUrl,
+        },
+        ...prev.notifications,
+      ],
+    };
+  });
+}
+
+export function updateEmployerCompanyProfile(
+  updates: Partial<JobDetailCompany>
+): void {
+  commit((prev) => {
+    const company = prev.activeEmployerCompany;
+    const nextProfile: JobDetailCompany = {
+      ...prev.companyProfiles[company],
+      ...updates,
+    };
+    return {
+      ...prev,
+      companyProfiles: {
+        ...prev.companyProfiles,
+        [company]: nextProfile,
+      },
+      jobs: prev.jobs.map((j) =>
+        j.company === company ? { ...j, companyInfo: nextProfile } : j
+      ),
+    };
+  });
+}
+
+export function updateEmployerSettings(
+  billing: Partial<EmployerBillingProfile>,
+  notifications: Partial<EmployerNotificationSettings>,
+  contact?: { name?: string; role?: string }
+): void {
+  commit((prev) => ({
+    ...prev,
+    employerBillingProfile: { ...prev.employerBillingProfile, ...billing },
+    employerNotificationSettings: {
+      ...prev.employerNotificationSettings,
+      ...notifications,
+    },
+    activeEmployerContact: contact
+      ? { ...prev.activeEmployerContact, ...contact }
+      : prev.activeEmployerContact,
+  }));
+}
+
+/* -------------------------------------------------------------------------- */
+/* Recruiter Actions                                                          */
+/* -------------------------------------------------------------------------- */
+
+export function claimMarketplaceJob(jobId: number): void {
+  commit((prev) => {
+    if (prev.claimedJobIds.includes(jobId)) return prev;
+    return {
+      ...prev,
+      claimedJobIds: [...prev.claimedJobIds, jobId],
+      jobs: prev.jobs.map((j) =>
+        j.id === jobId
+          ? { ...j, sourcingRecruitersCount: j.sourcingRecruitersCount + 1 }
+          : j
+      ),
+    };
+  });
+}
+
+export function unclaimMarketplaceJob(jobId: number): void {
+  commit((prev) => ({
+    ...prev,
+    claimedJobIds: prev.claimedJobIds.filter((id) => id !== jobId),
+  }));
+}
+
+export function submitMarketplaceCandidate(
+  values: CandidateFormValues,
+  sourceCandidate: MarketplaceCandidate | null,
+  targetJob: MarketplaceJob
+): MarketplaceCandidate {
+  const candidateName = values.name?.trim() || sourceCandidate?.name || "Candidate";
+  const initials =
+    sourceCandidate?.initials ||
+    candidateName
+      .split(/\s+/)
+      .map((w) => w[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+  const expClean = values.experience?.trim() || sourceCandidate?.experience || "5";
+  const expFormatted = expClean.includes("yr") ? expClean : `${expClean} yrs`;
+  const newId = Date.now();
+
+  const stages: TimelineStage[] = [
+    {
+      step: 1,
+      key: "submitted",
+      label: "Submitted",
+      state: "done",
+      date: todayLabel(),
+      outcome: "Profile and verified resume submitted.",
+    },
+    {
+      step: 2,
+      key: "approved",
+      label: "SuperHire review",
+      state: "current",
+      date: todayLabel(),
+      updateText: `SuperHire vetting in progress before forwarding to ${targetJob.company}.`,
+    },
+    { step: 3, key: "shortlisted", label: "Employer review", state: "upcoming" },
+    { step: 4, key: "interview", label: "Interviews", state: "upcoming" },
+    { step: 5, key: "offer", label: "Offer", state: "upcoming" },
+    { step: 6, key: "joined", label: "Joined", state: "upcoming" },
+  ];
+
+  const newCandidate: MarketplaceCandidate = {
+    id: newId,
+    jobId: targetJob.id,
+    name: candidateName,
+    initials,
+    email:
+      values.email?.trim() ||
+      `${candidateName.toLowerCase().replace(/\s+/g, ".")}@gmail.com`,
+    phone: `${values.phoneCode || "+91"} ${values.phone || "98450 61834"}`,
+    designation: values.company
+      ? `${targetJob.role.replace(/,.*$/, "")} at ${values.company}`
+      : sourceCandidate?.designation || `${targetJob.role} · Current`,
+    resumeName:
+      values.resume?.name || `${candidateName.replace(/\s+/g, "_")}_Resume.pdf`,
+    resumeSize: "412 KB",
+    company: targetJob.company,
+    domain: targetJob.domain,
+    role: targetJob.role,
+    experience: expFormatted,
+    noticePeriod: values.notice || sourceCandidate?.noticePeriod || "30 days",
+    location:
+      values.location?.split(",")[0]?.trim() ||
+      formatLocations(targetJob.locations),
+    currentCtc: values.currentCtc
+      ? `₹${values.currentCtc} LPA`
+      : sourceCandidate?.currentCtc || "₹30 LPA",
+    expectedCtc: values.expectedCtc
+      ? `₹${values.expectedCtc.trim()} LPA`
+      : sourceCandidate?.expectedCtc || "₹42 LPA",
+    status: "superhire-review",
+    stageName: "SuperHire review",
+    stageSubtext: "Awaiting SuperHire Admin vetting",
+    stageDuration: "Submitted just now",
+    commission: targetJob.commission,
+    commissionAmount: targetJob.commissionAmount,
+    commissionLabel:
+      targetJob.earningModel === "closure"
+        ? "closure payout on joining + 1 mo"
+        : "shortlist payout",
+    earningModel: targetJob.earningModel,
+    submitted: "Submitted today",
+    submittedDateIso: todayIso(),
+    matchScore: sourceCandidate?.matchScore || "94% fit",
+    topSkills:
+      values.skillsList && values.skillsList.length > 0
+        ? values.skillsList.slice(0, 4)
+        : sourceCandidate?.topSkills || targetJob.skills?.slice(0, 4) || ["TypeScript", "React"],
+    github: values.github
+      ? values.github.startsWith("http")
+        ? values.github
+        : `https://${values.github}`
+      : sourceCandidate?.github,
+    stages,
+    activities: [
+      {
+        id: `act-${newId}`,
+        date: todayLabel(),
+        time: nowTimeLabel(),
+        title: "Profile submitted for SuperHire vetting",
+        detail: `Submitted ${candidateName} for ${targetJob.role} at ${targetJob.company}.`,
+      },
+    ],
+    verifiedRequirements: values.verifiedRequirements ?? [],
+    submissionRemarks: values.remarks ?? "",
+    recruiterPrivateNotes: [],
+    employerPrivateNotes: [],
+  };
+
+  saveSubmittedCandidateProfile(newId, values);
+
+  commit((prev) => ({
+    ...prev,
+    candidates: [newCandidate, ...prev.candidates],
+  }));
+
+  return newCandidate;
+}
+
+export function updateMarketplaceCandidateProfile(
+  candidateId: number,
+  values: CandidateFormValues
+): void {
+  const expClean = values.experience?.trim() || "5";
+  const expFormatted = expClean.includes("yr") ? expClean : `${expClean} yrs`;
+  const candidateName = values.name?.trim() || "Candidate";
+  const initials = candidateName
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  saveSubmittedCandidateProfile(candidateId, values);
+
+  commit((prev) => ({
+    ...prev,
+    candidates: prev.candidates.map((item) => {
+      if (item.id !== candidateId) return item;
+      return {
+        ...item,
+        name: candidateName,
+        initials,
+        email: values.email?.trim() || item.email,
+        phone: values.phone ? `${values.phoneCode || "+91"} ${values.phone}` : item.phone,
+        experience: expFormatted,
+        noticePeriod: values.notice || item.noticePeriod,
+        location: values.location?.split(",")[0]?.trim() || item.location,
+        currentCtc: values.currentCtc ? `₹${values.currentCtc} LPA` : item.currentCtc,
+        expectedCtc: values.expectedCtc
+          ? `₹${values.expectedCtc.trim()} LPA`
+          : item.expectedCtc,
+        topSkills:
+          values.skillsList && values.skillsList.length > 0
+            ? values.skillsList.slice(0, 4)
+            : item.topSkills,
+        github: values.github
+          ? values.github.startsWith("http")
+            ? values.github
+            : `https://${values.github}`
+          : item.github,
+        verifiedRequirements:
+          values.verifiedRequirements?.length
+            ? values.verifiedRequirements
+            : item.verifiedRequirements,
+        submissionRemarks: values.remarks ?? item.submissionRemarks,
+      };
+    }),
+  }));
+}
+
+export function withdrawMarketplaceCandidate(candidateId: number): MarketplaceCandidate | null {
+  const removed = state.candidates.find((c) => c.id === candidateId) ?? null;
+  if (!removed) return null;
+  commit((prev) => ({
+    ...prev,
+    candidates: prev.candidates.filter((c) => c.id !== candidateId),
+  }));
+  return removed;
+}
+
+export function restoreMarketplaceCandidate(candidate: MarketplaceCandidate): void {
+  commit((prev) => {
+    if (prev.candidates.some((c) => c.id === candidate.id)) return prev;
+    return {
+      ...prev,
+      candidates: [candidate, ...prev.candidates],
+    };
+  });
+}
+
+/* -------------------------------------------------------------------------- */
+/* SuperHire Admin Vetting Gate (Dev/Demo Trigger)                            */
+/* -------------------------------------------------------------------------- */
+
+export function approveSuperHireVetting(candidateId?: number): number {
+  let approvedCount = 0;
+  commit((prev) => {
+    const nextNotifications = [...prev.notifications];
+    const nextCandidates = prev.candidates.map((c) => {
+      const shouldApprove =
+        (c.status === "submitted" || c.status === "superhire-review") &&
+        (candidateId === undefined || c.id === candidateId);
+      if (!shouldApprove) return c;
+
+      approvedCount++;
+      const nextStages: TimelineStage[] = c.stages.map((st) => {
+        if (st.step <= 2) {
+          return {
+            ...st,
+            state: "done",
+            date: st.date || todayLabel(),
+            outcome:
+              st.step === 2
+                ? `Vetted by SuperHire and forwarded to ${c.company}.`
+                : st.outcome,
+          };
+        }
+        if (st.step === 3) {
+          return {
+            ...st,
+            state: "current",
+            date: todayLabel(),
+            updateText: `Vetted by SuperHire. Ready for ${c.company} hiring team review.`,
+          };
+        }
+        return st;
+      });
+
+      if (c.company.toLowerCase() === prev.activeEmployerCompany.toLowerCase()) {
+        nextNotifications.unshift({
+          id: `emp-vet-${c.id}-${Date.now()}`,
+          portal: "employer",
+          title: `${c.name} vetted by SuperHire`,
+          description: `${c.role} · ${c.matchScore} · Ready for review`,
+          time: "Just now",
+          unread: true,
+          candidateId: c.id,
+          kind: "candidate",
+          avatarInitials: c.initials,
+        });
+      }
+
+      nextNotifications.unshift({
+        id: `rec-vet-${c.id}-${Date.now()}`,
+        portal: "recruiter",
+        title: `${c.name} passed SuperHire vetting`,
+        description: `Forwarded to ${c.company} for ${c.role}`,
+        time: "Just now",
+        unread: true,
+        candidateId: c.id,
+        kind: "candidate",
+        avatarInitials: c.initials,
+      });
+
+      return {
+        ...c,
+        status: "employer-review" as CandidateStatus,
+        stageName: "Employer Review",
+        stageSubtext: `Vetted by SuperHire · Awaiting ${c.company} review`,
+        stageDuration: "Vetted just now",
+        stages: nextStages,
+        activities: [
+          {
+            id: `act-vet-${Date.now()}-${c.id}`,
+            date: todayLabel(),
+            time: nowTimeLabel(),
+            title: "Vetted by SuperHire Admin",
+            detail: `Passed completeness & must-have checks. Forwarded to ${c.company}.`,
+          },
+          ...c.activities,
+        ],
+      };
+    });
+
+    return {
+      ...prev,
+      candidates: nextCandidates,
+      notifications: nextNotifications,
+    };
+  });
+
+  return approvedCount;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Employer Stage Advancement & Retention Verification                        */
+/* -------------------------------------------------------------------------- */
+
+const STAGE_STEP_MAP: Record<CandidateStatus, number> = {
+  submitted: 1,
+  "superhire-review": 2,
+  "employer-review": 3,
+  "under-review": 3,
+  shortlisted: 3,
+  interview: 4,
+  offered: 5,
+  joined: 6,
+  "on-hold": 3,
+  rejected: 3,
+};
+
+export function transitionCandidateStage({
+  candidateId,
+  nextStatus,
+  note,
+  interviewRound,
+}: StageTransitionInput): void {
+  const cleanNote = note?.trim();
+  const actor = selectActiveEmployerMember(state);
+
+  commit((prev) => {
+    const target = prev.candidates.find((c) => c.id === candidateId);
+    if (!target) return prev;
+    const job = prev.jobs.find((j) => j.id === target.jobId);
+    if (!canMemberTransitionCandidate(actor, target, job, nextStatus)) {
+      return prev;
+    }
+
+    const targetStep = STAGE_STEP_MAP[nextStatus];
+    const nowTime = nowTimeLabel();
+    let stageName = target.stageName;
+    let stageSubtext = target.stageSubtext;
+    let activityTitle = "";
+    let notifTitle = "";
+
+    const resolvedRound =
+      nextStatus === "interview"
+        ? interviewRound ??
+          (target.status === "interview" ? (target.interviewRound ?? 1) + 1 : 1)
+        : target.interviewRound;
+    const actorName = actor ? actor.name : `${target.company} hiring team`;
+
+    if (nextStatus === "shortlisted") {
+      stageName = "Shortlisted";
+      stageSubtext = cleanNote || `Shortlisted by ${actorName}`;
+      activityTitle = actor ? `Shortlisted by ${actor.name}` : `Shortlisted by ${target.company}`;
+      notifTitle = `${target.name} shortlisted by ${actor ? actor.name : target.company}`;
+    } else if (nextStatus === "interview") {
+      stageName = `Interview · Round ${resolvedRound}`;
+      stageSubtext =
+        cleanNote || `Round ${resolvedRound} interview active with ${target.company}`;
+      activityTitle = `${target.name} in Round ${resolvedRound} interview`;
+      notifTitle = `${target.name} moved to Interview · Round ${resolvedRound}`;
+    } else if (nextStatus === "offered") {
+      stageName = "Offer Extended";
+      stageSubtext = cleanNote || "Formal offer shared directly with candidate";
+      activityTitle = `Offer extended by ${target.company}`;
+      notifTitle = `Offer extended to ${target.name}`;
+    } else if (nextStatus === "joined") {
+      stageName = "Joined";
+      stageSubtext =
+        cleanNote ||
+        (target.earningModel === "closure"
+          ? "Joined · 30-day retention verification active"
+          : "Joined · Placement confirmed");
+      activityTitle = `${target.name} joined ${target.company}`;
+      notifTitle = `${target.name} joined ${target.company}`;
+    } else if (nextStatus === "on-hold") {
+      stageName = "On Hold";
+      stageSubtext = cleanNote || "Role / evaluation paused by employer";
+      activityTitle = "Evaluation placed on hold";
+      notifTitle = `${target.name} placed on hold`;
+    } else if (nextStatus === "rejected") {
+      stageName = "Profile Not Moving Forward";
+      stageSubtext = cleanNote || "Employer chose not to proceed";
+      activityTitle = "Profile not moving forward";
+      notifTitle = `${target.name} not moving forward at ${target.company}`;
+    }
+
+    const stages: TimelineStage[] = target.stages.map((st) => {
+      if (nextStatus === "on-hold") {
+        if (st.step < 3) return { ...st, state: "done" };
+        if (st.step === 3) {
+          return {
+            ...st,
+            state: "on-hold",
+            date: todayLabel(),
+            updateText: stageSubtext,
+          };
+        }
+        return { ...st, state: "upcoming" };
+      }
+
+      if (nextStatus === "rejected") {
+        if (st.step < 3) return { ...st, state: "done" };
+        if (st.step === 3) {
+          return {
+            ...st,
+            state: "not-shortlisted",
+            date: todayLabel(),
+            updateText: stageSubtext,
+          };
+        }
+        return { ...st, state: "upcoming" };
+      }
+
+      if (nextStatus === "joined") {
+        return {
+          ...st,
+          state: "done",
+          date: st.date || todayLabel(),
+          updateText: st.step === 6 ? stageSubtext : st.updateText,
+        };
+      }
+
+      if (st.step < targetStep) {
+        return {
+          ...st,
+          state: "done",
+          date: st.date || todayLabel(),
+          outcome:
+            st.step === 3 && !st.outcome
+              ? `Shortlisted by ${actorName}.`
+              : st.outcome,
+        };
+      }
+      if (st.step === targetStep) {
+        return {
+          ...st,
+          state: "current",
+          badgeLabel: stageName,
+          date: todayLabel(),
+          updateText: stageSubtext,
+        };
+      }
+      return { ...st, state: "upcoming", updateText: undefined };
+    });
+
+    const isShortlistedNow =
+      nextStatus === "shortlisted" ||
+      nextStatus === "interview" ||
+      nextStatus === "offered" ||
+      nextStatus === "joined";
+
+    const nextJobs =
+      nextStatus === "joined" && target.status !== "joined"
+        ? prev.jobs.map((j) =>
+            j.id === target.jobId
+              ? { ...j, filledCount: j.filledCount + 1 }
+              : j
+          )
+        : prev.jobs;
+
+    return {
+      ...prev,
+      jobs: nextJobs,
+      candidates: prev.candidates.map((c) => {
+        if (c.id !== candidateId) return c;
+        return {
+          ...c,
+          status: nextStatus,
+          interviewRound: resolvedRound,
+          stageName,
+          stageSubtext,
+          stageDuration: "Updated just now",
+          shortlistedDateIso:
+            isShortlistedNow && !c.shortlistedDateIso
+              ? todayIso()
+              : c.shortlistedDateIso,
+          shortlistedByName:
+            isShortlistedNow && !c.shortlistedByName
+              ? actor?.name
+              : c.shortlistedByName,
+          shortlistedByRole:
+            isShortlistedNow && !c.shortlistedByRole && actor
+              ? EMPLOYER_ROLE_LABEL[actor.role]
+              : c.shortlistedByRole,
+          joinedDateIso:
+            nextStatus === "joined" && !c.joinedDateIso
+              ? todayIso()
+              : c.joinedDateIso,
+          retentionVerified:
+            nextStatus === "joined"
+              ? c.earningModel === "shortlist"
+                ? true
+                : Boolean(c.retentionVerified)
+              : c.retentionVerified,
+          stages,
+          activities: [
+            {
+              id: `act-${Date.now()}`,
+              date: todayLabel(),
+              time: nowTime,
+              title: activityTitle,
+              detail: `${stageSubtext} · Updated by ${actor.name} (${EMPLOYER_ROLE_LABEL[actor.role]})`,
+            },
+            ...c.activities,
+          ],
+        };
+      }),
+      notifications: [
+        {
+          id: `rec-stage-${Date.now()}`,
+          portal: "recruiter",
+          title: notifTitle,
+          description: `${target.role} · ${target.company}`,
+          time: "Just now",
+          unread: true,
+          candidateId: target.id,
+          kind: "candidate",
+          avatarInitials: target.initials,
+        },
+        ...prev.notifications,
+      ],
+    };
+  });
+}
+
+export function confirmCandidateRetention(candidateId: number): void {
+  const actor = selectActiveEmployerMember(state);
+  if (!getEmployerPermissions(actor).canAdvancePostShortlist) return;
+
+  commit((prev) => {
+    const target = prev.candidates.find((c) => c.id === candidateId);
+    if (!target) return prev;
+
+    return {
+      ...prev,
+      candidates: prev.candidates.map((c) => {
+        if (c.id !== candidateId) return c;
+        return {
+          ...c,
+          retentionVerified: true,
+          retentionVerifiedDateIso: todayIso(),
+          stageSubtext: "30-day retention verified · Closure payout unlocked",
+          stageDuration: "Verified just now",
+          stages: c.stages.map((st) =>
+            st.step === 6
+              ? {
+                  ...st,
+                  state: "done",
+                  date: todayLabel(),
+                  updateText:
+                    "30-day retention verified by employer. Closure fee unlocked.",
+                }
+              : st
+          ),
+          activities: [
+            {
+              id: `act-ret-${Date.now()}`,
+              date: todayLabel(),
+              time: nowTimeLabel(),
+              title: "30-day retention verified",
+              detail: `${target.company} confirmed 1-month retention. ${target.commission} closure commission unlocked.`,
+            },
+            ...c.activities,
+          ],
+        };
+      }),
+      notifications: [
+        {
+          id: `rec-ret-${Date.now()}`,
+          portal: "recruiter",
+          title: `Closure commission unlocked (${target.commission})`,
+          description: `${target.name} completed 30-day retention at ${target.company}`,
+          time: "Just now",
+          unread: true,
+          candidateId: target.id,
+          kind: "billing",
+          avatarInitials: target.initials,
+        },
+        ...prev.notifications,
+      ],
+    };
+  });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Strictly Isolated Private Notes                                            */
+/* -------------------------------------------------------------------------- */
+
+export function addPrivateNote(
+  candidateId: number,
+  portal: PortalMode,
+  text: string
+): void {
+  const clean = text.trim();
+  if (!clean) return;
+  const actor = selectActiveEmployerMember(state);
+  const note: CandidateNote = {
+    id: `${portal}-note-${Date.now()}`,
+    author:
+      portal === "employer"
+        ? `${actor.name} (${EMPLOYER_ROLE_LABEL[actor.role]})`
+        : "Added by you",
+    authorRole: portal,
+    date: `${todayLabel()}, ${nowTimeLabel()}`,
+    text: clean,
+  };
+
+  commit((prev) => ({
+    ...prev,
+    candidates: prev.candidates.map((c) => {
+      if (c.id !== candidateId) return c;
+      if (portal === "employer") {
+        return { ...c, employerPrivateNotes: [note, ...c.employerPrivateNotes] };
+      }
+      return { ...c, recruiterPrivateNotes: [note, ...c.recruiterPrivateNotes] };
+    }),
+  }));
+}
+
+export function updatePrivateNote(
+  candidateId: number,
+  portal: PortalMode,
+  noteId: string,
+  text: string
+): void {
+  const clean = text.trim();
+  if (!clean) return;
+  commit((prev) => ({
+    ...prev,
+    candidates: prev.candidates.map((c) => {
+      if (c.id !== candidateId) return c;
+      const listKey =
+        portal === "employer" ? "employerPrivateNotes" : "recruiterPrivateNotes";
+      return {
+        ...c,
+        [listKey]: c[listKey].map((n) =>
+          n.id === noteId ? { ...n, text: clean } : n
+        ),
+      };
+    }),
+  }));
+}
+
+export function deletePrivateNote(
+  candidateId: number,
+  portal: PortalMode,
+  noteId: string
+): void {
+  commit((prev) => ({
+    ...prev,
+    candidates: prev.candidates.map((c) => {
+      if (c.id !== candidateId) return c;
+      const listKey =
+        portal === "employer" ? "employerPrivateNotes" : "recruiterPrivateNotes";
+      return {
+        ...c,
+        [listKey]: c[listKey].filter((n) => n.id !== noteId),
+      };
+    }),
+  }));
+}
+
+/* -------------------------------------------------------------------------- */
+/* Notifications & Demo Reset                                                 */
+/* -------------------------------------------------------------------------- */
+
+export function markNotificationRead(id: string): void {
+  commit((prev) => ({
+    ...prev,
+    notifications: prev.notifications.map((n) =>
+      n.id === id ? { ...n, unread: false } : n
+    ),
+  }));
+}
+
+export function markAllNotificationsRead(portal: PortalMode): void {
+  commit((prev) => ({
+    ...prev,
+    notifications: prev.notifications.map((n) =>
+      n.portal === portal ? { ...n, unread: false } : n
+    ),
+  }));
+}
+
+export function resetDemoMarketplace(): void {
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.removeItem(SESSION_MEMBER_KEY);
+    } catch {
+      // ignore
+    }
+  }
+  const fresh = createInitialMarketplaceState();
+  commit(() => fresh);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Employer RBAC: Teams, Members, Invitations & Job Reviewer Assignments      */
+/* -------------------------------------------------------------------------- */
+
+function initialsForName(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "EM";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+export function switchActiveEmployerMember(memberId: string): void {
+  const target = state.employerMembers.find((m) => m.id === memberId);
+  if (!target) return;
+
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.setItem(SESSION_MEMBER_KEY, memberId);
+    } catch {
+      // ignore
+    }
+  }
+
+  if (target.status === "invited") {
+    commit((prev) => ({
+      ...prev,
+      employerMembers: prev.employerMembers.map((m) =>
+        m.id === memberId ? { ...m, status: "active" } : m
+      ),
+    }));
+  } else {
+    listeners.forEach((l) => l());
+  }
+}
+
+export function createEmployerTeam(input: {
+  name: string;
+  description: string;
+}): EmployerTeam | null {
+  const actor = selectActiveEmployerMember(state);
+  if (!getEmployerPermissions(actor).canManageTeams) return null;
+
+  const cleanName = input.name.trim();
+  if (!cleanName) return null;
+
+  const newTeam: EmployerTeam = {
+    id: `team-${Date.now()}`,
+    company: actor.company,
+    name: cleanName,
+    description: input.description.trim() || `${cleanName} hiring & review team.`,
+    createdAtIso: todayIso(),
+  };
+
+  commit((prev) => ({
+    ...prev,
+    employerTeams: [...prev.employerTeams, newTeam],
+    employerMembers: prev.employerMembers.map((m) =>
+      m.role === "super-admin" && m.company === actor.company
+        ? { ...m, teamIds: [...m.teamIds, newTeam.id] }
+        : m
+    ),
+  }));
+
+  return newTeam;
+}
+
+export function updateEmployerTeam(
+  teamId: string,
+  updates: { name: string; description: string }
+): void {
+  const actor = selectActiveEmployerMember(state);
+  if (!getEmployerPermissions(actor).canManageTeams) return;
+  const cleanName = updates.name.trim();
+  if (!cleanName) return;
+
+  commit((prev) => ({
+    ...prev,
+    employerTeams: prev.employerTeams.map((t) =>
+      t.id === teamId
+        ? {
+            ...t,
+            name: cleanName,
+            description: updates.description.trim() || t.description,
+          }
+        : t
+    ),
+  }));
+}
+
+export function inviteEmployerMember(input: {
+  name: string;
+  email: string;
+  title: string;
+  role: Extract<EmployerRole, "team-admin" | "reviewer">;
+  teamIds: string[];
+  assignedJobIds?: number[];
+}): EmployerMember | null {
+  const actor = selectActiveEmployerMember(state);
+  const perms = getEmployerPermissions(actor);
+
+  if (input.role === "team-admin" && !perms.canInviteTeamAdmins) return null;
+  if (input.role === "reviewer" && !perms.canInviteReviewers) return null;
+
+  const allowedTeamIds =
+    actor.role === "team-admin"
+      ? input.teamIds.filter((tid) => actor.teamIds.includes(tid))
+      : input.teamIds;
+  const resolvedTeamIds =
+    allowedTeamIds.length > 0
+      ? allowedTeamIds
+      : actor.teamIds.slice(0, 1);
+
+  const cleanName = input.name.trim();
+  const cleanEmail = input.email.trim().toLowerCase();
+  if (!cleanName || !cleanEmail) return null;
+
+  const newMember: EmployerMember = {
+    id: `emp-${input.role === "team-admin" ? "ta" : "rev"}-${Date.now()}`,
+    company: actor.company,
+    name: cleanName,
+    initials: initialsForName(cleanName),
+    email: cleanEmail,
+    title:
+      input.title.trim() ||
+      (input.role === "team-admin" ? "Team Admin" : "Hiring Reviewer"),
+    role: input.role,
+    teamIds:
+      input.role === "reviewer" ? resolvedTeamIds.slice(0, 1) : resolvedTeamIds,
+    status: "invited",
+    invitedByMemberId: actor.id,
+    createdAtIso: todayIso(),
+  };
+
+  const assignJobSet = new Set(input.assignedJobIds ?? []);
+
+  commit((prev) => ({
+    ...prev,
+    employerMembers: [...prev.employerMembers, newMember],
+    jobs:
+      newMember.role === "reviewer" && assignJobSet.size > 0
+        ? prev.jobs.map((j) =>
+            assignJobSet.has(j.id) &&
+            j.teamId &&
+            newMember.teamIds.includes(j.teamId)
+              ? {
+                  ...j,
+                  reviewerIds: [...(j.reviewerIds ?? []), newMember.id],
+                }
+              : j
+          )
+        : prev.jobs,
+  }));
+
+  return newMember;
+}
+
+export function updateEmployerMemberAssignments(input: {
+  memberId: string;
+  teamIds?: string[];
+  assignedJobIds?: number[];
+}): void {
+  const actor = selectActiveEmployerMember(state);
+  const perms = getEmployerPermissions(actor);
+  const target = state.employerMembers.find((m) => m.id === input.memberId);
+  if (!target || target.role === "super-admin") return;
+
+  if (target.role === "team-admin" && !perms.canManageTeams) return;
+  if (target.role === "reviewer" && !perms.canAssignReviewers) return;
+
+  commit((prev) => {
+    const nextTeamIds =
+      input.teamIds && perms.canManageTeams
+        ? target.role === "reviewer"
+          ? input.teamIds.slice(0, 1)
+          : input.teamIds
+        : target.teamIds;
+
+    const assignedSet = input.assignedJobIds
+      ? new Set(input.assignedJobIds)
+      : null;
+
+    return {
+      ...prev,
+      employerMembers: prev.employerMembers.map((m) =>
+        m.id === input.memberId ? { ...m, teamIds: nextTeamIds } : m
+      ),
+      jobs: assignedSet
+        ? prev.jobs.map((j) => {
+            if (!canMemberManageJob(actor, j)) return j;
+            const current = new Set(j.reviewerIds ?? []);
+            const isEligible = Boolean(j.teamId && nextTeamIds.includes(j.teamId));
+            if (isEligible && assignedSet.has(j.id)) {
+              current.add(input.memberId);
+            } else {
+              current.delete(input.memberId);
+            }
+            return { ...j, reviewerIds: Array.from(current) };
+          })
+        : prev.jobs,
+    };
+  });
+}
+
+export function removeEmployerMember(memberId: string): void {
+  const actor = selectActiveEmployerMember(state);
+  const perms = getEmployerPermissions(actor);
+  const target = state.employerMembers.find((m) => m.id === memberId);
+  if (!target || target.role === "super-admin" || target.id === actor.id) return;
+
+  if (target.role === "team-admin" && !perms.canInviteTeamAdmins) return;
+  if (target.role === "reviewer" && !perms.canInviteReviewers) return;
+
+  if (
+    actor.role === "team-admin" &&
+    !target.teamIds.some((tid) => actor.teamIds.includes(tid))
+  ) {
+    return;
+  }
+
+  commit((prev) => ({
+    ...prev,
+    employerMembers: prev.employerMembers.filter((m) => m.id !== memberId),
+    jobs: prev.jobs.map((j) => ({
+      ...j,
+      reviewerIds: (j.reviewerIds ?? []).filter((id) => id !== memberId),
+    })),
+  }));
+}
+
+export function setJobReviewers(jobId: number, reviewerIds: string[]): void {
+  const actor = selectActiveEmployerMember(state);
+  const targetJob = state.jobs.find((j) => j.id === jobId);
+  if (!targetJob || !canMemberManageJob(actor, targetJob)) return;
+
+  const validReviewerIds = reviewerIds.filter((rid) => {
+    const m = state.employerMembers.find((mem) => mem.id === rid);
+    return (
+      m &&
+      m.role === "reviewer" &&
+      m.company.toLowerCase() === targetJob.company.toLowerCase()
+    );
+  });
+
+  commit((prev) => ({
+    ...prev,
+    jobs: prev.jobs.map((j) =>
+      j.id === jobId
+        ? { ...j, reviewerIds: validReviewerIds, updatedAtIso: todayIso() }
+        : j
+    ),
+  }));
+}
+
+export function setJobTeamAdmins(jobId: number, teamAdminIds: string[]): void {
+  const actor = selectActiveEmployerMember(state);
+  const targetJob = state.jobs.find((j) => j.id === jobId);
+  if (!targetJob || !canMemberManageJob(actor, targetJob)) return;
+
+  const validAdminIds = teamAdminIds.filter((aid) => {
+    const m = state.employerMembers.find((mem) => mem.id === aid);
+    return (
+      m &&
+      m.role === "team-admin" &&
+      m.company.toLowerCase() === targetJob.company.toLowerCase()
+    );
+  });
+
+  commit((prev) => ({
+    ...prev,
+    jobs: prev.jobs.map((j) =>
+      j.id === jobId
+        ? { ...j, teamAdminIds: validAdminIds, updatedAtIso: todayIso() }
+        : j
+    ),
+  }));
+}

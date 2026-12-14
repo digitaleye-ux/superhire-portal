@@ -1,0 +1,366 @@
+import { Fragment, useEffect, useState } from "react";
+import type { CandidateStatus } from "@/components/recruiter/CandidateCard";
+import { formatCandidateCtc } from "@/components/recruiter/CandidateCard";
+import { ActionMenu } from "@/components/shared/ActionMenu";
+import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
+import { Badge } from "@/components/shared/Badge";
+import { Divider } from "@/components/shared/Divider";
+import { Drawer } from "@/components/shared/Drawer";
+import {
+  BriefcaseBusinessIcon,
+  CheckIcon,
+  IndianRupeeIcon,
+  MapPinIcon,
+  MoreVerticalIcon,
+  PauseIcon,
+  XIcon,
+} from "@/components/shared/Icon";
+import { IconButton } from "@/components/shared/IconButton";
+import { Tab } from "@/components/shared/Tab";
+import type { CandidateDetail as CandidateDetailData } from "@/proto/candidate-panel/data";
+import { STATUS_LABEL, STATUS_TAG_VARIANT } from "@/proto/candidate-panel/shared";
+import { ProfileHorizontalPills } from "@/proto/candidate-profile/ProfileHorizontalPills";
+import { HiringProgressTracker } from "@/proto/hiring-progress/HiringProgressTracker";
+import { NotesPrivateScratchpad } from "@/proto/recruiter-notes/NotesPrivateScratchpad";
+import { StageCompactBar } from "@/proto/shortlist-decision/StageCompactBar";
+import type { MarketplaceCandidate } from "@/store";
+import s from "./EmployerCandidateDetail.module.css";
+
+export interface EmployerCandidateDetailProps {
+  candidate: MarketplaceCandidate;
+  canAdvancePostShortlist?: boolean;
+  canViewFeeAmounts?: boolean;
+  onClose: () => void;
+  onTransitionStage: (
+    nextStatus: CandidateStatus,
+    note?: string,
+    interviewRound?: number
+  ) => void;
+  onConfirmRetention: () => void;
+  onAddNote: (text: string) => void;
+  onUpdateNote: (noteId: string, text: string) => void;
+  onDeleteNote: (noteId: string) => void;
+}
+
+export function EmployerCandidateDetail({
+  candidate,
+  canAdvancePostShortlist = true,
+  canViewFeeAmounts = true,
+  onClose,
+  onTransitionStage,
+  onConfirmRetention,
+  onAddNote,
+  onUpdateNote,
+  onDeleteNote,
+}: EmployerCandidateDetailProps) {
+  const needsInitialDecision =
+    candidate.status === "employer-review" || candidate.status === "under-review";
+  const [headerMenuOpen, setHeaderMenuOpen] = useState(false);
+
+  const hasReachedShortlist =
+    candidate.status === "shortlisted" ||
+    candidate.status === "interview" ||
+    candidate.status === "offered" ||
+    candidate.status === "joined" ||
+    Boolean(candidate.shortlistedDateIso);
+
+  const [activeTab, setActiveTab] = useState<"status" | "profile">(
+    hasReachedShortlist ? "status" : "profile"
+  );
+
+  useEffect(() => {
+    setActiveTab(hasReachedShortlist ? "status" : "profile");
+  }, [candidate.id, hasReachedShortlist]);
+
+  const activityShortlister = candidate.activities
+    ?.find((a) => a.title.toLowerCase().includes("shortlisted") && a.detail?.includes("Updated by "))
+    ?.detail?.split("Updated by ")[1]
+    ?.replace(/\s*\([^)]+\)\s*$/, "")
+    .trim();
+
+  const shortlistedByText = candidate.shortlistedByName
+    ? `Shortlisted by ${candidate.shortlistedByName}`
+    : activityShortlister
+      ? `Shortlisted by ${activityShortlister}`
+      : hasReachedShortlist
+        ? "Shortlisted by Kiran Nair"
+        : undefined;
+
+  const employerStages = candidate.stages
+    .filter((st) => st.step >= 3)
+    .map((st, idx) => {
+      if (idx === 0 && shortlistedByText) {
+        const isGeneric =
+          !st.updateText || st.updateText.toLowerCase().includes("hiring team");
+        return {
+          ...st,
+          step: idx + 1,
+          outcome: shortlistedByText,
+          updateText: isGeneric ? shortlistedByText : st.updateText,
+        };
+      }
+      return { ...st, step: idx + 1 };
+    });
+
+  const detailForSubcomponents: CandidateDetailData = {
+    item: candidate,
+    name: candidate.name,
+    initials: candidate.initials,
+    designation: candidate.designation,
+    experience: candidate.experience,
+    location: candidate.location,
+    resumeName: candidate.resumeName,
+    resumeSize: candidate.resumeSize,
+    company: candidate.company,
+    domain: candidate.domain,
+    jobTitle: candidate.role,
+    commission: candidate.commission,
+    commissionNote: "",
+    earningModel: candidate.earningModel,
+    progressHeadline: "",
+    milestonesReached: employerStages.filter((st) => st.state === "done").length,
+    totalMilestones: employerStages.length,
+    stages: employerStages,
+    latest: {
+      statusLabel: candidate.stageName,
+      waitingDuration: candidate.stageDuration,
+      updateText: candidate.stageSubtext,
+    },
+    activities: candidate.activities,
+    recruiterNotes: [],
+    employerNotes: candidate.employerPrivateNotes,
+    currentCtc: candidate.currentCtc,
+    expectedCtc: candidate.expectedCtc,
+    noticePeriod: candidate.noticePeriod,
+    email: candidate.email,
+    phone: candidate.phone,
+  };
+
+  const ctcText = formatCandidateCtc(
+    candidate.ctcRange,
+    candidate.currentCtc,
+    candidate.expectedCtc
+  );
+  const noticeText = candidate.noticePeriod?.trim()
+    ? candidate.noticePeriod.toLowerCase().includes("notice")
+      ? candidate.noticePeriod.trim()
+      : `${candidate.noticePeriod.trim()} notice`
+    : "";
+
+  const metaItems = [
+    ctcText ? { key: "ctc", icon: IndianRupeeIcon, text: ctcText } : null,
+    candidate.experience?.trim()
+      ? { key: "exp", icon: BriefcaseBusinessIcon, text: candidate.experience.trim() }
+      : null,
+    noticeText ? { key: "notice", text: noticeText } : null,
+    candidate.location?.trim()
+      ? { key: "loc", icon: MapPinIcon, text: candidate.location.trim() }
+      : null,
+  ].filter(Boolean) as { key: string; icon?: typeof IndianRupeeIcon; text: string }[];
+
+  return (
+    <Drawer aria-label={`Evaluate ${candidate.name}`}>
+      <header className={`${s.header} ${hasReachedShortlist ? s.headerWithTabs : ""}`}>
+        <div className={s.headMain}>
+          <div className={s.topRow}>
+            <div className={s.candidateRow}>
+              <Avatar
+                initials={candidate.initials}
+                size="md"
+                variant={getAvatarVariant(candidate.name)}
+              />
+              <h2 className={s.candidateTitle} title={candidate.name}>
+                {candidate.name}
+              </h2>
+            </div>
+
+            <div className={s.topRowRight}>
+              <Badge variant={STATUS_TAG_VARIANT[candidate.status]}>
+                {needsInitialDecision ? "Needs review" : STATUS_LABEL[candidate.status]}
+              </Badge>
+
+              {(needsInitialDecision || canAdvancePostShortlist) && (
+                <div className={s.menuContainer}>
+                  <IconButton
+                    icon={<MoreVerticalIcon size="md" />}
+                    ariaLabel={`Options for ${candidate.name}`}
+                    title="More options"
+                    size="md"
+                    active={headerMenuOpen}
+                    aria-expanded={headerMenuOpen}
+                    onClick={() => setHeaderMenuOpen((prev) => !prev)}
+                  />
+                  <ActionMenu
+                    open={headerMenuOpen}
+                    onOpenChange={setHeaderMenuOpen}
+                    ariaLabel={`Options for ${candidate.name}`}
+                    items={[
+                      ...(needsInitialDecision
+                        ? [
+                            {
+                              id: "shortlist",
+                              label: "Shortlist candidate",
+                              icon: <CheckIcon size="sm" />,
+                              onSelect: () => onTransitionStage("shortlisted"),
+                            },
+                          ]
+                        : []),
+                      {
+                        id: "hold",
+                        label: "Put on hold",
+                        icon: <PauseIcon size="sm" />,
+                        onSelect: () => onTransitionStage("on-hold"),
+                      },
+                      {
+                        id: "reject",
+                        label: "Not moving forward",
+                        icon: <XIcon size="sm" />,
+                        variant: "danger",
+                        dividerBefore: true,
+                        onSelect: () => onTransitionStage("rejected"),
+                      },
+                    ]}
+                  />
+                </div>
+              )}
+
+              <IconButton
+                icon={<XIcon size="md" />}
+                ariaLabel="Close candidate evaluation"
+                title="Close"
+                size="md"
+                onClick={onClose}
+              />
+            </div>
+          </div>
+
+          <div className={s.headTitle}>
+            <p
+              className={s.roleAndCompany}
+              title={candidate.role}
+            >
+              <span className={s.conjunction}>Applied for </span>
+              <span className={s.entityText}>{candidate.role}</span>
+            </p>
+
+            {metaItems.length > 0 && (
+              <div
+                className={s.meta}
+                title={metaItems.map((m) => m.text).join(" · ")}
+              >
+                {metaItems.map((m, i) => (
+                  <Fragment key={m.key}>
+                    {i > 0 && (
+                      <span className={s.metaSeparator} aria-hidden="true">
+                        ·
+                      </span>
+                    )}
+                    <span className={s.metaItem}>
+                      {m.icon && <m.icon size="sm" className={s.iconSm} />}
+                      <span className={s.metaText}>{m.text}</span>
+                    </span>
+                  </Fragment>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {hasReachedShortlist && (
+          <nav
+            className={s.tabs}
+            role="tablist"
+            aria-label="Candidate evaluation tabs"
+          >
+            <Tab
+              label="Candidate status"
+              active={activeTab === "status"}
+              onClick={() => setActiveTab("status")}
+            />
+            <Tab
+              label="Candidate profile"
+              active={activeTab === "profile"}
+              onClick={() => setActiveTab("profile")}
+            />
+          </nav>
+        )}
+      </header>
+
+      {hasReachedShortlist ? (
+        activeTab === "status" ? (
+          <Drawer.Body role="tabpanel" aria-label="Candidate status">
+            <section className={s.section}>
+              <HiringProgressTracker detail={detailForSubcomponents} />
+            </section>
+
+            <Divider tone="subtle" />
+
+            <section
+              className={s.section}
+              aria-label={`${candidate.company} hiring team private notes`}
+            >
+              <NotesPrivateScratchpad
+                detail={detailForSubcomponents}
+                title="Hiring team notes"
+                description={`Private to ${candidate.company} — never shared with external recruiters.`}
+                emptyText="No hiring team notes yet. Record panel feedback, compensation alignment, or follow-up items."
+                placeholder="Add feedback from hiring manager or interview panel…"
+                notes={candidate.employerPrivateNotes}
+                onAddNote={onAddNote}
+                onUpdateNote={onUpdateNote}
+                onDeleteNote={onDeleteNote}
+              />
+            </section>
+          </Drawer.Body>
+        ) : (
+          <div className={s.profileTabPanel} role="tabpanel" aria-label="Candidate profile">
+            <ProfileHorizontalPills detail={detailForSubcomponents} />
+          </div>
+        )
+      ) : (
+        <div className={s.profileTabPanel}>
+          <ProfileHorizontalPills
+            detail={detailForSubcomponents}
+            afterSections={
+              <div className={s.afterSectionsStack}>
+                <section
+                  className={s.section}
+                  aria-label={`${candidate.company} hiring team private notes`}
+                >
+                  <NotesPrivateScratchpad
+                    detail={detailForSubcomponents}
+                    title="Hiring team notes"
+                    description={`Private to ${candidate.company} — never shared with external recruiters.`}
+                    emptyText="No hiring team notes yet. Record panel feedback, compensation alignment, or follow-up items."
+                    placeholder="Add feedback from hiring manager or interview panel…"
+                    notes={candidate.employerPrivateNotes}
+                    onAddNote={onAddNote}
+                    onUpdateNote={onUpdateNote}
+                    onDeleteNote={onDeleteNote}
+                  />
+                </section>
+              </div>
+            }
+          />
+        </div>
+      )}
+
+      <Drawer.Footer className={s.footerDecisionStrip}>
+        <StageCompactBar
+          status={candidate.status}
+          interviewRound={candidate.interviewRound}
+          earningModel={candidate.earningModel}
+          commissionLabel={candidate.commission}
+          candidateName={candidate.name}
+          canAdvancePostShortlist={canAdvancePostShortlist}
+          canViewFeeAmounts={canViewFeeAmounts}
+          retentionVerified={Boolean(candidate.retentionVerified)}
+          onTransitionStage={onTransitionStage}
+          onConfirmRetention={onConfirmRetention}
+        />
+      </Drawer.Footer>
+    </Drawer>
+  );
+}
+
+export default EmployerCandidateDetail;

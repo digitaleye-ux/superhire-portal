@@ -36,8 +36,7 @@
 .sectionsStream {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-  padding-bottom: var(--space-8);
+  gap: var(--space-6);
 }
 
 .sectionEditorial {
@@ -48,11 +47,11 @@
 }
 
 .sectionDivider {
-  height: 1px;
+  height: var(--border-width-thin);
   width: 100%;
   border: 0;
   margin: 0;
-  background: var(--color-border-subtle);
+  background: var(--divider-subtle);
 }
 
 .sectionHeader {

@@ -4,7 +4,7 @@ import {
   buildCommissionRecords,
   computeEarningsSummary,
 } from "@/components/recruiter/RecruiterEarnings/RecruiterEarnings.data";
-import { DUMMY_CANDIDATE_ITEMS, type CandidateItem } from "@/proto/candidate-cards/data";
+import type { CandidateItem } from "@/proto/candidate-cards/data";
 import type {
   ActionRequiredItem,
   ActivePipelineStageId,
@@ -14,6 +14,7 @@ import type {
   DashboardSnapshot,
   PipelineStageMeta,
   SubmissionRecord,
+  SubmissionStageId,
 } from "./RecruiterDashboard.types";
 
 export const ACTIVE_PIPELINE_STAGES: PipelineStageMeta[] = [
@@ -1023,43 +1024,117 @@ export const BASE_ACTIONS_REQUIRED: ActionRequiredItem[] = [
   },
 ];
 
+function mapStatusToStageId(status: CandidateStatus): SubmissionStageId {
+  switch (status) {
+    case "submitted":
+      return "submitted";
+    case "superhire-review":
+      return "profile-approved";
+    case "employer-review":
+    case "under-review":
+    case "shortlisted":
+      return "shortlisted";
+    case "interview":
+      return "interview";
+    case "offered":
+      return "offer";
+    case "joined":
+      return "joined";
+    case "on-hold":
+      return "on-hold";
+    case "rejected":
+      return "unsuccessful";
+  }
+}
+
 export function buildDashboardSnapshot(
   dismissedActionIds: string[] = [],
   liveCandidates?: CandidateItem[],
   claimedJobs?: ClaimedRoleInput[]
 ): DashboardSnapshot {
-  const submissions: SubmissionRecord[] = [...BASE_SUBMISSIONS];
+  const liveById = new Map<number, CandidateItem & { retentionVerified?: boolean; jobId?: number }>();
+  if (liveCandidates) {
+    for (const c of liveCandidates) {
+      liveById.set(c.id, c as CandidateItem & { retentionVerified?: boolean; jobId?: number });
+    }
+  }
 
-  // Sync any newly submitted candidates from the live shell session
-  const baseCount = DUMMY_CANDIDATE_ITEMS.length;
-  if (liveCandidates && liveCandidates.length > baseCount) {
-    const extra = liveCandidates.slice(0, liveCandidates.length - baseCount);
-    extra.forEach((c, idx) => {
+  const baseCandidateIds = new Set(BASE_SUBMISSIONS.map((s) => s.candidateId));
+  const submissions: SubmissionRecord[] = BASE_SUBMISSIONS.map((sub) => {
+    const live = liveById.get(sub.candidateId);
+    if (!live) return sub;
+    const nextStage = mapStatusToStageId(live.status);
+    const isShortlistedPlus =
+      live.status === "shortlisted" ||
+      live.status === "interview" ||
+      live.status === "offered" ||
+      live.status === "joined";
+    const unlocked =
+      sub.commissionModel === "shortlist"
+        ? isShortlistedPlus
+        : live.status === "joined" && Boolean(live.retentionVerified);
+    const nextEligibility =
+      live.status === "rejected"
+        ? "none"
+        : unlocked
+          ? "earned"
+          : sub.earningEligibility;
+    const nextPayout =
+      live.status === "rejected"
+        ? "not-applicable"
+        : unlocked && sub.payoutStatus === "not-applicable"
+          ? "payment-pending"
+          : sub.payoutStatus;
+    return {
+      ...sub,
+      stage: nextStage,
+      trackStatus: live.status,
+      stageContext: live.stageSubtext || sub.stageContext,
+      earningEligibility: nextEligibility,
+      payoutStatus: nextPayout,
+    };
+  });
+
+  if (liveCandidates) {
+    liveCandidates.forEach((c, idx) => {
+      if (baseCandidateIds.has(c.id)) return;
+      const liveExt = c as CandidateItem & { retentionVerified?: boolean; jobId?: number };
       const model: CommissionModel = c.earningModel || "shortlist";
       const amt =
         parseInt(c.commission.replace(/[^\d]/g, ""), 10) ||
         (model === "closure" ? 50000 : 2000);
+      const isShortlistedPlus =
+        c.status === "shortlisted" ||
+        c.status === "interview" ||
+        c.status === "offered" ||
+        c.status === "joined";
+      const unlocked =
+        model === "shortlist"
+          ? isShortlistedPlus
+          : c.status === "joined" && Boolean(liveExt.retentionVerified);
       submissions.unshift({
         id: 500 + idx,
         candidateId: c.id,
         personId: `live-${c.name.toLowerCase().replace(/\s+/g, "-")}`,
         candidateName: c.name,
         initials: c.initials,
-        jobId: 2,
+        jobId: liveExt.jobId ?? 1,
         roleTitle: c.role,
         company: c.company,
         domain: c.domain,
-        stage: "submitted",
+        stage: mapStatusToStageId(c.status),
         trackStatus: c.status,
-        stageContext: "Newly submitted in this session · Pending SuperHire vetting",
-        lastUpdatedLabel: "Just now",
+        stageContext: c.stageSubtext || "Submitted in current session",
+        lastUpdatedLabel: c.stageDuration || "Just now",
         lastUpdatedMinutesAgo: 1,
-        submittedLabel: "Today",
+        submittedLabel: c.submitted || "Today",
         commissionModel: model,
         commissionAmount: amt,
         commissionFormatted: c.commission,
-        earningEligibility: "potential",
-        payoutStatus: "not-applicable",
+        oneMonthCompleted: Boolean(liveExt.retentionVerified),
+        earningEligibility:
+          c.status === "rejected" ? "none" : unlocked ? "earned" : "potential",
+        payoutStatus: unlocked ? "payment-pending" : "not-applicable",
         earningConditionNote:
           model === "closure"
             ? "Per-closure model · Unlocks 30 days after joining"

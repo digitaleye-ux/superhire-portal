@@ -65,6 +65,12 @@ export interface JobCardProps {
    */
   actionLabel?: string;
   /**
+   * Force the footer action into its revealed state without a real hover/focus,
+   * matching the on-hover layout. Used for scripted walkthroughs and demos
+   * where the pointer cannot trigger CSS :hover.
+   */
+  revealActions?: boolean;
+  /**
    * Fired when the card's primary action ("Claim role" / "Submit candidate") is triggered.
    * When provided, the card reveals the claim action on hover / focus.
    */

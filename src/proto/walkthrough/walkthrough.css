@@ -1,0 +1,70 @@
+/* Walkthrough stage: the real recruiter Explore screen, cropped as a hero.
+   All rules are scoped to .wt and own only this composition. */
+
+.wt .ss-stage {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--color-bg-surface);
+}
+
+/* The app shell, rendered larger than the stage and cropped by it, so the
+   focal card column leads and the rest bleeds off the right and bottom. */
+.wt-shell {
+  /* Fixed to the stage's design size so the layout is measured once and the
+     stage only scales it uniformly — no reflow on the fit pass. The viewport
+     height token is pinned so nothing reads the real window height. */
+  --layout-viewport-height: 468px;
+  display: flex;
+  width: 1040px;
+  height: 468px;
+  overflow: hidden;
+  background: var(--color-bg-surface);
+}
+
+.wt-content {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  overflow: hidden;
+  background: var(--color-bg-surface);
+  /* Break the exact 1px coincidence between the sidebar's right edge and the
+     content box, which film reads as a near-tangent. This is demo crop only,
+     not a change to the shared shell. */
+  margin-left: var(--space-2);
+}
+
+.wt-leftcol {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.wt-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--space-6) var(--space-8) 0;
+}
+
+/* Two fixed-width columns wider than the crop: the focal card reads at its
+   natural width (meta never truncates), the second column bleeds off the
+   right, and the lower row bleeds off the bottom, so no empty band shows. */
+.wt-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 500px);
+  grid-auto-rows: min-content;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.wt-card-slot {
+  display: flex;
+}
+
+.wt-card-slot > * {
+  width: 100%;
+}

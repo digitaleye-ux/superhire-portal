@@ -1,4 +1,4 @@
-import { DUMMY_CANDIDATE_ITEMS, type CandidateItem } from "@/proto/candidate-cards/data";
+import type { CandidateItem } from "@/proto/candidate-cards/data";
 import type {
   ChartBucket,
   ChartGranularity,
@@ -1712,19 +1712,96 @@ export const BASE_PAYOUT_RECORDS: PayoutRecord[] = [
 /**
  * Merges canonical records with any newly submitted candidates from the live shell session.
  */
+function stageLabelForStatus(status: CandidateItem["status"]): string {
+  switch (status) {
+    case "submitted":
+      return "Submitted";
+    case "superhire-review":
+      return "SuperHire review";
+    case "employer-review":
+    case "under-review":
+      return "Employer review";
+    case "shortlisted":
+      return "Shortlisted";
+    case "interview":
+      return "Interview";
+    case "offered":
+      return "Offer";
+    case "joined":
+      return "Joined";
+    case "on-hold":
+      return "On hold";
+    case "rejected":
+      return "Rejected";
+  }
+}
+
 export function buildCommissionRecords(
   liveCandidates?: CandidateItem[]
 ): CommissionRecord[] {
-  const records: CommissionRecord[] = [...BASE_COMMISSION_RECORDS];
+  const liveById = new Map<number, CandidateItem & { retentionVerified?: boolean; jobId?: number }>();
+  if (liveCandidates) {
+    for (const c of liveCandidates) {
+      liveById.set(c.id, c as CandidateItem & { retentionVerified?: boolean; jobId?: number });
+    }
+  }
 
-  const baseCount = DUMMY_CANDIDATE_ITEMS.length;
-  if (liveCandidates && liveCandidates.length > baseCount) {
-    const extra = liveCandidates.slice(0, liveCandidates.length - baseCount);
-    extra.forEach((c, idx) => {
+  const baseCandidateIds = new Set(BASE_COMMISSION_RECORDS.map((r) => r.candidateId));
+  const records: CommissionRecord[] = BASE_COMMISSION_RECORDS.map((rec) => {
+    const live = liveById.get(rec.candidateId);
+    if (!live) return rec;
+    const isShortlistedPlus =
+      live.status === "shortlisted" ||
+      live.status === "interview" ||
+      live.status === "offered" ||
+      live.status === "joined";
+    const unlocked =
+      rec.commissionModel === "shortlist"
+        ? isShortlistedPlus
+        : live.status === "joined" && Boolean(live.retentionVerified);
+    const nextEarningStatus =
+      live.status === "rejected"
+        ? "ineligible"
+        : unlocked
+          ? "earned"
+          : rec.earningStatus;
+    const nextPaymentStatus =
+      live.status === "rejected"
+        ? "not-payable"
+        : unlocked && rec.paymentStatus === "not-payable"
+          ? "pending"
+          : rec.paymentStatus;
+    return {
+      ...rec,
+      hiringStageLabel: stageLabelForStatus(live.status),
+      earningStatus: nextEarningStatus,
+      paymentStatus: nextPaymentStatus,
+      earnedDateIso: unlocked && !rec.earnedDateIso ? "2026-11-24" : rec.earnedDateIso,
+      earnedDateLabel: unlocked && !rec.earnedDateLabel ? "Today" : rec.earnedDateLabel,
+    };
+  });
+
+  if (liveCandidates) {
+    liveCandidates.forEach((c, idx) => {
+      if (baseCandidateIds.has(c.id)) return;
+      const liveExt = c as CandidateItem & { retentionVerified?: boolean; jobId?: number };
       const model: EarningsCommissionModel = c.earningModel || "shortlist";
       const amt =
         parseInt(c.commission.replace(/[^\d]/g, ""), 10) ||
         (model === "closure" ? 50000 : 2000);
+      const isShortlistedPlus =
+        c.status === "shortlisted" ||
+        c.status === "interview" ||
+        c.status === "offered" ||
+        c.status === "joined";
+      const unlocked =
+        model === "shortlist"
+          ? isShortlistedPlus
+          : c.status === "joined" && Boolean(liveExt.retentionVerified);
+      const earningStatus =
+        c.status === "rejected" ? "ineligible" : unlocked ? "earned" : "potential";
+      const paymentStatus = unlocked ? "pending" : "not-payable";
+
       records.unshift({
         id: `CM-LIVE-${500 + idx}`,
         submissionId: 500 + idx,
@@ -1733,7 +1810,7 @@ export function buildCommissionRecords(
         personId: `live-${c.name.toLowerCase().replace(/\s+/g, "-")}`,
         candidateName: c.name,
         initials: c.initials,
-        jobId: 2,
+        jobId: liveExt.jobId ?? 1,
         roleTitle: c.role,
         employerId: `emp-${c.company.toLowerCase().replace(/\s+/g, "-")}`,
         employer: c.company,
@@ -1745,25 +1822,27 @@ export function buildCommissionRecords(
           model === "closure"
             ? "Candidate joins the employer and completes one month of employment."
             : "Employer shortlists the submitted candidate after SuperHire vetting.",
-        earningStatus: "potential",
-        paymentStatus: "not-payable",
-        hiringStageLabel: "Submitted",
+        earningStatus,
+        paymentStatus,
+        hiringStageLabel: stageLabelForStatus(c.status),
         statusExplanation:
-          model === "closure"
-            ? "Newly submitted in this session. Commission becomes earned after the candidate joins the employer and completes one month."
-            : "Newly submitted in this session. Commission becomes earned once the employer shortlists this candidate.",
+          c.stageSubtext ||
+          (model === "closure"
+            ? "Commission becomes earned after the candidate joins the employer and completes one month."
+            : "Commission becomes earned once the employer shortlists this candidate."),
         submittedDateIso: "2026-11-24",
         submittedDateLabel: "24 Nov 2026",
+        earnedDateIso: unlocked ? "2026-11-24" : undefined,
+        earnedDateLabel: unlocked ? "Today" : undefined,
         updatedDateIso: "2026-11-24",
         updatedDateLabel: "24 Nov 2026",
-        updatedRelativeLabel: "Just now",
+        updatedRelativeLabel: c.stageDuration || "Just now",
         milestones: [
           {
             id: "m1",
             label: "Submitted to SuperHire",
             dateLabel: "24 Nov 2026",
             state: "completed",
-            note: "Awaiting SuperHire second-level vetting",
           },
           {
             id: "m2",
@@ -1771,8 +1850,8 @@ export function buildCommissionRecords(
               model === "closure"
                 ? "Candidate joins & completes 1 month"
                 : "Employer shortlist confirmation",
-            dateLabel: "Pending",
-            state: "current",
+            dateLabel: unlocked ? "Completed" : "Pending",
+            state: unlocked ? "completed" : "current",
             isEarningTrigger: true,
           },
         ],

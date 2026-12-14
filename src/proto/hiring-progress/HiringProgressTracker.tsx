@@ -4,6 +4,10 @@ import s from "./HiringProgressTracker.module.css";
 
 interface HiringProgressTrackerProps {
   detail: CandidateDetail;
+  /** When true, every stage renders its description regardless of state, and
+   *  all rows stay the same height. Used by the dev-only cover reel so the
+   *  tracker reads complete and keeps a fixed height through the walk-up. */
+  alwaysExpanded?: boolean;
 }
 
 function resolveMilestoneVariant(state: TimelineStage["state"]): MilestoneVariant {
@@ -22,7 +26,7 @@ function resolveMilestoneVariant(state: TimelineStage["state"]): MilestoneVarian
   return "upcoming";
 }
 
-export function HiringProgressTracker({ detail }: HiringProgressTrackerProps) {
+export function HiringProgressTracker({ detail, alwaysExpanded = false }: HiringProgressTrackerProps) {
   return (
     <div className={s.tracker} aria-label="Candidate hiring journey progress">
       {/* Tracker Header */}
@@ -41,9 +45,15 @@ export function HiringProgressTracker({ detail }: HiringProgressTrackerProps) {
 
           // Expand description for current active milestone, terminal alert outcome, or final Joined outcome
           const isExpanded =
+            alwaysExpanded ||
             isCurrent ||
             isAlert ||
             (isDone && stage.step === detail.stages.length && Boolean(stage.updateText));
+
+          // In alwaysExpanded mode every stage renders its text as a
+          // description (which the Milestone component shows for any variant),
+          // so rows never change height as stages advance.
+          const text = stage.updateText ?? stage.outcome;
 
           return (
             <Milestone
@@ -52,8 +62,8 @@ export function HiringProgressTracker({ detail }: HiringProgressTrackerProps) {
               title={stage.label}
               variant={variant}
               date={stage.date}
-              outcome={isDone && !isExpanded ? stage.outcome : undefined}
-              description={isExpanded ? stage.updateText : undefined}
+              outcome={!alwaysExpanded && isDone && !isExpanded ? stage.outcome : undefined}
+              description={alwaysExpanded ? text : isExpanded ? stage.updateText : undefined}
               connectorDone={isDone}
               isLast={isLast}
             />

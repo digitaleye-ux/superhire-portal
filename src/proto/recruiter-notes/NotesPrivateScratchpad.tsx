@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import type { CandidateDetail } from "@/proto/candidate-panel/data";
+import type { CandidateDetail, CandidateNote } from "@/proto/candidate-panel/data";
 import { IconButton } from "@/components/shared/IconButton";
 import { LinkButton } from "@/components/shared/LinkButton";
 import { MoreVerticalIcon } from "@/components/shared/Icon";
@@ -11,28 +11,99 @@ import {
 } from "./useRecruiterNotes";
 import s from "./RecruiterNotes.module.css";
 
+export interface NotesPrivateScratchpadProps {
+  detail: CandidateDetail;
+  title?: string;
+  description?: string;
+  emptyText?: string;
+  placeholder?: string;
+  /** Optional controlled notes array (overrides internal recruiter notes state). */
+  notes?: CandidateNote[];
+  onAddNote?: (text: string) => void;
+  onUpdateNote?: (noteId: string, text: string) => void;
+  onDeleteNote?: (noteId: string) => void;
+}
+
 /**
- * Recruiter Notes — Private Scratchpad
+ * Private Notes Scratchpad (used for Recruiter notes and Employer hiring team notes)
  *
  * Hierarchy:
- *   1. Header: "Recruiter notes" (16px semibold) + "Private" pill badge
+ *   1. Header: Section title (16px semibold) + "Add note" trigger + privacy subtitle
  *   2. Saved notes list: Crisp editorial entries with purple left accent, timestamp, and kebab menu (⋮)
  *   3. "Add note" button: Clean trigger that opens the interactive composer on demand
  */
-export function NotesPrivateScratchpad({ detail }: { detail: CandidateDetail }) {
-  const {
-    notes,
-    draftText,
-    setDraftText,
-    editingId,
-    editText,
-    setEditText,
-    handleAddNote,
-    startEditing,
-    cancelEditing,
-    handleSaveEdit,
-    handleDeleteNote,
-  } = useRecruiterNotes(detail);
+export function NotesPrivateScratchpad({
+  detail,
+  title = "Recruiter notes",
+  description = "Notes are private and won’t be shared with the employer.",
+  emptyText = "No private notes yet. Record preferences, availability, compensation flexibility, or follow-up reminders.",
+  placeholder = "Add a note (e.g., available after 5 PM, evaluating another offer)…",
+  notes: controlledNotes,
+  onAddNote: externalAddNote,
+  onUpdateNote: externalUpdateNote,
+  onDeleteNote: externalDeleteNote,
+}: NotesPrivateScratchpadProps) {
+  const internal = useRecruiterNotes(detail);
+  const isControlled = controlledNotes !== undefined;
+  const [controlledDraft, setControlledDraft] = useState("");
+  const [controlledEditingId, setControlledEditingId] = useState<string | null>(null);
+  const [controlledEditText, setControlledEditText] = useState("");
+
+  const notes = isControlled ? controlledNotes : internal.notes;
+  const draftText = isControlled ? controlledDraft : internal.draftText;
+  const setDraftText = isControlled ? setControlledDraft : internal.setDraftText;
+  const editingId = isControlled ? controlledEditingId : internal.editingId;
+  const editText = isControlled ? controlledEditText : internal.editText;
+  const setEditText = isControlled ? setControlledEditText : internal.setEditText;
+
+  const handleAddNote = () => {
+    if (isControlled) {
+      const trimmed = controlledDraft.trim();
+      if (!trimmed) return;
+      externalAddNote?.(trimmed);
+      setControlledDraft("");
+    } else {
+      internal.handleAddNote();
+    }
+  };
+
+  const startEditing = (note: CandidateNote) => {
+    if (isControlled) {
+      setControlledEditingId(note.id);
+      setControlledEditText(note.text);
+    } else {
+      internal.startEditing(note);
+    }
+  };
+
+  const cancelEditing = () => {
+    if (isControlled) {
+      setControlledEditingId(null);
+      setControlledEditText("");
+    } else {
+      internal.cancelEditing();
+    }
+  };
+
+  const handleSaveEdit = (id: string) => {
+    if (isControlled) {
+      const trimmed = controlledEditText.trim();
+      if (!trimmed) return;
+      externalUpdateNote?.(id, trimmed);
+      setControlledEditingId(null);
+      setControlledEditText("");
+    } else {
+      internal.handleSaveEdit(id);
+    }
+  };
+
+  const handleDeleteNote = (id: string) => {
+    if (isControlled) {
+      externalDeleteNote?.(id);
+    } else {
+      internal.handleDeleteNote(id);
+    }
+  };
 
   const [isAdding, setIsAdding] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -70,7 +141,7 @@ export function NotesPrivateScratchpad({ detail }: { detail: CandidateDetail }) 
       {/* Header */}
       <div className={s.header}>
         <div className={s.headerRow}>
-          <h3 className={s.sectionTitle}>Recruiter notes</h3>
+          <h3 className={s.sectionTitle}>{title}</h3>
 
           {!isAdding && (
             <LinkButton
@@ -84,9 +155,7 @@ export function NotesPrivateScratchpad({ detail }: { detail: CandidateDetail }) 
           )}
         </div>
 
-        <p className={s.headerDescription}>
-          Notes are private and won’t be shared with the employer.
-        </p>
+        <p className={s.headerDescription}>{description}</p>
       </div>
 
       {/* Interactive composer on demand */}
@@ -104,7 +173,7 @@ export function NotesPrivateScratchpad({ detail }: { detail: CandidateDetail }) 
             ref={composerRef}
             className={`${s.quickInput} ${s.quickInputExpanded}`}
             aria-label={`Add a private note for ${detail.name}`}
-            placeholder="Add a note (e.g., available after 5 PM, evaluating another offer)…"
+            placeholder={placeholder}
             value={draftText}
             onChange={(e) => setDraftText(e.target.value)}
             onKeyDown={(e) => {
@@ -149,7 +218,7 @@ export function NotesPrivateScratchpad({ detail }: { detail: CandidateDetail }) 
 
       {/* Saved Notes: Rendered as distinct cards with top-right kebab action menu */}
       {notes.length > 0 ? (
-        <ul className={s.savedNotesList} aria-label="Recruiter notes list">
+        <ul className={s.savedNotesList} aria-label={`${title} list`}>
           {notes.map((note) => {
             const isEditing = editingId === note.id;
             const isMenuOpen = openMenuId === note.id;
@@ -268,9 +337,7 @@ export function NotesPrivateScratchpad({ detail }: { detail: CandidateDetail }) 
           })}
         </ul>
       ) : (
-        <div className={s.scratchpadEmpty}>
-          No private notes yet. Record preferences, availability, compensation flexibility, or follow-up reminders.
-        </div>
+        <div className={s.scratchpadEmpty}>{emptyText}</div>
       )}
     </div>
   );

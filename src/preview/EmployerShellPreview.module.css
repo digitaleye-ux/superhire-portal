@@ -1,0 +1,231 @@
+.shell {
+  display: flex;
+  height: var(--layout-viewport-height);
+  overflow: hidden;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  height: var(--layout-viewport-height);
+  display: flex;
+  overflow: hidden;
+  background: var(--color-bg-surface);
+  scrollbar-width: none;
+}
+
+.body::-webkit-scrollbar {
+  display: none;
+}
+
+.contentSplit {
+  flex-direction: row;
+}
+
+.leftCol {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.contentSplit .leftCol {
+  flex: 1 1 50%;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-8) 0;
+  flex-wrap: wrap;
+}
+
+.toolbarFilters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  background: var(--color-bg-surface);
+  scrollbar-width: none;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--layout-card-min-width), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.cardsColumn {
+  display: flex;
+  flex-direction: column;
+}
+
+.cardSelected {
+  border-color: var(--color-border-brand) !important;
+  background: var(--color-bg-brand-subtle) !important;
+  scroll-margin-block: var(--space-4);
+}
+
+.detailCol {
+  flex: 1 1 50%;
+  min-width: 0;
+  height: 100%;
+  border-left: var(--border-width-thin) solid var(--color-border-strong);
+  overflow: hidden;
+}
+
+.detailCol > aside {
+  border-left: none;
+}
+
+.emptyState {
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.emptyTitle {
+  margin: var(--space-0);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-24);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-fg-primary);
+}
+
+.emptyBody {
+  margin: var(--space-0);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-tertiary);
+}
+
+.personaOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  background: var(--color-bg-overlay);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.personaDrawerWrap {
+  width: min(440px, 100vw);
+  height: 100%;
+  background: var(--color-bg-surface);
+  border-left: var(--border-width-thin) solid var(--color-border-strong);
+  overflow: hidden;
+}
+
+.personaHeaderRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.personaTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.personaTitle {
+  color: var(--color-fg-primary);
+  margin: 0;
+}
+
+.personaSubtitle {
+  color: var(--color-fg-tertiary);
+  margin: 0;
+}
+
+.personaList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.personaGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.personaGroupTitle {
+  color: var(--color-fg-tertiary);
+  margin: 0;
+}
+
+.personaItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: left;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: var(--border-width-thin) solid var(--color-border-default);
+  background: var(--color-bg-surface);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard);
+}
+
+.personaItem:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-hover);
+}
+
+.personaItemActive {
+  border-color: var(--color-border-brand);
+  background: var(--color-bg-brand-subtle);
+}
+
+.personaItemLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.personaItemText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.personaItemName {
+  color: var(--color-fg-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.personaItemMeta {
+  color: var(--color-fg-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
