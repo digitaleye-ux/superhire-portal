@@ -25,3 +25,63 @@
   letter-spacing: var(--tracking-heading);
   color: var(--color-fg-primary);
 }
+
+/* ------------------------------------------------------------------ */
+/* Multi-round interview updates                                      */
+/* ------------------------------------------------------------------ */
+
+.roundList {
+  list-style: none;
+  margin: var(--space-1) var(--space-0) var(--space-0);
+  padding: var(--space-0);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.roundItem {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.roundText {
+  margin: var(--space-0);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-fg-secondary);
+  overflow-wrap: break-word;
+}
+
+.roundLabel {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-fg-primary);
+  white-space: nowrap;
+}
+
+.roundDate {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--milestone-meta-fg);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.roundTextCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.singleRoundAction {
+  display: flex;
+  align-items: center;
+}

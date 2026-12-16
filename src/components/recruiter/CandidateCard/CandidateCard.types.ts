@@ -10,6 +10,7 @@ export type CandidateStatus =
   | "offered"
   | "joined"
   | "on-hold"
+  | "dropped"
   | "rejected";
 
 export interface CandidateCardProps {

@@ -57,8 +57,8 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
 ) {
   const resolvedVariant: BadgeVariant =
     variant ?? (type ? TYPE_TO_VARIANT[type] : "neutral");
-  const content =
-    children ?? (count !== undefined ? count : type ? DEFAULT_LABEL[type] : undefined);
+  const label = children ?? (type ? DEFAULT_LABEL[type] : undefined);
+  const showInlineCounter = label !== undefined && count !== undefined;
 
   return (
     <span
@@ -73,7 +73,14 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
         .join(" ")}
       {...rest}
     >
-      {content}
+      {label !== undefined ? (
+        <>
+          {label}
+          {showInlineCounter && <span className={styles.counter}>{count}</span>}
+        </>
+      ) : (
+        count
+      )}
     </span>
   );
 });

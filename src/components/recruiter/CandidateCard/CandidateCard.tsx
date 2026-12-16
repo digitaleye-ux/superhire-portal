@@ -30,6 +30,7 @@ export const STATUS_LABEL: Record<CandidateStatus, string> = {
   offered: "Offer",
   joined: "Joined",
   "on-hold": "On hold",
+  dropped: "Dropped",
   rejected: "Rejected",
 };
 
@@ -43,6 +44,7 @@ export const STATUS_TAG_VARIANT: Record<CandidateStatus, BadgeVariant> = {
   offered: "success",
   joined: "success",
   "on-hold": "warning",
+  dropped: "neutral",
   rejected: "danger",
 };
 

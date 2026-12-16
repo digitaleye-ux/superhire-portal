@@ -50,6 +50,7 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
       leadingIcon,
       fullWidth = false,
       align = "left",
+      menuPlacement = "bottom",
       disabled = false,
       invalid = false,
       error,
@@ -240,6 +241,7 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
             className={[
               styles.menu,
               align === "right" ? styles.alignRight : "",
+              menuPlacement === "top" ? styles.menuTop : "",
               menuClassName,
             ]
               .filter(Boolean)

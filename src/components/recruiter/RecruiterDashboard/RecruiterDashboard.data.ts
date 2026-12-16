@@ -1042,6 +1042,7 @@ function mapStatusToStageId(status: CandidateStatus): SubmissionStageId {
       return "joined";
     case "on-hold":
       return "on-hold";
+    case "dropped":
     case "rejected":
       return "unsuccessful";
   }

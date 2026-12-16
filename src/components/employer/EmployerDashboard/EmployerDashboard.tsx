@@ -1,6 +1,5 @@
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { Badge } from "@/components/shared/Badge";
-import { Button } from "@/components/shared/Button";
 import { DonutChart } from "@/components/shared/DonutChart";
 import { KpiCard } from "@/components/shared/KpiCard";
 import { LinkButton } from "@/components/shared/LinkButton";
@@ -46,7 +45,6 @@ export function EmployerDashboard({
   vettedCandidates,
   subscription,
   billingSummary,
-  onPostRole,
   onSelectRole,
   onSelectCandidate,
   onNavigateToCandidates,
@@ -62,6 +60,7 @@ export function EmployerDashboard({
   const offered = vettedCandidates.filter((c) => c.status === "offered");
   const joined = vettedCandidates.filter((c) => c.status === "joined");
   const onHold = vettedCandidates.filter((c) => c.status === "on-hold");
+  const dropped = vettedCandidates.filter((c) => c.status === "dropped");
   const rejected = vettedCandidates.filter((c) => c.status === "rejected");
 
   const recentCandidates = [...vettedCandidates]
@@ -114,20 +113,7 @@ export function EmployerDashboard({
 
   return (
     <div className={s.page}>
-      <PageHeader
-        title="Overview"
-        actions={
-          permissions.canManageJobs ? (
-            <Button
-              variant="primary"
-              size="md"
-              onClick={onPostRole}
-            >
-              Post a role
-            </Button>
-          ) : undefined
-        }
-      />
+      <PageHeader title="Overview" />
 
       <div className={s.container}>
         {/* Section 01 — Performance Overview */}
@@ -172,18 +158,24 @@ export function EmployerDashboard({
             ) : (
               <>
                 <KpiCard
-                  label="Needs your review"
+                  label="Needs review"
                   value={needsReview.length}
-                  subtext="Cleared SuperHire vetting"
+                  subtext="Awaiting shortlist decision"
                   onClick={() =>
                     onNavigateToCandidates(["employer-review", "under-review"])
                   }
                 />
                 <KpiCard
-                  label="Roles posted"
-                  value={jobs.length}
-                  subtext={`${activeJobs.length} active · ${totalFilled}/${totalOpenings} hired`}
+                  label="Active roles"
+                  value={activeJobs.length}
+                  subtext={`${totalFilled} of ${totalOpenings} openings filled`}
                   onClick={onNavigateToRoles}
+                />
+                <KpiCard
+                  label="In interview"
+                  value={interviewing.length}
+                  subtext={`${offered.length} ${offered.length === 1 ? "offer" : "offers"} extended`}
+                  onClick={() => onNavigateToCandidates(["interview"])}
                 />
                 {permissions.canViewBillingAndSpend && subscription ? (
                   <KpiCard
@@ -211,16 +203,6 @@ export function EmployerDashboard({
                     }
                   />
                 )}
-                <KpiCard
-                  label="Hires & retention"
-                  value={joined.length}
-                  subtext={
-                    billingSummary.inRetentionCount > 0
-                      ? `${billingSummary.inRetentionCount} in 30-day retention`
-                      : `Started at ${companyName}`
-                  }
-                  onClick={() => onNavigateToCandidates(["joined"])}
-                />
               </>
             )}
           </div>
@@ -279,18 +261,13 @@ export function EmployerDashboard({
                 onClick: () => onNavigateToCandidates(["offered"]),
               },
               {
-                id: "in-retention",
-                label: "In retention",
-                count: inRetentionCandidates.length,
-                description: "Joined · 30-day retention verification pending",
-                color: "color-mix(in srgb, var(--color-fg-success) 68%, transparent)",
-                onClick: () => onNavigateToCandidates(["joined"]),
-              },
-              {
-                id: "confirmed-hires",
-                label: "Confirmed hires",
-                count: confirmedHireCandidates.length,
-                description: `Joined ${companyName} · retention verified`,
+                id: "joined",
+                label: "Joined",
+                count: joined.length,
+                description:
+                  inRetentionCandidates.length > 0
+                    ? `${confirmedHireCandidates.length} confirmed · ${inRetentionCandidates.length} in 30d guarantee`
+                    : `Joined ${companyName}`,
                 color: "var(--color-fg-success)",
                 onClick: () => onNavigateToCandidates(["joined"]),
               },
@@ -301,6 +278,14 @@ export function EmployerDashboard({
                 description: "Evaluation temporarily paused",
                 color: "var(--color-border-warning)",
                 onClick: () => onNavigateToCandidates(["on-hold"]),
+              },
+              {
+                id: "dropped",
+                label: "Dropped",
+                count: dropped.length,
+                description: "No-show at interview or offer declined",
+                color: "var(--color-border-strong)",
+                onClick: () => onNavigateToCandidates(["dropped"]),
               },
               {
                 id: "rejected",
@@ -368,14 +353,14 @@ export function EmployerDashboard({
           >
             <div className={s.sectionHeader}>
               <h2 id="emp-sec-recent" className={s.sectionTitle}>
-                Recent vetted candidates
+                Recent candidate updates
               </h2>
             </div>
 
             <div className={`${s.surfaceCard} ${s.recentProgressCard}`}>
               <Table<MarketplaceCandidate>
                 embedded
-                ariaLabel="Recent vetted candidates"
+                ariaLabel="Recent candidate updates"
                 minWidth="680px"
                 data={recentCandidates}
                 emptyState="No vetted candidates yet"
@@ -402,31 +387,47 @@ export function EmployerDashboard({
                   {
                     key: "role",
                     header: "Role",
-                    render: (c) => (
-                      <div className={s.roleCell}>
-                        <div className={s.candidateTextCol}>
-                          <span className={s.roleTitleText} title={c.role}>
-                            {c.role}
-                          </span>
-                          <span className={s.roleCompanyText}>
-                            {c.expectedCtc}
-                          </span>
+                    render: (c) => {
+                      const jobTeamId = jobs.find((j) => j.id === c.jobId)?.teamId;
+                      const teamLabel = jobTeamId
+                        ? teamNameById[jobTeamId] ?? "General"
+                        : "General";
+                      return (
+                        <div className={s.roleCell}>
+                          <div className={s.candidateTextCol}>
+                            <span className={s.roleTitleText} title={c.role}>
+                              {c.role}
+                            </span>
+                            <span className={s.roleCompanyText}>
+                              {teamLabel}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    ),
+                      );
+                    },
                   },
                   {
                     key: "stage",
                     header: "Stage",
                     width: "152px",
                     align: "right",
-                    render: (c) => (
-                      <Badge variant={STATUS_TAG_VARIANT[c.status]} size="md">
-                        {c.status === "employer-review" || c.status === "under-review"
-                          ? "Needs review"
-                          : STATUS_LABEL[c.status]}
-                      </Badge>
-                    ),
+                    render: (c) => {
+                      const isNeedsReview =
+                        c.status === "employer-review" ||
+                        c.status === "under-review";
+                      return (
+                        <Badge
+                          variant={
+                            isNeedsReview ? "brand" : STATUS_TAG_VARIANT[c.status]
+                          }
+                          size="md"
+                        >
+                          {isNeedsReview
+                            ? "Needs review"
+                            : STATUS_LABEL[c.status]}
+                        </Badge>
+                      );
+                    },
                   },
                   {
                     key: "updated",
@@ -485,7 +486,7 @@ export function EmployerDashboard({
               {
                 key: "role",
                 header: "Role",
-                width: "34%",
+                width: "36%",
                 render: (job) => (
                   <div className={s.roleCell}>
                     <div className={s.candidateTextCol}>
@@ -493,20 +494,10 @@ export function EmployerDashboard({
                         {job.role}
                       </span>
                       <span className={s.roleCompanyText}>
-                        {job.location} · {job.mode} · {job.packageLabel}
+                        {job.teamId ? teamNameById[job.teamId] ?? "General" : "General"}
                       </span>
                     </div>
                   </div>
-                ),
-              },
-              {
-                key: "team",
-                header: "Team",
-                width: "160px",
-                render: (job) => (
-                  <Tag variant="info" size="sm">
-                    {job.teamId ? teamNameById[job.teamId] ?? "General" : "General"}
-                  </Tag>
                 ),
               },
               ...(permissions.canViewFeeAmounts
@@ -582,18 +573,18 @@ export function EmployerDashboard({
                             : "Closed"}
                       </Badge>
                       {rev > 0 && (
-                        <Badge variant="brand" size="md">
-                          {rev} Needs review
+                        <Badge variant="brand" size="md" count={rev}>
+                          Needs review
                         </Badge>
                       )}
                       {act > 0 && (
-                        <Badge variant="info" size="md">
-                          {act} In pipeline
+                        <Badge variant="info" size="md" count={act}>
+                          In pipeline
                         </Badge>
                       )}
                       {hired > 0 && (
-                        <Badge variant="success" size="md">
-                          {hired} Joined
+                        <Badge variant="success" size="md" count={hired}>
+                          Joined
                         </Badge>
                       )}
                     </div>

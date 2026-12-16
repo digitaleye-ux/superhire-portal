@@ -3,12 +3,15 @@ import type { CandidateStatus } from "@/components/recruiter/CandidateCard";
 export interface StagePrototypeProps {
   status: CandidateStatus;
   interviewRound?: number;
+  previousStatus?: CandidateStatus;
+  previousInterviewRound?: number;
   earningModel: "shortlist" | "closure";
   commissionLabel: string;
   candidateName: string;
   canAdvancePostShortlist: boolean;
   canViewFeeAmounts: boolean;
   retentionVerified: boolean;
+  updateRequest?: { round: number; key: number } | null;
   onTransitionStage: (
     nextStatus: CandidateStatus,
     note?: string,
@@ -23,6 +26,7 @@ export const STAGE_OPTIONS: { value: CandidateStatus; label: string }[] = [
   { value: "offered", label: "Offer Extended" },
   { value: "joined", label: "Joined" },
   { value: "on-hold", label: "On Hold" },
+  { value: "dropped", label: "Dropped" },
   { value: "rejected", label: "Not Moving Forward" },
 ];
 
@@ -40,6 +44,7 @@ export const NEXT_PRIMARY_STAGE: Partial<
   interview: { next: "offered", cta: "Extend Offer" },
   offered: { next: "joined", cta: "Mark as Joined" },
   "on-hold": { next: "shortlisted", cta: "Resume to Shortlisted" },
+  dropped: { next: "shortlisted", cta: "Reopen candidate" },
   rejected: { next: "shortlisted", cta: "Reopen candidate" },
 };
 
@@ -53,6 +58,7 @@ export const STAGE_LABEL_MAP: Record<CandidateStatus, string> = {
   offered: "Offer Extended",
   joined: "Joined",
   "on-hold": "On Hold",
+  dropped: "Dropped",
   rejected: "Not Moving Forward",
 };
 

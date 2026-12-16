@@ -94,10 +94,11 @@ const STAGE_FILTER_OPTIONS = [
   { value: "employer-review", label: "Needs review" },
   { value: "shortlisted", label: "Shortlisted" },
   { value: "interview", label: "Interview" },
-  { value: "offered", label: "Offer Extended" },
+  { value: "offered", label: "Offer" },
   { value: "joined", label: "Joined" },
-  { value: "on-hold", label: "On Hold" },
-  { value: "rejected", label: "Not Moving Forward" },
+  { value: "on-hold", label: "On hold" },
+  { value: "dropped", label: "Dropped" },
+  { value: "rejected", label: "Rejected" },
 ];
 
 export function EmployerShellPreview() {
@@ -266,8 +267,10 @@ export function EmployerShellPreview() {
       }
       if (roleQuery.trim()) {
         const q = roleQuery.toLowerCase();
+        const teamLabel = j.teamId ? (teamNameById[j.teamId] ?? "").toLowerCase() : "";
         return (
           j.role.toLowerCase().includes(q) ||
+          teamLabel.includes(q) ||
           j.location.toLowerCase().includes(q) ||
           j.mode.toLowerCase().includes(q)
         );
@@ -537,7 +540,7 @@ export function EmployerShellPreview() {
                     : "Your roles"
                 }
                 search={{
-                  placeholder: "Search roles by title or location",
+                  placeholder: "Search roles by title or team",
                   value: roleQuery,
                   onChange: setRoleQuery,
                 }}
@@ -545,7 +548,7 @@ export function EmployerShellPreview() {
                   permissions.canManageJobs ? (
                     <Button
                       variant="primary"
-                      size="md"
+                      size="sm"
                       onClick={openPostRoleDrawer}
                     >
                       Post a role
@@ -703,7 +706,7 @@ export function EmployerShellPreview() {
               <PageHeader
                 title="Your candidates"
                 search={{
-                  placeholder: "Search vetted candidates by name, role, or skill",
+                  placeholder: "Search by candidate, role, or skill",
                   value: candQuery,
                   onChange: setCandQuery,
                 }}
@@ -714,7 +717,7 @@ export function EmployerShellPreview() {
                   <Dropdown
                     variant="filter"
                     size="sm"
-                    label="Stage"
+                    label="Status"
                     options={STAGE_FILTER_OPTIONS}
                     selected={candStageFilter}
                     multiple
@@ -805,11 +808,23 @@ export function EmployerShellPreview() {
                           toast.info(`${c.name} placed on hold`);
                         }}
                         onQuickReject={() => {
+                          const previousStatus = c.status;
                           transitionCandidateStage({
                             candidateId: c.id,
                             nextStatus: "rejected",
                           });
-                          toast.error(`${c.name} marked not moving forward`);
+                          toast.error(`${c.name} rejected`, {
+                            description: `${c.role}`,
+                            action: {
+                              label: "Undo",
+                              onClick: () => {
+                                transitionCandidateStage({
+                                  candidateId: c.id,
+                                  nextStatus: previousStatus,
+                                });
+                              },
+                            },
+                          });
                         }}
                       />
                     ))}
@@ -958,13 +973,15 @@ export function EmployerShellPreview() {
                       (c.status === "employer-review" || c.status === "under-review")
                   ).length
                 }
-                activeCount={
+                interviewingCount={
                   vettedCandidates.filter(
                     (c) =>
-                      c.jobId === selectedJob.id &&
-                      (c.status === "shortlisted" ||
-                        c.status === "interview" ||
-                        c.status === "offered")
+                      c.jobId === selectedJob.id && c.status === "interview"
+                  ).length
+                }
+                offeredCount={
+                  vettedCandidates.filter(
+                    (c) => c.jobId === selectedJob.id && c.status === "offered"
                   ).length
                 }
                 onClose={() => setSelectedJobId(null)}
@@ -1011,12 +1028,28 @@ export function EmployerShellPreview() {
                 canViewFeeAmounts={permissions.canViewFeeAmounts}
                 onClose={() => setSelectedCandidateId(null)}
                 onTransitionStage={(nextStatus, note, interviewRound) => {
+                  const previousStatus = selectedCandidate.status;
                   transitionCandidateStage({
                     candidateId: selectedCandidate.id,
                     nextStatus,
                     note,
                     interviewRound,
                   });
+                  if (nextStatus === "rejected") {
+                    toast.error(`${selectedCandidate.name} rejected`, {
+                      description: `${selectedCandidate.role}`,
+                      action: {
+                        label: "Undo",
+                        onClick: () => {
+                          transitionCandidateStage({
+                            candidateId: selectedCandidate.id,
+                            nextStatus: previousStatus,
+                          });
+                        },
+                      },
+                    });
+                    return;
+                  }
                   toast.success(
                     interviewRound
                       ? `Moved to Interview · Round ${interviewRound}`

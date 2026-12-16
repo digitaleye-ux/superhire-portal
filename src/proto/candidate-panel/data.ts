@@ -37,6 +37,13 @@ export interface MilestoneNextStep {
   actionLabel?: string;
 }
 
+export interface InterviewRoundUpdate {
+  round: number;
+  date?: string;
+  state: "done" | "current";
+  updateText: string;
+}
+
 export interface TimelineStage {
   step: number; // 1 to 6
   key: StageKey;
@@ -48,6 +55,7 @@ export interface TimelineStage {
   headline?: string; // e.g. "Verification in progress", "Technical interview · Round 2"
   scheduledTime?: string; // e.g. "25 November · 11:00 AM"
   updateText?: string; // One short update text
+  roundUpdates?: InterviewRoundUpdate[]; // Per-round updates when multiple interview rounds occur
   metaText?: string; // Date / source: e.g. "Submitted today · 9:15 AM", "Updated by employer · 22 Nov"
   noteText?: string; // Context note: e.g. "Waiting for employer's decision.", "Expected update: 25 November"
   actionLabel?: string; // CTA button label, ONLY when recruiter needs to act
@@ -214,6 +222,20 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         badgeLabel: item.stageName || "Technical · Round 1",
         date: interviewDate,
         updateText: interviewUpdateText,
+        roundUpdates: [
+          {
+            round: 1,
+            date: "16 Nov",
+            state: "done",
+            updateText: "Round 1 completed — Passed.",
+          },
+          {
+            round: 2,
+            date: interviewDate,
+            state: "current",
+            updateText: interviewUpdateText,
+          },
+        ],
       },
       { step: 5, key: "offer", label: "Offer", state: "upcoming" },
       { step: 6, key: "joined", label: "Joined", state: "upcoming" },
@@ -327,6 +349,20 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         badgeLabel: "Feedback in review",
         date: "13 Nov",
         updateText: "Round 2 completed. Scorecard in review with hiring panel.",
+        roundUpdates: [
+          {
+            round: 1,
+            date: "12 Nov",
+            state: "done",
+            updateText: "Round 1 technical screening cleared.",
+          },
+          {
+            round: 2,
+            date: "13 Nov",
+            state: "current",
+            updateText: "Round 2 completed. Scorecard in review with hiring panel.",
+          },
+        ],
       },
       { step: 5, key: "offer", label: "Offer", state: "upcoming" },
       { step: 6, key: "joined", label: "Joined", state: "upcoming" },
@@ -593,6 +629,26 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         state: "done",
         date: "12 Nov",
         outcome: "Cleared 3 interview rounds.",
+        roundUpdates: [
+          {
+            round: 1,
+            date: "8 Nov",
+            state: "done",
+            updateText: "Portfolio & craft walkthrough cleared.",
+          },
+          {
+            round: 2,
+            date: "10 Nov",
+            state: "done",
+            updateText: "Systems & product critique round cleared.",
+          },
+          {
+            round: 3,
+            date: "12 Nov",
+            state: "done",
+            updateText: "Leadership & team fit round cleared.",
+          },
+        ],
       },
       {
         step: 5,
@@ -700,6 +756,26 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         state: "done",
         date: "18 Oct",
         outcome: "Cleared 3 interview rounds.",
+        roundUpdates: [
+          {
+            round: 1,
+            date: "11 Oct",
+            state: "done",
+            updateText: "Round 1 technical screening cleared.",
+          },
+          {
+            round: 2,
+            date: "14 Oct",
+            state: "done",
+            updateText: "Round 2 architecture & deep-dive cleared.",
+          },
+          {
+            round: 3,
+            date: "18 Oct",
+            state: "done",
+            updateText: "Round 3 hiring manager & culture fit cleared.",
+          },
+        ],
       },
       {
         step: 5,

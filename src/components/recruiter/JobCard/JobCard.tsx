@@ -2,7 +2,7 @@ import { Fragment, useRef, useState } from "react";
 import type { ComponentType } from "react";
 import { ActionMenu } from "@/components/shared/ActionMenu";
 import type { ActionMenuItem } from "@/components/shared/ActionMenu";
-import { Badge } from "@/components/shared/Badge";
+import { Badge, PriorityBadge } from "@/components/shared/Badge";
 import type { BadgeType, BadgeVariant } from "@/components/shared/Badge";
 import {
   BookmarkXIcon,
@@ -75,6 +75,16 @@ export function JobStatusTag({
   placement?: TooltipPlacement;
 }) {
   const meta = BADGE_META[badge];
+  if (badge === "priority") {
+    return (
+      <PriorityBadge
+        size="md"
+        className={className}
+        tooltip={meta.tooltip}
+        placement={placement}
+      />
+    );
+  }
   return (
     <Tooltip content={meta.tooltip} placement={placement}>
       <Badge variant={meta.variant} size="md" className={className}>
@@ -96,8 +106,8 @@ export function CommissionInfoIcon({
 }) {
   const text =
     earningModel === "closure"
-      ? "1.33% of the candidate's accepted CTC, paid after 30 days on the job."
-      : "Paid when employer shortlists candidate.";
+      ? "1.33% of final salary, paid 30 days after joining."
+      : "Paid once the candidate is shortlisted.";
 
   return (
     <Tooltip content={text} placement={placement}>
@@ -171,23 +181,23 @@ export function JobCard({
   const menuItems: ActionMenuItem[] = [
     ...(!isCardClaimed && handleClaim
       ? [
-          {
-            id: "claim",
-            label: "Claim role",
-            icon: <CheckIcon size="sm" />,
-            onSelect: () => handleClaim(),
-          },
-        ]
+        {
+          id: "claim",
+          label: "Claim role",
+          icon: <CheckIcon size="sm" />,
+          onSelect: () => handleClaim(),
+        },
+      ]
       : []),
     ...(isCardClaimed && handleSubmitCandidate
       ? [
-          {
-            id: "submit",
-            label: "Submit candidate",
-            icon: <UploadIcon size="sm" />,
-            onSelect: () => handleSubmitCandidate(),
-          },
-        ]
+        {
+          id: "submit",
+          label: "Submit candidate",
+          icon: <UploadIcon size="sm" />,
+          onSelect: () => handleSubmitCandidate(),
+        },
+      ]
       : []),
     {
       id: "copy",
@@ -203,15 +213,15 @@ export function JobCard({
     },
     ...(onUnclaim || isCardClaimed
       ? [
-          {
-            id: "unclaim",
-            label: "Unclaim role",
-            icon: <BookmarkXIcon size="sm" />,
-            variant: "danger" as const,
-            dividerBefore: true,
-            onSelect: () => onUnclaim?.(),
-          },
-        ]
+        {
+          id: "unclaim",
+          label: "Unclaim role",
+          icon: <BookmarkXIcon size="sm" />,
+          variant: "danger" as const,
+          dividerBefore: true,
+          onSelect: () => onUnclaim?.(),
+        },
+      ]
       : []),
   ];
 

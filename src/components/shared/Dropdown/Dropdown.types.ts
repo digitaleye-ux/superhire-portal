@@ -72,6 +72,8 @@ export interface DropdownProps {
    * "right" anchors the menu's right edge to the trigger so it opens leftward.
    */
   align?: DropdownAlign;
+  /** Vertical menu placement relative to the trigger. Defaults to "bottom". */
+  menuPlacement?: "bottom" | "top";
   /** Disable opening and changing options. */
   disabled?: boolean;
   /** Marks the trigger as invalid (error border & focus ring). */

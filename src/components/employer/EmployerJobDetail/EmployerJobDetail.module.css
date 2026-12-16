@@ -15,6 +15,7 @@
     opacity: 0;
     transform: translateX(var(--space-3));
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -44,6 +45,18 @@
   justify-content: space-between;
   gap: var(--space-3);
   width: 100%;
+}
+
+.titleCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  flex: 1;
+  min-width: 0;
+}
+
+.teamName {
+  color: var(--color-fg-tertiary);
 }
 
 .headerRight {
@@ -167,11 +180,58 @@
   gap: var(--space-6);
 }
 
+.funnelBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--space-6);
+  border-bottom: var(--border-width-thin) solid var(--divider-subtle);
+}
+
+.funnelBar {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-0-5);
+  height: var(--space-1-5);
+  width: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  overflow: hidden;
+}
+
+.funnelSegment {
+  height: 100%;
+  min-width: var(--space-1);
+}
+
 .funnelStrip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding-bottom: var(--space-4);
-  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.funnelLabelRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.funnelDot {
+  width: var(--space-1-5);
+  height: var(--space-1-5);
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.dotBrand {
+  background: var(--color-bg-brand);
+}
+
+.dotInfo {
+  background: var(--color-fg-info);
+}
+
+.dotSuccess {
+  background: var(--color-fg-success);
 }
 
 .funnelCell {
@@ -190,7 +250,7 @@
   padding-right: 0;
 }
 
-.funnelCell + .funnelCell {
+.funnelCell+.funnelCell {
   border-left: var(--border-width-thin) solid var(--color-border-subtle);
 }
 
@@ -219,7 +279,7 @@
   gap: var(--space-2);
 }
 
-.section + .section {
+.section+.section {
   padding-top: var(--space-6);
   border-top: var(--border-width-thin) solid var(--divider-subtle);
 }
@@ -257,18 +317,18 @@
 .personChip {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1-5);
-  height: 28px;
-  padding: var(--space-0-5) var(--space-2) var(--space-0-5) var(--space-1);
+  gap: var(--space-2);
+  height: var(--space-8);
+  padding: var(--space-0-5) var(--space-3) var(--space-0-5) var(--space-1);
   border-radius: var(--radius-full);
   background: var(--color-bg-surface);
-  border: var(--border-width-thin) solid var(--color-border-default);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
   color: var(--color-fg-primary);
 }
 
 .chipAvatar {
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--space-6);
+  height: var(--space-6);
   padding: 0;
   font-size: var(--font-size-10);
 }
@@ -312,8 +372,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  height: 28px;
-  padding: 0 var(--space-2);
+  height: var(--space-8);
+  padding: 0 var(--space-3) 0 var(--space-2);
   border-radius: var(--radius-full);
   border: var(--border-width-thin) dashed var(--color-border-strong);
   background: transparent;
@@ -402,6 +462,28 @@
 .emptyReviewers {
   color: var(--color-fg-tertiary);
   padding-top: var(--space-1);
+}
+
+.mustHaveList {
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mustHaveItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--color-fg-primary);
+}
+
+.mustHaveIcon {
+  flex-shrink: 0;
+  margin-top: var(--space-0-5);
+  color: var(--color-fg-brand);
 }
 
 .paragraph {

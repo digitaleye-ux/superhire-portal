@@ -56,6 +56,14 @@ export function EmployerCandidateDetail({
   const needsInitialDecision =
     candidate.status === "employer-review" || candidate.status === "under-review";
   const [headerMenuOpen, setHeaderMenuOpen] = useState(false);
+  const [roundUpdateRequest, setRoundUpdateRequest] = useState<{
+    round: number;
+    key: number;
+  } | null>(null);
+
+  useEffect(() => {
+    setRoundUpdateRequest(null);
+  }, [candidate.id]);
 
   const hasReachedShortlist =
     candidate.status === "shortlisted" ||
@@ -63,6 +71,15 @@ export function EmployerCandidateDetail({
     candidate.status === "offered" ||
     candidate.status === "joined" ||
     Boolean(candidate.shortlistedDateIso);
+
+  const effectiveInterviewRound = (() => {
+    if (candidate.interviewRound !== undefined) return candidate.interviewRound;
+    const interviewStage = candidate.stages.find((st) => st.key === "interview");
+    if (interviewStage?.roundUpdates?.length) {
+      return Math.max(...interviewStage.roundUpdates.map((r) => r.round));
+    }
+    return 1;
+  })();
 
   const [activeTab, setActiveTab] = useState<"status" | "profile">(
     hasReachedShortlist ? "status" : "profile"
@@ -175,7 +192,7 @@ export function EmployerCandidateDetail({
             </div>
 
             <div className={s.topRowRight}>
-              <Badge variant={STATUS_TAG_VARIANT[candidate.status]}>
+              <Badge variant={needsInitialDecision ? "brand" : STATUS_TAG_VARIANT[candidate.status]}>
                 {needsInitialDecision ? "Needs review" : STATUS_LABEL[candidate.status]}
               </Badge>
 
@@ -197,13 +214,13 @@ export function EmployerCandidateDetail({
                     items={[
                       ...(needsInitialDecision
                         ? [
-                            {
-                              id: "shortlist",
-                              label: "Shortlist candidate",
-                              icon: <CheckIcon size="sm" />,
-                              onSelect: () => onTransitionStage("shortlisted"),
-                            },
-                          ]
+                          {
+                            id: "shortlist",
+                            label: "Shortlist candidate",
+                            icon: <CheckIcon size="sm" />,
+                            onSelect: () => onTransitionStage("shortlisted"),
+                          },
+                        ]
                         : []),
                       {
                         id: "hold",
@@ -211,12 +228,27 @@ export function EmployerCandidateDetail({
                         icon: <PauseIcon size="sm" />,
                         onSelect: () => onTransitionStage("on-hold"),
                       },
+                      ...(candidate.status === "interview" ||
+                      candidate.status === "offered"
+                        ? [
+                            {
+                              id: "dropped",
+                              label: "Candidate dropped",
+                              icon: <XIcon size="sm" />,
+                              variant: "danger" as const,
+                              dividerBefore: true,
+                              onSelect: () => onTransitionStage("dropped"),
+                            },
+                          ]
+                        : []),
                       {
                         id: "reject",
-                        label: "Not moving forward",
+                        label: "Reject candidate",
                         icon: <XIcon size="sm" />,
                         variant: "danger",
-                        dividerBefore: true,
+                        dividerBefore:
+                          candidate.status !== "interview" &&
+                          candidate.status !== "offered",
                         onSelect: () => onTransitionStage("rejected"),
                       },
                     ]}
@@ -239,7 +271,7 @@ export function EmployerCandidateDetail({
               className={s.roleAndCompany}
               title={candidate.role}
             >
-              <span className={s.conjunction}>Applied for </span>
+              <span className={s.conjunction}>for </span>
               <span className={s.entityText}>{candidate.role}</span>
             </p>
 
@@ -290,7 +322,15 @@ export function EmployerCandidateDetail({
         activeTab === "status" ? (
           <Drawer.Body role="tabpanel" aria-label="Candidate status">
             <section className={s.section}>
-              <HiringProgressTracker detail={detailForSubcomponents} />
+              <HiringProgressTracker
+                detail={detailForSubcomponents}
+                currentInterviewRound={effectiveInterviewRound}
+                onUpdateRound={
+                  canAdvancePostShortlist && candidate.status === "interview"
+                    ? (round) => setRoundUpdateRequest({ round, key: Date.now() })
+                    : undefined
+                }
+              />
             </section>
 
             <Divider tone="subtle" />
@@ -348,7 +388,10 @@ export function EmployerCandidateDetail({
       <Drawer.Footer className={s.footerDecisionStrip}>
         <StageCompactBar
           status={candidate.status}
-          interviewRound={candidate.interviewRound}
+          interviewRound={effectiveInterviewRound}
+          previousStatus={candidate.previousStatus}
+          previousInterviewRound={candidate.previousInterviewRound}
+          updateRequest={roundUpdateRequest}
           earningModel={candidate.earningModel}
           commissionLabel={candidate.commission}
           candidateName={candidate.name}

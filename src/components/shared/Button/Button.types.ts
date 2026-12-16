@@ -1,6 +1,11 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-export type ButtonVariant = "primary" | "secondary" | "tertiary" | "danger";
+export type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "tertiary"
+  | "danger"
+  | "danger-secondary";
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
 export type ButtonState = "default" | "hover" | "focus" | "disabled";
 

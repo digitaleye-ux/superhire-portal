@@ -288,6 +288,16 @@
   transform-origin: top right;
 }
 
+.menuTop {
+  top: auto;
+  bottom: calc(100% + var(--space-1));
+  transform-origin: bottom left;
+}
+
+.menuTop.alignRight {
+  transform-origin: bottom right;
+}
+
 @keyframes dropdownFade {
   from {
     opacity: 0;

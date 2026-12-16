@@ -35,6 +35,7 @@ export const CANDIDATE_FILTER_OPTIONS: {
       { value: "offered", label: "Offer" },
       { value: "joined", label: "Joined" },
       { value: "on-hold", label: "On hold" },
+      { value: "dropped", label: "Dropped" },
       { value: "rejected", label: "Rejected" },
     ],
   },

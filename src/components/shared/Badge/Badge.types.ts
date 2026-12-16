@@ -30,7 +30,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   type?: BadgeType;
   /** Size variant: "sm" (20px) or "md" (24px, default). */
   size?: BadgeSize;
-  /** Numeric count shorthand (renders as badge content when children is omitted). */
+  /** Numeric count — renders as a solid counter pill alongside children, or standalone when children is omitted. */
   count?: number;
   children?: ReactNode;
 }

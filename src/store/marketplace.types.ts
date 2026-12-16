@@ -96,6 +96,8 @@ export interface MarketplaceCandidate extends CandidateItem {
   shortlistedByRole?: string;
   joinedDateIso?: string;
   interviewRound?: number;
+  previousStatus?: CandidateStatus;
+  previousInterviewRound?: number;
   retentionVerified?: boolean;
   retentionVerifiedDateIso?: string;
   invoiceId?: string;

@@ -97,7 +97,7 @@
   --action-menu-item-padding-x: var(--space-2);
   --action-menu-item-gap: var(--space-2);
   --action-menu-item-fg: var(--color-fg-primary);
-  --action-menu-item-bg-hover: var(--color-bg-muted);
+  --action-menu-item-bg-hover: var(--color-bg-subtle);
   --action-menu-item-bg-active: var(--color-bg-strong);
   --action-menu-item-danger-fg: var(--color-fg-danger);
   --action-menu-item-danger-bg-hover: var(--color-bg-danger-subtle);

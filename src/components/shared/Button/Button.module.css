@@ -175,6 +175,38 @@
   cursor: not-allowed;
 }
 
+.danger-secondary {
+  background: var(--color-bg-surface);
+  color: var(--color-fg-danger);
+  border: var(--border-width-thin) solid var(--color-border-danger-subtle);
+}
+
+.danger-secondary:hover:not(:disabled):not([data-state="default"]),
+.danger-secondary[data-state="hover"] {
+  background: var(--color-bg-danger-subtle);
+  border-color: var(--color-border-danger);
+}
+
+.danger-secondary:active:not(:disabled):not([data-state="default"]) {
+  background: var(--color-bg-danger-subtle);
+  transform: scale(0.97);
+}
+
+.danger-secondary:focus-visible:not(:disabled),
+.danger-secondary[data-state="focus"] {
+  background: var(--color-bg-danger-subtle);
+  outline: var(--button-focus-ring-width) solid var(--button-focus-ring-danger);
+  outline-offset: var(--button-focus-ring-offset);
+}
+
+.danger-secondary:disabled,
+.danger-secondary[data-state="disabled"] {
+  background: var(--button-danger-bg-disabled);
+  color: var(--button-danger-fg-disabled);
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
 .loading {
   cursor: progress;
 }

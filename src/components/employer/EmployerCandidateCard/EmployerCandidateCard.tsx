@@ -104,7 +104,7 @@ export function EmployerCandidateCard({
         </div>
 
         <div className={s.headerRight}>
-          <Badge variant={STATUS_TAG_VARIANT[candidate.status]}>
+          <Badge variant={needsReview ? "brand" : STATUS_TAG_VARIANT[candidate.status]}>
             {badgeLabel}
           </Badge>
 
@@ -155,7 +155,7 @@ export function EmployerCandidateCard({
                   ? [
                       {
                         id: "reject",
-                        label: "Not moving forward",
+                        label: "Reject candidate",
                         icon: <XIcon size="sm" />,
                         variant: "danger" as const,
                         dividerBefore: true,
@@ -200,12 +200,14 @@ export function EmployerCandidateCard({
         <div className={s.footer}>
           {canViewFeeAmounts ? (
             <span className={s.commission}>
-              <span className={s.commissionUnit}>
-                {candidate.earningModel === "closure" ? "Pay up to" : "Pay"}
-              </span>
+              {candidate.earningModel === "closure" && (
+                <span className={s.commissionUnit}>Up to</span>
+              )}
               <span className={s.commissionAmount}>{candidate.commission}</span>
               <span className={s.commissionUnit}>
-                {candidate.earningModel === "closure" ? "per closure" : "per shortlist"}
+                {candidate.earningModel === "closure"
+                  ? "closure fee"
+                  : "shortlist fee"}
               </span>
               <CommissionInfoIcon earningModel={candidate.earningModel} />
             </span>

@@ -1,7 +1,7 @@
 import { Fragment, useState } from "react";
 import type { ComponentType } from "react";
 import { ActionMenu } from "@/components/shared/ActionMenu";
-import { Badge } from "@/components/shared/Badge";
+import { Badge, PriorityBadge } from "@/components/shared/Badge";
 import {
   BriefcaseBusinessIcon,
   EditIcon,
@@ -43,10 +43,14 @@ export function EmployerJobCard({
 }: EmployerJobCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const isClosed =
+    job.status === "closed" ||
+    (job.openings > 0 && job.filledCount >= job.openings);
+
   const statusBadge =
     job.status === "paused"
       ? { variant: "warning" as const, label: "Paused" }
-      : job.status === "closed"
+      : isClosed
         ? { variant: "danger" as const, label: "Closed" }
         : job.badge === "priority"
           ? { variant: "brand" as const, label: "Priority" }
@@ -107,11 +111,17 @@ export function EmployerJobCard({
         </div>
 
         <div className={s.headerRight}>
-          {statusBadge && (
-            <Badge variant={statusBadge.variant} size="md">
-              {statusBadge.label}
-            </Badge>
-          )}
+          {statusBadge &&
+            (job.status === "active" && job.badge === "priority" ? (
+              <PriorityBadge
+                size="md"
+                tooltip="Highlighted for faster recruiter turnaround."
+              />
+            ) : (
+              <Badge variant={statusBadge.variant} size="md">
+                {statusBadge.label}
+              </Badge>
+            ))}
 
           <div
             className={s.menuContainer}

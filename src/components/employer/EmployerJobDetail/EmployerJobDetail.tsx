@@ -3,11 +3,11 @@ import type { ComponentType } from "react";
 import { ActionMenu } from "@/components/shared/ActionMenu";
 import { CommissionInfoIcon } from "@/components/recruiter/JobCard";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
-import { Badge } from "@/components/shared/Badge";
+import { Badge, PriorityBadge } from "@/components/shared/Badge";
 import { Button } from "@/components/shared/Button";
-import { Divider } from "@/components/shared/Divider";
 import {
   BriefcaseBusinessIcon,
+  CheckCircle2Icon,
   EditIcon,
   IndianRupeeIcon,
   MapPinIcon,
@@ -46,7 +46,8 @@ export interface EmployerJobDetailProps {
   canAssignReviewers?: boolean;
   canViewFeeAmounts?: boolean;
   needsReviewCount: number;
-  activeCount: number;
+  interviewingCount: number;
+  offeredCount?: number;
   onClose: () => void;
   onEdit: () => void;
   onTogglePause: () => void;
@@ -65,7 +66,8 @@ export function EmployerJobDetail({
   canAssignReviewers = true,
   canViewFeeAmounts = true,
   needsReviewCount,
-  activeCount,
+  interviewingCount,
+  offeredCount = 0,
   onClose,
   onEdit,
   onTogglePause,
@@ -104,12 +106,24 @@ export function EmployerJobDetail({
     };
   }, [adminMenuOpen, reviewerMenuOpen]);
 
+  const isClosed =
+    job.status === "closed" ||
+    (job.openings > 0 && job.filledCount >= job.openings);
+
+  const statusBadge =
+    job.status === "paused"
+      ? { variant: "warning" as const, label: "Paused" }
+      : isClosed
+        ? { variant: "danger" as const, label: "Closed" }
+        : job.badge === "priority"
+          ? { variant: "brand" as const, label: "Priority" }
+          : null;
+
   const locationText = job.location?.trim() ?? "";
   const modeText = job.mode?.trim() ?? "";
   const modeDuplicates = locationText.toLowerCase() === modeText.toLowerCase();
 
   const metaEntries: MetaEntry[] = [
-    { key: "team", text: teamName?.trim() ?? "" },
     {
       key: "package",
       icon: IndianRupeeIcon,
@@ -130,28 +144,34 @@ export function EmployerJobDetail({
       <header className={s.header}>
         <div className={s.headMain}>
           <div className={s.topRow}>
-            <h2 className={s.role} title={job.role}>
-              {job.role}
-            </h2>
+            <div className={s.titleCol}>
+              {teamName && (
+                <span className={`${s.teamName} text-style-label-2`}>
+                  {teamName}
+                </span>
+              )}
+              <h2 className={s.role} title={job.role}>
+                {job.role}
+              </h2>
+            </div>
 
             <div className={s.headerRight}>
-              <Badge
-              className={s.badge}
-              variant={
-                job.status === "active"
-                  ? "success"
-                  : job.status === "paused"
-                    ? "warning"
-                    : "danger"
-              }
-              size="md"
-            >
-              {job.status === "active"
-                ? "Active"
-                : job.status === "paused"
-                  ? "Paused"
-                  : "Closed"}
-            </Badge>
+              {statusBadge &&
+                (job.status === "active" && job.badge === "priority" ? (
+                  <PriorityBadge
+                    size="md"
+                    className={s.badge}
+                    tooltip="Highlighted for faster recruiter turnaround."
+                  />
+                ) : (
+                  <Badge
+                    className={s.badge}
+                    variant={statusBadge.variant}
+                    size="md"
+                  >
+                    {statusBadge.label}
+                  </Badge>
+                ))}
 
             <div className={s.headerActions}>
               {canManageJob && (
@@ -236,38 +256,84 @@ export function EmployerJobDetail({
       </header>
 
       <div className={s.body}>
-        <div className={s.funnelStrip}>
-          <div className={s.funnelCell}>
-            <span className={`${s.funnelLabel} text-style-overline`}>
-              Needs review
-            </span>
-            <div className={s.funnelFigure}>
-              <span className={`${s.funnelValue} text-style-heading-2`}>
-                {needsReviewCount}
+        <div className={s.funnelBlock}>
+          {(() => {
+            const total = needsReviewCount + interviewingCount + offeredCount + job.filledCount;
+            return (
+              <div className={s.funnelBar} aria-hidden="true">
+                {total > 0 && (
+                  <>
+                    {needsReviewCount > 0 && (
+                      <span
+                        className={`${s.funnelSegment} ${s.dotBrand}`}
+                        style={{ flexGrow: needsReviewCount }}
+                      />
+                    )}
+                    {interviewingCount + offeredCount > 0 && (
+                      <span
+                        className={`${s.funnelSegment} ${s.dotInfo}`}
+                        style={{ flexGrow: interviewingCount + offeredCount }}
+                      />
+                    )}
+                    {job.filledCount > 0 && (
+                      <span
+                        className={`${s.funnelSegment} ${s.dotSuccess}`}
+                        style={{ flexGrow: job.filledCount }}
+                      />
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })()}
+
+          <div className={s.funnelStrip}>
+            <div className={s.funnelCell}>
+              <span className={s.funnelLabelRow}>
+                <span className={`${s.funnelDot} ${s.dotBrand}`} aria-hidden="true" />
+                <span className={`${s.funnelLabel} text-style-overline`}>
+                  Needs review
+                </span>
               </span>
+              <div className={s.funnelFigure}>
+                <span className={`${s.funnelValue} text-style-heading-2`}>
+                  {needsReviewCount}
+                </span>
+              </div>
             </div>
-          </div>
-          <div className={s.funnelCell}>
-            <span className={`${s.funnelLabel} text-style-overline`}>
-              Active pipeline
-            </span>
-            <div className={s.funnelFigure}>
-              <span className={`${s.funnelValue} text-style-heading-2`}>
-                {activeCount}
+            <div className={s.funnelCell}>
+              <span className={s.funnelLabelRow}>
+                <span className={`${s.funnelDot} ${s.dotInfo}`} aria-hidden="true" />
+                <span className={`${s.funnelLabel} text-style-overline`}>
+                  In interview
+                </span>
               </span>
+              <div className={s.funnelFigure}>
+                <span className={`${s.funnelValue} text-style-heading-2`}>
+                  {interviewingCount}
+                </span>
+                {offeredCount > 0 && (
+                  <span className={`${s.funnelUnit} text-style-body-2`}>
+                    · {offeredCount} {offeredCount === 1 ? "offer" : "offers"}
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
-          <div className={s.funnelCell}>
-            <span className={`${s.funnelLabel} text-style-overline`}>
-              Hired
-            </span>
-            <div className={s.funnelFigure}>
-              <span className={`${s.funnelValue} text-style-heading-2`}>
-                {job.filledCount}
+            <div className={s.funnelCell}>
+              <span className={s.funnelLabelRow}>
+                <span className={`${s.funnelDot} ${s.dotSuccess}`} aria-hidden="true" />
+                <span className={`${s.funnelLabel} text-style-overline`}>
+                  Hired
+                </span>
               </span>
-              <span className={`${s.funnelUnit} text-style-body-2`}>
-                / {job.openings} {job.openings === 1 ? "opening" : "openings"}
-              </span>
+              <div className={s.funnelFigure}>
+                <span className={`${s.funnelValue} text-style-heading-2`}>
+                  {job.filledCount}
+                </span>
+                <span className={`${s.funnelUnit} text-style-body-2`}>
+                  / {job.openings} {job.openings === 1 ? "opening" : "openings"}
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -307,7 +373,7 @@ export function EmployerJobDetail({
                     {assignedAdmins.map((admin) => (
                       <span
                         key={admin.id}
-                        className={`${s.personChip} text-style-label-3`}
+                        className={`${s.personChip} text-style-label-2`}
                       >
                         <Avatar
                           initials={getInitials(admin.name)}
@@ -344,7 +410,7 @@ export function EmployerJobDetail({
                       <div ref={adminMenuRef} className={s.addPopoverWrap}>
                         <button
                           type="button"
-                          className={`${s.addChipBtn} text-style-label-3`}
+                          className={`${s.addChipBtn} text-style-label-2`}
                           aria-expanded={adminMenuOpen}
                           aria-haspopup="menu"
                           onClick={() => {
@@ -404,7 +470,7 @@ export function EmployerJobDetail({
                     {assignedReviewers.map((rev) => (
                       <span
                         key={rev.id}
-                        className={`${s.personChip} text-style-label-3`}
+                        className={`${s.personChip} text-style-label-2`}
                       >
                         <Avatar
                           initials={getInitials(rev.name)}
@@ -443,7 +509,7 @@ export function EmployerJobDetail({
                         <div ref={reviewerMenuRef} className={s.addPopoverWrap}>
                           <button
                             type="button"
-                            className={`${s.addChipBtn} text-style-label-3`}
+                            className={`${s.addChipBtn} text-style-label-2`}
                             aria-expanded={reviewerMenuOpen}
                             aria-haspopup="menu"
                             onClick={() => {
@@ -500,17 +566,22 @@ export function EmployerJobDetail({
         {job.mustHaves && job.mustHaves.length > 0 && (
           <section className={s.section}>
             <h3 className={`${s.sectionTitle} text-style-heading-4`}>
-              Mandatory must-haves (recruiter checklist)
+              Must have requirements
             </h3>
-            <ul className={`${s.list} text-style-body-2`}>
+            <ul className={s.mustHaveList}>
               {job.mustHaves.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item} className={`${s.mustHaveItem} text-style-body-2`}>
+                  <CheckCircle2Icon
+                    size="sm"
+                    className={s.mustHaveIcon}
+                    aria-hidden="true"
+                  />
+                  <span>{item}</span>
+                </li>
               ))}
             </ul>
           </section>
         )}
-
-        <Divider tone="subtle" />
 
         {job.aboutRole && (
           <section className={s.section}>

@@ -54,3 +54,96 @@
   background: var(--badge-danger-bg);
   color: var(--badge-danger-fg);
 }
+
+.counter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-4);
+  height: var(--space-4);
+  padding: var(--space-0) var(--space-1);
+  border-radius: var(--radius-full);
+  color: var(--color-fg-inverse);
+  font-size: var(--font-size-10);
+  line-height: var(--line-height-12);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.neutral .counter {
+  background: var(--badge-neutral-fg);
+}
+
+.brand .counter {
+  background: var(--badge-brand-fg);
+}
+
+.info .counter {
+  background: var(--badge-info-fg);
+}
+
+.success .counter {
+  background: var(--badge-success-fg);
+}
+
+.warning .counter {
+  background: var(--badge-warning-fg);
+}
+
+.danger .counter {
+  background: var(--badge-danger-fg);
+}
+
+.priority {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--color-fg-brand) 16%, var(--color-bg-surface)) 0%,
+    color-mix(in srgb, var(--color-fg-brand) 6%, var(--color-bg-surface)) 38%,
+    var(--color-bg-surface) 50%,
+    color-mix(in srgb, var(--color-fg-brand) 8%, var(--color-bg-surface)) 62%,
+    color-mix(in srgb, var(--color-fg-brand) 18%, var(--color-bg-surface)) 100%
+  );
+  color: var(--badge-brand-fg);
+  border: var(--border-width-thin) solid
+    color-mix(in srgb, var(--color-border-brand) 22%, var(--color-border-subtle));
+  box-shadow: inset 0 1px 0
+    color-mix(in srgb, var(--color-bg-surface) 90%, transparent);
+}
+
+.priority::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    color-mix(in srgb, var(--color-bg-surface) 75%, transparent) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  animation: priorityShimmer 3.6s var(--easing-out) infinite;
+  pointer-events: none;
+}
+
+@keyframes priorityShimmer {
+  0%,
+  45% {
+    transform: translateX(-120%);
+  }
+  75%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .priority::after {
+    animation: none;
+  }
+}
+
+.priorityMark {
+  flex-shrink: 0;
+}

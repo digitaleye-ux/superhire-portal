@@ -624,6 +624,29 @@ const GOOGLE_EXTRA_CANDIDATE_ITEMS: CandidateItem[] = [
     matchScore: "97% fit",
     topSkills: ["Kubernetes", "Go", "Distributed Systems", "GCP"],
   },
+  {
+    id: 1012,
+    name: "Pranav Joshi",
+    initials: "PJ",
+    company: "Google",
+    domain: "google.com",
+    role: "Senior Frontend Engineer",
+    experience: "6 yrs",
+    noticePeriod: "30 days",
+    location: "Bengaluru",
+    currentCtc: "₹31 LPA",
+    expectedCtc: "₹42 LPA",
+    status: "dropped",
+    stageName: "Candidate Dropped",
+    stageSubtext: "Declined offer after final round",
+    stageDuration: "Dropped 2d ago",
+    commission: "₹2,000",
+    commissionLabel: "shortlist fee",
+    earningModel: "shortlist",
+    submitted: "Submitted 18 days ago",
+    matchScore: "91% fit",
+    topSkills: ["React", "TypeScript", "GraphQL", "Performance"],
+  },
 ];
 
 function findJobIdForCandidate(
@@ -743,6 +766,13 @@ function buildSeedCandidates(jobs: MarketplaceJob[]): MarketplaceCandidate[] {
             ? "2026-10-10"
             : "2026-11-03"
           : undefined,
+      interviewRound: (() => {
+        const interviewStage = stages.find((st) => st.key === "interview");
+        if (interviewStage?.roundUpdates?.length) {
+          return Math.max(...interviewStage.roundUpdates.map((r) => r.round));
+        }
+        return item.status === "interview" ? 1 : undefined;
+      })(),
       retentionVerified:
         item.status === "joined" ? isRetentionVerified : undefined,
       retentionVerifiedDateIso: isRetentionVerified
@@ -880,7 +910,7 @@ export function createInitialMarketplaceState(): MarketplaceState {
   const candidates = buildSeedCandidates(jobs);
 
   return {
-    version: 3,
+    version: 6,
     activeEmployerCompany: "Google",
     activeEmployerContact: {
       name: "Arvind Rao",

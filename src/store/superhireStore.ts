@@ -3,7 +3,7 @@ import type { CandidateStatus } from "@/components/recruiter/CandidateCard";
 import type { JobDetailCompany } from "@/components/recruiter/JobDetail";
 import type { CandidateFormValues } from "@/components/recruiter/SubmitCandidate";
 import { formatLocations, formatPackage, locationsTitle } from "@/lib/format";
-import type { CandidateNote, TimelineStage } from "@/proto/candidate-panel/data";
+import type { CandidateNote, InterviewRoundUpdate, TimelineStage } from "@/proto/candidate-panel/data";
 import { saveSubmittedCandidateProfile } from "@/proto/candidate-profile/profileData";
 import {
   canMemberAccessJob,
@@ -59,7 +59,7 @@ function nowTimeLabel(): string {
 
 function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
   if (
-    parsed.version >= 3 &&
+    parsed.version >= 6 &&
     Array.isArray(parsed.employerTeams) &&
     Array.isArray(parsed.employerMembers) &&
     parsed.activeEmployerMemberId &&
@@ -82,7 +82,7 @@ function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
 
   return {
     ...parsed,
-    version: 3,
+    version: 6,
     employerSubscription:
       parsed.employerSubscription ?? seed.employerSubscription,
     employerTeams:
@@ -113,8 +113,26 @@ function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
           ?.trim();
         const parsedName = actActor?.replace(/\s*\([^)]+\)\s*$/, "").trim();
         const parsedRole = actActor?.match(/\(([^)]+)\)/)?.[1];
+        const hydratedStages = seeded
+          ? c.stages.map((st) => {
+              if (st.roundUpdates && st.roundUpdates.length > 0) return st;
+              const seedSt = seeded.stages.find((s) => s.step === st.step);
+              return seedSt?.roundUpdates
+                ? { ...st, roundUpdates: seedSt.roundUpdates }
+                : st;
+            })
+          : c.stages;
+        const derivedInterviewRound = (() => {
+          const interviewSt = hydratedStages.find((st) => st.key === "interview");
+          if (interviewSt?.roundUpdates?.length) {
+            return Math.max(...interviewSt.roundUpdates.map((r) => r.round));
+          }
+          return seeded?.interviewRound;
+        })();
         return {
           ...c,
+          stages: hydratedStages,
+          interviewRound: c.interviewRound ?? derivedInterviewRound,
           shortlistedByName: c.shortlistedByName ?? parsedName ?? seeded?.shortlistedByName,
           shortlistedByRole: c.shortlistedByRole ?? parsedRole ?? seeded?.shortlistedByRole,
         };
@@ -132,7 +150,12 @@ function loadInitialState(): MarketplaceState {
       const parsed = JSON.parse(raw) as MarketplaceState;
       if (
         parsed &&
-        (parsed.version === 1 || parsed.version === 2 || parsed.version === 3) &&
+        (parsed.version === 1 ||
+          parsed.version === 2 ||
+          parsed.version === 3 ||
+          parsed.version === 4 ||
+          parsed.version === 5 ||
+          parsed.version === 6) &&
         Array.isArray(parsed.jobs) &&
         Array.isArray(parsed.candidates)
       ) {
@@ -1024,6 +1047,7 @@ const STAGE_STEP_MAP: Record<CandidateStatus, number> = {
   offered: 5,
   joined: 6,
   "on-hold": 3,
+  dropped: 4,
   rejected: 3,
 };
 
@@ -1088,6 +1112,12 @@ export function transitionCandidateStage({
       stageSubtext = cleanNote || "Role / evaluation paused by employer";
       activityTitle = "Evaluation placed on hold";
       notifTitle = `${target.name} placed on hold`;
+    } else if (nextStatus === "dropped") {
+      stageName = "Candidate Dropped";
+      stageSubtext =
+        cleanNote || "Candidate did not attend interview or declined offer";
+      activityTitle = "Candidate dropped out";
+      notifTitle = `${target.name} dropped out at ${target.company}`;
     } else if (nextStatus === "rejected") {
       stageName = "Profile Not Moving Forward";
       stageSubtext = cleanNote || "Employer chose not to proceed";
@@ -1097,8 +1127,9 @@ export function transitionCandidateStage({
 
     const stages: TimelineStage[] = target.stages.map((st) => {
       if (nextStatus === "on-hold") {
-        if (st.step < 3) return { ...st, state: "done" };
-        if (st.step === 3) {
+        const holdStep = Math.max(3, STAGE_STEP_MAP[target.status] ?? 3);
+        if (st.step < holdStep) return { ...st, state: "done" };
+        if (st.step === holdStep) {
           return {
             ...st,
             state: "on-hold",
@@ -1123,15 +1154,36 @@ export function transitionCandidateStage({
       }
 
       if (nextStatus === "joined") {
+        const finalizedRounds: InterviewRoundUpdate[] | undefined =
+          st.key === "interview" && st.roundUpdates?.length
+            ? st.roundUpdates.map((r) => ({
+                ...r,
+                state: "done" as const,
+                updateText: r.updateText.startsWith(`Round ${r.round} interview active`)
+                  ? `Round ${r.round} completed`
+                  : r.updateText,
+              }))
+            : st.roundUpdates;
         return {
           ...st,
           state: "done",
           date: st.date || todayLabel(),
           updateText: st.step === 6 ? stageSubtext : st.updateText,
+          roundUpdates: finalizedRounds,
         };
       }
 
       if (st.step < targetStep) {
+        const finalizedRounds: InterviewRoundUpdate[] | undefined =
+          st.key === "interview" && st.roundUpdates?.length
+            ? st.roundUpdates.map((r) => ({
+                ...r,
+                state: "done" as const,
+                updateText: r.updateText.startsWith(`Round ${r.round} interview active`)
+                  ? `Round ${r.round} completed`
+                  : r.updateText,
+              }))
+            : st.roundUpdates;
         return {
           ...st,
           state: "done",
@@ -1139,10 +1191,58 @@ export function transitionCandidateStage({
           outcome:
             st.step === 3 && !st.outcome
               ? `Shortlisted by ${actorName}.`
-              : st.outcome,
+              : st.key === "interview" && finalizedRounds && finalizedRounds.length > 1
+                ? `Cleared ${finalizedRounds.length} interview rounds.`
+                : st.outcome,
+          roundUpdates: finalizedRounds,
         };
       }
       if (st.step === targetStep) {
+        if (st.key === "interview" && nextStatus === "interview" && resolvedRound !== undefined) {
+          const baseRounds: InterviewRoundUpdate[] =
+            st.roundUpdates && st.roundUpdates.length > 0
+              ? st.roundUpdates
+              : target.status === "interview" && st.updateText
+                ? [
+                    {
+                      round: target.interviewRound ?? 1,
+                      date: st.date,
+                      state: "current",
+                      updateText: st.updateText,
+                    },
+                  ]
+                : [];
+          const updatedPrevious = baseRounds
+            .filter((r) => r.round !== resolvedRound)
+            .map((r) =>
+              r.round < resolvedRound
+                ? {
+                    ...r,
+                    state: "done" as const,
+                    updateText: r.updateText.startsWith(`Round ${r.round} interview active`)
+                      ? `Round ${r.round} completed`
+                      : r.updateText,
+                  }
+                : r
+            );
+          const nextRounds: InterviewRoundUpdate[] = [
+            ...updatedPrevious,
+            {
+              round: resolvedRound,
+              date: todayLabel(),
+              state: "current" as const,
+              updateText: stageSubtext,
+            },
+          ].sort((a, b) => a.round - b.round);
+          return {
+            ...st,
+            state: "current",
+            badgeLabel: stageName,
+            date: todayLabel(),
+            updateText: stageSubtext,
+            roundUpdates: nextRounds,
+          };
+        }
         return {
           ...st,
           state: "current",
@@ -1178,6 +1278,18 @@ export function transitionCandidateStage({
           ...c,
           status: nextStatus,
           interviewRound: resolvedRound,
+          previousStatus:
+            nextStatus === "on-hold"
+              ? c.status !== "on-hold"
+                ? c.status
+                : c.previousStatus
+              : undefined,
+          previousInterviewRound:
+            nextStatus === "on-hold"
+              ? c.status !== "on-hold"
+                ? c.interviewRound
+                : c.previousInterviewRound
+              : undefined,
           stageName,
           stageSubtext,
           stageDuration: "Updated just now",

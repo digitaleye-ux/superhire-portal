@@ -77,10 +77,11 @@
   width: 100%;
   margin: var(--space-0);
   font-family: var(--font-family-sans);
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-20);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-24);
   font-weight: var(--font-weight-medium);
   letter-spacing: var(--tracking-normal);
+  overflow-wrap: anywhere;
 }
 
 .conjunction {

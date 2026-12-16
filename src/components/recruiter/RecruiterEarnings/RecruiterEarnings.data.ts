@@ -1731,6 +1731,8 @@ function stageLabelForStatus(status: CandidateItem["status"]): string {
       return "Joined";
     case "on-hold":
       return "On hold";
+    case "dropped":
+      return "Dropped";
     case "rejected":
       return "Rejected";
   }

@@ -90,10 +90,7 @@ function StagePill({
   const label = trackStatus
     ? CANDIDATE_STATUS_LABEL[trackStatus]
     : STAGE_LABELS[stage] || stage;
-  const text =
-    count !== undefined && (forceCount || count > 1)
-      ? `${count} ${label}`
-      : label;
+  const showCount = count !== undefined && (forceCount || count > 1);
 
   const variant: BadgeVariant = trackStatus
     ? CANDIDATE_STATUS_TAG_VARIANT[trackStatus]
@@ -110,8 +107,8 @@ function StagePill({
             : "neutral";
 
   return (
-    <Badge variant={variant} size={size}>
-      {text}
+    <Badge variant={variant} size={size} count={showCount ? count : undefined}>
+      {label}
     </Badge>
   );
 }
