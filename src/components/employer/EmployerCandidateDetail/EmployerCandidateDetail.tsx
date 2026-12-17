@@ -8,12 +8,15 @@ import { Divider } from "@/components/shared/Divider";
 import { Drawer } from "@/components/shared/Drawer";
 import {
   BriefcaseBusinessIcon,
+  CheckCircle2Icon,
   CheckIcon,
   IndianRupeeIcon,
   LogOutIcon,
   MapPinIcon,
   MoreVerticalIcon,
   PauseIcon,
+  ShieldCheckIcon,
+  XCircleIcon,
   XIcon,
 } from "@/components/shared/Icon";
 import { IconButton } from "@/components/shared/IconButton";
@@ -36,7 +39,8 @@ export interface EmployerCandidateDetailProps {
   onTransitionStage: (
     nextStatus: CandidateStatus,
     note?: string,
-    interviewRound?: number
+    interviewRound?: number,
+    finalCtcLpa?: number
   ) => void;
   onConfirmRetention: () => void;
   onAddNote: (text: string) => void;
@@ -68,9 +72,16 @@ export function EmployerCandidateDetail({
       ? { key: initialRejectRequest.key }
       : null
   );
+  const [noteRequest, setNoteRequest] = useState<{
+    mode: "add" | "edit";
+    noteId?: string;
+    initialText?: string;
+    key: number;
+  } | null>(null);
 
   useEffect(() => {
     setRoundUpdateRequest(null);
+    setNoteRequest(null);
     if (initialRejectRequest?.candidateId === candidate.id) {
       setRejectRequest({ key: initialRejectRequest.key });
     } else {
@@ -196,6 +207,64 @@ export function EmployerCandidateDetail({
       : null,
   ].filter(Boolean) as { key: string; icon?: typeof IndianRupeeIcon; text: string }[];
 
+  const verifiedReqs = candidate.verifiedRequirements ?? [];
+  const missingReqs = candidate.missingRequirements ?? [];
+  const superhireFeedback = candidate.superhireFeedback?.trim() ?? "";
+  const hasVettingProof =
+    verifiedReqs.length > 0 || missingReqs.length > 0 || Boolean(superhireFeedback);
+
+  const vettingNav = hasVettingProof
+    ? { id: "vetting", label: "Vetting", icon: <ShieldCheckIcon size="sm" /> }
+    : undefined;
+
+  const vettingSection = hasVettingProof ? (
+    <section
+      className={s.vettingSection}
+      aria-label="SuperHire vetting and must-have verification"
+    >
+      <div className={s.vettingHeader}>
+        <h3 className={`${s.vettingTitle} text-style-heading-4`}>
+          SuperHire vetting
+        </h3>
+      </div>
+      {(verifiedReqs.length > 0 || missingReqs.length > 0) && (
+        <ul className={s.mustHaveList}>
+          {verifiedReqs.map((req) => (
+            <li key={req} className={`${s.mustHaveItem} text-style-body-2`}>
+              <CheckCircle2Icon size="sm" className={s.mustHaveIcon} aria-hidden="true" />
+              <span>{req}</span>
+            </li>
+          ))}
+          {missingReqs.map((req, idx) => (
+            <li key={req} className={s.gapBlock}>
+              <div className={`${s.mustHaveItem} text-style-body-2`}>
+                <XCircleIcon size="sm" className={s.missingIcon} aria-hidden="true" />
+                <span>{req}</span>
+              </div>
+              {superhireFeedback && idx === missingReqs.length - 1 && (
+                <div className={s.gapRationale}>
+                  <p className={`${s.gapRationaleText} text-style-body-2`}>
+                    {superhireFeedback}
+                  </p>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {superhireFeedback && missingReqs.length === 0 && (
+        <div className={s.gapRationaleStandalone}>
+          <p className={`${s.gapRationaleText} text-style-body-2`}>
+            {superhireFeedback}
+          </p>
+        </div>
+      )}
+    </section>
+  ) : undefined;
+
+  const isTerminal =
+    candidate.status === "rejected" || candidate.status === "dropped";
+
   return (
     <Drawer aria-label={`Evaluate ${candidate.name}`}>
       <header className={`${s.header} ${hasReachedShortlist ? s.headerWithTabs : ""}`}>
@@ -227,7 +296,7 @@ export function EmployerCandidateDetail({
                   )}
               </Badge>
 
-              {(needsInitialDecision || canAdvancePostShortlist) && (
+              {(needsInitialDecision || canAdvancePostShortlist) && !isTerminal && (
                 <div className={s.menuContainer}>
                   <IconButton
                     icon={<MoreVerticalIcon size="md" />}
@@ -253,12 +322,16 @@ export function EmployerCandidateDetail({
                           },
                         ]
                         : []),
-                      {
-                        id: "hold",
-                        label: "Put on hold",
-                        icon: <PauseIcon size="sm" />,
-                        onSelect: () => onTransitionStage("on-hold"),
-                      },
+                      ...(candidate.status !== "on-hold"
+                        ? [
+                          {
+                            id: "hold",
+                            label: "Put on hold",
+                            icon: <PauseIcon size="sm" />,
+                            onSelect: () => onTransitionStage("on-hold"),
+                          },
+                        ]
+                        : []),
                       ...(candidate.status === "interview" ||
                         candidate.status === "offered"
                         ? [
@@ -351,7 +424,7 @@ export function EmployerCandidateDetail({
 
       {hasReachedShortlist ? (
         activeTab === "status" ? (
-          <Drawer.Body role="tabpanel" aria-label="Candidate status">
+          <Drawer.Body key="status" className={s.tabPanelFade} role="tabpanel" aria-label="Candidate status">
             <section className={s.section}>
               <HiringProgressTracker
                 detail={detailForSubcomponents}
@@ -366,55 +439,66 @@ export function EmployerCandidateDetail({
 
             <Divider tone="subtle" />
 
-            {candidate.status !== "employer-review" && (
-              <section
-                className={s.section}
-                aria-label={`${candidate.company} hiring team private notes`}
-              >
-                <NotesPrivateScratchpad
-                  detail={detailForSubcomponents}
-                  title="Hiring team notes"
-                  description={`Internal notes · Visible only to your ${candidate.company} hiring team.`}
-                  emptyText="No hiring team notes yet. Record panel feedback, compensation alignment, or follow-up items."
-                  placeholder="Add feedback from hiring manager or interview panel…"
-                  notes={candidate.employerPrivateNotes}
-                  onAddNote={onAddNote}
-                  onUpdateNote={onUpdateNote}
-                  onDeleteNote={onDeleteNote}
-                />
-              </section>
-            )}
+            <section
+              className={s.section}
+              aria-label={`${candidate.company} hiring team private notes`}
+            >
+              <NotesPrivateScratchpad
+                detail={detailForSubcomponents}
+                title="Hiring team notes"
+                description={`Internal notes · Visible only to your ${candidate.company} hiring team.`}
+                emptyText="No hiring team notes yet. Record panel feedback, compensation alignment, or follow-up items."
+                placeholder="Add feedback from hiring manager or interview panel…"
+                notes={candidate.employerPrivateNotes}
+                onRequestAddNote={() => setNoteRequest({ mode: "add", key: Date.now() })}
+                onRequestEditNote={(note) =>
+                  setNoteRequest({
+                    mode: "edit",
+                    noteId: note.id,
+                    initialText: note.text,
+                    key: Date.now(),
+                  })
+                }
+                onAddNote={onAddNote}
+                onUpdateNote={onUpdateNote}
+                onDeleteNote={onDeleteNote}
+              />
+            </section>
           </Drawer.Body>
         ) : (
-          <div className={s.profileTabPanel} role="tabpanel" aria-label="Candidate profile">
-            <ProfileHorizontalPills detail={detailForSubcomponents} />
+          <div key="profile" className={`${s.profileTabPanel} ${s.tabPanelFade}`} role="tabpanel" aria-label="Candidate profile">
+            <ProfileHorizontalPills
+              detail={detailForSubcomponents}
+              beforeSections={vettingSection}
+              beforeSectionNav={vettingNav}
+            />
           </div>
         )
       ) : (
         <div className={s.profileTabPanel}>
           <ProfileHorizontalPills
             detail={detailForSubcomponents}
+            beforeSections={vettingSection}
+            beforeSectionNav={vettingNav}
             afterSections={
-              candidate.status !== "employer-review" ? (
-                <div className={s.afterSectionsStack}>
-                  <section
-                    className={s.section}
-                    aria-label={`${candidate.company} hiring team private notes`}
-                  >
-                    <NotesPrivateScratchpad
-                      detail={detailForSubcomponents}
-                      title="Hiring team notes"
-                      description={`Internal notes · Visible only to your ${candidate.company} hiring team.`}
-                      emptyText="No hiring team notes yet. Record panel feedback, compensation alignment, or follow-up items."
-                      placeholder="Add feedback from hiring manager or interview panel…"
-                      notes={candidate.employerPrivateNotes}
-                      onAddNote={onAddNote}
-                      onUpdateNote={onUpdateNote}
-                      onDeleteNote={onDeleteNote}
-                    />
-                  </section>
-                </div>
-              ) : undefined
+              <div className={s.afterSectionsStack}>
+                <section
+                  className={s.section}
+                  aria-label={`${candidate.company} hiring team private notes`}
+                >
+                  <NotesPrivateScratchpad
+                    detail={detailForSubcomponents}
+                    title="Hiring team notes"
+                    description={`Internal notes · Visible only to your ${candidate.company} hiring team.`}
+                    emptyText="No hiring team notes yet. Record panel feedback, compensation alignment, or follow-up items."
+                    placeholder="Add feedback from hiring manager or interview panel…"
+                    notes={candidate.employerPrivateNotes}
+                    onAddNote={onAddNote}
+                    onUpdateNote={onUpdateNote}
+                    onDeleteNote={onDeleteNote}
+                  />
+                </section>
+              </div>
             }
           />
         </div>
@@ -432,6 +516,7 @@ export function EmployerCandidateDetail({
           droppedAtRound={candidate.droppedAtRound}
           updateRequest={roundUpdateRequest}
           rejectRequest={rejectRequest}
+          noteRequest={noteRequest}
           earningModel={candidate.earningModel}
           commissionLabel={candidate.commission}
           candidateName={candidate.name}
@@ -440,6 +525,8 @@ export function EmployerCandidateDetail({
           retentionVerified={Boolean(candidate.retentionVerified)}
           onTransitionStage={onTransitionStage}
           onConfirmRetention={onConfirmRetention}
+          onAddNote={onAddNote}
+          onUpdateNote={onUpdateNote}
         />
       </Drawer.Footer>
     </Drawer>

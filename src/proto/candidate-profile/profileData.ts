@@ -110,7 +110,7 @@ const SUBMITTED_PROFILES = new Map<number, CandidateProfileData>();
 export function saveSubmittedCandidateProfile(
   candidateId: number,
   values: CandidateFormValues
-): void {
+): CandidateProfileData {
   const slug = (values.name || "candidate")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -215,7 +215,7 @@ export function saveSubmittedCandidateProfile(
       : `${values.experience.trim()} yrs`
     : "5 yrs";
 
-  SUBMITTED_PROFILES.set(candidateId, {
+  const profileData: CandidateProfileData = {
     fullName: values.name.trim() || "Candidate",
     email: values.email.trim() || `${slug}@gmail.com`,
     phone: `${values.phoneCode || "+91"} ${values.phone.trim()}`,
@@ -239,10 +239,14 @@ export function saveSubmittedCandidateProfile(
     links,
     skills: values.skillsList.length > 0 ? values.skillsList : ["TypeScript", "React", "System Design"],
     skillGroups: [],
-  });
+  };
+  SUBMITTED_PROFILES.set(candidateId, profileData);
+  return profileData;
 }
 
 export function buildCandidateProfile(detail: CandidateDetail): CandidateProfileData {
+  const persisted = (detail.item as { profile?: CandidateProfileData }).profile;
+  if (persisted) return persisted;
   const custom = SUBMITTED_PROFILES.get(detail.item.id);
   if (custom) return custom;
   const slug = detail.name

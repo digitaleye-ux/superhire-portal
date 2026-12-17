@@ -381,7 +381,10 @@
   color: var(--color-fg-secondary);
   cursor: pointer;
   flex-shrink: 0;
-  transition: all var(--duration-fast) var(--easing-standard);
+  transition:
+    color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
 }
 
 .headerResumeBtn:hover {

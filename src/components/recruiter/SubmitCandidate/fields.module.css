@@ -69,7 +69,7 @@
   line-height: var(--line-height-20);
   letter-spacing: var(--tracking-normal);
   color: var(--color-fg-primary);
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  transition: border-color var(--duration-fast) var(--easing-standard);
   appearance: none;
   -webkit-appearance: none;
 }
@@ -162,7 +162,7 @@
   border: 1px solid var(--input-border);
   border-radius: var(--radius-md);
   background: var(--input-bg);
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  transition: border-color var(--duration-fast) var(--easing-standard);
   position: relative;
   overflow: hidden;
 }
@@ -306,8 +306,11 @@
   font-size: var(--font-size-14);
   line-height: var(--line-height-20);
   color: var(--color-fg-secondary);
-  transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out,
-    padding 150ms ease-out, gap 150ms ease-out;
+  transition:
+    background-color var(--duration-fast) var(--easing-out),
+    border-color var(--duration-fast) var(--easing-out),
+    color var(--duration-fast) var(--easing-out),
+    transform var(--duration-fast) var(--easing-out);
   touch-action: manipulation;
 }
 .chipCheck {
@@ -315,7 +318,10 @@
   width: 0;
   overflow: hidden;
   opacity: 0;
-  transition: width 150ms ease-out, opacity 150ms ease-out;
+  transform: scale(0.75);
+  transition:
+    transform var(--duration-fast) var(--easing-out),
+    opacity var(--duration-fast) var(--easing-out);
 }
 .chip:hover .chipFace {
   border-color: var(--input-border-hover);
@@ -329,6 +335,7 @@
 .chipFace[data-on] .chipCheck {
   width: var(--size-icon-xs);
   opacity: 1;
+  transform: scale(1);
 }
 .chip input:focus-visible + .chipFace {
   outline: 2px solid var(--color-border-focus);
@@ -373,7 +380,9 @@
   border-radius: var(--radius-md);
   background: var(--color-bg-surface);
   cursor: pointer;
-  transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard);
   touch-action: manipulation;
 }
 

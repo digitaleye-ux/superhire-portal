@@ -102,17 +102,8 @@
   }
 }
 
-@keyframes actionMenuFade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .menu {
-    animation-name: actionMenuFade;
+    animation: none;
   }
 }

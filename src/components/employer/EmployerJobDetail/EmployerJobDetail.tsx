@@ -51,6 +51,7 @@ export interface EmployerJobDetailProps {
   onClose: () => void;
   onEdit: () => void;
   onTogglePause: () => void;
+  onCloseRole?: () => void;
   onReopenRole?: () => void;
   onUpdateTeamAdmins?: (teamAdminIds: string[]) => void;
   onUpdateReviewers?: (reviewerIds: string[]) => void;
@@ -71,6 +72,7 @@ export function EmployerJobDetail({
   onClose,
   onEdit,
   onTogglePause,
+  onCloseRole,
   onReopenRole,
   onUpdateTeamAdmins,
   onUpdateReviewers,
@@ -208,6 +210,18 @@ export function EmployerJobDetail({
                                 ),
                               onSelect: onTogglePause,
                             },
+                            ...(onCloseRole
+                              ? [
+                                  {
+                                    id: "close-role",
+                                    label: "Close role",
+                                    icon: <XIcon size="sm" />,
+                                    variant: "danger" as const,
+                                    dividerBefore: true,
+                                    onSelect: onCloseRole,
+                                  },
+                                ]
+                              : []),
                           ]
                         : [
                             {
@@ -359,7 +373,9 @@ export function EmployerJobDetail({
             .map((id) => teamReviewers.find((r) => r.id === id))
             .filter((r): r is EmployerMember => Boolean(r));
           const availableReviewers = teamReviewers.filter(
-            (r) => !assignedReviewerIds.includes(r.id)
+            (r) =>
+              !assignedReviewerIds.includes(r.id) &&
+              (!job.teamId || r.teamIds.includes(job.teamId))
           );
 
           return (

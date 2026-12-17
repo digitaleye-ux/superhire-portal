@@ -205,7 +205,7 @@ export function SelectRoleForCandidate({
           <div className={styles.list} role="listbox" aria-label="Claimed roles">
             {filteredJobs.map((job) => {
               const submitted = isAlreadySubmitted(job);
-              const closed = job.badge === "closed";
+              const closed = job.badge === "closed" || job.badge === "paused";
               const disabled = submitted || closed;
               const unit =
                 job.earningModel === "closure" ? "per closure" : "per shortlist";

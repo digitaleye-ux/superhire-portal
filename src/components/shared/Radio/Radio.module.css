@@ -81,6 +81,12 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .input:checked + .control::after {
+    animation: none;
+  }
+}
+
 .root:hover .input:not(:disabled):checked + .control::after {
   background: var(--color-action-primary-bg-hover);
 }

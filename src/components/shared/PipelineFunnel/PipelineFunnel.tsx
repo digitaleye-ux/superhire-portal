@@ -261,7 +261,7 @@ export const PipelineFunnel: React.FC<PipelineFunnelProps> = ({
                         .join(" ")}
                       style={{
                         flexGrow: count,
-                        background: color,
+                        backgroundColor: color,
                       }}
                       onMouseEnter={() => setHoveredIdx(idx)}
                       onClick={() => handleStageClick(stage)}

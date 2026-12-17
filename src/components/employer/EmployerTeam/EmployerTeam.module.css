@@ -238,6 +238,22 @@
   z-index: var(--z-drawer);
   display: flex;
   justify-content: flex-end;
+  animation: teamBackdropIn var(--duration-normal) var(--easing-out);
+}
+
+@keyframes teamBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawerBackdrop {
+    animation: none;
+  }
 }
 
 .drawerPanel {

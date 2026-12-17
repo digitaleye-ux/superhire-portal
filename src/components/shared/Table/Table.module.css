@@ -185,6 +185,28 @@
   vertical-align: top;
 }
 
+.expandedReveal {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: expandedRowReveal var(--duration-normal) var(--easing-out);
+}
+
+.expandedInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@keyframes expandedRowReveal {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
 .expandedRow:last-child .expandedCell {
   border-bottom: var(--border-width-none);
 }
@@ -229,7 +251,8 @@
 @media (prefers-reduced-motion: reduce) {
   .rowInteractive,
   .sortBtn,
-  .skeletonBar {
+  .skeletonBar,
+  .expandedReveal {
     transition: none;
     animation: none;
   }

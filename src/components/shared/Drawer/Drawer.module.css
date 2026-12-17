@@ -22,18 +22,9 @@
   }
 }
 
-@keyframes drawerFade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .drawer {
-    animation-name: drawerFade;
+    animation: none;
   }
 }
 

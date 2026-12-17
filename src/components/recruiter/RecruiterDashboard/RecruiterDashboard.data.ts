@@ -86,7 +86,7 @@ export function mapStageToTrackStatuses(
     case "profile-approved":
       return ["superhire-review", "employer-review", "under-review"];
     case "shortlisted":
-      return ["employer-review"];
+      return ["shortlisted"];
     case "interview":
       return ["interview"];
     case "offer":
@@ -1048,6 +1048,26 @@ function mapStatusToStageId(status: CandidateStatus): SubmissionStageId {
   }
 }
 
+function parseRelativeMinutesFromLabel(label: string): number {
+  const lower = label.trim().toLowerCase();
+  if (!lower || lower.includes("just now") || lower === "today") return 0;
+  const match = lower.match(/(\d+)\s*([mhdw])\b/);
+  if (!match) return Number.MAX_SAFE_INTEGER;
+  const value = Number(match[1]);
+  switch (match[2]) {
+    case "m":
+      return value;
+    case "h":
+      return value * 60;
+    case "d":
+      return value * 60 * 24;
+    case "w":
+      return value * 60 * 24 * 7;
+    default:
+      return Number.MAX_SAFE_INTEGER;
+  }
+}
+
 export function buildDashboardSnapshot(
   dismissedActionIds: string[] = [],
   liveCandidates?: CandidateItem[],
@@ -1127,7 +1147,7 @@ export function buildDashboardSnapshot(
         trackStatus: c.status,
         stageContext: c.stageSubtext || "Submitted in current session",
         lastUpdatedLabel: c.stageDuration || "Just now",
-        lastUpdatedMinutesAgo: 1,
+        lastUpdatedMinutesAgo: parseRelativeMinutesFromLabel(c.stageDuration || "Just now"),
         submittedLabel: c.submitted || "Today",
         commissionModel: model,
         commissionAmount: amt,
@@ -1256,7 +1276,7 @@ export function buildDashboardSnapshot(
         trackStatus,
         stageContext: r.statusExplanation,
         lastUpdatedLabel: r.updatedRelativeLabel,
-        lastUpdatedMinutesAgo: 0,
+        lastUpdatedMinutesAgo: parseRelativeMinutesFromLabel(r.updatedRelativeLabel),
         submittedLabel: r.submittedDateLabel,
         commissionModel: r.commissionModel,
         commissionAmount: r.commissionAmount,

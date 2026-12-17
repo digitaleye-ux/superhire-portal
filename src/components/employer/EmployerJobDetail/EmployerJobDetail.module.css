@@ -22,6 +22,12 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+
 .header {
   display: flex;
   flex-direction: column;
@@ -202,6 +208,16 @@
 .funnelSegment {
   height: 100%;
   min-width: var(--space-1);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, white 24%, transparent) 0%,
+    transparent 45%,
+    color-mix(in srgb, black 16%, transparent) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 34%, transparent),
+    inset 1px 0 0 color-mix(in srgb, white 14%, transparent),
+    inset -1px 0 0 color-mix(in srgb, black 12%, transparent);
 }
 
 .funnelStrip {
@@ -223,15 +239,15 @@
 }
 
 .dotBrand {
-  background: var(--color-bg-brand);
+  background-color: var(--color-bg-brand);
 }
 
 .dotInfo {
-  background: var(--color-fg-info);
+  background-color: var(--color-fg-info);
 }
 
 .dotSuccess {
-  background: var(--color-fg-success);
+  background-color: var(--color-fg-success);
 }
 
 .funnelCell {
@@ -334,6 +350,7 @@
 }
 
 .chipRemove {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -349,6 +366,12 @@
   transition:
     color var(--duration-fast) var(--easing-out),
     background-color var(--duration-fast) var(--easing-out);
+}
+
+.chipRemove::before {
+  content: "";
+  position: absolute;
+  inset: -11px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -375,20 +398,27 @@
   height: var(--space-8);
   padding: 0 var(--space-3) 0 var(--space-2);
   border-radius: var(--radius-full);
-  border: var(--border-width-thin) dashed var(--color-border-strong);
+  border: var(--border-width-thin) dashed var(--color-border-default);
   background: transparent;
-  color: var(--color-fg-link);
+  color: var(--color-fg-tertiary);
   cursor: pointer;
   touch-action: manipulation;
   transition:
+    color var(--duration-fast) var(--easing-out),
     background-color var(--duration-fast) var(--easing-out),
-    border-color var(--duration-fast) var(--easing-out);
+    border-color var(--duration-fast) var(--easing-out),
+    transform 120ms ease-out;
+}
+
+.addChipBtn:active {
+  transform: scale(0.96);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .addChipBtn:hover {
-    background: var(--color-bg-brand-subtle);
-    border-color: var(--color-border-brand);
+    background: var(--color-bg-subtle);
+    border-color: var(--color-border-strong);
+    color: var(--color-fg-primary);
   }
 }
 

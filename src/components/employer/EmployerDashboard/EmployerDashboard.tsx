@@ -9,7 +9,6 @@ import { Table } from "@/components/shared/Table";
 import { Tag } from "@/components/shared/Tag";
 import { formatCandidateStatusLabel, STATUS_TAG_VARIANT } from "@/proto/candidate-panel/shared";
 import {
-  EMPLOYER_SUBSCRIPTION_PLANS,
   formatInr,
   type MarketplaceCandidate,
   type MarketplaceJob,
@@ -34,6 +33,26 @@ function formatUpdatedTime(stageDuration: string): string {
   if (!cleaned) return stageDuration;
   if (/^\d+[hdw]$/i.test(cleaned)) return `${cleaned} ago`;
   return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+}
+
+function parseUpdatedMinutes(label: string): number {
+  const lower = label.trim().toLowerCase();
+  if (lower === "just now") return 0;
+  const match = lower.match(/^(\d+)\s*([mhdw])\s*(?:ago)?$/);
+  if (!match) return Number.MAX_SAFE_INTEGER;
+  const value = Number(match[1]);
+  switch (match[2]) {
+    case "m":
+      return value;
+    case "h":
+      return value * 60;
+    case "d":
+      return value * 60 * 24;
+    case "w":
+      return value * 60 * 24 * 7;
+    default:
+      return Number.MAX_SAFE_INTEGER;
+  }
 }
 
 export function EmployerDashboard({
@@ -65,6 +84,9 @@ export function EmployerDashboard({
 
   const recentCandidates = [...vettedCandidates]
     .sort((a, b) => {
+      const aTime = parseUpdatedMinutes(formatUpdatedTime(a.stageDuration));
+      const bTime = parseUpdatedMinutes(formatUpdatedTime(b.stageDuration));
+      if (aTime !== bTime) return aTime - bTime;
       const aRev = a.status === "employer-review" || a.status === "under-review" ? 0 : 1;
       const bRev = b.status === "employer-review" || b.status === "under-review" ? 0 : 1;
       return aRev - bRev;
@@ -97,18 +119,6 @@ export function EmployerDashboard({
       : 0;
   const creditsRemaining = subscription
     ? Math.max(0, subscription.totalCredits - subscription.usedCredits)
-    : 0;
-  const plan = subscription
-    ? EMPLOYER_SUBSCRIPTION_PLANS[subscription.planId]
-    : undefined;
-  const daysLeftInPlan = subscription
-    ? Math.max(
-      0,
-      Math.ceil(
-        (new Date(subscription.expiresDateIso).getTime() - Date.now()) /
-        (1000 * 60 * 60 * 24)
-      )
-    )
     : 0;
 
   return (
@@ -180,11 +190,15 @@ export function EmployerDashboard({
                 {permissions.canViewBillingAndSpend && subscription ? (
                   <KpiCard
                     label="Interview credits"
-                    value={`${creditsRemaining} / ${subscription.totalCredits}`}
-                    subtext={`${plan?.shortLabel ?? "Plan"} · ${daysLeftInPlan > 0
-                      ? `${daysLeftInPlan} ${daysLeftInPlan === 1 ? "day" : "days"} left`
-                      : "Plan expired"
-                      }`}
+                    value={
+                      <span className={s.creditsValueInline}>
+                        <span>{creditsRemaining}</span>
+                        <span className={s.creditsUnitInline}>
+                          / {subscription.totalCredits}
+                        </span>
+                      </span>
+                    }
+                    subtext="credits remaining"
                     onClick={onNavigateToBilling}
                   />
                 ) : (

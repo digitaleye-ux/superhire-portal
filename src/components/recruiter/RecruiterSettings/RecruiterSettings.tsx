@@ -10,6 +10,7 @@ import { Switch } from "@/components/shared/Switch";
 import { Tab } from "@/components/shared/Tab";
 import { Tag } from "@/components/shared/Tag";
 import { toast } from "@/components/shared/Toast";
+import type { RecruiterSettingsState } from "@/store";
 import s from "./RecruiterSettings.module.css";
 
 type SettingsTab = "payout" | "profile" | "notifications";
@@ -20,31 +21,72 @@ const RECRUITER_TYPE_OPTIONS = [
   { value: "Staffing Partner", label: "Staffing Partner" },
 ];
 
-export function RecruiterSettings() {
+export interface RecruiterSettingsProps {
+  initialSettings?: RecruiterSettingsState;
+  onSaveSettings?: (updates: Partial<RecruiterSettingsState>) => void;
+}
+
+export function RecruiterSettings({
+  initialSettings,
+  onSaveSettings,
+}: RecruiterSettingsProps = {}) {
   const [tab, setTab] = useState<SettingsTab>("payout");
-  const [payoutMethod, setPayoutMethod] = useState<"bank" | "upi">("bank");
+  const [payoutMethod, setPayoutMethod] = useState<"bank" | "upi">(
+    initialSettings?.payoutMethod ?? "bank"
+  );
 
-  const [fullName, setFullName] = useState("Aisha Khan");
-  const [email] = useState("aisha.khan@superhire.ai");
-  const [phone, setPhone] = useState("+91 98450 61834");
-  const [recruiterType, setRecruiterType] = useState("Independent Recruiter");
+  const [fullName, setFullName] = useState(initialSettings?.fullName ?? "Aisha Khan");
+  const [email] = useState(initialSettings?.email ?? "aisha.khan@superhire.ai");
+  const [phone, setPhone] = useState(initialSettings?.phone ?? "+91 98450 61834");
+  const [recruiterType, setRecruiterType] = useState(
+    initialSettings?.recruiterType ?? "Independent Recruiter"
+  );
 
-  const [accountHolder, setAccountHolder] = useState("Aisha Khan");
-  const [accountNumber, setAccountNumber] = useState("50100482910432");
-  const [ifsc, setIfsc] = useState("HDFC0001204");
-  const [bankName, setBankName] = useState("HDFC Bank");
-  const [upiId, setUpiId] = useState("aishakhan@okhdfcbank");
+  const [accountHolder, setAccountHolder] = useState(
+    initialSettings?.accountHolder ?? "Aisha Khan"
+  );
+  const [accountNumber, setAccountNumber] = useState(
+    initialSettings?.accountNumber ?? "50100482910432"
+  );
+  const [ifsc, setIfsc] = useState(initialSettings?.ifsc ?? "HDFC0001204");
+  const [bankName, setBankName] = useState(initialSettings?.bankName ?? "HDFC Bank");
+  const [upiId, setUpiId] = useState(initialSettings?.upiId ?? "aishakhan@okhdfcbank");
 
-  const [pan, setPan] = useState("ABCDE1234F");
-  const [gstin, setGstin] = useState("");
+  const [pan, setPan] = useState(initialSettings?.pan ?? "ABCDE1234F");
+  const [gstin, setGstin] = useState(initialSettings?.gstin ?? "");
 
-  const [notifyShortlist, setNotifyShortlist] = useState(true);
-  const [notifyInterview, setNotifyInterview] = useState(true);
-  const [notifyPayout, setNotifyPayout] = useState(true);
-  const [notifyPriority, setNotifyPriority] = useState(false);
+  const [notifyShortlist, setNotifyShortlist] = useState(
+    initialSettings?.notifyShortlist ?? true
+  );
+  const [notifyInterview, setNotifyInterview] = useState(
+    initialSettings?.notifyInterview ?? true
+  );
+  const [notifyPayout, setNotifyPayout] = useState(
+    initialSettings?.notifyPayout ?? true
+  );
+  const [notifyPriority, setNotifyPriority] = useState(
+    initialSettings?.notifyPriority ?? false
+  );
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    onSaveSettings?.({
+      payoutMethod,
+      fullName,
+      phone,
+      recruiterType,
+      accountHolder,
+      accountNumber,
+      ifsc,
+      bankName,
+      upiId,
+      pan,
+      gstin,
+      notifyShortlist,
+      notifyInterview,
+      notifyPayout,
+      notifyPriority,
+    });
     toast.success("Settings saved", {
       description:
         tab === "payout"

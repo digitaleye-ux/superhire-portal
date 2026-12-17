@@ -142,13 +142,32 @@ function EarningsLedgerModal({
   onClose: () => void;
   onSelectCandidate: (candidateId: number, submission: SubmissionRecord) => void;
 }) {
+  const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => setOpen(true));
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
+
+  const requestClose = () => {
+    if (closing) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      onClose();
+      return;
+    }
+    setClosing(true);
+    setOpen(false);
+    window.setTimeout(onClose, 160);
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") requestClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [closing]);
 
   const categories: {
     id: EarningsFilterCategory;
@@ -183,18 +202,23 @@ function EarningsLedgerModal({
   return (
     <div
       className={s.modalBackdrop}
-      onClick={onClose}
+      data-open={open ? "true" : "false"}
+      onClick={requestClose}
       role="dialog"
       aria-modal="true"
       aria-label="Earnings and commission ledger"
     >
-      <div className={s.modalSheet} onClick={(e) => e.stopPropagation()}>
+      <div
+        className={s.modalSheet}
+        data-open={open ? "true" : "false"}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className={s.modalHeader}>
           <h2 className={s.sectionTitle}>Commission &amp; payouts ledger</h2>
           <button
             type="button"
             className={s.secondaryBtn}
-            onClick={onClose}
+            onClick={requestClose}
             aria-label="Close earnings ledger"
           >
             <XIcon size="sm" />
@@ -381,7 +405,7 @@ export function RecruiterDashboard({
               subtext={`${snapshot.employerShortlistedCount} of ${snapshot.reviewedSubmissionsCount} reviewed`}
               onClick={() =>
                 onNavigateToCandidates(
-                  ["employer-review", "interview", "offered", "joined"],
+                  ["shortlisted", "interview", "offered", "joined"],
                   `Employer shortlisted submissions (${snapshot.employerShortlistedCount} of ${snapshot.reviewedSubmissionsCount} reviewed)`
                 )
               }
@@ -522,14 +546,14 @@ export function RecruiterDashboard({
           >
             <div className={s.sectionHeader}>
               <h2 id="rd-sec-recent" className={s.sectionTitle}>
-                Recent candidate progress
+                Recent candidate updates
               </h2>
             </div>
 
             <div className={`${s.surfaceCard} ${s.recentProgressCard}`}>
               <Table<SubmissionRecord>
                 embedded
-                ariaLabel="Recent candidate progress"
+                ariaLabel="Recent candidate updates"
                 minWidth="680px"
                 data={snapshot.recentProgress}
                 emptyState="No recent candidate updates yet"

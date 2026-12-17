@@ -6,6 +6,7 @@ import type {
   CandidateNote,
   TimelineStage,
 } from "@/proto/candidate-panel/data";
+import type { CandidateProfileData } from "@/proto/candidate-profile/profileData";
 
 export type PortalMode = "recruiter" | "employer";
 export type EmployerJobStatus = "active" | "paused" | "closed";
@@ -77,6 +78,7 @@ export interface MarketplaceJob extends JobDetailData {
 
 export interface MarketplaceCandidate extends CandidateItem {
   jobId: number;
+  recruiterId?: string;
   email: string;
   phone: string;
   designation: string;
@@ -87,6 +89,8 @@ export interface MarketplaceCandidate extends CandidateItem {
   stages: TimelineStage[];
   activities: ActivityEntry[];
   verifiedRequirements: string[];
+  missingRequirements?: string[];
+  superhireFeedback?: string;
   submissionRemarks: string;
   recruiterPrivateNotes: CandidateNote[];
   employerPrivateNotes: CandidateNote[];
@@ -105,6 +109,9 @@ export interface MarketplaceCandidate extends CandidateItem {
   retentionVerified?: boolean;
   retentionVerifiedDateIso?: string;
   invoiceId?: string;
+  creditConsumed?: boolean;
+  finalCtcLpa?: number;
+  profile?: CandidateProfileData;
 }
 
 export type EmployerBillableStatus =
@@ -164,6 +171,25 @@ export interface EmployerNotificationSettings {
   notifyRolePaused: boolean;
 }
 
+export interface RecruiterSettingsState {
+  payoutMethod: "bank" | "upi";
+  fullName: string;
+  email: string;
+  phone: string;
+  recruiterType: string;
+  accountHolder: string;
+  accountNumber: string;
+  ifsc: string;
+  bankName: string;
+  upiId: string;
+  pan: string;
+  gstin: string;
+  notifyShortlist: boolean;
+  notifyInterview: boolean;
+  notifyPayout: boolean;
+  notifyPriority: boolean;
+}
+
 export interface PortalNotification {
   id: string;
   portal: PortalMode;
@@ -189,6 +215,7 @@ export interface MarketplaceState {
   companyProfiles: Record<string, JobDetailCompany>;
   employerBillingProfile: EmployerBillingProfile;
   employerNotificationSettings: EmployerNotificationSettings;
+  recruiterSettings?: RecruiterSettingsState;
   employerSubscription: EmployerSubscription;
   employerTeams: EmployerTeam[];
   employerMembers: EmployerMember[];
@@ -230,4 +257,5 @@ export interface StageTransitionInput {
   nextStatus: CandidateStatus;
   note?: string;
   interviewRound?: number;
+  finalCtcLpa?: number;
 }

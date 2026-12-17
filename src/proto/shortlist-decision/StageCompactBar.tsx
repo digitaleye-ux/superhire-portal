@@ -13,7 +13,9 @@ import {
 } from "./types";
 
 interface PendingTransition {
-  nextStatus: CandidateStatus;
+  kind?: "stage" | "note";
+  noteId?: string;
+  nextStatus?: CandidateStatus;
   round?: number;
   title: string;
   cta: string;
@@ -113,19 +115,24 @@ export function StageCompactBar({
   retentionVerified,
   updateRequest,
   rejectRequest,
+  noteRequest,
   onTransitionStage,
   onConfirmRetention,
+  onAddNote,
+  onUpdateNote,
 }: StagePrototypeProps) {
   const [pending, setPending] = useState<PendingTransition | null>(null);
   const [roundType, setRoundType] = useState<string>("Technical screening");
   const [actionTaken, setActionTaken] = useState<string>("Sent email to candidate");
   const [rejectReason, setRejectReason] = useState<string>("");
   const [noteInput, setNoteInput] = useState("");
+  const [offerCtcLpa, setOfferCtcLpa] = useState("");
 
   useEffect(() => {
     setPending(null);
     setRejectReason("");
     setNoteInput("");
+    setOfferCtcLpa("");
   }, [candidateName, status, interviewRound]);
 
   useEffect(() => {
@@ -139,6 +146,12 @@ export function StageCompactBar({
       openRejectComposer();
     }
   }, [rejectRequest]);
+
+  useEffect(() => {
+    if (noteRequest) {
+      openNoteComposer(noteRequest);
+    }
+  }, [noteRequest]);
 
   const needsInitialDecision =
     status === "employer-review" || status === "under-review";
@@ -187,6 +200,7 @@ export function StageCompactBar({
 
   const openOfferComposer = () => {
     setNoteInput("");
+    setOfferCtcLpa("");
     setPending({
       nextStatus: "offered",
       title: "Extend Offer",
@@ -208,13 +222,39 @@ export function StageCompactBar({
     });
   };
 
+  const openNoteComposer = (req: NonNullable<StagePrototypeProps["noteRequest"]>) => {
+    const isEdit = req.mode === "edit" && Boolean(req.noteId);
+    setNoteInput(isEdit ? (req.initialText ?? "") : "");
+    setPending({
+      kind: "note",
+      noteId: isEdit ? req.noteId : undefined,
+      title: isEdit ? "Edit hiring team note" : "Add hiring team note",
+      cta: isEdit ? "Save changes" : "Save note",
+      placeholder: "Add feedback from hiring manager or interview panel…",
+      chips: [],
+    });
+  };
+
   const isRejectOther = rejectReason === "Other";
   const isConfirmDisabled =
-    pending?.nextStatus === "rejected" &&
-    (isRejectOther ? !noteInput.trim() : !rejectReason);
+    pending?.kind === "note"
+      ? !noteInput.trim()
+      : pending?.nextStatus === "rejected" &&
+        (isRejectOther ? !noteInput.trim() : !rejectReason);
 
   const confirmPending = () => {
     if (!pending || isConfirmDisabled) return;
+    if (pending.kind === "note") {
+      if (pending.noteId) {
+        onUpdateNote?.(pending.noteId, noteInput.trim());
+      } else {
+        onAddNote?.(noteInput.trim());
+      }
+      setPending(null);
+      setNoteInput("");
+      return;
+    }
+    if (!pending.nextStatus) return;
     let finalNote = noteInput.trim() || undefined;
     if (pending.nextStatus === "interview") {
       const summary = [roundType, actionTaken].filter(Boolean).join(" · ");
@@ -226,10 +266,24 @@ export function StageCompactBar({
           ? `${rejectReason} — ${noteInput.trim()}`
           : rejectReason;
     }
-    onTransitionStage(pending.nextStatus, finalNote, pending.round);
+    const parsedCtcLpa = parseFloat(offerCtcLpa);
+    const resolvedFinalCtcLpa =
+      pending.nextStatus === "offered" &&
+      earningModel === "closure" &&
+      Number.isFinite(parsedCtcLpa) &&
+      parsedCtcLpa > 0
+        ? parsedCtcLpa
+        : undefined;
+    if (resolvedFinalCtcLpa && finalNote) {
+      finalNote = `${finalNote} · Offered CTC ₹${resolvedFinalCtcLpa} LPA`;
+    } else if (resolvedFinalCtcLpa) {
+      finalNote = `Offered CTC ₹${resolvedFinalCtcLpa} LPA`;
+    }
+    onTransitionStage(pending.nextStatus, finalNote, pending.round, resolvedFinalCtcLpa);
     setPending(null);
     setRejectReason("");
     setNoteInput("");
+    setOfferCtcLpa("");
   };
 
   return (
@@ -241,7 +295,26 @@ export function StageCompactBar({
           </div>
 
           <div className={s.composerBody}>
-            {pending.nextStatus === "interview" ? (
+            {pending.kind === "note" ? (
+              <Textarea
+                rows={3}
+                autoFocus
+                value={noteInput}
+                placeholder={pending.placeholder}
+                aria-label="Hiring team note"
+                onChange={(e) => setNoteInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                    e.preventDefault();
+                    confirmPending();
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    setPending(null);
+                    setNoteInput("");
+                  }
+                }}
+              />
+            ) : pending.nextStatus === "interview" ? (
               <>
                 <div className={s.composerSelectors}>
                   <div className={s.composerField}>
@@ -290,6 +363,7 @@ export function StageCompactBar({
                       e.preventDefault();
                       setPending(null);
                       setNoteInput("");
+                      setOfferCtcLpa("");
                     }
                   }}
                 />
@@ -370,9 +444,28 @@ export function StageCompactBar({
                       e.preventDefault();
                       setPending(null);
                       setNoteInput("");
+                      setOfferCtcLpa("");
                     }
                   }}
                 />
+                {pending.nextStatus === "offered" && earningModel === "closure" && (
+                  <Input
+                    size="md"
+                    mono
+                    label="Offered CTC in LPA (updates 1.33% closure fee)"
+                    placeholder="e.g. 48"
+                    value={offerCtcLpa}
+                    onChange={(e) => setOfferCtcLpa(e.target.value)}
+                    hint={
+                      (() => {
+                        const val = parseFloat(offerCtcLpa);
+                        return Number.isFinite(val) && val > 0
+                          ? `Closure fee: ₹${Math.round(val * 100000 * 0.0133).toLocaleString("en-IN")}`
+                          : "Optional — leave blank to keep the role estimate";
+                      })()
+                    }
+                  />
+                )}
               </>
             )}
           </div>

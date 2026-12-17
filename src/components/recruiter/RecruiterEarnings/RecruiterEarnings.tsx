@@ -264,11 +264,16 @@ function PayoutAccordionPanel({
                     </span>
                     <IconButton
                       icon={
-                        copiedRef ? (
-                          <CheckIcon size="xs" />
-                        ) : (
-                          <CopyIcon size="xs" />
-                        )
+                        <span
+                          key={copiedRef ? "check" : "copy"}
+                          className={s.copyIconPop}
+                        >
+                          {copiedRef ? (
+                            <CheckIcon size="xs" />
+                          ) : (
+                            <CopyIcon size="xs" />
+                          )}
+                        </span>
                       }
                       size="sm"
                       onClick={handleCopyRef}
@@ -343,6 +348,24 @@ function PayoutAccordionPanel({
 /* -------------------------------------------------------------------------- */
 /* Main Recruiter Earnings Workspace (PRD §1–§21)                             */
 /* -------------------------------------------------------------------------- */
+
+function computeNiceAxis(rawMax: number): { max: number; ticks: number[] } {
+  const safeMax = Math.max(1000, rawMax);
+  const targetIntervals = 3;
+  const roughStep = safeMax / targetIntervals;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(roughStep)));
+  const residual = roughStep / magnitude;
+  const niceMultiplier =
+    residual <= 1 ? 1 : residual <= 2 ? 2 : residual <= 2.5 ? 2.5 : residual <= 5 ? 5 : 10;
+  const step = niceMultiplier * magnitude;
+  const max = Math.ceil(safeMax / step) * step;
+  const ticks: number[] = [];
+  for (let v = max; v >= 0; v -= step) {
+    ticks.push(Math.round(v));
+  }
+  if (ticks[ticks.length - 1] !== 0) ticks.push(0);
+  return { max, ticks };
+}
 
 export function RecruiterEarnings({
   liveCandidates,
@@ -459,12 +482,9 @@ export function RecruiterEarnings({
     [chartBuckets]
   );
 
-  const maxBucketAmount = useMemo(() => {
+  const { max: niceMaxBucket, ticks: earningsYAxisTicks } = useMemo(() => {
     const rawMax = Math.max(0, ...chartBuckets.map((b) => b.earnedAmount));
-    if (rawMax <= 0) return 60000;
-    // Clean rounded ceiling for readable currency gridlines
-    const step = rawMax > 50000 ? 20000 : rawMax > 10000 ? 5000 : 1000;
-    return Math.ceil(rawMax / step) * step;
+    return computeNiceAxis(rawMax > 0 ? rawMax : 60000);
   }, [chartBuckets]);
 
   // Earned commission records only for the Commission Ledger
@@ -871,18 +891,34 @@ export function RecruiterEarnings({
                   <div className={s.chartPlotGrid}>
                     {/* Y-axis ticks */}
                     <div className={s.yAxisCol} aria-hidden="true">
-                      <span>{formatCompactInrAxis(maxBucketAmount)}</span>
-                      <span>
-                        {formatCompactInrAxis(Math.round(maxBucketAmount / 2))}
-                      </span>
-                      <span>₹0</span>
+                      {earningsYAxisTicks.map((tick) => {
+                        const topPct = ((niceMaxBucket - tick) / niceMaxBucket) * 100;
+                        return (
+                          <span
+                            key={tick}
+                            className={s.yAxisTick}
+                            style={{ top: `${topPct}%` }}
+                          >
+                            {formatCompactInrAxis(tick)}
+                          </span>
+                        );
+                      })}
                     </div>
 
                     {/* Discrete Bar Columns (Zero interpolation across ₹0 periods) */}
                     <div className={s.barsArea}>
-                      <div className={s.gridLineTop} aria-hidden="true" />
-                      <div className={s.gridLineMid} aria-hidden="true" />
-                      <div className={s.gridLineBase} aria-hidden="true" />
+                      <div className={s.gridOverlay} aria-hidden="true">
+                        {earningsYAxisTicks.map((tick) => {
+                          const topPct = ((niceMaxBucket - tick) / niceMaxBucket) * 100;
+                          return (
+                            <div
+                              key={tick}
+                              className={`${s.gridLine} ${tick === 0 ? s.gridLineBase : ""}`}
+                              style={{ top: `${topPct}%` }}
+                            />
+                          );
+                        })}
+                      </div>
 
                       <div
                         className={s.barsColumns}
@@ -894,9 +930,9 @@ export function RecruiterEarnings({
                           const heightPct =
                             bucket.earnedAmount > 0
                               ? Math.max(
-                                6,
+                                4,
                                 Math.round(
-                                  (bucket.earnedAmount / maxBucketAmount) *
+                                  (bucket.earnedAmount / niceMaxBucket) *
                                   100
                                 )
                               )

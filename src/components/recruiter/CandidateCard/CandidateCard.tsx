@@ -25,7 +25,7 @@ export const STATUS_LABEL: Record<CandidateStatus, string> = {
   "superhire-review": "SuperHire review",
   "employer-review": "Employer review",
   "under-review": "Employer review",
-  shortlisted: "Employer review",
+  shortlisted: "Shortlisted",
   interview: "Interview",
   offered: "Offer",
   joined: "Joined",

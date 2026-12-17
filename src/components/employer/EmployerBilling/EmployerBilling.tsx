@@ -2,14 +2,18 @@ import { useId, useMemo, useState } from "react";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { Badge, type BadgeVariant } from "@/components/shared/Badge";
 import { Button } from "@/components/shared/Button";
+import { Drawer } from "@/components/shared/Drawer";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { EmptyState } from "@/components/shared/EmptyState";
 import {
   ArrowRightIcon,
+  CheckIcon,
   ChevronDownIcon,
   DownloadIcon,
   ReceiptTextIcon,
+  XIcon,
 } from "@/components/shared/Icon";
+import { IconButton } from "@/components/shared/IconButton";
 import { KpiCard } from "@/components/shared/KpiCard";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { SearchInput } from "@/components/shared/SearchInput";
@@ -25,6 +29,7 @@ import {
   type EmployerBillingProfile,
   type EmployerInvoiceRecord,
   type EmployerSubscription,
+  type EmployerSubscriptionPlanId,
 } from "@/store";
 import s from "./EmployerBilling.module.css";
 
@@ -44,6 +49,7 @@ export interface EmployerBillingProps {
   shortlistSpend: number;
   closureSpend: number;
   onSelectCandidate: (candidateId: number) => void;
+  onChangePlan?: (planId: EmployerSubscriptionPlanId) => void;
   onOpenSettings?: () => void;
 }
 
@@ -95,6 +101,24 @@ function formatCompactInrAxis(amount: number): string {
   return formatInr(amount);
 }
 
+function computeNiceAxis(rawMax: number): { max: number; ticks: number[] } {
+  const safeMax = Math.max(1000, rawMax);
+  const targetIntervals = 3;
+  const roughStep = safeMax / targetIntervals;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(roughStep)));
+  const residual = roughStep / magnitude;
+  const niceMultiplier =
+    residual <= 1 ? 1 : residual <= 2 ? 2 : residual <= 2.5 ? 2.5 : residual <= 5 ? 5 : 10;
+  const step = niceMultiplier * magnitude;
+  const max = Math.ceil(safeMax / step) * step;
+  const ticks: number[] = [];
+  for (let v = max; v >= 0; v -= step) {
+    ticks.push(Math.round(v));
+  }
+  if (ticks[ticks.length - 1] !== 0) ticks.push(0);
+  return { max, ticks };
+}
+
 const BILLABLE_STATUS_LABELS: Record<EmployerBillableStatus, string> = {
   "in-retention": "Retention pending",
   unbilled: "Next invoice",
@@ -125,6 +149,7 @@ export function EmployerBilling({
   shortlistSpend,
   closureSpend,
   onSelectCandidate,
+  onChangePlan,
 }: EmployerBillingProps) {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
@@ -142,6 +167,7 @@ export function EmployerBilling({
   const [expandedInvoiceId, setExpandedInvoiceId] = useState<string | null>(
     null
   );
+  const [planDrawerOpen, setPlanDrawerOpen] = useState(false);
 
   const activePeriodOption: BillingChartPeriodOption =
     datePreset === "this-year" && granularity === "quarterly"
@@ -258,7 +284,13 @@ export function EmployerBilling({
     [spendChartBuckets]
   );
 
+  const { max: niceMaxSpend, ticks: spendYAxisTicks } = useMemo(
+    () => computeNiceAxis(maxSpendBucket),
+    [maxSpendBucket]
+  );
+
   const unbilledCount = billables.filter((b) => b.status === "unbilled").length;
+  const invoicedCount = billables.filter((b) => b.status === "invoiced").length;
   const dueInvoices = invoices.filter((inv) => inv.status === "due");
   const nextPayoutAmount =
     dueInvoices.length > 0
@@ -352,7 +384,7 @@ export function EmployerBilling({
             leadingIcon={<DownloadIcon size="sm" />}
             onClick={exportCsv}
           >
-            Export CSV
+            Download report
           </Button>
         }
       />
@@ -381,12 +413,16 @@ export function EmployerBilling({
               <button
                 type="button"
                 className={s.planManageBtn}
-                onClick={() =>
-                  toast.info("Plan renewal & upgrades", {
-                    description:
-                      "Contact your SuperHire account manager to adjust credits or priority slots.",
-                  })
-                }
+                onClick={() => {
+                  if (onChangePlan) {
+                    setPlanDrawerOpen(true);
+                  } else {
+                    toast.info("Plan renewal & upgrades", {
+                      description:
+                        "Contact your SuperHire account manager to adjust credits or priority slots.",
+                    });
+                  }
+                }}
               >
                 Manage plan
               </button>
@@ -398,10 +434,10 @@ export function EmployerBilling({
                   Interview credits
                 </span>
                 <div className={s.quotaFigure}>
-                  <span className={`${s.quotaPrimary} text-style-heading-4`}>
+                  <span className={s.quotaPrimary}>
                     {creditsLeft}
                   </span>
-                  <span className={`${s.quotaUnit} text-style-caption`}>
+                  <span className={s.quotaUnit}>
                     / {subscription.totalCredits} remaining
                   </span>
                 </div>
@@ -412,10 +448,10 @@ export function EmployerBilling({
                   Active roles
                 </span>
                 <div className={s.quotaFigure}>
-                  <span className={`${s.quotaPrimary} text-style-heading-4`}>
+                  <span className={s.quotaPrimary}>
                     {activeRolesCount}
                   </span>
-                  <span className={`${s.quotaUnit} text-style-caption`}>
+                  <span className={s.quotaUnit}>
                     {plan.maxActiveJobs === null
                       ? "active"
                       : `/ ${plan.maxActiveJobs} used`}
@@ -428,10 +464,10 @@ export function EmployerBilling({
                   Priority slots
                 </span>
                 <div className={s.quotaFigure}>
-                  <span className={`${s.quotaPrimary} text-style-heading-4`}>
+                  <span className={s.quotaPrimary}>
                     {priorityRolesCount}
                   </span>
-                  <span className={`${s.quotaUnit} text-style-caption`}>
+                  <span className={s.quotaUnit}>
                     / {plan.prioritySlots} used
                   </span>
                 </div>
@@ -442,10 +478,10 @@ export function EmployerBilling({
                   Days remaining
                 </span>
                 <div className={s.quotaFigure}>
-                  <span className={`${s.quotaPrimary} text-style-heading-4`}>
+                  <span className={s.quotaPrimary}>
                     {Math.max(0, daysLeft)}
                   </span>
-                  <span className={`${s.quotaUnit} text-style-caption`}>
+                  <span className={s.quotaUnit}>
                     {daysLeft > 0
                       ? `${daysLeft === 1 ? "day" : "days"} left`
                       : "expired"}
@@ -584,15 +620,33 @@ export function EmployerBilling({
             <figure className={s.chartFigure}>
               <div className={s.chartPlotGrid}>
                 <div className={s.yAxisCol} aria-hidden="true">
-                  <span>{formatCompactInrAxis(maxSpendBucket)}</span>
-                  <span>{formatCompactInrAxis(Math.round(maxSpendBucket / 2))}</span>
-                  <span>₹0</span>
+                  {spendYAxisTicks.map((tick) => {
+                    const topPct = ((niceMaxSpend - tick) / niceMaxSpend) * 100;
+                    return (
+                      <span
+                        key={tick}
+                        className={s.yAxisTick}
+                        style={{ top: `${topPct}%` }}
+                      >
+                        {formatCompactInrAxis(tick)}
+                      </span>
+                    );
+                  })}
                 </div>
 
                 <div className={s.barsArea}>
-                  <div className={s.gridLineTop} aria-hidden="true" />
-                  <div className={s.gridLineMid} aria-hidden="true" />
-                  <div className={s.gridLineBase} aria-hidden="true" />
+                  <div className={s.gridOverlay} aria-hidden="true">
+                    {spendYAxisTicks.map((tick) => {
+                      const topPct = ((niceMaxSpend - tick) / niceMaxSpend) * 100;
+                      return (
+                        <div
+                          key={tick}
+                          className={`${s.gridLine} ${tick === 0 ? s.gridLineBase : ""}`}
+                          style={{ top: `${topPct}%` }}
+                        />
+                      );
+                    })}
+                  </div>
 
                   <div
                     className={s.barsColumns}
@@ -604,8 +658,8 @@ export function EmployerBilling({
                       const heightPct =
                         bucket.amount > 0
                           ? Math.max(
-                            6,
-                            Math.round((bucket.amount / maxSpendBucket) * 100)
+                            4,
+                            Math.round((bucket.amount / niceMaxSpend) * 100)
                           )
                           : 0;
                       const isHovered = hoveredBucketKey === bucket.key;
@@ -919,6 +973,13 @@ export function EmployerBilling({
                         : "Next invoice",
                   },
                   {
+                    value: "invoiced",
+                    label:
+                      invoicedCount > 0
+                        ? `Invoice due (${invoicedCount})`
+                        : "Invoice due",
+                  },
+                  {
                     value: "in-retention",
                     label:
                       inRetentionCount > 0
@@ -1036,6 +1097,102 @@ export function EmployerBilling({
           />
         </section>
       </div>
+
+      {planDrawerOpen && subscription && onChangePlan && (
+        <div
+          className={s.invoiceBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Manage subscription plan"
+          onClick={() => setPlanDrawerOpen(false)}
+        >
+          <div className={s.planDrawerWrap} onClick={(e) => e.stopPropagation()}>
+            <Drawer aria-label="Manage subscription plan" elevated>
+              <Drawer.Header className={s.planDrawerHeader}>
+                <div className={s.planDrawerTitleRow}>
+                  <div>
+                    <h2 className={`${s.planDrawerTitle} text-style-heading-3`}>
+                      Manage subscription plan
+                    </h2>
+                    <p className={`${s.planDrawerSub} text-style-caption`}>
+                      Switch plans to adjust interview credits, active role caps, and priority slots.
+                    </p>
+                  </div>
+                  <IconButton
+                    icon={<XIcon size="md" />}
+                    ariaLabel="Close plan drawer"
+                    size="md"
+                    onClick={() => setPlanDrawerOpen(false)}
+                  />
+                </div>
+              </Drawer.Header>
+
+              <Drawer.Body>
+                <div className={s.planList}>
+                  {(
+                    Object.values(EMPLOYER_SUBSCRIPTION_PLANS) as (typeof EMPLOYER_SUBSCRIPTION_PLANS)[EmployerSubscriptionPlanId][]
+                  ).map((p) => {
+                    const isCurrent = p.id === subscription.planId;
+                    return (
+                      <div
+                        key={p.id}
+                        className={`${s.planOptionCard} ${isCurrent ? s.planOptionActive : ""}`}
+                      >
+                        <div className={s.planOptionTop}>
+                          <div className={s.planOptionHeading}>
+                            <span className={`${s.planOptionName} text-style-heading-4`}>
+                              {p.name}
+                            </span>
+                            <span className={`${s.planOptionDuration} text-style-caption`}>
+                              {p.durationLabel} · {p.totalCredits} interview credits
+                            </span>
+                          </div>
+                          {isCurrent && (
+                            <Badge variant="brand" size="sm">
+                              Current
+                            </Badge>
+                          )}
+                        </div>
+                        <div className={`${s.planOptionMeta} text-style-caption`}>
+                          <span>
+                            {p.maxActiveJobs === null
+                              ? "Unlimited active roles"
+                              : `Up to ${p.maxActiveJobs} active roles`}
+                          </span>
+                          <span>·</span>
+                          <span>{p.prioritySlots} priority slots</span>
+                          <span>·</span>
+                          <span>
+                            {p.allowsClosure
+                              ? p.closureMinCtcLpa
+                                ? `Closure (≥ ₹${p.closureMinCtcLpa}L)`
+                                : "Shortlist + Closure"
+                              : "Shortlist only"}
+                          </span>
+                        </div>
+                        <div className={s.planOptionAction}>
+                          <Button
+                            variant={isCurrent ? "secondary" : "primary"}
+                            size="sm"
+                            disabled={isCurrent}
+                            leadingIcon={isCurrent ? <CheckIcon size="xs" /> : undefined}
+                            onClick={() => {
+                              onChangePlan(p.id);
+                              setPlanDrawerOpen(false);
+                            }}
+                          >
+                            {isCurrent ? "Active plan" : `Switch to ${p.shortLabel}`}
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Drawer.Body>
+            </Drawer>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

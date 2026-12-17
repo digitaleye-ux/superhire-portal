@@ -1,4 +1,4 @@
-import { forwardRef, useRef } from "react";
+import { forwardRef, useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { ForwardedRef, KeyboardEvent, ReactElement } from "react";
 import type {
   SegmentedControlProps,
@@ -18,7 +18,59 @@ function SegmentedControlInner<T = string>(
   }: SegmentedControlProps<T>,
   ref: ForwardedRef<HTMLDivElement>
 ) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const hasMountedRef = useRef(false);
+  const [indicator, setIndicator] = useState<{
+    left: number;
+    width: number;
+    ready: boolean;
+    animate: boolean;
+  }>({ left: 0, width: 0, ready: false, animate: false });
+
+  const setMergedRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      trackRef.current = node;
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref) {
+        ref.current = node;
+      }
+    },
+    [ref]
+  );
+
+  const measureIndicator = useCallback(
+    (animate: boolean) => {
+      const activeIdx = options.findIndex((opt) => opt.value === value);
+      const activeBtn = activeIdx >= 0 ? buttonRefs.current[activeIdx] : null;
+      if (!activeBtn) {
+        setIndicator((prev) => ({ ...prev, ready: false }));
+        return;
+      }
+      setIndicator({
+        left: activeBtn.offsetLeft,
+        width: activeBtn.offsetWidth,
+        ready: true,
+        animate,
+      });
+    },
+    [options, value]
+  );
+
+  useLayoutEffect(() => {
+    const shouldAnimate = hasMountedRef.current;
+    hasMountedRef.current = true;
+    measureIndicator(shouldAnimate);
+  }, [measureIndicator, size, fullWidth]);
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    if (!track || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => measureIndicator(false));
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [measureIndicator]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (disabled || options.length === 0) return;
@@ -62,7 +114,7 @@ function SegmentedControlInner<T = string>(
 
   return (
     <div
-      ref={ref}
+      ref={setMergedRef}
       role="radiogroup"
       aria-label={ariaLabel}
       aria-disabled={disabled}
@@ -70,12 +122,29 @@ function SegmentedControlInner<T = string>(
         styles.track,
         styles[size],
         fullWidth ? styles.fullWidth : "",
+        indicator.ready ? styles.hasIndicator : "",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
       onKeyDown={handleKeyDown}
     >
+      {indicator.ready && (
+        <span
+          aria-hidden="true"
+          className={[
+            styles.indicator,
+            indicator.animate ? styles.indicatorAnimate : "",
+            disabled ? styles.indicatorDisabled : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          style={{
+            width: `${indicator.width}px`,
+            transform: `translateX(${indicator.left}px)`,
+          }}
+        />
+      )}
       {options.map((opt, index) => {
         const isSelected = opt.value === value;
         const isDisabled = disabled || Boolean(opt.disabled);

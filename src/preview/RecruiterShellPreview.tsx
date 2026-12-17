@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  ArrowLeftRightIcon,
   BriefcaseBusinessIcon,
   CircleCheckBigIcon,
   CookieIcon,
@@ -57,6 +58,7 @@ import {
   unclaimMarketplaceJob,
   updateMarketplaceCandidateProfile,
   updatePrivateNote,
+  updateRecruiterSettings,
   useMarketplaceStore,
   withdrawMarketplaceCandidate,
   type BadgeKind,
@@ -271,7 +273,7 @@ export function RecruiterShellPreview({
 } = {}) {
   const store = useMarketplaceStore();
   const DUMMY_JOBS = store.jobs;
-  const candidates = store.candidates;
+  const candidates = store.candidates.filter((c) => c.recruiterId !== "other-recruiter");
   const claimedJobIds = store.claimedJobIds;
   const detailFor = (job: MarketplaceJob): JobDetailData => job;
 
@@ -303,8 +305,33 @@ export function RecruiterShellPreview({
   const [sort, setSort] = useState("recommended");
   const [candidateFilters, setCandidateFilters] = useState<CandidateFilterState>(emptyCandidateFilters);
   const [candidateSort, setCandidateSort] = useState("recent-update");
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get("job") || params.get("candidate");
+      if (raw) {
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed) && parsed > 0) return parsed;
+      }
+    }
+    return null;
+  });
   const [panelMode, setPanelMode] = useState<"detail" | "submit">("detail");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("job");
+    url.searchParams.delete("candidate");
+    if (selectedId !== null) {
+      if (active === "track") {
+        url.searchParams.set("candidate", String(selectedId));
+      } else if (active === "explore" || active === "claimed") {
+        url.searchParams.set("job", String(selectedId));
+      }
+    }
+    window.history.replaceState({}, "", url.toString());
+  }, [active, selectedId]);
 
   useEffect(() => {
     if (selectedId === null) return;
@@ -385,7 +412,8 @@ export function RecruiterShellPreview({
   };
 
   const navigateToJob = (jobId: number) => {
-    setActive("explore");
+    const targetTab = claimedJobIds.includes(jobId) ? "claimed" : "explore";
+    setActive(targetTab);
     setSelectedId(jobId);
     setPanelMode("detail");
     setEditingCandidate(null);
@@ -393,7 +421,7 @@ export function RecruiterShellPreview({
     setAddRoleJob(null);
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
-      url.searchParams.set("tab", "explore");
+      url.searchParams.set("tab", targetTab);
       window.history.replaceState({}, "", url.toString());
     }
   };
@@ -487,9 +515,18 @@ export function RecruiterShellPreview({
       // Only show jobs in the claimed list
       if (!claimedJobIds.includes(job.id)) return false;
     } else {
-      // In explore mode, exclude jobs that have already been claimed or are closed/paused
+      // In explore mode, exclude jobs that have already been claimed or are closed/paused/filled
       if (claimedJobIds.includes(job.id)) return false;
-      if (job.badge === "closed" || job.badge === "paused") return false;
+      const isFilled = job.openings > 0 && job.filledCount >= job.openings;
+      if (
+        job.status === "closed" ||
+        job.status === "paused" ||
+        job.badge === "closed" ||
+        job.badge === "paused" ||
+        isFilled
+      ) {
+        return false;
+      }
     }
 
     if (query.trim()) {
@@ -845,9 +882,19 @@ export function RecruiterShellPreview({
         }}
         user={{
           avatarUrl: avatar,
-          name: "Aisha Khan",
-          email: "aisha.khan@superhire.ai",
+          name: store.recruiterSettings?.fullName ?? "Aisha Khan",
+          email: store.recruiterSettings?.email ?? "aisha.khan@superhire.ai",
           menuItems: [
+            {
+              id: "switch-portal",
+              label: "Switch to Employer Portal",
+              icon: ArrowLeftRightIcon,
+              onClick: () => {
+                if (typeof window !== "undefined") {
+                  window.location.assign("/employer");
+                }
+              },
+            },
             {
               id: "support",
               label: "Help & support",
@@ -882,7 +929,10 @@ export function RecruiterShellPreview({
             column narrows; the detail panel sits beside it at full height. */}
         <div className={styles.leftCol}>
           {isSettings ? (
-            <RecruiterSettings />
+            <RecruiterSettings
+              initialSettings={store.recruiterSettings}
+              onSaveSettings={updateRecruiterSettings}
+            />
           ) : isDashboard ? (
             <RecruiterDashboard
               liveCandidates={candidates}
@@ -1032,15 +1082,19 @@ export function RecruiterShellPreview({
                           onWithdraw={() => {
                             const removed = withdrawMarketplaceCandidate(c.id);
                             if (selectedId === c.id) setSelectedId(null);
-                            toast.error("Candidate withdrawn", {
-                              description: `${c.name} (${c.role})`,
-                              action: removed
-                                ? {
-                                    label: "Undo",
-                                    onClick: () => restoreMarketplaceCandidate(removed),
-                                  }
-                                : undefined,
-                            });
+                            if (removed) {
+                              toast.error("Candidate withdrawn", {
+                                description: `${c.name} (${c.role})`,
+                                action: {
+                                  label: "Undo",
+                                  onClick: () => restoreMarketplaceCandidate(removed),
+                                },
+                              });
+                            } else {
+                              toast.info("Candidate marked as withdrawn", {
+                                description: `${c.name} (${c.role}) · Employer notified.`,
+                              });
+                            }
                           }}
                           onClick={() => {
                             setSelectedId(c.id);
@@ -1087,7 +1141,15 @@ export function RecruiterShellPreview({
                   <section
                     className={`${styles.cards} ${isSplit ? styles.cardsColumn : ""}`}
                   >
-                    {visibleJobs.map((job) => (
+                    {visibleJobs.map((job) => {
+                      const isFilled = job.openings > 0 && job.filledCount >= job.openings;
+                      const isJobUnavailable =
+                        job.status === "closed" ||
+                        job.status === "paused" ||
+                        job.badge === "closed" ||
+                        job.badge === "paused" ||
+                        isFilled;
+                      return (
                       <JobCard
                         key={job.id}
                         className={
@@ -1105,38 +1167,48 @@ export function RecruiterShellPreview({
                         commission={job.commission}
                         earningModel={job.earningModel}
                         badge={
-                          job.badge === "priority" || job.badge === "just-in"
-                            ? job.badge
-                            : isClaimed &&
-                                (job.badge === "closed" || job.badge === "paused")
-                              ? job.badge
-                              : undefined
+                          job.status === "closed" || isFilled
+                            ? "closed"
+                            : job.status === "paused"
+                              ? "paused"
+                              : job.badge === "priority" || job.badge === "just-in"
+                                ? job.badge
+                                : isClaimed &&
+                                    (job.badge === "closed" || job.badge === "paused")
+                                  ? job.badge
+                                  : undefined
                         }
                         actionLabel={actionLabel}
                         isClaimed={isClaimed}
-                        onClaim={!isClaimed && job.badge !== "closed" ? () => claimJob(job) : undefined}
-                        onSubmitCandidate={isClaimed && job.badge !== "closed" ? () => { setSelectedId(job.id); setPanelMode("submit"); } : undefined}
+                        onClaim={!isClaimed && !isJobUnavailable ? () => claimJob(job) : undefined}
+                        onSubmitCandidate={isClaimed && !isJobUnavailable ? () => { setSelectedId(job.id); setPanelMode("submit"); } : undefined}
                         onUnclaim={isClaimed ? () => unclaimJob(job) : undefined}
                         onCopyLink={() => copyJobLink(job)}
                         onDownloadJd={() => downloadJobDescription(job)}
                         onClick={() => {
-                          if (isClaimed) {
-                            setSelectedId(job.id);
-                            setPanelMode("detail");
-                          } else {
-                            setSelectedId(job.id);
-                            setPanelMode("detail");
-                          }
+                          setSelectedId(job.id);
+                          setPanelMode("detail");
                         }}
                         onAction={
-                          job.badge === "closed"
-                            ? () => { } // No action for closed jobs
+                          isJobUnavailable
+                            ? () => {
+                                toast.info(
+                                  job.status === "paused"
+                                    ? "Role is paused"
+                                    : "Role is closed",
+                                  {
+                                    description:
+                                      "New candidate submissions are disabled while this role is not active.",
+                                  }
+                                );
+                              }
                             : isClaimed
                               ? () => { setSelectedId(job.id); setPanelMode("submit"); }
-                              : () => claimJob(job) // Claim the job
+                              : () => claimJob(job)
                         }
                       />
-                    ))}
+                      );
+                    })}
                   </section>
                 )}
               </div>
@@ -1251,31 +1323,47 @@ export function RecruiterShellPreview({
                   handleCreateCandidateSubmission(values, null, selectedJob);
                 }}
               />
-            ) : (
-              <JobDetail
-                job={detailFor(selectedJob)}
-                actionLabel={isClaimed ? "Submit candidate" : "Claim role"}
-                onClose={() => setSelectedId(null)}
-                unclaimLabel="Unclaim role"
-                onUnclaim={isClaimed ? () => unclaimJob(selectedJob) : undefined}
-                onClaim={() => {
-                  if (isClaimed) {
-                    setPanelMode("submit");
-                  } else {
-                    claimJob(selectedJob);
-                    setSelectedId(null);
-                    setPanelMode("detail");
-                  }
-                }}
-                onCopyLink={() => {
-                  navigator.clipboard?.writeText(window.location.href);
-                  toast.success("Job link copied to clipboard");
-                }}
-                onDownloadJd={() => {
-                  toast.success(`Downloaded job details for ${selectedJob.role}`);
-                }}
-              />
-            )}
+            ) : (() => {
+              const selectedJobClaimed = claimedJobIds.includes(selectedJob.id);
+              const selectedJobFilled =
+                selectedJob.openings > 0 && selectedJob.filledCount >= selectedJob.openings;
+              const selectedJobUnavailable =
+                selectedJob.status === "paused" ||
+                selectedJob.status === "closed" ||
+                selectedJob.badge === "paused" ||
+                selectedJob.badge === "closed" ||
+                selectedJobFilled;
+              return (
+                <JobDetail
+                  job={detailFor(selectedJob)}
+                  actionLabel={selectedJobClaimed ? "Submit candidate" : "Claim role"}
+                  onClose={() => setSelectedId(null)}
+                  unclaimLabel="Unclaim role"
+                  onUnclaim={selectedJobClaimed ? () => unclaimJob(selectedJob) : undefined}
+                  onClaim={() => {
+                    if (selectedJobUnavailable) {
+                      toast.info(
+                        selectedJob.status === "paused" ? "Role is paused" : "Role is closed",
+                        {
+                          description:
+                            "New candidate submissions are disabled while this role is not active.",
+                        }
+                      );
+                      return;
+                    }
+                    if (selectedJobClaimed) {
+                      setPanelMode("submit");
+                    } else {
+                      claimJob(selectedJob);
+                      setSelectedId(null);
+                      setPanelMode("detail");
+                    }
+                  }}
+                  onCopyLink={() => copyJobLink(selectedJob)}
+                  onDownloadJd={() => downloadJobDescription(selectedJob)}
+                />
+              );
+            })()}
           </aside>
         )}
       </main>

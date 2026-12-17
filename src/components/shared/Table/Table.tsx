@@ -225,7 +225,11 @@ export function Table<T>({
                     {isExpanded && renderExpandedRow && (
                       <tr className={s.expandedRow}>
                         <td colSpan={columns.length} className={s.expandedCell}>
-                          {renderExpandedRow(row, rowIndex)}
+                          <div className={s.expandedReveal}>
+                            <div className={s.expandedInner}>
+                              {renderExpandedRow(row, rowIndex)}
+                            </div>
+                          </div>
                         </td>
                       </tr>
                     )}

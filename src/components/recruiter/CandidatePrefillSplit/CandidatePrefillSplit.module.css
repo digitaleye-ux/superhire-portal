@@ -119,7 +119,9 @@
 }
 
 .splitCardBtn:focus-visible {
-  outline: none;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset-tight);
+  border-radius: var(--radius-md);
 }
 
 .splitIcon {

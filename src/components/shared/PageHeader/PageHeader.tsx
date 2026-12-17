@@ -9,6 +9,8 @@ export interface PageHeaderSearch {
   value?: string;
   /** Fired on every change with the new value. */
   onChange?: (value: string) => void;
+  /** Size variant of the search input. Defaults to "md" (36px). */
+  size?: "sm" | "md" | "lg";
 }
 
 export interface PageHeaderProps {
@@ -44,6 +46,7 @@ export function PageHeader({
             {search && (
               <SearchInput
                 className={styles.search}
+                size={search.size ?? "md"}
                 placeholder={search.placeholder}
                 value={search.value}
                 onChange={

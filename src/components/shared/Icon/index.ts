@@ -70,6 +70,7 @@ export {
   UsersIcon,
   UsersRoundIcon,
   XIcon,
+  XCircleIcon,
 } from "./Icon";
 
 export type {

@@ -226,6 +226,11 @@ export function DonutChart({
         >
           <title>{title}</title>
           <defs>
+            <linearGradient id={`${uid}-sheen`} x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="white" stopOpacity="0.26" />
+              <stop offset="45%" stopColor="white" stopOpacity="0" />
+              <stop offset="100%" stopColor="black" stopOpacity="0.16" />
+            </linearGradient>
             <mask id={`${uid}-sweep`}>
               <circle
                 cx={c}
@@ -262,13 +267,8 @@ export function DonutChart({
               const isActive = active === i;
               const isDimmed = active !== null && active !== i;
               return (
-                <path
+                <g
                   key={slice.label}
-                  d={slice.path}
-                  fill={slice.color}
-                  stroke="var(--color-bg-surface)"
-                  strokeWidth={2}
-                  strokeLinejoin="round"
                   className={[
                     s.slicePath,
                     isActive ? s.slicePathActive : "",
@@ -280,7 +280,20 @@ export function DonutChart({
                     transformOrigin: `${c}px ${c}px`,
                   }}
                   onPointerEnter={() => setActive(i)}
-                />
+                >
+                  <path
+                    d={slice.path}
+                    fill={slice.color}
+                    stroke="var(--color-bg-surface)"
+                    strokeWidth={2}
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d={slice.path}
+                    fill={`url(#${uid}-sheen)`}
+                    pointerEvents="none"
+                  />
+                </g>
               );
             })}
           </g>

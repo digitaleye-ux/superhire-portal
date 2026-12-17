@@ -53,6 +53,30 @@
   min-width: 0;
 }
 
+.copyIconPop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: copyIconIn var(--duration-fast) var(--easing-out);
+}
+
+@keyframes copyIconIn {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copyIconPop {
+    animation: none;
+  }
+}
+
 .payoutDateCell {
   display: inline-flex;
   align-items: center;
@@ -630,7 +654,7 @@
 
 .chartFigure {
   margin: 0;
-  padding: var(--space-4) var(--space-5) var(--space-5);
+  padding: var(--space-5) var(--space-5) var(--space-5);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -664,22 +688,28 @@
 
 .chartPlotGrid {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: 44px minmax(0, 1fr);
   gap: var(--space-3);
   align-items: stretch;
 }
 
 .yAxisCol {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding-bottom: var(--space-6);
-  font-size: var(--font-size-12);
-  line-height: var(--line-height-16);
-  color: var(--color-fg-tertiary);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+  position: relative;
+  height: calc(192px - var(--space-6));
+  margin-bottom: var(--space-6);
   user-select: none;
+}
+
+.yAxisTick {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-fg-tertiary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .barTooltipWrap {
@@ -714,26 +744,20 @@
   flex-direction: column;
 }
 
-.gridLineTop,
-.gridLineMid,
-.gridLineBase {
+.gridOverlay {
   position: absolute;
-  inset-inline: 0;
-  border-top: 1px dashed var(--color-border-default);
+  inset: 0 0 var(--space-6) 0;
   pointer-events: none;
 }
 
-.gridLineTop {
-  top: 0;
-}
-
-.gridLineMid {
-  top: calc((100% - var(--space-6)) / 2);
+.gridLine {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid var(--divider-subtle);
 }
 
 .gridLineBase {
-  bottom: var(--space-6);
-  border-top-style: solid;
+  border-top-color: var(--color-border-default);
 }
 
 .barsColumns {
@@ -777,15 +801,28 @@
 .barFill {
   width: 100%;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  background: var(--color-action-primary-bg);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-action-primary-bg) 84%, white) 0%,
+    var(--color-action-primary-bg) 42%,
+    color-mix(in srgb, var(--color-action-primary-bg) 84%, black) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 32%, transparent),
+    inset 1px 0 0 color-mix(in srgb, white 14%, transparent),
+    inset -1px 0 0 color-mix(in srgb, black 12%, transparent);
   transition:
-    background-color 140ms ease-out,
-    transform 140ms ease-out;
+    filter 140ms ease-out,
+    box-shadow 140ms ease-out;
 }
 
 .barColumnActive .barFill,
 .barColumnBtn:hover .barFill {
-  background: var(--color-action-primary-bg-hover);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 42%, transparent),
+    inset 1px 0 0 color-mix(in srgb, white 20%, transparent),
+    inset -1px 0 0 color-mix(in srgb, black 14%, transparent);
 }
 
 .barZeroTick {
@@ -1547,24 +1584,15 @@
   .detailDrawer {
     position: fixed;
     inset: 0;
-    z-index: 950;
+    z-index: var(--z-drawer);
     width: 100%;
     border-left: 0;
   }
 }
 
-@keyframes drawerFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .detailDrawer {
-    animation-name: drawerFadeIn;
+    animation: none;
   }
 }
 

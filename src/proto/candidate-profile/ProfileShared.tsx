@@ -155,9 +155,10 @@ export function EyeMiniIcon() {
    Scroll-Spy + Smooth Section Navigation Hook
    -------------------------------------------------------------------------- */
 
-export function useProfileScrollSpy() {
-  const [activeSection, setActiveSection] =
-    useState<ProfileSectionId>("links");
+export function useProfileScrollSpy(leadingSectionId?: string) {
+  const [activeSection, setActiveSection] = useState<string>(
+    leadingSectionId ?? "links"
+  );
   const [scrollProgress, setScrollProgress] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -165,13 +166,13 @@ export function useProfileScrollSpy() {
   const scrollTimeoutRef = useRef<number | null>(null);
 
   const registerSection = useCallback(
-    (id: ProfileSectionId) => (el: HTMLElement | null) => {
+    (id: string) => (el: HTMLElement | null) => {
       sectionRefs.current[id] = el;
     },
     []
   );
 
-  const scrollToSection = useCallback((id: ProfileSectionId) => {
+  const scrollToSection = useCallback((id: string) => {
     const container = scrollContainerRef.current;
     const target = sectionRefs.current[id];
     if (!container || !target) return;
@@ -217,14 +218,18 @@ export function useProfileScrollSpy() {
       }
 
       const containerTop = container.getBoundingClientRect().top;
-      let currentId: ProfileSectionId = PROFILE_TOC_SECTIONS[0].id;
+      const orderedIds: string[] = [
+        ...(leadingSectionId ? [leadingSectionId] : []),
+        ...PROFILE_TOC_SECTIONS.map((s) => s.id),
+      ];
+      let currentId: string = orderedIds[0];
 
-      for (const sec of PROFILE_TOC_SECTIONS) {
-        const el = sectionRefs.current[sec.id];
+      for (const id of orderedIds) {
+        const el = sectionRefs.current[id];
         if (!el) continue;
         const relTop = el.getBoundingClientRect().top - containerTop;
         if (relTop <= 84) {
-          currentId = sec.id;
+          currentId = id;
         }
       }
       setActiveSection(currentId);
@@ -237,7 +242,7 @@ export function useProfileScrollSpy() {
         window.clearTimeout(scrollTimeoutRef.current);
       }
     };
-  }, []);
+  }, [leadingSectionId]);
 
   return {
     activeSection,

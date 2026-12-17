@@ -9,6 +9,7 @@ import {
   canMemberAccessJob,
   canMemberManageJob,
   canMemberTransitionCandidate,
+  CLOSURE_FEE_RATE,
   EMPLOYER_ROLE_LABEL,
   getEmployerPermissions,
   getEstimatedClosureFeeRange,
@@ -22,11 +23,13 @@ import type {
   EmployerMember,
   EmployerNotificationSettings,
   EmployerRole,
+  EmployerSubscriptionPlanId,
   EmployerTeam,
   MarketplaceCandidate,
   MarketplaceJob,
   MarketplaceState,
   PortalMode,
+  RecruiterSettingsState,
   StageTransitionInput,
 } from "./marketplace.types";
 import {
@@ -40,7 +43,27 @@ import {
 const STORAGE_KEY = "superhire_marketplace_v1";
 const SESSION_MEMBER_KEY = "superhire_active_employer_member_v1";
 const CHANNEL_NAME = "superhire_marketplace_sync_v1";
-const STORE_VERSION = 12;
+const STORE_VERSION = 18;
+
+function parseRelativeMinutes(time: string): number {
+  const lower = time.trim().toLowerCase();
+  if (lower === "just now") return 0;
+  const match = lower.match(/^(\d+)\s*([mhdw])\s+ago$/);
+  if (!match) return Number.MAX_SAFE_INTEGER;
+  const value = Number(match[1]);
+  switch (match[2]) {
+    case "m":
+      return value;
+    case "h":
+      return value * 60;
+    case "d":
+      return value * 60 * 24;
+    case "w":
+      return value * 60 * 24 * 7;
+    default:
+      return Number.MAX_SAFE_INTEGER;
+  }
+}
 
 function todayIso(): string {
   return "2026-12-08";
@@ -138,12 +161,11 @@ function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
     employerSubscription: parsed.employerSubscription
       ? {
           ...parsed.employerSubscription,
-          totalCredits: Math.max(
-            parsed.employerSubscription.totalCredits,
-            seed.employerSubscription.totalCredits
-          ),
+          totalCredits: getSubscriptionPlanConfig(parsed.employerSubscription)
+            .totalCredits,
         }
       : seed.employerSubscription,
+    recruiterSettings: parsed.recruiterSettings ?? seed.recruiterSettings,
     employerTeams: mergedTeams,
     employerMembers: mergedMembers,
     activeEmployerMemberId: parsed.activeEmployerMemberId || "emp-sa-arvind",
@@ -162,12 +184,21 @@ function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
     notifications: [
       ...(parsed.notifications ?? []),
       ...missingSeedNotifications,
-    ],
+    ].sort((a, b) => parseRelativeMinutes(a.time) - parseRelativeMinutes(b.time)),
     jobs: [
       ...parsed.jobs.map((j) => {
         const seeded = seedJobById.get(j.id);
+        const syncSeedStatus =
+          seeded && (j.id === 102 || j.id === 107 || j.id === 109);
         return {
           ...j,
+          status:
+            j.filledCount >= j.openings && j.openings > 0
+              ? ("closed" as const)
+              : syncSeedStatus
+                ? seeded.status
+                : j.status,
+          badge: syncSeedStatus ? seeded.badge : j.badge,
           teamId: j.teamId ?? seeded?.teamId,
           reviewerIds: j.reviewerIds ?? seeded?.reviewerIds ?? [],
           createdByMemberId: j.createdByMemberId ?? seeded?.createdByMemberId,
@@ -206,8 +237,13 @@ function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
           }
           return seeded?.interviewRound;
         })();
+        const isStaleJustNow =
+          typeof c.stageDuration === "string" &&
+          c.stageDuration.toLowerCase().includes("just now") &&
+          Boolean(seeded?.stageDuration);
         return {
           ...c,
+          stageDuration: isStaleJustNow ? seeded!.stageDuration : c.stageDuration,
           commission: seeded?.commission ?? c.commission,
           commissionAmount: seeded?.commissionAmount ?? c.commissionAmount,
           stages: hydratedStages,
@@ -218,6 +254,13 @@ function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
             seeded?.retentionVerifiedDateIso ?? c.retentionVerifiedDateIso,
           shortlistedByName: c.shortlistedByName ?? parsedName ?? seeded?.shortlistedByName,
           shortlistedByRole: c.shortlistedByRole ?? parsedRole ?? seeded?.shortlistedByRole,
+          recruiterId: c.recruiterId ?? seeded?.recruiterId,
+          verifiedRequirements:
+            seeded?.missingRequirements || seeded?.superhireFeedback
+              ? seeded.verifiedRequirements
+              : c.verifiedRequirements,
+          missingRequirements: seeded?.missingRequirements ?? c.missingRequirements,
+          superhireFeedback: seeded?.superhireFeedback ?? c.superhireFeedback,
         };
       }),
       ...missingSeedCandidates,
@@ -698,10 +741,28 @@ export function updateEmployerJob(
   const existing = state.jobs.find((j) => j.id === jobId);
   if (!existing || !canMemberManageJob(actor, existing)) return;
 
+  const plan = getSubscriptionPlanConfig(state.employerSubscription);
+  const companyActiveJobs = state.jobs.filter(
+    (j) =>
+      j.company.toLowerCase() === existing.company.toLowerCase() &&
+      j.status === "active" &&
+      j.id !== jobId
+  );
+  const activePriorityCount = companyActiveJobs.filter(
+    (j) => j.badge === "priority"
+  ).length;
+  const resolvedPriority =
+    input.priority &&
+    (existing.badge === "priority" || activePriorityCount < plan.prioritySlots);
+  const resolvedEarningModel =
+    input.earningModel === "closure" && !plan.allowsClosure
+      ? "shortlist"
+      : input.earningModel;
+
   const pkg = { min: input.pkgMin, max: input.pkgMax };
   const closureRange = getEstimatedClosureFeeRange(pkg.min, pkg.max);
   const commission =
-    input.earningModel === "closure"
+    resolvedEarningModel === "closure"
       ? formatInr(closureRange.max)
       : formatInr(input.commissionAmount);
 
@@ -714,7 +775,7 @@ export function updateEmployerJob(
           ? "paused"
           : j.status === "closed"
             ? "closed"
-            : input.priority
+            : resolvedPriority
               ? "priority"
               : j.badge === "priority"
                 ? undefined
@@ -726,7 +787,7 @@ export function updateEmployerJob(
         packageLabel: formatPackage(pkg),
         commission,
         commissionAmount: input.commissionAmount,
-        earningModel: input.earningModel,
+        earningModel: resolvedEarningModel,
         badge: nextBadge,
         jobType: input.jobType,
         mode: input.mode,
@@ -771,11 +832,34 @@ export function updateEmployerJob(
 export function setEmployerJobStatus(
   jobId: number,
   status: EmployerJobStatus
-): void {
+): { ok: boolean; error?: string } {
   const actor = selectActiveEmployerMember(state);
+  const target = state.jobs.find((j) => j.id === jobId);
+  if (!target || !canMemberManageJob(actor, target)) {
+    return { ok: false, error: "You do not have permission to update this role." };
+  }
+
+  if (status === "active" && target.status !== "active") {
+    const plan = getSubscriptionPlanConfig(state.employerSubscription);
+    const companyActiveJobs = state.jobs.filter(
+      (j) =>
+        j.company.toLowerCase() === target.company.toLowerCase() &&
+        j.status === "active"
+    );
+    if (
+      plan.maxActiveJobs !== null &&
+      companyActiveJobs.length >= plan.maxActiveJobs
+    ) {
+      return {
+        ok: false,
+        error: `Active role limit reached (${plan.maxActiveJobs} on ${plan.name}).`,
+      };
+    }
+  }
+
   commit((prev) => {
-    const target = prev.jobs.find((j) => j.id === jobId);
-    if (!target || !canMemberManageJob(actor, target)) return prev;
+    const liveTarget = prev.jobs.find((j) => j.id === jobId);
+    if (!liveTarget || !canMemberManageJob(actor, liveTarget)) return prev;
     return {
       ...prev,
       jobs: prev.jobs.map((j) => {
@@ -800,21 +884,22 @@ export function setEmployerJobStatus(
           portal: "recruiter",
           title:
             status === "paused"
-              ? `Role paused by ${target.company}`
+              ? `Role paused by ${liveTarget.company}`
               : status === "closed"
-                ? `Role closed by ${target.company}`
-                : `Role reopened by ${target.company}`,
-          description: target.role,
+                ? `Role closed by ${liveTarget.company}`
+                : `Role reopened by ${liveTarget.company}`,
+          description: liveTarget.role,
           time: "Just now",
           unread: true,
           jobId,
           kind: "job",
-          avatarUrl: target.companyLogoUrl,
+          avatarUrl: liveTarget.companyLogoUrl,
         },
         ...prev.notifications,
       ],
     };
   });
+  return { ok: true };
 }
 
 export function updateEmployerCompanyProfile(
@@ -854,6 +939,36 @@ export function updateEmployerSettings(
     activeEmployerContact: contact
       ? { ...prev.activeEmployerContact, ...contact }
       : prev.activeEmployerContact,
+  }));
+}
+
+export function updateEmployerSubscriptionPlan(
+  planId: EmployerSubscriptionPlanId
+): void {
+  const actor = selectActiveEmployerMember(state);
+  if (!getEmployerPermissions(actor).canViewBillingAndSpend) return;
+  const nextConfig = getSubscriptionPlanConfig({ planId });
+  commit((prev) => ({
+    ...prev,
+    employerSubscription: {
+      ...prev.employerSubscription,
+      planId,
+      status: "active",
+      totalCredits: nextConfig.totalCredits,
+      usedCredits: Math.min(prev.employerSubscription.usedCredits, nextConfig.totalCredits),
+    },
+  }));
+}
+
+export function updateRecruiterSettings(
+  updates: Partial<RecruiterSettingsState>
+): void {
+  commit((prev) => ({
+    ...prev,
+    recruiterSettings: {
+      ...(prev.recruiterSettings ?? createInitialMarketplaceState().recruiterSettings!),
+      ...updates,
+    },
   }));
 }
 
@@ -936,6 +1051,7 @@ export function submitMarketplaceCandidate(
   const newCandidate: MarketplaceCandidate = {
     id: newId,
     jobId: targetJob.id,
+    recruiterId: "rec-aisha-01",
     name: candidateName,
     initials,
     email:
@@ -1006,9 +1122,8 @@ export function submitMarketplaceCandidate(
     submissionRemarks: values.remarks ?? "",
     recruiterPrivateNotes: [],
     employerPrivateNotes: [],
+    profile: saveSubmittedCandidateProfile(newId, values),
   };
-
-  saveSubmittedCandidateProfile(newId, values);
 
   commit((prev) => ({
     ...prev,
@@ -1050,7 +1165,7 @@ export function updateMarketplaceCandidateProfile(
     .slice(0, 2)
     .toUpperCase();
 
-  saveSubmittedCandidateProfile(candidateId, values);
+  const profile = saveSubmittedCandidateProfile(candidateId, values);
 
   commit((prev) => ({
     ...prev,
@@ -1083,19 +1198,72 @@ export function updateMarketplaceCandidateProfile(
             ? values.verifiedRequirements
             : item.verifiedRequirements,
         submissionRemarks: values.remarks ?? item.submissionRemarks,
+        profile,
       };
     }),
   }));
 }
 
 export function withdrawMarketplaceCandidate(candidateId: number): MarketplaceCandidate | null {
-  const removed = state.candidates.find((c) => c.id === candidateId) ?? null;
-  if (!removed) return null;
+  const target = state.candidates.find((c) => c.id === candidateId) ?? null;
+  if (!target) return null;
+
+  const isPostShortlist =
+    target.status === "shortlisted" ||
+    target.status === "interview" ||
+    target.status === "offered" ||
+    target.status === "joined";
+
+  if (isPostShortlist) {
+    commit((prev) => ({
+      ...prev,
+      candidates: prev.candidates.map((c) =>
+        c.id === candidateId
+          ? {
+              ...c,
+              status: "dropped" as CandidateStatus,
+              droppedAtStage: c.status,
+              droppedAtRound: c.interviewRound,
+              stageName: "Dropped",
+              stageSubtext: "Withdrawn by recruiter",
+              stageDuration: "Updated just now",
+              activities: [
+                {
+                  id: `act-wd-${Date.now()}`,
+                  date: todayLabel(),
+                  time: nowTimeLabel(),
+                  title: "Withdrawn by recruiter",
+                  detail: `${c.name} was withdrawn from ${c.role} by the sourcing recruiter.`,
+                },
+                ...c.activities,
+              ],
+            }
+          : c
+      ),
+      notifications: [
+        {
+          id: `emp-wd-${Date.now()}`,
+          portal: "employer",
+          title: `${target.name} withdrawn by recruiter`,
+          description: `${target.role} · Marked as dropped`,
+          time: "Just now",
+          unread: true,
+          candidateId: target.id,
+          jobId: target.jobId,
+          kind: "candidate",
+          avatarInitials: target.initials,
+        },
+        ...prev.notifications,
+      ],
+    }));
+    return null;
+  }
+
   commit((prev) => ({
     ...prev,
     candidates: prev.candidates.filter((c) => c.id !== candidateId),
   }));
-  return removed;
+  return target;
 }
 
 export function restoreMarketplaceCandidate(candidate: MarketplaceCandidate): void {
@@ -1225,9 +1393,16 @@ export function transitionCandidateStage({
   nextStatus,
   note,
   interviewRound,
-}: StageTransitionInput): void {
+  finalCtcLpa,
+}: StageTransitionInput): boolean {
   const cleanNote = note?.trim();
   const actor = selectActiveEmployerMember(state);
+  const preTarget = state.candidates.find((c) => c.id === candidateId);
+  if (!preTarget) return false;
+  const preJob = state.jobs.find((j) => j.id === preTarget.jobId);
+  if (!canMemberTransitionCandidate(actor, preTarget, preJob, nextStatus)) {
+    return false;
+  }
 
   commit((prev) => {
     const target = prev.candidates.find((c) => c.id === candidateId);
@@ -1379,12 +1554,26 @@ export function transitionCandidateStage({
           };
         }
         if (st.step === terminalStep) {
+          const updatedRoundUpdates: InterviewRoundUpdate[] | undefined =
+            st.key === "interview" && st.roundUpdates?.length
+              ? st.roundUpdates.map((r, idx, arr) =>
+                  r.round === terminalFromRound ||
+                  (terminalFromRound === undefined && idx === arr.length - 1)
+                    ? {
+                        ...r,
+                        date: todayLabel(),
+                        updateText: stageSubtext,
+                      }
+                    : r
+                )
+              : st.roundUpdates;
           return {
             ...st,
             state: terminalState,
             badgeLabel: stageName,
             date: todayLabel(),
             updateText: stageSubtext,
+            roundUpdates: updatedRoundUpdates,
           };
         }
         return { ...st, state: "upcoming", updateText: undefined };
@@ -1517,15 +1706,50 @@ export function transitionCandidateStage({
 
     const nextJobs =
       nextStatus === "joined" && target.status !== "joined"
-        ? prev.jobs.map((j) =>
-            j.id === target.jobId
-              ? { ...j, filledCount: j.filledCount + 1 }
-              : j
-          )
+        ? prev.jobs.map((j) => {
+            if (j.id !== target.jobId) return j;
+            const nextFilled = j.filledCount + 1;
+            const isNowFilled = j.openings > 0 && nextFilled >= j.openings;
+            return {
+              ...j,
+              filledCount: nextFilled,
+              status: isNowFilled ? ("closed" as const) : j.status,
+              badge: isNowFilled ? ("closed" as const) : j.badge,
+              updatedAtIso: isNowFilled ? todayIso() : j.updatedAtIso,
+            };
+          })
         : prev.jobs;
+
+    const shouldConsumeCredit =
+      nextStatus === "interview" &&
+      !target.creditConsumed &&
+      target.company.toLowerCase() === prev.activeEmployerCompany.toLowerCase();
+
+    const nextSubscription = shouldConsumeCredit
+      ? {
+          ...prev.employerSubscription,
+          usedCredits: Math.min(
+            prev.employerSubscription.totalCredits,
+            prev.employerSubscription.usedCredits + 1
+          ),
+        }
+      : prev.employerSubscription;
+
+    const hasFinalCtc =
+      (nextStatus === "offered" || nextStatus === "joined") &&
+      target.earningModel === "closure" &&
+      typeof finalCtcLpa === "number" &&
+      Number.isFinite(finalCtcLpa) &&
+      finalCtcLpa > 0;
+    const nextCommissionAmount = hasFinalCtc
+      ? Math.round(finalCtcLpa * 100000 * CLOSURE_FEE_RATE)
+      : undefined;
+    const nextCommissionLabel =
+      nextCommissionAmount !== undefined ? formatInr(nextCommissionAmount) : undefined;
 
     return {
       ...prev,
+      employerSubscription: nextSubscription,
       jobs: nextJobs,
       candidates: prev.candidates.map((c) => {
         if (c.id !== candidateId) return c;
@@ -1533,6 +1757,14 @@ export function transitionCandidateStage({
           ...c,
           status: nextStatus,
           interviewRound: resolvedRound,
+          creditConsumed: c.creditConsumed || shouldConsumeCredit,
+          ...(hasFinalCtc && nextCommissionAmount !== undefined && nextCommissionLabel
+            ? {
+                finalCtcLpa,
+                commissionAmount: nextCommissionAmount,
+                commission: nextCommissionLabel,
+              }
+            : {}),
           previousStatus:
             nextStatus === "on-hold"
               ? c.status !== "on-hold"
@@ -1607,11 +1839,21 @@ export function transitionCandidateStage({
       ],
     };
   });
+  return true;
 }
 
-export function confirmCandidateRetention(candidateId: number): void {
+export function confirmCandidateRetention(candidateId: number): boolean {
   const actor = selectActiveEmployerMember(state);
-  if (!getEmployerPermissions(actor).canAdvancePostShortlist) return;
+  const targetCandidate = state.candidates.find((c) => c.id === candidateId);
+  if (!targetCandidate) return false;
+  const targetJob = state.jobs.find((j) => j.id === targetCandidate.jobId);
+  if (
+    !getEmployerPermissions(actor).canAdvancePostShortlist ||
+    !targetJob ||
+    !canMemberManageJob(actor, targetJob)
+  ) {
+    return false;
+  }
 
   commit((prev) => {
     const target = prev.candidates.find((c) => c.id === candidateId);
@@ -1666,6 +1908,7 @@ export function confirmCandidateRetention(candidateId: number): void {
       ],
     };
   });
+  return true;
 }
 
 /* -------------------------------------------------------------------------- */

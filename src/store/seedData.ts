@@ -110,7 +110,7 @@ const RAW_SEED_JOBS: RawSeedJob[] = [
     jobType: "Full-time",
     commission: "₹75,000",
     earningModel: "closure",
-    badge: "just-in",
+    badge: "closed",
     openings: 1,
     filledCount: 1,
     sourcingRecruitersCount: 11,
@@ -228,7 +228,7 @@ const RAW_SEED_JOBS: RawSeedJob[] = [
     jobType: "Full-time",
     commission: "₹65,000",
     earningModel: "closure",
-    badge: "just-in",
+    badge: "paused",
     openings: 3,
     filledCount: 0,
     sourcingRecruitersCount: 12,
@@ -274,7 +274,7 @@ const RAW_SEED_JOBS: RawSeedJob[] = [
     jobType: "Full-time",
     commission: "₹6,500",
     earningModel: "shortlist",
-    badge: "just-in",
+    badge: "paused",
     openings: 2,
     filledCount: 0,
     sourcingRecruitersCount: 13,
@@ -1460,9 +1460,11 @@ function buildSeedCandidates(jobs: MarketplaceJob[]): MarketplaceCandidate[] {
       return st;
     });
 
+    const isOtherRecruiter = GOOGLE_EXTRA_CANDIDATE_ITEMS.some((g) => g.id === item.id);
     return {
       ...item,
       jobId,
+      recruiterId: isOtherRecruiter ? "other-recruiter" : "rec-aisha-01",
       email: detail.email,
       phone: detail.phone,
       designation: detail.designation,
@@ -1487,7 +1489,18 @@ function buildSeedCandidates(jobs: MarketplaceJob[]): MarketplaceCandidate[] {
       earningModel: item.earningModel ?? job.earningModel,
       stages,
       activities: detail.activities,
-      verifiedRequirements: job.mustHaves ?? [],
+      verifiedRequirements:
+        item.id === 1001
+          ? (job.mustHaves ?? []).slice(0, 2)
+          : (job.mustHaves ?? []),
+      missingRequirements:
+        item.id === 1001 && (job.mustHaves?.length ?? 0) > 2
+          ? (job.mustHaves ?? []).slice(2)
+          : undefined,
+      superhireFeedback:
+        item.id === 1001
+          ? "While Aarav hasn't led a formal multi-cloud migration, he architected active-active multi-region failover on GCP for 40M+ DAU and led a 6-engineer reliability team—strong transferable depth for this role."
+          : undefined,
       submissionRemarks:
         item.company === "Google"
           ? "Candidate verified on all role must-haves, compensation expectations, and notice period."
@@ -1882,10 +1895,28 @@ export function createInitialMarketplaceState(): MarketplaceState {
       notifyInvoiceIssued: true,
       notifyRolePaused: false,
     },
+    recruiterSettings: {
+      payoutMethod: "bank",
+      fullName: "Aisha Khan",
+      email: "aisha.khan@superhire.ai",
+      phone: "+91 98450 61834",
+      recruiterType: "Independent Recruiter",
+      accountHolder: "Aisha Khan",
+      accountNumber: "50100482910432",
+      ifsc: "HDFC0001204",
+      bankName: "HDFC Bank",
+      upiId: "aishakhan@okhdfcbank",
+      pan: "ABCDE1234F",
+      gstin: "",
+      notifyShortlist: true,
+      notifyInterview: true,
+      notifyPayout: true,
+      notifyPriority: false,
+    },
     employerSubscription: {
       planId: "growth-6m",
       status: "active",
-      totalCredits: 60,
+      totalCredits: 30,
       usedCredits: 14,
       startDateIso: "2026-10-01",
       expiresDateIso: "2027-03-30",

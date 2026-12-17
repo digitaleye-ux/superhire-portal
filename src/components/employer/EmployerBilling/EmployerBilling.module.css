@@ -79,13 +79,12 @@
   gap: var(--space-4);
   padding: var(--space-3) var(--space-5);
   background: linear-gradient(135deg,
-      #111827 0%,
-      #1f2937 38%,
-      #374151 64%,
-      #1e293b 86%,
-      #0f172a 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+      var(--color-bg-inverse) 0%,
+      var(--color-bg-inverse-subtle) 45%,
+      var(--color-fg-secondary) 72%,
+      var(--color-bg-inverse) 100%);
+  box-shadow: inset 0 var(--border-width-thin) 0 color-mix(in srgb, var(--color-fg-inverse) 14%, transparent);
+  color: var(--color-fg-inverse);
 }
 
 .planHeader::before {
@@ -118,7 +117,7 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   font-weight: var(--font-weight-semibold);
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--color-fg-on-inverse-muted);
 }
 
 .planTitleRow {
@@ -130,38 +129,40 @@
 
 .planName {
   margin: 0;
-  color: #ffffff;
+  color: var(--color-fg-inverse);
 }
 
 .planMeta {
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--color-fg-on-inverse-muted);
 }
 
 .planManageBtn {
-  height: 28px;
-  padding: 0 10px;
+  height: var(--size-control-sm);
+  padding: 0 var(--space-3);
   border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  border: var(--border-width-thin) solid var(--color-fg-on-brand-muted);
+  background: color-mix(in srgb, var(--color-fg-inverse) 12%, transparent);
+  color: var(--color-fg-inverse);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition:
+    background-color var(--duration-fast) var(--easing-out),
+    border-color var(--duration-fast) var(--easing-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .planManageBtn:hover {
-    background: rgba(255, 255, 255, 0.2);
-    border-color: rgba(255, 255, 255, 0.45);
+    background: color-mix(in srgb, var(--color-fg-inverse) 20%, transparent);
+    border-color: color-mix(in srgb, var(--color-fg-inverse) 45%, transparent);
   }
 }
 
 .planManageBtn:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
+  outline: var(--border-width-thick) solid var(--color-fg-inverse);
+  outline-offset: var(--space-0-5);
 }
 
 .planQuotas {
@@ -169,17 +170,17 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
-  padding: var(--space-3) 0;
+  padding: var(--space-4) 0;
 }
 
 .quotaCell {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
+  text-align: left;
   gap: var(--space-1);
   min-width: 0;
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-5);
 }
 
 .quotaCell+.quotaCell {
@@ -188,27 +189,33 @@
 
 .quotaLabel {
   font-family: var(--font-family-sans);
-  font-size: 10px;
-  line-height: 14px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  font-weight: var(--font-weight-medium);
   color: var(--color-fg-tertiary);
 }
 
 .quotaFigure {
   display: flex;
   align-items: baseline;
-  justify-content: center;
-  gap: var(--space-1-5);
+  gap: var(--space-1);
   font-variant-numeric: tabular-nums;
 }
 
 .quotaPrimary {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-24);
+  line-height: var(--line-height-28);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.02em;
   color: var(--color-fg-primary);
 }
 
 .quotaUnit {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-regular);
   color: var(--color-fg-tertiary);
 }
 
@@ -263,6 +270,22 @@
   z-index: var(--z-drawer);
   display: flex;
   justify-content: flex-end;
+  animation: billingBackdropIn var(--duration-normal) var(--easing-out);
+}
+
+@keyframes billingBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invoiceBackdrop {
+    animation: none;
+  }
 }
 
 .invoiceRefCell {
@@ -544,7 +567,7 @@
 
 .chartFigure {
   margin: 0;
-  padding: var(--space-4) var(--space-5) var(--space-5);
+  padding: var(--space-5) var(--space-5) var(--space-5);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -552,22 +575,28 @@
 
 .chartPlotGrid {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: 44px minmax(0, 1fr);
   gap: var(--space-3);
   align-items: stretch;
 }
 
 .yAxisCol {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding-bottom: var(--space-6);
-  font-size: var(--font-size-12);
-  line-height: var(--line-height-16);
-  color: var(--color-fg-tertiary);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+  position: relative;
+  height: calc(192px - var(--space-6));
+  margin-bottom: var(--space-6);
   user-select: none;
+}
+
+.yAxisTick {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-fg-tertiary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .barsArea {
@@ -577,26 +606,20 @@
   flex-direction: column;
 }
 
-.gridLineTop,
-.gridLineMid,
-.gridLineBase {
+.gridOverlay {
   position: absolute;
-  inset-inline: 0;
-  border-top: 1px dashed var(--color-border-default);
+  inset: 0 0 var(--space-6) 0;
   pointer-events: none;
 }
 
-.gridLineTop {
-  top: 0;
-}
-
-.gridLineMid {
-  top: calc((100% - var(--space-6)) / 2);
+.gridLine {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid var(--divider-subtle);
 }
 
 .gridLineBase {
-  bottom: var(--space-6);
-  border-top-style: solid;
+  border-top-color: var(--color-border-default);
 }
 
 .barsColumns {
@@ -665,15 +688,28 @@
 .barFill {
   width: 100%;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  background: var(--color-action-primary-bg);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-action-primary-bg) 84%, white) 0%,
+    var(--color-action-primary-bg) 42%,
+    color-mix(in srgb, var(--color-action-primary-bg) 84%, black) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 32%, transparent),
+    inset 1px 0 0 color-mix(in srgb, white 14%, transparent),
+    inset -1px 0 0 color-mix(in srgb, black 12%, transparent);
   transition:
-    background-color 140ms ease-out,
-    transform 140ms ease-out;
+    filter 140ms ease-out,
+    box-shadow 140ms ease-out;
 }
 
 .barColumnActive .barFill,
 .barColumnBtn:hover .barFill {
-  background: var(--color-action-primary-bg-hover);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 42%, transparent),
+    inset 1px 0 0 color-mix(in srgb, white 20%, transparent),
+    inset -1px 0 0 color-mix(in srgb, black 14%, transparent);
 }
 
 .barZeroTick {
@@ -697,4 +733,86 @@
 .barColumnActive .xAxisLabel {
   color: var(--color-fg-primary);
   font-weight: var(--font-weight-medium);
+}
+
+.planDrawerWrap {
+  width: min(460px, 100vw);
+  height: 100%;
+}
+
+.planDrawerHeader {
+  padding: var(--space-5) var(--space-6);
+}
+
+.planDrawerTitleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.planDrawerTitle {
+  margin: 0;
+  color: var(--color-fg-primary);
+}
+
+.planDrawerSub {
+  margin: var(--space-1) 0 0;
+  color: var(--color-fg-tertiary);
+}
+
+.planList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.planOptionCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: var(--border-width-thin) solid var(--color-border-default);
+  background: var(--color-bg-surface);
+}
+
+.planOptionActive {
+  border-color: var(--color-border-brand);
+  background: var(--color-bg-brand-subtle);
+}
+
+.planOptionTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.planOptionHeading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.planOptionName {
+  color: var(--color-fg-primary);
+}
+
+.planOptionDuration {
+  color: var(--color-fg-secondary);
+}
+
+.planOptionMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  color: var(--color-fg-tertiary);
+}
+
+.planOptionAction {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-1);
 }

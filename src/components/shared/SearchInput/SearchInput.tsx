@@ -15,6 +15,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
       defaultValue,
       onChange,
       onClear,
+      size = "sm",
       ...restProps
     },
     ref
@@ -66,7 +67,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
     return (
       <Input
         ref={ref}
-        size="sm"
+        size={size}
         type="search"
         className={[styles.searchRoot, className].filter(Boolean).join(" ")}
         placeholder={placeholder}

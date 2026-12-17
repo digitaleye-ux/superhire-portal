@@ -65,6 +65,7 @@ import {
   updateEmployerJob,
   updateEmployerMemberAssignments,
   updateEmployerSettings,
+  updateEmployerSubscriptionPlan,
   updateEmployerTeam,
   updatePrivateNote,
   useActiveEmployerMember,
@@ -190,15 +191,34 @@ export function EmployerShellPreview() {
   const [roleTeamFilter, setRoleTeamFilter] = useState<string[]>([]);
   const [roleSort, setRoleSort] = useState<string>("updated");
   const [roleQuery, setRoleQuery] = useState("");
-  const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
+  const [selectedJobId, setSelectedJobId] = useState<number | null>(() => {
+    if (typeof window !== "undefined") {
+      const raw = new URLSearchParams(window.location.search).get("job");
+      if (raw) {
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed) && parsed > 0) return parsed;
+      }
+    }
+    return null;
+  });
   const [isPostingRole, setIsPostingRole] = useState(false);
   const [editingJob, setEditingJob] = useState<MarketplaceJob | null>(null);
 
   const [candQuery, setCandQuery] = useState("");
   const [candStageFilter, setCandStageFilter] = useState<string[]>([]);
   const [candTeamFilter, setCandTeamFilter] = useState<string[]>([]);
+  const [candJobFilter, setCandJobFilter] = useState<string[]>([]);
   const [candSort, setCandSort] = useState<string>("needs-review");
-  const [selectedCandidateId, setSelectedCandidateId] = useState<number | null>(null);
+  const [selectedCandidateId, setSelectedCandidateId] = useState<number | null>(() => {
+    if (typeof window !== "undefined") {
+      const raw = new URLSearchParams(window.location.search).get("candidate");
+      if (raw) {
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed) && parsed > 0) return parsed;
+      }
+    }
+    return null;
+  });
   const [pendingRejectRequest, setPendingRejectRequest] = useState<{
     candidateId: number;
     key: number;
@@ -237,6 +257,19 @@ export function EmployerShellPreview() {
       window.history.replaceState({}, "", url.toString());
     }
   };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("job");
+    url.searchParams.delete("candidate");
+    if (active === "roles" && selectedJobId !== null) {
+      url.searchParams.set("job", String(selectedJobId));
+    } else if (active === "candidates" && selectedCandidateId !== null) {
+      url.searchParams.set("candidate", String(selectedCandidateId));
+    }
+    window.history.replaceState({}, "", url.toString());
+  }, [active, selectedJobId, selectedCandidateId]);
 
   useEffect(() => {
     if (selectedJobId === null && selectedCandidateId === null) return;
@@ -321,6 +354,9 @@ export function EmployerShellPreview() {
         const job = jobs.find((j) => j.id === c.jobId);
         if (!job?.teamId || !candTeamFilter.includes(job.teamId)) return false;
       }
+      if (candJobFilter.length > 0 && !candJobFilter.includes(String(c.jobId))) {
+        return false;
+      }
       if (candQuery.trim()) {
         const q = candQuery.toLowerCase();
         return (
@@ -346,7 +382,7 @@ export function EmployerShellPreview() {
 
   const frozenOrderRef = useRef<number[] | null>(null);
   const frozenFilterKeyRef = useRef<string>("");
-  const candFilterKey = `${candSort}|${candQuery}|${candTeamFilter.join(",")}|${candStageFilter.join(",")}`;
+  const candFilterKey = `${candSort}|${candQuery}|${candTeamFilter.join(",")}|${candJobFilter.join(",")}|${candStageFilter.join(",")}`;
 
   const visibleCandidates = useMemo(() => {
     if (active !== "candidates" || selectedCandidateId === null) {
@@ -500,6 +536,16 @@ export function EmployerShellPreview() {
               onClick: () => setPersonaOpen(true),
             },
             {
+              id: "switch-portal",
+              label: "Switch to Recruiter Portal",
+              icon: ArrowLeftRightIcon,
+              onClick: () => {
+                if (typeof window !== "undefined") {
+                  window.location.assign("/recruiter");
+                }
+              },
+            },
+            {
               id: "support",
               label: "Help & support",
               icon: MailIcon,
@@ -558,8 +604,8 @@ export function EmployerShellPreview() {
               }}
               onNavigateToCandidates={(statuses?: CandidateStatus[], jobId?: number) => {
                 setCandStageFilter(statuses ?? []);
-                const targetJob = jobId ? jobs.find((j) => j.id === jobId) : undefined;
-                setCandQuery(targetJob ? targetJob.role : "");
+                setCandJobFilter(jobId ? [String(jobId)] : []);
+                setCandQuery("");
                 setActive("candidates");
                 setSelectedCandidateId(null);
               }}
@@ -585,7 +631,7 @@ export function EmployerShellPreview() {
                   permissions.canManageJobs ? (
                     <Button
                       variant="primary"
-                      size="sm"
+                      size="md"
                       onClick={openPostRoleDrawer}
                     >
                       Post a role
@@ -689,7 +735,8 @@ export function EmployerShellPreview() {
                             setSelectedJobId(job.id);
                           }}
                           onViewCandidates={() => {
-                            setCandQuery(job.role);
+                            setCandJobFilter([String(job.id)]);
+                            setCandQuery("");
                             setCandStageFilter([]);
                             setActive("candidates");
                             setSelectedCandidateId(null);
@@ -701,7 +748,11 @@ export function EmployerShellPreview() {
                           }}
                           onTogglePause={() => {
                             const nextStatus = job.status === "paused" ? "active" : "paused";
-                            setEmployerJobStatus(job.id, nextStatus);
+                            const res = setEmployerJobStatus(job.id, nextStatus);
+                            if (!res.ok) {
+                              toast.error(res.error ?? "Unable to update role status");
+                              return;
+                            }
                             toast.info(
                               nextStatus === "paused" ? "Role paused" : "Role resumed",
                               {
@@ -728,7 +779,11 @@ export function EmployerShellPreview() {
                             });
                           }}
                           onReopenRole={() => {
-                            setEmployerJobStatus(job.id, "active");
+                            const res = setEmployerJobStatus(job.id, "active");
+                            if (!res.ok) {
+                              toast.error(res.error ?? "Unable to reopen role");
+                              return;
+                            }
                             toast.success("Role reopened", {
                               description: `${job.role} is now live for recruiters.`,
                             });
@@ -778,8 +833,23 @@ export function EmployerShellPreview() {
                       onChange={setCandTeamFilter}
                     />
                   )}
+                  {jobs.length > 1 && (
+                    <Dropdown
+                      variant="filter"
+                      size="sm"
+                      label="Role"
+                      options={jobs.map((j) => ({
+                        value: String(j.id),
+                        label: j.role,
+                      }))}
+                      selected={candJobFilter}
+                      multiple
+                      onChange={setCandJobFilter}
+                    />
+                  )}
                   {(candStageFilter.length > 0 ||
                     candTeamFilter.length > 0 ||
+                    candJobFilter.length > 0 ||
                     candQuery) && (
                     <Button
                       variant="tertiary"
@@ -787,6 +857,7 @@ export function EmployerShellPreview() {
                       onClick={() => {
                         setCandStageFilter([]);
                         setCandTeamFilter([]);
+                        setCandJobFilter([]);
                         setCandQuery("");
                       }}
                     >
@@ -934,6 +1005,12 @@ export function EmployerShellPreview() {
                 setActive("candidates");
                 setSelectedCandidateId(candidateId);
               }}
+              onChangePlan={(planId) => {
+                updateEmployerSubscriptionPlan(planId);
+                toast.success("Subscription plan updated", {
+                  description: `Switched ${companyName} to ${planId}.`,
+                });
+              }}
               onOpenSettings={() => handleNavSelect("settings")}
             />
           )}
@@ -1033,11 +1110,35 @@ export function EmployerShellPreview() {
                 }}
                 onTogglePause={() => {
                   const next = selectedJob.status === "paused" ? "active" : "paused";
-                  setEmployerJobStatus(selectedJob.id, next);
+                  const res = setEmployerJobStatus(selectedJob.id, next);
+                  if (!res.ok) {
+                    toast.error(res.error ?? "Unable to update role status");
+                    return;
+                  }
                   toast.info(next === "paused" ? "Role paused" : "Role resumed");
                 }}
+                onCloseRole={() => {
+                  const previousStatus = selectedJob.status;
+                  setEmployerJobStatus(selectedJob.id, "closed");
+                  toast.error("Role closed", {
+                    description: `${selectedJob.role} removed from active recruiter Explore.`,
+                    action: {
+                      label: "Undo",
+                      onClick: () => {
+                        setEmployerJobStatus(selectedJob.id, previousStatus);
+                        toast.success("Role restored", {
+                          description: `${selectedJob.role} is ${previousStatus} again.`,
+                        });
+                      },
+                    },
+                  });
+                }}
                 onReopenRole={() => {
-                  setEmployerJobStatus(selectedJob.id, "active");
+                  const res = setEmployerJobStatus(selectedJob.id, "active");
+                  if (!res.ok) {
+                    toast.error(res.error ?? "Unable to reopen role");
+                    return;
+                  }
                   toast.success("Role reopened", {
                     description: `${selectedJob.role} is now live for recruiters.`,
                   });
@@ -1055,7 +1156,8 @@ export function EmployerShellPreview() {
                   });
                 }}
                 onViewCandidates={() => {
-                  setCandQuery(selectedJob.role);
+                  setCandJobFilter([String(selectedJob.id)]);
+                  setCandQuery("");
                   setCandStageFilter([]);
                   setActive("candidates");
                   setSelectedCandidateId(null);
@@ -1073,7 +1175,7 @@ export function EmployerShellPreview() {
                   setSelectedCandidateId(null);
                   setPendingRejectRequest(null);
                 }}
-                onTransitionStage={(nextStatus, note, interviewRound) => {
+                onTransitionStage={(nextStatus, note, interviewRound, finalCtcLpa) => {
                   const previousStatus = selectedCandidate.status;
                   const existingRounds =
                     selectedCandidate.stages
@@ -1085,12 +1187,19 @@ export function EmployerShellPreview() {
                       (interviewRound <= (selectedCandidate.interviewRound ?? 0) ||
                         existingRounds.includes(interviewRound))
                   );
-                  transitionCandidateStage({
+                  const ok = transitionCandidateStage({
                     candidateId: selectedCandidate.id,
                     nextStatus,
                     note,
                     interviewRound,
+                    finalCtcLpa,
                   });
+                  if (!ok) {
+                    toast.error("Action not permitted", {
+                      description: "Your current role cannot perform this stage transition.",
+                    });
+                    return;
+                  }
                   if (nextStatus === "rejected") {
                     toast.error(`${selectedCandidate.name} rejected`, {
                       description: `${selectedCandidate.role}`,
@@ -1124,7 +1233,13 @@ export function EmployerShellPreview() {
                   );
                 }}
                 onConfirmRetention={() => {
-                  confirmCandidateRetention(selectedCandidate.id);
+                  const ok = confirmCandidateRetention(selectedCandidate.id);
+                  if (!ok) {
+                    toast.error("Action not permitted", {
+                      description: "Only a Team Admin or Super Admin can verify retention.",
+                    });
+                    return;
+                  }
                   toast.success("30-day retention verified", {
                     description: `Closure fee (${selectedCandidate.commission}) finalized for ${selectedCandidate.name}.`,
                   });

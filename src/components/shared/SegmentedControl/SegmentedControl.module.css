@@ -1,4 +1,5 @@
 .track {
+  position: relative;
   display: inline-flex;
   align-items: center;
   padding: var(--space-0-5);
@@ -8,6 +9,35 @@
   gap: var(--space-0-5);
   user-select: none;
   box-sizing: border-box;
+}
+
+.indicator {
+  position: absolute;
+  left: 0;
+  top: var(--space-0-5);
+  bottom: var(--space-0-5);
+  border-radius: var(--segmented-item-radius);
+  background: var(--segmented-item-bg-active);
+  box-shadow: var(--segmented-item-shadow-active);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.indicatorAnimate {
+  transition:
+    transform var(--duration-normal) var(--easing-out),
+    width var(--duration-normal) var(--easing-out);
+}
+
+.indicatorDisabled {
+  background: var(--color-bg-disabled);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicatorAnimate {
+    transition: none;
+  }
 }
 
 .fullWidth {
@@ -52,6 +82,8 @@
 }
 
 .segment {
+  position: relative;
+  z-index: var(--z-raised);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -96,6 +128,11 @@
   color: var(--segmented-item-fg-active);
   box-shadow: var(--segmented-item-shadow-active);
   z-index: var(--z-raised);
+}
+
+.hasIndicator .active {
+  background: transparent;
+  box-shadow: none;
 }
 
 .active:focus-visible {

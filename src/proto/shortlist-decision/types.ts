@@ -17,12 +17,21 @@ export interface StagePrototypeProps {
   retentionVerified: boolean;
   updateRequest?: { round: number; key: number } | null;
   rejectRequest?: { key: number } | null;
+  noteRequest?: {
+    mode: "add" | "edit";
+    noteId?: string;
+    initialText?: string;
+    key: number;
+  } | null;
   onTransitionStage: (
     nextStatus: CandidateStatus,
     note?: string,
-    interviewRound?: number
+    interviewRound?: number,
+    finalCtcLpa?: number
   ) => void;
   onConfirmRetention: () => void;
+  onAddNote?: (text: string) => void;
+  onUpdateNote?: (noteId: string, text: string) => void;
 }
 
 export const STAGE_OPTIONS: { value: CandidateStatus; label: string }[] = [

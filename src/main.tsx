@@ -16,9 +16,9 @@ const app = (
 const params = new URLSearchParams(location.search);
 // Cover-reel isolated slide harness (filmed by cover-reel/reel.mjs).
 const proto = params.get("proto");
-if (params.get("walkthrough")) {
+if (import.meta.env.DEV && params.get("walkthrough")) {
   import("./proto/walkthrough").then(({ default: Walkthrough }) => root.render(<Walkthrough />));
-} else if (params.get("reel")) {
+} else if (import.meta.env.DEV && params.get("reel")) {
   import("./proto/cover-reel/ReelSlides").then(({ default: Reel }) => root.render(<Reel />));
 } else if (import.meta.env.DEV && proto === "form") {
   import("./proto/submit-form").then(({ default: Proto }) => root.render(<Proto />));

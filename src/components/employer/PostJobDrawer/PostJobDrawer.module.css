@@ -141,10 +141,15 @@
   cursor: help;
 }
 
-.infoTrigger:hover,
+.infoTrigger:hover {
+  color: var(--color-fg-primary);
+}
+
 .infoTrigger:focus-visible {
   color: var(--color-fg-primary);
-  outline: none;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset-tight);
+  border-radius: var(--radius-xs);
 }
 
 .payoutValue {

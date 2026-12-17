@@ -166,6 +166,27 @@
   overflow: hidden;
 }
 
+.tabPanelFade {
+  animation: candidateTabFade var(--duration-fast) var(--easing-out);
+}
+
+@keyframes candidateTabFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabPanelFade {
+    animation: none;
+  }
+}
+
 .afterSectionsStack {
   display: flex;
   flex-direction: column;
@@ -319,21 +340,81 @@
 }
 
 .mustHaveList {
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .mustHaveItem {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-2);
-  color: var(--color-fg-secondary);
+  color: var(--color-fg-primary);
 }
 
 .mustHaveIcon {
   color: var(--color-fg-success);
   flex-shrink: 0;
+  margin-top: var(--space-0-5);
+}
+
+.missingIcon {
+  color: var(--color-fg-danger);
+  flex-shrink: 0;
+  margin-top: var(--space-0-5);
+}
+
+.gapBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.gapRationale {
+  margin-left: var(--space-6);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-border-strong);
+}
+
+.gapRationaleStandalone {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-border-strong);
+}
+
+.gapRationaleAttribution {
+  color: var(--color-fg-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.gapRationaleText {
+  margin: 0;
+  color: var(--color-fg-secondary);
+  max-width: 65ch;
+}
+
+.vettingSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-bottom: var(--space-6);
+  margin-bottom: var(--space-6);
+  border-bottom: var(--border-width-thin) solid var(--divider-subtle);
+}
+
+.vettingHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.vettingTitle {
+  margin: 0;
+  color: var(--color-fg-primary);
 }
 
 .noteForm {

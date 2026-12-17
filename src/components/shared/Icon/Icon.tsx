@@ -53,6 +53,7 @@ import {
   User,
   UsersRound,
   X,
+  XCircle,
 } from "lucide-react";
 import type { LucideProps } from "lucide-react";
 import type { IconBaseProps, IconName, IconProps, IconSize } from "./Icon.types";
@@ -168,6 +169,7 @@ export const UploadIcon = createIconComponent(Upload, "UploadIcon");
 export const UserIcon = createIconComponent(User, "UserIcon");
 export const UsersRoundIcon = createIconComponent(UsersRound, "UsersRoundIcon");
 export const XIcon = createIconComponent(X, "XIcon");
+export const XCircleIcon = createIconComponent(XCircle, "XCircleIcon");
 
 /** Official LinkedIn brand icon */
 export const LinkedinIcon = forwardRef<HTMLImageElement, IconBaseProps>(

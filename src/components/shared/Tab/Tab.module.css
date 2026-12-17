@@ -29,8 +29,14 @@
   bottom: calc(-1 * var(--border-width-thin));
   height: var(--border-width-thick);
   border-radius: var(--radius-full);
-  background: transparent;
-  transition: background-color var(--duration-fast) var(--easing-standard);
+  background: var(--tab-indicator-active);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition:
+    transform var(--duration-fast) var(--easing-out),
+    opacity var(--duration-fast) var(--easing-out),
+    background-color var(--duration-fast) var(--easing-standard);
 }
 
 .root:hover:not(:disabled) {
@@ -39,6 +45,8 @@
 
 .root:hover:not(:disabled)::after {
   background: var(--tab-indicator-hover);
+  transform: scaleX(1);
+  opacity: 1;
 }
 
 .root:active:not(:disabled) {
@@ -58,6 +66,16 @@
 .active::after,
 .active:hover:not(:disabled)::after {
   background: var(--tab-indicator-active);
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root::after,
+  .count {
+    transition: none;
+  }
 }
 
 .root:disabled {

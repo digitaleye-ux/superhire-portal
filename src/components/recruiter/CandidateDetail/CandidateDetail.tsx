@@ -9,6 +9,12 @@ import { NotesPrivateScratchpad } from "@/proto/recruiter-notes/NotesPrivateScra
 import { ProfileHorizontalPills } from "@/proto/candidate-profile/ProfileHorizontalPills";
 import { Divider } from "@/components/shared/Divider";
 import { Drawer } from "@/components/shared/Drawer";
+import {
+  CheckCircle2Icon,
+  ShieldCheckIcon,
+  XCircleIcon,
+} from "@/components/shared/Icon";
+import type { MarketplaceCandidate } from "@/store";
 import s from "./CandidateDetail.module.css";
 
 export interface CandidateDetailProps {
@@ -32,6 +38,62 @@ export function CandidateDetail({
   onDeleteNote,
 }: CandidateDetailProps) {
   const [activeTab, setActiveTab] = useState<CandidatePanelTab>("status");
+
+  const mpCandidate = detail.item as Partial<MarketplaceCandidate> | undefined;
+  const verifiedReqs = mpCandidate?.verifiedRequirements ?? [];
+  const missingReqs = mpCandidate?.missingRequirements ?? [];
+  const superhireFeedback = mpCandidate?.superhireFeedback?.trim() ?? "";
+  const hasVettingProof =
+    verifiedReqs.length > 0 || missingReqs.length > 0 || Boolean(superhireFeedback);
+
+  const vettingNav = hasVettingProof
+    ? { id: "vetting", label: "Vetting", icon: <ShieldCheckIcon size="sm" /> }
+    : undefined;
+
+  const vettingSection = hasVettingProof ? (
+    <section
+      className={s.vettingSection}
+      aria-label="SuperHire vetting and must-have verification"
+    >
+      <div className={s.vettingHeader}>
+        <h3 className={`${s.vettingTitle} text-style-heading-4`}>
+          SuperHire vetting
+        </h3>
+      </div>
+      {(verifiedReqs.length > 0 || missingReqs.length > 0) && (
+        <ul className={s.mustHaveList}>
+          {verifiedReqs.map((req) => (
+            <li key={req} className={`${s.mustHaveItem} text-style-body-2`}>
+              <CheckCircle2Icon size="sm" className={s.mustHaveIcon} aria-hidden="true" />
+              <span>{req}</span>
+            </li>
+          ))}
+          {missingReqs.map((req, idx) => (
+            <li key={req} className={s.gapBlock}>
+              <div className={`${s.mustHaveItem} text-style-body-2`}>
+                <XCircleIcon size="sm" className={s.missingIcon} aria-hidden="true" />
+                <span>{req}</span>
+              </div>
+              {superhireFeedback && idx === missingReqs.length - 1 && (
+                <div className={s.gapRationale}>
+                  <p className={`${s.gapRationaleText} text-style-body-2`}>
+                    {superhireFeedback}
+                  </p>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {superhireFeedback && missingReqs.length === 0 && (
+        <div className={s.gapRationaleStandalone}>
+          <p className={`${s.gapRationaleText} text-style-body-2`}>
+            {superhireFeedback}
+          </p>
+        </div>
+      )}
+    </section>
+  ) : undefined;
 
   return (
     <Drawer aria-label={`Candidate details for ${detail.name}`}>
@@ -67,7 +129,11 @@ export function CandidateDetail({
           role="tabpanel"
           aria-label="Candidate profile"
         >
-          <ProfileHorizontalPills detail={detail} />
+          <ProfileHorizontalPills
+            detail={detail}
+            beforeSections={vettingSection}
+            beforeSectionNav={vettingNav}
+          />
         </div>
       )}
     </Drawer>

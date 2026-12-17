@@ -298,18 +298,9 @@
   transform-origin: bottom right;
 }
 
-@keyframes dropdownFade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .menu {
-    animation-name: dropdownFade;
+    animation: none;
   }
 }
 

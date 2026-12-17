@@ -668,12 +668,10 @@
 
 .earningsBarEarned {
   background: var(--color-border-success);
-  transition: width 300ms ease;
 }
 
 .earningsBarPotential {
   background: var(--color-border-brand-muted);
-  transition: width 300ms ease;
 }
 
 /* 1-Column Spec Sheet & Next Payout Strip */
@@ -1446,7 +1444,7 @@
 .modalBackdrop {
   position: fixed;
   inset: 0;
-  z-index: 400;
+  z-index: var(--z-modal);
   background: var(--color-bg-overlay);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
@@ -1454,6 +1452,12 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-6);
+  opacity: 0;
+  transition: opacity var(--duration-normal) var(--easing-out);
+}
+
+.modalBackdrop[data-open="true"] {
+  opacity: 1;
 }
 
 .modalSheet {
@@ -1467,6 +1471,24 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  will-change: transform, opacity;
+  opacity: 0;
+  transform: scale(0.95) translateY(8px);
+  transition:
+    opacity var(--duration-normal) var(--easing-out),
+    transform var(--duration-normal) var(--easing-out);
+}
+
+.modalSheet[data-open="true"] {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modalBackdrop,
+  .modalSheet {
+    transition: none;
+  }
 }
 
 .modalHeader {

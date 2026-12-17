@@ -4,6 +4,7 @@ import type {
   CandidateNote,
   NoteVisibility,
 } from "@/proto/candidate-panel/data";
+import { Badge } from "@/components/shared/Badge";
 import { Button } from "@/components/shared/Button";
 import { IconButton } from "@/components/shared/IconButton";
 import { LinkButton } from "@/components/shared/LinkButton";
@@ -12,7 +13,7 @@ import {
   SegmentedControl,
   type SegmentedControlOption,
 } from "@/components/shared/SegmentedControl";
-import { MoreVerticalIcon } from "@/components/shared/Icon";
+import { MoreVerticalIcon, UsersRoundIcon } from "@/components/shared/Icon";
 import {
   useRecruiterNotes,
   LockMiniIcon,
@@ -37,6 +38,10 @@ export interface NotesPrivateScratchpadProps {
   allowVisibilityToggle?: boolean;
   /** Optional controlled notes array (overrides internal recruiter notes state). */
   notes?: CandidateNote[];
+  /** Optional override to open an external composer (e.g. drawer footer) instead of inline. */
+  onRequestAddNote?: () => void;
+  /** Optional override to open an external edit composer (e.g. drawer footer) instead of inline. */
+  onRequestEditNote?: (note: CandidateNote) => void;
   onAddNote?: (text: string, visibility?: NoteVisibility, topic?: string) => void;
   onUpdateNote?: (
     noteId: string,
@@ -153,6 +158,8 @@ export function NotesPrivateScratchpad({
   placeholder,
   allowVisibilityToggle,
   notes: controlledNotes,
+  onRequestAddNote,
+  onRequestEditNote,
   onAddNote: externalAddNote,
   onUpdateNote: externalUpdateNote,
   onDeleteNote: externalDeleteNote,
@@ -235,6 +242,10 @@ export function NotesPrivateScratchpad({
   };
 
   const startEditing = (note: CandidateNote) => {
+    if (onRequestEditNote) {
+      onRequestEditNote(note);
+      return;
+    }
     if (isControlled) {
       setControlledEditingId(note.id);
       setControlledEditText(note.text);
@@ -329,7 +340,7 @@ export function NotesPrivateScratchpad({
               variant="brand"
               size="md"
               leadingIcon={<PlusMiniIcon />}
-              onClick={() => setIsAdding(true)}
+              onClick={() => (onRequestAddNote ? onRequestAddNote() : setIsAdding(true))}
             >
               Add note
             </LinkButton>
@@ -504,20 +515,19 @@ export function NotesPrivateScratchpad({
                         {note.date}
                       </span>
                       {showVisibility && (
-                        <span
-                          className={`${s.visibilityBadge} ${
-                            noteVisibility === "superhire"
-                              ? s.visibilityBadgeShared
-                              : s.visibilityBadgePrivate
-                          }`}
+                        <Badge
+                          variant={noteVisibility === "superhire" ? "brand" : "neutral"}
+                          size="md"
                         >
-                          {noteVisibility === "private" && <LockMiniIcon />}
-                          <span>
-                            {noteVisibility === "superhire"
-                              ? "Shared with SuperHire"
-                              : "Private"}
-                          </span>
-                        </span>
+                          {noteVisibility === "private" ? (
+                            <LockMiniIcon />
+                          ) : (
+                            <UsersRoundIcon size="xs" />
+                          )}
+                          {noteVisibility === "superhire"
+                            ? "Shared with SuperHire"
+                            : "Private"}
+                        </Badge>
                       )}
                     </div>
                   </>
