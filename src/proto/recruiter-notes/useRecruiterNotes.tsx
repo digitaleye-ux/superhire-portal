@@ -1,6 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
-import type { CandidateDetail, CandidateNote } from "@/proto/candidate-panel/data";
+import type {
+  CandidateDetail,
+  CandidateNote,
+  NoteVisibility,
+} from "@/proto/candidate-panel/data";
 
 export interface UseRecruiterNotesReturn {
   notes: CandidateNote[];
@@ -8,10 +12,18 @@ export interface UseRecruiterNotesReturn {
   setIsAdding: (val: boolean) => void;
   draftText: string;
   setDraftText: (val: string) => void;
+  draftTopic: string;
+  setDraftTopic: (val: string) => void;
+  draftVisibility: NoteVisibility;
+  setDraftVisibility: (val: NoteVisibility) => void;
   editingId: string | null;
   editText: string;
   setEditText: (val: string) => void;
-  handleAddNote: (text?: string) => void;
+  editTopic: string;
+  setEditTopic: (val: string) => void;
+  editVisibility: NoteVisibility;
+  setEditVisibility: (val: NoteVisibility) => void;
+  handleAddNote: (text?: string, visibility?: NoteVisibility, topic?: string) => void;
   startEditing: (note: CandidateNote) => void;
   cancelEditing: () => void;
   handleSaveEdit: (id: string) => void;
@@ -30,51 +42,73 @@ function formatNowTimestamp(): string {
   return `${day} ${month}, ${time}`;
 }
 
+const DEFAULT_NOTE_TOPIC = "Availability & scheduling";
+
 export function useRecruiterNotes(detail: CandidateDetail): UseRecruiterNotesReturn {
   const [notes, setNotes] = useState<CandidateNote[]>(detail.recruiterNotes);
   const [isAdding, setIsAdding] = useState(false);
   const [draftText, setDraftText] = useState("");
+  const [draftTopic, setDraftTopic] = useState(DEFAULT_NOTE_TOPIC);
+  const [draftVisibility, setDraftVisibility] = useState<NoteVisibility>("superhire");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
+  const [editTopic, setEditTopic] = useState(DEFAULT_NOTE_TOPIC);
+  const [editVisibility, setEditVisibility] = useState<NoteVisibility>("superhire");
 
   // Sync notes when switching candidates
   useEffect(() => {
     setNotes(detail.recruiterNotes);
     setIsAdding(false);
     setDraftText("");
+    setDraftTopic(DEFAULT_NOTE_TOPIC);
+    setDraftVisibility("superhire");
     setEditingId(null);
     setEditText("");
+    setEditTopic(DEFAULT_NOTE_TOPIC);
+    setEditVisibility("superhire");
   }, [detail.item.id, detail.recruiterNotes]);
 
   const handleAddNote = useCallback(
-    (overrideText?: string) => {
+    (overrideText?: string, overrideVisibility?: NoteVisibility, overrideTopic?: string) => {
       const value = (overrideText ?? draftText).trim();
       if (!value) return;
 
+      const visibility = overrideVisibility ?? draftVisibility;
+      const topic = overrideTopic ?? draftTopic;
       const newNote: CandidateNote = {
         id: `rn-${Date.now()}`,
         author: "Added by you",
         authorRole: "recruiter",
         date: formatNowTimestamp(),
         text: value,
+        topic,
+        visibility,
       };
 
       setNotes((prev) => [newNote, ...prev]);
       setDraftText("");
+      setDraftTopic(DEFAULT_NOTE_TOPIC);
+      setDraftVisibility("superhire");
       setIsAdding(false);
-      toast.success("Private note added");
+      toast.success(
+        visibility === "superhire" ? "Note shared with SuperHire" : "Private note added"
+      );
     },
-    [draftText]
+    [draftText, draftTopic, draftVisibility]
   );
 
   const startEditing = useCallback((note: CandidateNote) => {
     setEditingId(note.id);
     setEditText(note.text);
+    setEditTopic(note.topic ?? DEFAULT_NOTE_TOPIC);
+    setEditVisibility(note.visibility ?? "superhire");
   }, []);
 
   const cancelEditing = useCallback(() => {
     setEditingId(null);
     setEditText("");
+    setEditTopic(DEFAULT_NOTE_TOPIC);
+    setEditVisibility("superhire");
   }, []);
 
   const handleSaveEdit = useCallback(
@@ -88,6 +122,8 @@ export function useRecruiterNotes(detail: CandidateDetail): UseRecruiterNotesRet
             ? {
                 ...n,
                 text: value,
+                topic: editTopic,
+                visibility: editVisibility,
                 date: `${formatNowTimestamp()} (edited)`,
               }
             : n
@@ -95,9 +131,11 @@ export function useRecruiterNotes(detail: CandidateDetail): UseRecruiterNotesRet
       );
       setEditingId(null);
       setEditText("");
+      setEditTopic(DEFAULT_NOTE_TOPIC);
+      setEditVisibility("superhire");
       toast.success("Note updated");
     },
-    [editText]
+    [editText, editTopic, editVisibility]
   );
 
   const handleDeleteNote = useCallback((id: string) => {
@@ -112,9 +150,17 @@ export function useRecruiterNotes(detail: CandidateDetail): UseRecruiterNotesRet
     setIsAdding,
     draftText,
     setDraftText,
+    draftTopic,
+    setDraftTopic,
+    draftVisibility,
+    setDraftVisibility,
     editingId,
     editText,
     setEditText,
+    editTopic,
+    setEditTopic,
+    editVisibility,
+    setEditVisibility,
     handleAddNote,
     startEditing,
     cancelEditing,

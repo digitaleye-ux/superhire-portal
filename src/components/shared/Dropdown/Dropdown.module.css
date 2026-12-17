@@ -333,6 +333,10 @@
   border-radius: var(--dropdown-item-radius);
   cursor: pointer;
   box-sizing: border-box;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-regular);
   color: var(--dropdown-fg);
   transition: background-color var(--duration-fast) var(--easing-standard);
   user-select: none;

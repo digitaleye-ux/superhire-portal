@@ -1,7 +1,5 @@
 import { useMemo, useState } from "react";
-import { Badge } from "@/components/shared/Badge";
 import { Button } from "@/components/shared/Button";
-import { Checkbox } from "@/components/shared/Checkbox";
 import { Drawer } from "@/components/shared/Drawer";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { XIcon } from "@/components/shared/Icon";
@@ -59,7 +57,7 @@ export function InviteMemberDrawer({
     if (defaultTeamId && teams.some((t) => t.id === defaultTeamId)) {
       return [defaultTeamId];
     }
-    return teams[0] ? [teams[0].id] : [];
+    return [];
   });
   const [assignedJobIds, setAssignedJobIds] = useState<number[]>([]);
 
@@ -74,12 +72,6 @@ export function InviteMemberDrawer({
     [jobs, selectedTeamIds]
   );
 
-  const toggleJob = (jobId: number) => {
-    setAssignedJobIds((prev) =>
-      prev.includes(jobId) ? prev.filter((id) => id !== jobId) : [...prev, jobId]
-    );
-  };
-
   const handleRoleChange = (next: Extract<EmployerRole, "team-admin" | "reviewer">) => {
     setRole(next);
     if (next === "reviewer" && selectedTeamIds.length > 1) {
@@ -91,6 +83,10 @@ export function InviteMemberDrawer({
     e.preventDefault();
     if (!name.trim() || !email.trim()) {
       toast.error("Name and work email are required");
+      return;
+    }
+    if (selectedTeamIds.length === 0) {
+      toast.error("Please select a team");
       return;
     }
     if (selectedTeamIds.length === 0) {
@@ -144,7 +140,7 @@ export function InviteMemberDrawer({
               <span className={`${s.hintText} text-style-caption`}>
                 {role === "team-admin"
                   ? "Can manage roles, invite reviewers, and advance candidates in assigned teams."
-                  : "Can review and shortlist candidates only on assigned roles."}
+                  : "Can review, shortlist, and advance candidates on assigned roles."}
               </span>
             </div>
           )}
@@ -172,13 +168,23 @@ export function InviteMemberDrawer({
 
           <div className={s.field}>
             <span className={`${s.fieldLabel} text-style-label-2`}>
-              {role === "team-admin" ? "Assigned team(s)" : "Team"}
+              {role === "team-admin" ? "Team(s)" : "Team"}
             </span>
             <Dropdown
               variant="form"
               size="lg"
               fullWidth
-              label={role === "team-admin" ? "Select teams" : "Select team"}
+              label={
+                selectedTeamIds.length > 0
+                  ? teams
+                      .filter((t) => selectedTeamIds.includes(t.id))
+                      .map((t) => t.name)
+                      .join(", ")
+                  : role === "team-admin"
+                    ? "Select teams"
+                    : "Select team"
+              }
+              placeholder={role === "team-admin" ? "Select teams" : "Select team"}
               options={teams.map((t) => ({ value: t.id, label: t.name }))}
               selected={selectedTeamIds}
               multiple={role === "team-admin"}
@@ -195,39 +201,36 @@ export function InviteMemberDrawer({
             />
           </div>
 
-          {role === "reviewer" && (
+          {role === "reviewer" && selectedTeamIds.length > 0 && eligibleJobs.length > 0 && (
             <div className={s.field}>
               <span className={`${s.fieldLabel} text-style-label-2`}>
                 Assign roles to review
               </span>
-              {eligibleJobs.length === 0 ? (
-                <p className={`${s.hintText} text-style-caption`}>
-                  No active or paused roles in this team yet. You can assign roles later.
-                </p>
-              ) : (
-                <>
-                  <div className={s.jobChecklist}>
-                    {eligibleJobs.map((job) => (
-                      <div key={job.id} className={s.jobCheckRow}>
-                        <Checkbox
-                          label={job.role}
-                          checked={assignedJobIds.includes(job.id)}
-                          onChange={() => toggleJob(job.id)}
-                        />
-                        <Badge
-                          variant={job.status === "active" ? "success" : "warning"}
-                          size="sm"
-                        >
-                          {job.status === "active" ? "Active" : "Paused"}
-                        </Badge>
-                      </div>
-                    ))}
-                  </div>
-                  <span className={`${s.hintText} text-style-caption`}>
-                    Optional — you can also assign roles later.
-                  </span>
-                </>
-              )}
+              <Dropdown
+                variant="form"
+                size="lg"
+                fullWidth
+                multiple
+                label={
+                  assignedJobIds.length > 0
+                    ? eligibleJobs
+                        .filter((j) => assignedJobIds.includes(j.id))
+                        .map((j) => j.role)
+                        .join(", ")
+                    : "Assign roles"
+                }
+                placeholder="Assign roles"
+                options={eligibleJobs.map((job) => ({
+                  value: String(job.id),
+                  label: job.role,
+                  description: job.status === "active" ? "Active" : "Paused",
+                }))}
+                selected={assignedJobIds.map(String)}
+                onChange={(vals) => setAssignedJobIds(vals.map(Number))}
+              />
+              <span className={`${s.hintText} text-style-caption`}>
+                Optional — you can also assign roles later.
+              </span>
             </div>
           )}
         </form>

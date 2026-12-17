@@ -166,7 +166,7 @@ export function EmployerSettings({
               Public employer profile
             </h2>
             <p className={`${s.cardDesc} text-style-caption`}>
-              Synced live to the Company tab on every {companyName} role in the Recruiter Portal.
+              Shown on the Company tab for every {companyName} role.
             </p>
           </div>
           <div className={s.grid} style={{ marginTop: "var(--space-4)" }}>

@@ -1,8 +1,7 @@
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { Badge, type BadgeVariant } from "@/components/shared/Badge";
 import { Button } from "@/components/shared/Button";
-import { DonutChart } from "@/components/shared/DonutChart";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { EmptyState } from "@/components/shared/EmptyState";
 import {
@@ -17,6 +16,7 @@ import { SearchInput } from "@/components/shared/SearchInput";
 import { Table } from "@/components/shared/Table";
 import { Tag } from "@/components/shared/Tag";
 import { toast } from "@/components/shared/Toast";
+import { Tooltip } from "@/components/shared/Tooltip";
 import {
   EMPLOYER_SUBSCRIPTION_PLANS,
   formatInr,
@@ -47,10 +47,58 @@ export interface EmployerBillingProps {
   onOpenSettings?: () => void;
 }
 
+type BillingDatePreset =
+  | "this-year"
+  | "this-month"
+  | "last-month"
+  | "all-time"
+  | "custom";
+type BillingChartPeriodOption = BillingDatePreset | "quarterly";
+
+const BILLING_DATE_RANGE_OPTIONS: {
+  value: BillingChartPeriodOption;
+  label: string;
+}[] = [
+  { value: "this-year", label: "This year" },
+  { value: "quarterly", label: "Quarterly" },
+  { value: "this-month", label: "This month" },
+  { value: "last-month", label: "Last month" },
+  { value: "all-time", label: "All time" },
+  { value: "custom", label: "Custom range" },
+];
+
+const MONTH_SHORT_LABELS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+function formatCompactInrAxis(amount: number): string {
+  if (amount <= 0) return "₹0";
+  if (amount >= 100000) {
+    const lakhs = amount / 100000;
+    return `₹${Number.isInteger(lakhs) ? lakhs : lakhs.toFixed(1)}L`;
+  }
+  if (amount >= 1000) {
+    const thousands = Math.round(amount / 1000);
+    return `₹${thousands}k`;
+  }
+  return formatInr(amount);
+}
+
 const BILLABLE_STATUS_LABELS: Record<EmployerBillableStatus, string> = {
-  "in-retention": "In 30d retention",
-  unbilled: "Unbilled accrual",
-  invoiced: "Invoiced",
+  "in-retention": "Retention pending",
+  unbilled: "Next invoice",
+  invoiced: "Invoice due",
   paid: "Paid",
 };
 
@@ -72,7 +120,7 @@ export function EmployerBilling({
   totalBilledSpend,
   paidSpend,
   unbilledAccruals,
-  inRetentionAmount,
+  inRetentionAmount: _inRetentionAmount,
   inRetentionCount,
   shortlistSpend,
   closureSpend,
@@ -80,15 +128,152 @@ export function EmployerBilling({
 }: EmployerBillingProps) {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
+  const [chartModel, setChartModel] = useState<"all" | "closure" | "shortlist">("all");
+  const [datePreset, setDatePreset] =
+    useState<BillingDatePreset>("this-year");
+  const [granularity, setGranularity] = useState<"monthly" | "quarterly">(
+    "monthly"
+  );
+  const [customStart, setCustomStart] = useState<string>("2026-01-01");
+  const [customEnd, setCustomEnd] = useState<string>("2026-12-31");
+  const customStartId = useId();
+  const customEndId = useId();
+  const [hoveredBucketKey, setHoveredBucketKey] = useState<string | null>(null);
   const [expandedInvoiceId, setExpandedInvoiceId] = useState<string | null>(
     null
   );
 
+  const activePeriodOption: BillingChartPeriodOption =
+    datePreset === "this-year" && granularity === "quarterly"
+      ? "quarterly"
+      : datePreset;
+
+  const chartYear = useMemo(() => {
+    const years = billables
+      .map((b) => new Date(b.triggeredDateIso).getFullYear())
+      .filter((y) => Number.isFinite(y));
+    return years.length > 0 ? Math.max(...years) : new Date().getFullYear();
+  }, [billables]);
+
+  const spendChartBuckets = useMemo(() => {
+    const scoped = billables.filter((b) => {
+      if (b.status === "in-retention") return false;
+      if (chartModel !== "all" && b.commissionModel !== chartModel) return false;
+      const iso = b.triggeredDateIso;
+      if (!iso) return false;
+      if (datePreset === "this-year") return iso.startsWith(`${chartYear}-`);
+      if (datePreset === "this-month") return iso.startsWith(`${chartYear}-12`);
+      if (datePreset === "last-month") return iso.startsWith(`${chartYear}-11`);
+      if (datePreset === "custom") {
+        if (customStart && iso < customStart) return false;
+        if (customEnd && iso > customEnd) return false;
+        return true;
+      }
+      return true;
+    });
+
+    if (datePreset === "this-month" || datePreset === "last-month") {
+      const monthLabel = datePreset === "this-month" ? "Dec" : "Nov";
+      const endDay = datePreset === "this-month" ? 31 : 30;
+      const weekDefs = [
+        { key: "w1", label: `01–07 ${monthLabel} ${chartYear}`, shortLabel: `1–7 ${monthLabel}`, min: 1, max: 7 },
+        { key: "w2", label: `08–14 ${monthLabel} ${chartYear}`, shortLabel: `8–14 ${monthLabel}`, min: 8, max: 14 },
+        { key: "w3", label: `15–21 ${monthLabel} ${chartYear}`, shortLabel: `15–21 ${monthLabel}`, min: 15, max: 21 },
+        { key: "w4", label: `22–${endDay} ${monthLabel} ${chartYear}`, shortLabel: `22–${endDay} ${monthLabel}`, min: 22, max: 31 },
+      ];
+      return weekDefs.map((w) => {
+        const weekItems = scoped.filter((b) => {
+          const day = parseInt(b.triggeredDateIso.slice(8, 10), 10);
+          return day >= w.min && day <= w.max;
+        });
+        return {
+          key: w.key,
+          shortLabel: w.shortLabel,
+          label: w.label,
+          amount: weekItems.reduce((sum, b) => sum + b.amount, 0),
+          count: weekItems.length,
+        };
+      });
+    }
+
+    if (granularity === "quarterly") {
+      const quarters = [
+        { key: `${chartYear}-Q1`, label: "Q1 (Jan–Mar)", shortLabel: "Q1", months: ["01", "02", "03"] },
+        { key: `${chartYear}-Q2`, label: "Q2 (Apr–Jun)", shortLabel: "Q2", months: ["04", "05", "06"] },
+        { key: `${chartYear}-Q3`, label: "Q3 (Jul–Sep)", shortLabel: "Q3", months: ["07", "08", "09"] },
+        { key: `${chartYear}-Q4`, label: "Q4 (Oct–Dec)", shortLabel: "Q4", months: ["10", "11", "12"] },
+      ];
+      return quarters.map((q) => {
+        const qItems = scoped.filter((b) =>
+          q.months.includes(b.triggeredDateIso.slice(5, 7))
+        );
+        return {
+          key: q.key,
+          shortLabel: q.shortLabel,
+          label: q.label,
+          amount: qItems.reduce((sum, b) => sum + b.amount, 0),
+          count: qItems.length,
+        };
+      });
+    }
+
+    return MONTH_SHORT_LABELS.map((shortLabel, monthIdx) => {
+      const monthItems = scoped.filter(
+        (b) => new Date(b.triggeredDateIso).getMonth() === monthIdx
+      );
+      const amount = monthItems.reduce((sum, b) => sum + b.amount, 0);
+      return {
+        key: `${chartYear}-${monthIdx}`,
+        shortLabel,
+        label: `${shortLabel} ${chartYear}`,
+        amount,
+        count: monthItems.length,
+      };
+    });
+  }, [billables, chartModel, chartYear, datePreset, granularity, customStart, customEnd]);
+
+  const periodCaption =
+    activePeriodOption === "quarterly"
+      ? `Spent in ${chartYear} (quarterly)`
+      : datePreset === "this-month"
+        ? `Spent in Dec ${chartYear}`
+        : datePreset === "last-month"
+          ? `Spent in Nov ${chartYear}`
+          : datePreset === "all-time"
+            ? "Spent all time"
+            : datePreset === "custom"
+              ? "Spent in selected range"
+              : `Spent in ${chartYear}`;
+
+  const spendInChartPeriod = useMemo(
+    () => spendChartBuckets.reduce((sum, b) => sum + b.amount, 0),
+    [spendChartBuckets]
+  );
+  const spendCountInChartPeriod = useMemo(
+    () => spendChartBuckets.reduce((sum, b) => sum + b.count, 0),
+    [spendChartBuckets]
+  );
+  const maxSpendBucket = useMemo(
+    () => Math.max(1000, ...spendChartBuckets.map((b) => b.amount)),
+    [spendChartBuckets]
+  );
+
+  const unbilledCount = billables.filter((b) => b.status === "unbilled").length;
+  const dueInvoices = invoices.filter((inv) => inv.status === "due");
+  const nextPayoutAmount =
+    dueInvoices.length > 0
+      ? dueInvoices.reduce((sum, inv) => sum + inv.totalAmount, 0)
+      : unbilledAccruals;
+  const nextPayoutSubtext =
+    dueInvoices.length > 0
+      ? `Due ${dueInvoices[0].dueDateLabel}`
+      : "Next monthly invoice";
+
   const shortlistCount = billables.filter(
-    (b) => b.commissionModel === "shortlist"
+    (b) => b.commissionModel === "shortlist" && b.status !== "in-retention"
   ).length;
   const closureCount = billables.filter(
-    (b) => b.commissionModel === "closure"
+    (b) => b.commissionModel === "closure" && b.status !== "in-retention"
   ).length;
 
   const plan = subscription
@@ -100,20 +285,26 @@ export function EmployerBilling({
     : 0;
   const daysLeft = subscription
     ? Math.max(
-        0,
-        Math.ceil(
-          (new Date(subscription.expiresDateIso).getTime() - Date.now()) /
-            (1000 * 60 * 60 * 24)
-        )
+      0,
+      Math.ceil(
+        (new Date(subscription.expiresDateIso).getTime() - Date.now()) /
+        (1000 * 60 * 60 * 24)
       )
+    )
     : 0;
-  const formattedEndDate = subscription
-    ? new Date(subscription.expiresDateIso).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-    : "";
+
+  const sortedInvoices = useMemo(() => {
+    const statusOrder: Record<EmployerInvoiceRecord["status"], number> = {
+      due: 0,
+      processing: 1,
+      paid: 2,
+    };
+    return [...invoices].sort((a, b) => {
+      const sDiff = statusOrder[a.status] - statusOrder[b.status];
+      if (sDiff !== 0) return sDiff;
+      return b.issuedDateIso.localeCompare(a.issuedDateIso);
+    });
+  }, [invoices]);
 
   const filteredBillables = useMemo(() => {
     return billables.filter((b) => {
@@ -168,29 +359,28 @@ export function EmployerBilling({
 
       <div className={s.body}>
         {subscription && plan && (
-          <section className={s.surfaceCard} aria-label="Subscription plan and quotas">
+          <section
+            className={`${s.surfaceCard} ${s.planCard}`}
+            aria-label="Subscription plan and quotas"
+          >
             <div className={s.planHeader}>
-              <div className={s.planTitleRow}>
-                <h2 className={`${s.sectionTitle} text-style-heading-4`}>
-                  {planTitle}
-                </h2>
-                <Badge
-                  variant={subscription.status === "active" ? "success" : "danger"}
-                  size="md"
-                >
-                  {subscription.status === "active" ? "Active" : "Expired"}
-                </Badge>
-                <span className={`${s.planMeta} text-style-caption`}>
-                  {daysLeft > 0
-                    ? `${daysLeft} ${daysLeft === 1 ? "day" : "days"} remaining`
-                    : "Plan expired"}{" "}
-                  · Ends {formattedEndDate}
-                </span>
+              <div className={s.planTitleGroup}>
+                <span className={s.planOverline}>Current plan</span>
+                <div className={s.planTitleRow}>
+                  <h2 className={`${s.planName} text-style-heading-4`}>
+                    {planTitle}
+                  </h2>
+                  {subscription.status !== "active" && (
+                    <Badge variant="danger" size="md">
+                      Expired
+                    </Badge>
+                  )}
+                </div>
               </div>
 
-              <Button
-                variant="secondary"
-                size="sm"
+              <button
+                type="button"
+                className={s.planManageBtn}
                 onClick={() =>
                   toast.info("Plan renewal & upgrades", {
                     description:
@@ -199,50 +389,66 @@ export function EmployerBilling({
                 }
               >
                 Manage plan
-              </Button>
+              </button>
             </div>
 
             <div className={s.planQuotas}>
               <div className={s.quotaCell}>
-                <span className={`${s.quotaLabel} text-style-overline`}>
+                <span className={s.quotaLabel}>
                   Interview credits
                 </span>
                 <div className={s.quotaFigure}>
-                  <span className={`${s.quotaPrimary} text-style-heading-2`}>
+                  <span className={`${s.quotaPrimary} text-style-heading-4`}>
                     {creditsLeft}
                   </span>
-                  <span className={`${s.quotaUnit} text-style-body-2`}>
+                  <span className={`${s.quotaUnit} text-style-caption`}>
                     / {subscription.totalCredits} remaining
                   </span>
                 </div>
               </div>
 
               <div className={s.quotaCell}>
-                <span className={`${s.quotaLabel} text-style-overline`}>
+                <span className={s.quotaLabel}>
                   Active roles
                 </span>
                 <div className={s.quotaFigure}>
-                  <span className={`${s.quotaPrimary} text-style-heading-2`}>
+                  <span className={`${s.quotaPrimary} text-style-heading-4`}>
                     {activeRolesCount}
                   </span>
-                  <span className={`${s.quotaUnit} text-style-body-2`}>
+                  <span className={`${s.quotaUnit} text-style-caption`}>
                     {plan.maxActiveJobs === null
                       ? "active"
-                      : `/ ${plan.maxActiveJobs} slots`}
+                      : `/ ${plan.maxActiveJobs} used`}
                   </span>
                 </div>
               </div>
 
               <div className={s.quotaCell}>
-                <span className={`${s.quotaLabel} text-style-overline`}>
+                <span className={s.quotaLabel}>
                   Priority slots
                 </span>
                 <div className={s.quotaFigure}>
-                  <span className={`${s.quotaPrimary} text-style-heading-2`}>
+                  <span className={`${s.quotaPrimary} text-style-heading-4`}>
                     {priorityRolesCount}
                   </span>
-                  <span className={`${s.quotaUnit} text-style-body-2`}>
+                  <span className={`${s.quotaUnit} text-style-caption`}>
                     / {plan.prioritySlots} used
+                  </span>
+                </div>
+              </div>
+
+              <div className={s.quotaCell}>
+                <span className={s.quotaLabel}>
+                  Days remaining
+                </span>
+                <div className={s.quotaFigure}>
+                  <span className={`${s.quotaPrimary} text-style-heading-4`}>
+                    {Math.max(0, daysLeft)}
+                  </span>
+                  <span className={`${s.quotaUnit} text-style-caption`}>
+                    {daysLeft > 0
+                      ? `${daysLeft === 1 ? "day" : "days"} left`
+                      : "expired"}
                   </span>
                 </div>
               </div>
@@ -250,247 +456,448 @@ export function EmployerBilling({
           </section>
         )}
 
-        <section className={s.kpiGrid} aria-label="Billing summary">
-          <KpiCard
-            label="Total billed spend"
-            value={formatInr(totalBilledSpend)}
-            subtext={`${formatInr(paidSpend)} paid`}
-          />
-          <KpiCard
-            label="Unbilled accruals"
-            value={formatInr(unbilledAccruals)}
-            subtext="Next monthly invoice"
-          />
-          <KpiCard
-            label="Paid invoices"
-            value={formatInr(paidSpend)}
-            subtext={`${invoices.filter((i) => i.status === "paid").length} settled`}
-          />
-          <KpiCard
-            label="In 30-day retention"
-            value={formatInr(inRetentionAmount)}
-            subtext={`${inRetentionCount} closure ${inRetentionCount === 1 ? "hire" : "hires"} verifying`}
-          />
+        <section className={s.section} aria-label="Spend summary">
+          <div className={s.kpiGrid}>
+            <KpiCard
+              label="Total billed spend"
+              value={formatInr(totalBilledSpend)}
+              subtext={`${formatInr(paidSpend)} paid`}
+            />
+            <KpiCard
+              label="Pay per closure"
+              value={formatInr(closureSpend)}
+              subtext={`${closureCount} ${closureCount === 1 ? "hire" : "hires"}`}
+            />
+            <KpiCard
+              label="Pay per shortlist"
+              value={formatInr(shortlistSpend)}
+              subtext={`${shortlistCount} ${shortlistCount === 1 ? "shortlist" : "shortlists"}`}
+            />
+            <KpiCard
+              label={dueInvoices.length > 0 ? "Amount due" : "Next invoice"}
+              value={formatInr(nextPayoutAmount)}
+              subtext={nextPayoutSubtext}
+            />
+          </div>
         </section>
 
-        <div className={s.splitRow}>
-          <section className={s.section} aria-labelledby="emp-spend-heading">
-            <div className={s.sectionHeader}>
-              <h2 id="emp-spend-heading" className={`${s.sectionTitle} text-style-heading-4`}>
-                Spend by hiring model
-              </h2>
-            </div>
-            <div className={`${s.surfaceCard} ${s.donutPad}`}>
-              <DonutChart
-                title="Spend by hiring model"
-                hero
-                legendDetail
-                size={220}
-                thickness={24}
-                totalOverline="Total billed spend"
-                formatValue={formatInr}
-                data={[
-                  {
-                    label: "Closure",
-                    legendLabel: "Pay per closure",
-                    value: closureSpend,
-                    detail: `${closureCount} ${closureCount === 1 ? "hire" : "hires"}`,
-                    color: "var(--color-fg-success-accent)",
-                  },
-                  {
-                    label: "Shortlist",
-                    legendLabel: "Pay per shortlist",
-                    value: shortlistSpend,
-                    detail: `${shortlistCount} ${shortlistCount === 1 ? "shortlist" : "shortlists"}`,
-                    color: "var(--color-border-success-subtle)",
-                  },
-                ]}
-              />
-            </div>
-          </section>
+        <section className={s.section} aria-labelledby="emp-spend-chart-heading">
+          <div className={s.surfaceCard}>
+            <div className={s.chartHeader}>
+              <div className={s.chartTitleGroup}>
+                <h2
+                  id="emp-spend-chart-heading"
+                  className={`${s.sectionTitle} text-style-heading-4`}
+                >
+                  Spend over time
+                </h2>
+                <div className={s.periodTotalRow}>
+                  <strong className={`${s.periodTotalValue} text-style-heading-2`}>
+                    {formatInr(spendInChartPeriod)}
+                  </strong>
+                  <span className={`${s.periodTotalLabel} text-style-label-3`}>
+                    {periodCaption}
+                    {spendCountInChartPeriod > 0
+                      ? ` · ${spendCountInChartPeriod} ${spendCountInChartPeriod === 1 ? "hire" : "hires"
+                      }`
+                      : ""}
+                  </span>
+                </div>
+              </div>
 
-          <section className={s.section} aria-labelledby="emp-invoices-heading">
-            <div className={s.sectionHeader}>
-              <h2 id="emp-invoices-heading" className={`${s.sectionTitle} text-style-heading-4`}>
-                GST invoices
-              </h2>
+              <div className={s.chartControls}>
+                <Dropdown
+                  variant="filter"
+                  size="sm"
+                  label="Model"
+                  options={[
+                    { value: "all", label: "All models" },
+                    { value: "closure", label: "Pay per closure" },
+                    { value: "shortlist", label: "Pay per shortlist" },
+                  ]}
+                  selected={[chartModel]}
+                  multiple={false}
+                  singleShowsValue
+                  defaultValue="all"
+                  align="right"
+                  onChange={(vals) =>
+                    setChartModel(
+                      (vals[0] as "all" | "closure" | "shortlist") || "all"
+                    )
+                  }
+                />
+
+                <Dropdown
+                  variant="filter"
+                  size="sm"
+                  label="Period"
+                  options={BILLING_DATE_RANGE_OPTIONS}
+                  selected={[activePeriodOption]}
+                  multiple={false}
+                  singleShowsValue
+                  defaultValue="all-time"
+                  align="right"
+                  onChange={(vals) => {
+                    const next =
+                      (vals[0] as BillingChartPeriodOption) || "this-year";
+                    if (next === "quarterly") {
+                      setDatePreset("this-year");
+                      setGranularity("quarterly");
+                    } else {
+                      setGranularity("monthly");
+                      setDatePreset(next);
+                    }
+                  }}
+                />
+              </div>
             </div>
 
-            <Table<EmployerInvoiceRecord>
-              data={invoices}
-              getRowKey={(inv) => inv.id}
-              expandedRowKey={expandedInvoiceId}
-              onRowClick={(inv) =>
-                setExpandedInvoiceId((prev) => (prev === inv.id ? null : inv.id))
-              }
-              renderExpandedRow={(inv) => {
-                const lineItems = billables.filter((b) =>
-                  inv.lineItemIds.includes(b.id)
-                );
-                return (
-                  <div className={s.invoiceAccordion}>
-                    <div className={s.invoiceAccordionGrid}>
-                      <div className={s.invoiceAccordionCol}>
-                        <div className={s.specColumn}>
-                          <div className={s.specRow}>
-                            <span className={`${s.specLabel} text-style-label-2`}>
-                              Billing entity
-                            </span>
-                            <span className={`${s.specValue} text-style-label-2`}>
-                              {billingProfile.legalEntityName}
-                            </span>
-                          </div>
-                          <div className={s.specRow}>
-                            <span className={`${s.specLabel} text-style-label-2`}>
-                              GSTIN
-                            </span>
-                            <span className={`${s.specValue} text-style-label-2`}>
-                              {billingProfile.gstin}
-                            </span>
-                          </div>
-                          <div className={s.specRow}>
-                            <span className={`${s.specLabel} text-style-label-2`}>
-                              Subtotal (excl. GST)
-                            </span>
-                            <span className={`${s.specValue} text-style-label-2`}>
-                              {formatInr(inv.subtotalAmount)}
-                            </span>
-                          </div>
-                          <div className={s.specRow}>
-                            <span className={`${s.specLabel} text-style-label-2`}>
-                              GST (18%)
-                            </span>
-                            <span className={`${s.specValue} text-style-label-2`}>
-                              {formatInr(inv.gstAmount)}
-                            </span>
-                          </div>
-                          <div className={s.specRow}>
-                            <span className={`${s.specLabel} text-style-label-2`}>
-                              Payment
-                            </span>
-                            <span className={`${s.specValue} text-style-label-2`}>
-                              {inv.paymentMethod}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
+            {datePreset === "custom" && (
+              <div className={s.customDateBar}>
+                <div className={s.dateFieldGroup}>
+                  <label htmlFor={customStartId} className={s.dateLabel}>
+                    From
+                  </label>
+                  <input
+                    id={customStartId}
+                    type="date"
+                    className={s.dateInput}
+                    value={customStart}
+                    onChange={(e) => setCustomStart(e.target.value)}
+                  />
+                </div>
+                <div className={s.dateFieldGroup}>
+                  <label htmlFor={customEndId} className={s.dateLabel}>
+                    To
+                  </label>
+                  <input
+                    id={customEndId}
+                    type="date"
+                    className={s.dateInput}
+                    value={customEnd}
+                    onChange={(e) => setCustomEnd(e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
 
-                      <div className={s.invoiceAccordionCol}>
-                        <div className={s.inlineLineItemsList}>
-                          {lineItems.map((item) => (
-                            <button
-                              key={item.id}
-                              type="button"
-                              className={s.inlineLineItemRow}
-                              onClick={() => onSelectCandidate(item.candidateId)}
+            <figure className={s.chartFigure}>
+              <div className={s.chartPlotGrid}>
+                <div className={s.yAxisCol} aria-hidden="true">
+                  <span>{formatCompactInrAxis(maxSpendBucket)}</span>
+                  <span>{formatCompactInrAxis(Math.round(maxSpendBucket / 2))}</span>
+                  <span>₹0</span>
+                </div>
+
+                <div className={s.barsArea}>
+                  <div className={s.gridLineTop} aria-hidden="true" />
+                  <div className={s.gridLineMid} aria-hidden="true" />
+                  <div className={s.gridLineBase} aria-hidden="true" />
+
+                  <div
+                    className={s.barsColumns}
+                    style={{
+                      gridTemplateColumns: `repeat(${spendChartBuckets.length}, minmax(0, 1fr))`,
+                    }}
+                  >
+                    {spendChartBuckets.map((bucket) => {
+                      const heightPct =
+                        bucket.amount > 0
+                          ? Math.max(
+                            6,
+                            Math.round((bucket.amount / maxSpendBucket) * 100)
+                          )
+                          : 0;
+                      const isHovered = hoveredBucketKey === bucket.key;
+
+                      return (
+                        <button
+                          key={bucket.key}
+                          type="button"
+                          className={`${s.barColumnBtn} ${isHovered ? s.barColumnActive : ""
+                            }`}
+                          onMouseEnter={() => setHoveredBucketKey(bucket.key)}
+                          onMouseLeave={() => setHoveredBucketKey(null)}
+                          onFocus={() => setHoveredBucketKey(bucket.key)}
+                          onBlur={() => setHoveredBucketKey(null)}
+                          aria-label={`${bucket.label}: ${formatInr(bucket.amount)} (${bucket.count} ${bucket.count === 1 ? "event" : "events"
+                            })`}
+                        >
+                          <div className={s.barTrack}>
+                            <Tooltip
+                              open={isHovered}
+                              className={s.barTooltipWrap}
+                              style={{
+                                height:
+                                  bucket.amount > 0 ? `${heightPct}%` : "2px",
+                              }}
+                              content={
+                                <div className={s.barTooltipContent}>
+                                  <span
+                                    className={`${s.barTooltipTitle} text-style-label-3`}
+                                  >
+                                    {bucket.label}
+                                  </span>
+                                  <span
+                                    className={`${s.barTooltipValue} text-style-label-2`}
+                                  >
+                                    {formatInr(bucket.amount)}
+                                  </span>
+                                </div>
+                              }
                             >
-                              <div className={s.inlineLineItemLeft}>
-                                <span
-                                  className={`${s.inlineLineItemName} text-style-label-2`}
-                                >
-                                  {item.candidateName}
-                                </span>
-                                <span
-                                  className={`${s.inlineLineItemRole} text-style-label-3`}
-                                >
-                                  {item.roleTitle}
-                                </span>
-                              </div>
-                              <span className={s.inlineLineItemRight}>
-                                <span className="text-style-label-2">
-                                  {formatInr(item.amount)}
-                                </span>
-                                <ArrowRightIcon
-                                  size="xs"
-                                  className={s.inlineLineItemArrow}
+                              {bucket.amount > 0 ? (
+                                <div
+                                  className={s.barFill}
+                                  style={{ height: "100%" }}
                                 />
-                              </span>
-                            </button>
-                          ))}
+                              ) : (
+                                <div className={s.barZeroTick} />
+                              )}
+                            </Tooltip>
+                          </div>
+                          <span className={s.xAxisLabel}>
+                            {bucket.shortLabel}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </figure>
+          </div>
+        </section>
+
+        <section className={s.section} aria-labelledby="emp-invoices-heading">
+          <div className={s.sectionHeader}>
+            <h2 id="emp-invoices-heading" className={`${s.sectionTitle} text-style-heading-4`}>
+              GST invoices
+            </h2>
+          </div>
+
+          <Table<EmployerInvoiceRecord>
+            data={sortedInvoices}
+            minWidth="980px"
+            getRowKey={(inv) => inv.id}
+            expandedRowKey={expandedInvoiceId}
+            onRowClick={(inv) =>
+              setExpandedInvoiceId((prev) => (prev === inv.id ? null : inv.id))
+            }
+            renderExpandedRow={(inv) => {
+              const lineItems = billables.filter((b) =>
+                inv.lineItemIds.includes(b.id)
+              );
+              return (
+                <div className={s.invoiceAccordion}>
+                  <div className={s.invoiceAccordionGrid}>
+                    <div className={s.invoiceAccordionCol}>
+                      <div className={s.specColumn}>
+                        <div className={s.specRow}>
+                          <span className={`${s.specLabel} text-style-label-2`}>
+                            Billing entity
+                          </span>
+                          <span className={`${s.specValue} text-style-label-2`}>
+                            {billingProfile.legalEntityName}
+                          </span>
+                        </div>
+                        <div className={s.specRow}>
+                          <span className={`${s.specLabel} text-style-label-2`}>
+                            GSTIN
+                          </span>
+                          <span className={`${s.specValue} text-style-label-2`}>
+                            {billingProfile.gstin}
+                          </span>
+                        </div>
+                        <div className={s.specRow}>
+                          <span className={`${s.specLabel} text-style-label-2`}>
+                            Subtotal (excl. GST)
+                          </span>
+                          <span className={`${s.specValue} text-style-label-2`}>
+                            {formatInr(inv.subtotalAmount)}
+                          </span>
+                        </div>
+                        <div className={s.specRow}>
+                          <span className={`${s.specLabel} text-style-label-2`}>
+                            GST (18%)
+                          </span>
+                          <span className={`${s.specValue} text-style-label-2`}>
+                            {formatInr(inv.gstAmount)}
+                          </span>
+                        </div>
+                        <div className={s.specRow}>
+                          <span className={`${s.specLabel} text-style-label-2`}>
+                            Payment
+                          </span>
+                          <span className={`${s.specValue} text-style-label-2`}>
+                            {inv.paymentMethod}
+                          </span>
+                        </div>
+                        <div style={{ marginTop: "var(--space-2)" }}>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            leadingIcon={<DownloadIcon size="xs" />}
+                            onClick={() =>
+                              toast.success(`Downloading ${inv.reference}.pdf`, {
+                                description: `${formatInr(inv.totalAmount)} · ${inv.billingPeriodLabel}`,
+                              })
+                            }
+                          >
+                            Download PDF
+                          </Button>
                         </div>
                       </div>
                     </div>
+
+                    <div className={s.invoiceAccordionCol}>
+                      <div className={s.inlineLineItemsList}>
+                        {lineItems.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            className={s.inlineLineItemRow}
+                            onClick={() => onSelectCandidate(item.candidateId)}
+                          >
+                            <div className={s.inlineLineItemLeft}>
+                              <span
+                                className={`${s.inlineLineItemName} text-style-label-2`}
+                              >
+                                {item.candidateName}
+                              </span>
+                              <span
+                                className={`${s.inlineLineItemRole} text-style-label-3`}
+                              >
+                                {item.roleTitle}
+                              </span>
+                            </div>
+                            <span className={s.inlineLineItemRight}>
+                              <span className="text-style-label-2">
+                                {formatInr(item.amount)}
+                              </span>
+                              <ArrowRightIcon
+                                size="xs"
+                                className={s.inlineLineItemArrow}
+                              />
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                );
-              }}
-              emptyState={
-                <EmptyState
-                  icon={<ReceiptTextIcon size="md" />}
-                  title="No invoices issued yet"
-                  description="Unbilled accruals are consolidated at the end of the billing cycle."
-                />
-              }
-              columns={[
-                {
-                  key: "ref",
-                  header: "Invoice",
-                  width: "40%",
-                  render: (inv) => {
-                    const isExpanded = expandedInvoiceId === inv.id;
-                    return (
-                      <span className={s.invoiceRefCell}>
-                        <ChevronDownIcon
-                          size="sm"
-                          className={`${s.invoiceChevron} ${
-                            isExpanded ? s.invoiceChevronOpen : ""
+                </div>
+              );
+            }}
+            emptyState={
+              <EmptyState
+                icon={<ReceiptTextIcon size="md" />}
+                title="No invoices issued yet"
+                description="Unbilled accruals are consolidated at the end of the billing cycle."
+              />
+            }
+            columns={[
+              {
+                key: "ref",
+                header: "Invoice",
+                width: "190px",
+                render: (inv) => {
+                  const isExpanded = expandedInvoiceId === inv.id;
+                  return (
+                    <span className={s.invoiceRefCell}>
+                      <ChevronDownIcon
+                        size="sm"
+                        className={`${s.invoiceChevron} ${isExpanded ? s.invoiceChevronOpen : ""
                           }`}
-                        />
-                        <span className={`${s.cellPrimary} text-style-label-2`}>
-                          {inv.reference}
-                        </span>
+                      />
+                      <span className={`${s.cellPrimary} text-style-label-2`}>
+                        {inv.reference}
                       </span>
-                    );
-                  },
-                },
-                {
-                  key: "issued",
-                  header: "Issued",
-                  width: "18%",
-                  render: (inv) => (
-                    <span className={`${s.cellSecondary} text-style-label-3`}>
-                      {inv.issuedDateLabel}
                     </span>
-                  ),
+                  );
                 },
-                {
-                  key: "total",
-                  header: "Total (incl. GST)",
-                  width: "26%",
-                  align: "right",
-                  numeric: true,
-                  render: (inv) => (
-                    <span className={`${s.cellPrimary} text-style-label-2`}>
-                      {formatInr(inv.totalAmount)}
+              },
+              {
+                key: "period",
+                header: "Billing period",
+                width: "160px",
+                render: (inv) => (
+                  <span className="text-style-label-2">
+                    {inv.billingPeriodLabel}
+                  </span>
+                ),
+              },
+              {
+                key: "items",
+                header: "Items",
+                width: "110px",
+                render: (inv) => {
+                  const count = inv.lineItemIds.length;
+                  return (
+                    <span className="text-style-label-2">
+                      {count} {count === 1 ? "candidate" : "candidates"}
                     </span>
-                  ),
+                  );
                 },
-                {
-                  key: "status",
-                  header: "Status",
-                  width: "16%",
-                  render: (inv) => (
-                    <Badge
-                      variant={
-                        inv.status === "paid"
-                          ? "success"
-                          : inv.status === "processing"
-                            ? "warning"
-                            : "info"
-                      }
-                      size="md"
-                    >
-                      {inv.status === "paid"
-                        ? "Paid"
+              },
+              {
+                key: "issued",
+                header: "Issued",
+                width: "120px",
+                render: (inv) => (
+                  <span className={`${s.cellSecondary} text-style-label-2`}>
+                    {inv.issuedDateLabel}
+                  </span>
+                ),
+              },
+              {
+                key: "dueDate",
+                header: "Due date",
+                width: "120px",
+                render: (inv) => (
+                  <span className={`${s.cellSecondary} text-style-label-2`}>
+                    {inv.dueDateLabel}
+                  </span>
+                ),
+              },
+              {
+                key: "total",
+                header: "Total (incl. GST)",
+                width: "145px",
+                align: "right",
+                numeric: true,
+                render: (inv) => (
+                  <span className={`${s.cellPrimary} text-style-label-2`}>
+                    {formatInr(inv.totalAmount)}
+                  </span>
+                ),
+              },
+              {
+                key: "status",
+                header: "Status",
+                width: "80px",
+                align: "right",
+                render: (inv) => (
+                  <Badge
+                    variant={
+                      inv.status === "paid"
+                        ? "success"
                         : inv.status === "processing"
-                          ? "Processing"
-                          : "Due"}
-                    </Badge>
-                  ),
-                },
-              ]}
-            />
-          </section>
-        </div>
+                          ? "warning"
+                          : "info"
+                    }
+                    size="md"
+                  >
+                    {inv.status === "paid"
+                      ? "Paid"
+                      : inv.status === "processing"
+                        ? "Processing"
+                        : "Due"}
+                  </Badge>
+                ),
+              },
+            ]}
+          />
+        </section>
 
         <section className={s.surfaceCard} aria-labelledby="emp-ledger-heading">
           <div className={s.ledgerToolbar}>
@@ -504,8 +911,20 @@ export function EmployerBilling({
                 label="All statuses"
                 options={[
                   { value: "all", label: "All statuses" },
-                  { value: "unbilled", label: "Unbilled" },
-                  { value: "in-retention", label: "In retention" },
+                  {
+                    value: "unbilled",
+                    label:
+                      unbilledCount > 0
+                        ? `Next invoice (${unbilledCount})`
+                        : "Next invoice",
+                  },
+                  {
+                    value: "in-retention",
+                    label:
+                      inRetentionCount > 0
+                        ? `Retention pending (${inRetentionCount})`
+                        : "Retention pending",
+                  },
                   { value: "paid", label: "Paid" },
                 ]}
                 selected={[statusFilter]}
@@ -529,6 +948,7 @@ export function EmployerBilling({
 
           <Table<EmployerBillableRecord>
             embedded
+            minWidth="980px"
             data={filteredBillables}
             getRowKey={(b) => b.id}
             onRowClick={(b) => onSelectCandidate(b.candidateId)}
@@ -542,7 +962,8 @@ export function EmployerBilling({
             columns={[
               {
                 key: "candidate",
-                header: "Candidate & Role",
+                header: "Candidate",
+                width: "220px",
                 render: (b) => (
                   <div className={s.candidateCell}>
                     <Avatar
@@ -550,52 +971,61 @@ export function EmployerBilling({
                       size="sm"
                       variant={getAvatarVariant(b.candidateName)}
                     />
-                    <div className={s.cellStack}>
-                      <span className={`${s.cellPrimary} text-style-label-2`}>
-                        {b.candidateName}
-                      </span>
-                      <span className={`${s.cellSecondary} text-style-label-3`}>
-                        {b.roleTitle}
-                      </span>
-                    </div>
-                  </div>
-                ),
-              },
-              {
-                key: "model",
-                header: "Model",
-                render: (b) => (
-                  <Tag variant="neutral" size="md">
-                    {b.commissionModel === "closure" ? "Closure" : "Shortlist"}
-                  </Tag>
-                ),
-              },
-              {
-                key: "trigger",
-                header: "Trigger",
-                render: (b) => (
-                  <div className={s.cellStack}>
-                    <span className="text-style-label-2">{b.triggerLabel}</span>
-                    <span className={`${s.cellSecondary} text-style-label-3`}>
-                      {b.triggeredDateLabel}
+                    <span className={`${s.cellPrimary} text-style-label-2`}>
+                      {b.candidateName}
                     </span>
                   </div>
                 ),
               },
               {
-                key: "amount",
-                header: "Fee (excl. GST)",
+                key: "role",
+                header: "Role",
+                width: "220px",
+                render: (b) => (
+                  <span className="text-style-label-2">{b.roleTitle}</span>
+                ),
+              },
+              {
+                key: "model",
+                header: "Fee model",
+                width: "100px",
+                render: (b) => (
+                  <Tag variant="neutral" size="md">
+                    {b.commissionModel === "closure"
+                      ? "Pay per closure"
+                      : "Pay per shortlist"}
+                  </Tag>
+                ),
+              },
+              {
+                key: "eventDate",
+                header: "Event date",
+                width: "100px",
+                align: "right",
+                numeric: true,
+                render: (b) => (
+                  <span className={`${s.cellSecondary} text-style-label-2`}>
+                    {b.triggeredDateLabel}
+                  </span>
+                ),
+              },
+              {
+                key: "totalAmount",
+                header: "Total (incl. GST)",
+                width: "100px",
                 align: "right",
                 numeric: true,
                 render: (b) => (
                   <span className={`${s.cellPrimary} text-style-label-2`}>
-                    {formatInr(b.amount)}
+                    {formatInr(b.totalAmount)}
                   </span>
                 ),
               },
               {
                 key: "status",
                 header: "Status",
+                width: "150px",
+                align: "right",
                 render: (b) => (
                   <Badge variant={BILLABLE_STATUS_VARIANTS[b.status]} size="md">
                     {BILLABLE_STATUS_LABELS[b.status]}

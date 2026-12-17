@@ -154,8 +154,9 @@
 
 .composerFooter {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: var(--space-2);
   margin-top: 2px;
 }
@@ -422,6 +423,149 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+}
+
+.savedNoteCardPrivate {
+  border-left-color: var(--color-border-strong);
+}
+
+.noteTopicLabel {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-secondary);
+}
+
+/* Update-Round-style structured note composer */
+.roundComposerBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  margin-bottom: var(--space-2);
+  padding: var(--space-1) 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.roundComposerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.roundComposerVisibility {
+  margin-left: auto;
+}
+
+.roundComposerTitle {
+  margin: 0;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20, 20px);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-primary);
+}
+
+.roundComposerSelectors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.roundComposerField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.roundComposerFieldLabel {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-fg-secondary);
+}
+
+.roundComposerFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.visibilityToggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-bg-subtle);
+  gap: 2px;
+}
+
+.visibilityOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-fg-secondary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .visibilityOption:hover:not(.visibilityOptionActive) {
+    color: var(--color-fg-primary);
+  }
+}
+
+.visibilityOption:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 1px;
+}
+
+.visibilityOptionActive {
+  background: var(--color-bg-surface);
+  color: var(--color-fg-primary);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.visibilityBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-family-sans);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.visibilityBadgeShared {
+  background: var(--badge-brand-bg, rgba(99, 68, 245, 0.08));
+  color: var(--color-action-primary-bg);
+}
+
+.visibilityBadgePrivate {
+  background: var(--badge-neutral-bg);
+  color: var(--color-fg-secondary);
 }
 
 .noteTopRow {

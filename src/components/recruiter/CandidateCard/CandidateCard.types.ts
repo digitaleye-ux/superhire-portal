@@ -36,6 +36,14 @@ export interface CandidateCardProps {
   noticePeriod?: string;
   /** Current candidate pipeline status tag shown in the header. */
   status: CandidateStatus;
+  /** Stage where the candidate was rejected (if status === "rejected"). */
+  rejectedAtStage?: CandidateStatus;
+  /** Interview round where the candidate was rejected (if rejectedAtStage === "interview"). */
+  rejectedAtRound?: number;
+  /** Stage where the candidate dropped out (if status === "dropped"). */
+  droppedAtStage?: CandidateStatus;
+  /** Interview round where the candidate dropped out (if droppedAtStage === "interview"). */
+  droppedAtRound?: number;
   /** Commission amount shown in the footer. Defaults to "₹2,000". */
   commission?: string;
   /**

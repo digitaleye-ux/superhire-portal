@@ -144,11 +144,19 @@
   text-overflow: ellipsis;
 }
 
+.cellTruncate {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .tagsWrap {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .rowActions {
@@ -239,15 +247,15 @@
 }
 
 .drawerHeader {
-  padding: var(--space-6) var(--space-8);
+  padding: var(--space-5) var(--space-6);
 }
 
 .drawerBody {
-  padding: var(--space-6) var(--space-8);
+  padding: var(--space-5) var(--space-6);
 }
 
 .drawerFooter {
-  padding: var(--space-4) var(--space-8);
+  padding: var(--space-4) var(--space-6);
 }
 
 .drawerHeaderRow {
@@ -282,7 +290,7 @@
 .drawerForm {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .field {
@@ -292,13 +300,15 @@
 }
 
 .fieldLabel {
-  color: var(--color-fg-primary);
+  color: var(--input-label-fg);
 }
 
 .radioStack {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
   padding-top: var(--space-1);
 }
 

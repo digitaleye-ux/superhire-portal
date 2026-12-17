@@ -55,6 +55,35 @@ export const STATUS_LABEL: Record<CandidateStatus, string> = {
   rejected: "Rejected",
 };
 
+/**
+ * Formats a candidate's status label, qualifying "rejected" and "dropped" with the
+ * stage (and interview round, if applicable) where the exit occurred.
+ */
+export function formatCandidateStatusLabel(
+  status: CandidateStatus,
+  atStage?: CandidateStatus,
+  _atRound?: number
+): string {
+  if (status === "dropped") {
+    return STATUS_LABEL.dropped;
+  }
+  if (status !== "rejected") {
+    return STATUS_LABEL[status];
+  }
+  switch (atStage) {
+    case "superhire-review":
+      return "Not approved · SuperHire";
+    case "employer-review":
+    case "under-review":
+    case "shortlisted":
+    case "interview":
+    case "offered":
+      return "Rejected";
+    default:
+      return STATUS_LABEL.rejected;
+  }
+}
+
 export const STATUS_TAG_VARIANT: Record<CandidateStatus, BadgeVariant> = {
   submitted: "neutral",
   "superhire-review": "brand",
@@ -169,7 +198,24 @@ export function CandidateOverviewHeader({
           </div>
 
           <div className={s.topRowRight}>
-            <StatusTag status={detail.item.status} />
+            {(() => {
+              const itemMeta = detail.item as CandidateDetail["item"] & {
+                rejectedAtStage?: CandidateStatus;
+                rejectedAtRound?: number;
+                droppedAtStage?: CandidateStatus;
+                droppedAtRound?: number;
+              };
+              const label = formatCandidateStatusLabel(
+                detail.item.status,
+                detail.item.status === "dropped"
+                  ? itemMeta.droppedAtStage
+                  : itemMeta.rejectedAtStage,
+                detail.item.status === "dropped"
+                  ? itemMeta.droppedAtRound
+                  : itemMeta.rejectedAtRound
+              );
+              return <StatusTag status={detail.item.status} label={label} />;
+            })()}
             <div className={s.menuContainer} ref={menuRef}>
               <IconButton
                 icon={<MoreVerticalIcon size="md" />}

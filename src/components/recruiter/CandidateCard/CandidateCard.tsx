@@ -90,6 +90,10 @@ export function CandidateCard({
   ctcRange,
   noticePeriod,
   status,
+  rejectedAtStage,
+  rejectedAtRound: _rejectedAtRound,
+  droppedAtStage: _droppedAtStage,
+  droppedAtRound: _droppedAtRound,
   commission = "₹2,000",
   earningModel = "shortlist",
   linkedinUrl: _linkedinUrl,
@@ -214,7 +218,19 @@ export function CandidateCard({
 
         <div className={styles.headerRight}>
           <Badge variant={STATUS_TAG_VARIANT[status]}>
-            {STATUS_LABEL[status]}
+            {status === "dropped"
+              ? STATUS_LABEL[status]
+              : status === "rejected"
+              ? rejectedAtStage === "superhire-review"
+                ? "Not approved · SuperHire"
+                : rejectedAtStage === "employer-review" ||
+                    rejectedAtStage === "under-review" ||
+                    rejectedAtStage === "shortlisted" ||
+                    rejectedAtStage === "interview" ||
+                    rejectedAtStage === "offered"
+                  ? "Rejected"
+                      : STATUS_LABEL[status]
+              : STATUS_LABEL[status]}
           </Badge>
 
           <div className={styles.menuContainer}>

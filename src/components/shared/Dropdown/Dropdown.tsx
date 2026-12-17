@@ -146,7 +146,7 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
     if (variant === "form") {
       if (selectedOption) {
         triggerText = selectedOption.label;
-      } else if (placeholder) {
+      } else if (placeholder && selected.length === 0) {
         triggerText = placeholder;
         isShowingPlaceholder = true;
       } else {

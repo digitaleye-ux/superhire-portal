@@ -649,7 +649,13 @@ export function RecruiterEarnings({
                     <KpiCard
                       label="Total earnings"
                       value={formatInr(summary.lifetimeEarned)}
-                      subtext={`${formatInr(summary.lifetimePaid)} paid`}
+                      subtext={(() => {
+                        const count = summary.models.reduce(
+                          (sum, m) => sum + m.earnedCount,
+                          0
+                        );
+                        return `${count} ${count === 1 ? "commission" : "commissions"}`;
+                      })()}
                       title={totalEarningsBreakdown}
                       onClick={() => {
                         clearAllLedgerFilters();
@@ -1181,7 +1187,7 @@ export function RecruiterEarnings({
                       align: "right",
                       numeric: true,
                       render: (row) => (
-                        <span className={`${s.updatedText} text-style-label-3`}>
+                        <span className={`${s.updatedText} text-style-label-2`}>
                           {row.paymentStatus === "paid"
                             ? row.paidDateLabel ?? row.updatedDateLabel
                             : row.updatedDateLabel}

@@ -63,6 +63,7 @@ export interface EmployerTeamProps {
   }) => void;
   onOpenTeamEditor?: (target: EmployerTeam | "new") => void;
   onOpenMemberAccess?: (member: EmployerMember) => void;
+  onSelectTeam?: (team: EmployerTeam) => void;
 }
 
 const ROLE_BADGE_VARIANT: Record<EmployerRole, BadgeVariant> = {
@@ -97,6 +98,7 @@ export function EmployerTeam({
   onOpenInvite,
   onOpenTeamEditor,
   onOpenMemberAccess,
+  onSelectTeam,
 }: EmployerTeamProps) {
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
@@ -140,24 +142,31 @@ export function EmployerTeam({
   };
 
   const filteredMembers = useMemo(() => {
-    return members.filter((m) => {
-      if (roleFilter !== "all" && m.role !== roleFilter) return false;
-      if (
-        teamFilter.length > 0 &&
-        !m.teamIds.some((tid) => teamFilter.includes(tid))
-      ) {
-        return false;
-      }
-      if (query.trim()) {
-        const q = query.toLowerCase();
-        return (
-          m.name.toLowerCase().includes(q) ||
-          m.email.toLowerCase().includes(q) ||
-          m.title.toLowerCase().includes(q)
-        );
-      }
-      return true;
-    });
+    const ROLE_ORDER: Record<EmployerRole, number> = {
+      "super-admin": 0,
+      "team-admin": 1,
+      reviewer: 2,
+    };
+    return members
+      .filter((m) => {
+        if (roleFilter !== "all" && m.role !== roleFilter) return false;
+        if (
+          teamFilter.length > 0 &&
+          !m.teamIds.some((tid) => teamFilter.includes(tid))
+        ) {
+          return false;
+        }
+        if (query.trim()) {
+          const q = query.toLowerCase();
+          return (
+            m.name.toLowerCase().includes(q) ||
+            m.email.toLowerCase().includes(q) ||
+            m.title.toLowerCase().includes(q)
+          );
+        }
+        return true;
+      })
+      .sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
   }, [members, roleFilter, teamFilter, query]);
 
   const memberVariantById = useMemo(() => {
@@ -171,7 +180,7 @@ export function EmployerTeam({
   return (
     <div className={s.page}>
       <PageHeader
-        title="Teams & Access"
+        title="Teams & Members"
         actions={
           <Button
             variant="primary"
@@ -210,12 +219,12 @@ export function EmployerTeam({
               minWidth="860px"
               data={teams}
               getRowKey={(team) => team.id}
-              onRowClick={(team) => openTeamEditor(team)}
+              onRowClick={(team) => onSelectTeam?.(team)}
               columns={[
                 {
                   key: "team",
                   header: "Team",
-                  width: "220px",
+                  width: "240px",
                   render: (team) => (
                     <span className={`${s.memberName} text-style-label-2`}>
                       {team.name}
@@ -223,116 +232,181 @@ export function EmployerTeam({
                   ),
                 },
                 {
-                  key: "admins",
-                  header: "Team Admins",
-                  width: "180px",
+                  key: "members",
+                  header: "Members",
+                  width: "260px",
                   render: (team) => {
-                    const teamAdmins = members.filter(
+                    const adminCount = members.filter(
                       (m) => m.role === "team-admin" && m.teamIds.includes(team.id)
-                    );
-                    return teamAdmins.length > 0 ? (
-                      <span className="text-style-label-2">
-                        {teamAdmins.map((ta) => ta.name).join(", ")}
-                      </span>
-                    ) : (
-                      <span className={`${s.memberSub} text-style-label-3`}>
-                        No Team Admin
-                      </span>
-                    );
-                  },
-                },
-                {
-                  key: "reviewers",
-                  header: "Reviewers",
-                  render: (team) => {
-                    const teamReviewers = members.filter(
+                    ).length;
+                    const reviewerCount = members.filter(
                       (m) => m.role === "reviewer" && m.teamIds.includes(team.id)
-                    );
-                    return teamReviewers.length > 0 ? (
-                      <span className="text-style-label-2">
-                        {teamReviewers.map((rev) => rev.name).join(", ")}
-                      </span>
-                    ) : (
-                      <span className={`${s.memberSub} text-style-label-3`}>
-                        No reviewers
-                      </span>
+                    ).length;
+                    if (adminCount === 0 && reviewerCount === 0) {
+                      return (
+                        <span className={`${s.memberSub} text-style-label-2`}>—</span>
+                      );
+                    }
+                    return (
+                      <div className={s.tagsWrap}>
+                        {adminCount > 0 && (
+                          <Badge
+                            variant={ROLE_BADGE_VARIANT["team-admin"]}
+                            size="md"
+                            count={adminCount}
+                          >
+                            {adminCount === 1 ? "Team Admin" : "Team Admins"}
+                          </Badge>
+                        )}
+                        {reviewerCount > 0 && (
+                          <Badge
+                            variant={ROLE_BADGE_VARIANT.reviewer}
+                            size="md"
+                            count={reviewerCount}
+                          >
+                            {reviewerCount === 1 ? "Reviewer" : "Reviewers"}
+                          </Badge>
+                        )}
+                      </div>
                     );
                   },
                 },
                 {
                   key: "roles",
                   header: "Active roles",
-                  width: "110px",
-                  numeric: true,
                   render: (team) => {
-                    const activeCount = jobs.filter(
+                    const teamActiveJobs = jobs.filter(
                       (j) => j.teamId === team.id && j.status === "active"
-                    ).length;
-                    return <span className="text-style-label-2">{activeCount}</span>;
+                    );
+                    if (teamActiveJobs.length === 0) {
+                      return (
+                        <span className={`${s.memberSub} text-style-label-2`}>—</span>
+                      );
+                    }
+                    const roleNames = teamActiveJobs.map((j) => j.role).join(", ");
+                    return (
+                      <span
+                        className={`${s.memberName} ${s.cellTruncate} text-style-label-2`}
+                        title={roleNames}
+                      >
+                        {roleNames}
+                      </span>
+                    );
                   },
                 },
                 {
                   key: "toReview",
                   header: "To review",
-                  width: "100px",
-                  numeric: true,
+                  width: "148px",
                   render: (team) => {
-                    const teamJobIds = new Set(
-                      jobs.filter((j) => j.teamId === team.id).map((j) => j.id)
-                    );
+                    const teamJobs = jobs.filter((j) => j.teamId === team.id);
+                    const teamJobIds = new Set(teamJobs.map((j) => j.id));
                     const pendingCount = candidates.filter(
                       (c) =>
                         teamJobIds.has(c.jobId) &&
                         (c.status === "employer-review" || c.status === "under-review")
                     ).length;
-                    return (
-                      <span
-                        className={
-                          pendingCount > 0
-                            ? `${s.memberName} text-style-label-2`
-                            : `${s.memberSub} text-style-label-2`
-                        }
-                      >
-                        {pendingCount}
-                      </span>
+                    if (pendingCount > 0) {
+                      return (
+                        <Badge variant="brand" size="md" count={pendingCount}>
+                          Needs review
+                        </Badge>
+                      );
+                    }
+                    return teamJobs.length > 0 ? (
+                      <Badge variant="neutral" size="md">
+                        All reviewed
+                      </Badge>
+                    ) : (
+                      <span className={`${s.memberSub} text-style-label-2`}>—</span>
+                    );
+                  },
+                },
+                {
+                  key: "pipeline",
+                  header: "Pipeline",
+                  width: "148px",
+                  render: (team) => {
+                    const teamJobIds = new Set(
+                      jobs.filter((j) => j.teamId === team.id).map((j) => j.id)
+                    );
+                    const inPipelineCount = candidates.filter(
+                      (c) =>
+                        teamJobIds.has(c.jobId) &&
+                        (c.status === "shortlisted" ||
+                          c.status === "interview" ||
+                          c.status === "offered")
+                    ).length;
+                    return inPipelineCount > 0 ? (
+                      <Badge variant="info" size="md" count={inPipelineCount}>
+                        In pipeline
+                      </Badge>
+                    ) : (
+                      <span className={`${s.memberSub} text-style-label-2`}>—</span>
                     );
                   },
                 },
                 {
                   key: "actions",
                   header: "",
-                  width: "148px",
+                  width: "56px",
                   align: "right",
-                  render: (team) => (
-                    <div
-                      className={s.rowActions}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {permissions.canAssignReviewers && (
-                        <Button
-                          variant="tertiary"
+                  render: (team) => {
+                    const menuKey = `team:${team.id}`;
+                    const isMenuOpen = openMenuId === menuKey;
+                    const menuItems = [
+                      ...(permissions.canAssignReviewers
+                        ? [
+                          {
+                            id: "invite",
+                            label: permissions.canInviteTeamAdmins
+                              ? "Invite member"
+                              : "Invite reviewer",
+                            icon: <PlusIcon size="sm" />,
+                            onSelect: () =>
+                              openInvite({
+                                teamId: team.id,
+                                role: permissions.canInviteTeamAdmins
+                                  ? "team-admin"
+                                  : "reviewer",
+                              }),
+                          },
+                        ]
+                        : []),
+                      {
+                        id: "edit",
+                        label: "Edit team",
+                        icon: <EditIcon size="sm" />,
+                        onSelect: () => openTeamEditor(team),
+                      },
+                    ];
+
+                    return (
+                      <div
+                        className={s.rowActions}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <IconButton
+                          icon={<MoreVerticalIcon size="sm" />}
+                          ariaLabel={`Actions for ${team.name}`}
                           size="sm"
-                          leadingIcon={<PlusIcon size="xs" />}
+                          active={isMenuOpen}
+                          aria-expanded={isMenuOpen}
                           onClick={() =>
-                            openInvite({
-                              teamId: team.id,
-                              role: permissions.canInviteTeamAdmins
-                                ? "team-admin"
-                                : "reviewer",
-                            })
+                            setOpenMenuId(isMenuOpen ? null : menuKey)
                           }
-                        >
-                          Invite
-                        </Button>
-                      )}
-                      <IconButton
-                        icon={<EditIcon size="sm" />}
-                        ariaLabel={`Edit ${team.name}`}
-                        size="sm"
-                        onClick={() => openTeamEditor(team)}
-                      />
-                    </div>
-                  ),
+                        />
+                        <ActionMenu
+                          open={isMenuOpen}
+                          onOpenChange={(open) => {
+                            if (!open && isMenuOpen) setOpenMenuId(null);
+                          }}
+                          ariaLabel={`Actions for ${team.name}`}
+                          items={menuItems}
+                        />
+                      </div>
+                    );
+                  },
                 },
               ]}
             />
@@ -341,14 +415,14 @@ export function EmployerTeam({
 
         <div className={s.surfaceCard}>
           <div className={s.ledgerToolbar}>
-            <h2 className={s.sectionTitle}>Team members</h2>
+            <h2 className={s.sectionTitle}>Members</h2>
             <div className={s.ledgerRightControls}>
               <Dropdown
                 variant="filter"
                 size="sm"
-                label="All roles"
+                label="All access"
                 options={[
-                  { value: "all", label: "All roles" },
+                  { value: "all", label: "All access" },
                   ...(permissions.canInviteTeamAdmins
                     ? [{ value: "team-admin", label: "Team Admins" }]
                     : []),
@@ -405,7 +479,7 @@ export function EmployerTeam({
           ) : (
             <Table<EmployerMember>
               embedded
-              ariaLabel={`${companyName} team members`}
+              ariaLabel={`${companyName} members`}
               minWidth="760px"
               data={filteredMembers}
               getRowKey={(m) => m.id}
@@ -419,7 +493,7 @@ export function EmployerTeam({
                 {
                   key: "member",
                   header: "Member",
-                  width: "210px",
+                  width: "230px",
                   render: (m) => (
                     <div className={s.memberCell}>
                       <Avatar
@@ -444,7 +518,7 @@ export function EmployerTeam({
                 },
                 {
                   key: "role",
-                  header: "Role",
+                  header: "Access",
                   width: "130px",
                   render: (m) => (
                     <Badge variant={ROLE_BADGE_VARIANT[m.role]} size="md">
@@ -453,106 +527,69 @@ export function EmployerTeam({
                   ),
                 },
                 {
-                  key: "access",
-                  header: "Access",
+                  key: "scope",
+                  header: "Assigned teams",
+                  width: "340px",
                   render: (m) => {
                     if (m.role === "super-admin") {
+                      return <span className="text-style-label-2">All teams</span>;
+                    }
+                    const memberTeamNames = teams
+                      .filter((t) => m.teamIds.includes(t.id))
+                      .map((t) => t.name)
+                      .join(", ");
+                    return memberTeamNames ? (
+                      <span
+                        className={`${s.memberName} ${s.cellTruncate} text-style-label-2`}
+                        title={memberTeamNames}
+                      >
+                        {memberTeamNames}
+                      </span>
+                    ) : (
+                      <span className={`${s.memberSub} text-style-label-2`}>—</span>
+                    );
+                  },
+                },
+                {
+                  key: "assignedRoles",
+                  header: "Assigned roles",
+                  render: (m) => {
+                    if (m.role === "super-admin") {
+                      const activeCount = jobs.filter((j) => j.status === "active").length;
                       return (
-                        <span className="text-style-label-2">
-                          All company roles ({jobs.length})
-                        </span>
+                        <Badge variant="neutral" size="md" count={activeCount}>
+                          All active
+                        </Badge>
                       );
                     }
                     if (m.role === "team-admin") {
-                      const teamJobs = jobs.filter(
-                        (j) => j.teamId && m.teamIds.includes(j.teamId)
+                      const teamActiveJobs = jobs.filter(
+                        (j) => j.status === "active" && j.teamId && m.teamIds.includes(j.teamId)
                       );
-                      const roleNames = teamJobs.map((j) => j.role).join(", ");
-                      return teamJobs.length > 0 ? (
-                        <span
-                          className={`${s.memberName} text-style-label-2`}
-                          title={roleNames}
-                        >
-                          {roleNames}
+                      const roleNames = teamActiveJobs.map((j) => j.role).join(", ");
+                      return teamActiveJobs.length > 0 ? (
+                        <span title={roleNames}>
+                          <Badge variant="neutral" size="md" count={teamActiveJobs.length}>
+                            All in team
+                          </Badge>
                         </span>
                       ) : (
-                        <span className={`${s.memberSub} text-style-label-3`}>
-                          No team roles
-                        </span>
+                        <span className={`${s.memberSub} text-style-label-2`}>—</span>
                       );
                     }
                     const assignedJobs = jobs.filter((j) =>
                       j.reviewerIds?.includes(m.id)
                     );
-                    const roleNames = assignedJobs.map((j) => j.role).join(", ");
+                    const jobNames = assignedJobs.map((j) => j.role).join(", ");
                     return assignedJobs.length > 0 ? (
                       <span
-                        className={`${s.memberName} text-style-label-2`}
-                        title={roleNames}
+                        className={`${s.memberName} ${s.cellTruncate} text-style-label-2`}
+                        title={jobNames}
                       >
-                        {roleNames}
+                        {jobNames}
                       </span>
                     ) : (
-                      <span className={`${s.memberSub} text-style-label-3`}>
-                        No roles assigned
-                      </span>
-                    );
-                  },
-                },
-                {
-                  key: "toReview",
-                  header: "To review",
-                  width: "100px",
-                  numeric: true,
-                  render: (m) => {
-                    const accessibleJobIds = new Set(
-                      m.role === "super-admin"
-                        ? jobs.map((j) => j.id)
-                        : m.role === "team-admin"
-                          ? jobs
-                              .filter((j) => j.teamId && m.teamIds.includes(j.teamId))
-                              .map((j) => j.id)
-                          : jobs
-                              .filter((j) => j.reviewerIds?.includes(m.id))
-                              .map((j) => j.id)
-                    );
-                    const pendingCount = candidates.filter(
-                      (c) =>
-                        accessibleJobIds.has(c.jobId) &&
-                        (c.status === "employer-review" || c.status === "under-review")
-                    ).length;
-                    return (
-                      <span
-                        className={
-                          pendingCount > 0
-                            ? `${s.memberName} text-style-label-2`
-                            : `${s.memberSub} text-style-label-2`
-                        }
-                      >
-                        {pendingCount}
-                      </span>
-                    );
-                  },
-                },
-                {
-                  key: "shortlisted",
-                  header: "Shortlisted",
-                  width: "108px",
-                  numeric: true,
-                  render: (m) => {
-                    const count = candidates.filter(
-                      (c) => c.shortlistedByName === m.name
-                    ).length;
-                    return (
-                      <span
-                        className={
-                          count > 0
-                            ? `${s.memberName} text-style-label-2`
-                            : `${s.memberSub} text-style-label-2`
-                        }
-                      >
-                        {count}
-                      </span>
+                      <span className={`${s.memberSub} text-style-label-2`}>—</span>
                     );
                   },
                 },

@@ -2,15 +2,14 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-height: 100%;
-  padding: 0 0 var(--space-16);
+  min-height: 0;
 }
 
 .body {
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
-  padding: var(--space-4) var(--space-8) 0;
+  padding: var(--space-4) var(--space-8) var(--space-16);
   width: 100%;
 }
 
@@ -58,18 +57,68 @@
   overflow: visible;
 }
 
+.planCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 28%);
+  border-color: var(--color-border-default);
+  overflow: hidden;
+}
+
 .donutPad {
   padding: var(--space-5);
 }
 
 .planHeader {
+  order: 2;
+  position: relative;
+  isolation: isolate;
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  flex-wrap: wrap;
-  padding: var(--space-4) var(--space-5);
-  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+  padding: var(--space-3) var(--space-5);
+  background: linear-gradient(135deg,
+      #111827 0%,
+      #1f2937 38%,
+      #374151 64%,
+      #1e293b 86%,
+      #0f172a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.planHeader::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+.planHeader > * {
+  position: relative;
+  z-index: 1;
+}
+
+.planTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.planOverline {
+  font-family: var(--font-family-sans);
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: var(--font-weight-semibold);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .planTitleRow {
@@ -79,35 +128,78 @@
   flex-wrap: wrap;
 }
 
+.planName {
+  margin: 0;
+  color: #ffffff;
+}
+
 .planMeta {
-  color: var(--color-fg-tertiary);
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.planManageBtn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .planManageBtn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+}
+
+.planManageBtn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 .planQuotas {
+  order: 1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: var(--space-5) 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  padding: var(--space-3) 0;
 }
 
 .quotaCell {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1-5);
+  align-items: center;
+  text-align: center;
+  gap: var(--space-1);
   min-width: 0;
-  padding: 0 var(--space-5);
+  padding: 0 var(--space-4);
 }
 
-.quotaCell + .quotaCell {
+.quotaCell+.quotaCell {
   border-left: var(--border-width-thin) solid var(--color-border-subtle);
 }
 
 .quotaLabel {
+  font-family: var(--font-family-sans);
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-fg-tertiary);
 }
 
 .quotaFigure {
   display: flex;
   align-items: baseline;
+  justify-content: center;
   gap: var(--space-1-5);
   font-variant-numeric: tabular-nums;
 }
@@ -308,16 +400,33 @@
 .inlineLineItemArrow {
   color: var(--color-fg-tertiary);
   flex-shrink: 0;
+  transition:
+    color 150ms ease-out,
+    transform 150ms ease-out;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .inlineLineItemRow:hover .inlineLineItemName,
   .inlineLineItemRow:hover .inlineLineItemArrow {
-    color: var(--color-fg-link);
+    color: var(--color-fg-primary);
+    transform: translateX(3px);
   }
 }
 
 @media (max-width: 1120px) {
+  .planCard {
+    grid-template-columns: 1fr;
+  }
+
+  .planHeader {
+    order: 0;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .planQuotas {
+    order: 0;
+  }
+
   .kpiGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -341,7 +450,7 @@
 
 @media (max-width: 640px) {
   .body {
-    padding: var(--space-4) var(--space-4) 0;
+    padding: var(--space-4) var(--space-4) var(--space-12);
   }
 
   .kpiGrid {
@@ -351,4 +460,241 @@
   .ledgerSearch {
     width: 100%;
   }
+}
+
+/* Spend over time chart (matches RecruiterEarnings bar chart) */
+.chartHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.chartTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.periodTotalRow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.periodTotalValue {
+  color: var(--color-fg-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.periodTotalLabel {
+  color: var(--color-fg-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.chartControls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.customDateBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-bg-subtle);
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.dateFieldGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dateLabel {
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-fg-secondary);
+}
+
+.dateInput {
+  height: var(--size-control-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--color-fg-primary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-12);
+}
+
+.dateInput:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 1px;
+}
+
+.chartFigure {
+  margin: 0;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.chartPlotGrid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: stretch;
+}
+
+.yAxisCol {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: var(--space-6);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  color: var(--color-fg-tertiary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.barsArea {
+  position: relative;
+  height: 192px;
+  display: flex;
+  flex-direction: column;
+}
+
+.gridLineTop,
+.gridLineMid,
+.gridLineBase {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px dashed var(--color-border-default);
+  pointer-events: none;
+}
+
+.gridLineTop {
+  top: 0;
+}
+
+.gridLineMid {
+  top: calc((100% - var(--space-6)) / 2);
+}
+
+.gridLineBase {
+  bottom: var(--space-6);
+  border-top-style: solid;
+}
+
+.barsColumns {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+
+.barColumnBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  min-inline-size: var(--space-6);
+  touch-action: manipulation;
+}
+
+.barColumnBtn:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.barTrack {
+  width: 100%;
+  max-width: var(--size-control-md);
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.barTooltipWrap {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.barTooltipContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-0-5);
+  text-align: center;
+}
+
+.barTooltipTitle {
+  color: var(--color-fg-inverse);
+  opacity: 0.8;
+}
+
+.barTooltipValue {
+  color: var(--color-fg-inverse);
+  font-variant-numeric: tabular-nums;
+}
+
+.barFill {
+  width: 100%;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--color-action-primary-bg);
+  transition:
+    background-color 140ms ease-out,
+    transform 140ms ease-out;
+}
+
+.barColumnActive .barFill,
+.barColumnBtn:hover .barFill {
+  background: var(--color-action-primary-bg-hover);
+}
+
+.barZeroTick {
+  width: 100%;
+  height: var(--space-0-5);
+  background: var(--color-border-default);
+}
+
+.xAxisLabel {
+  height: var(--space-4);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  color: var(--color-fg-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.barColumnActive .xAxisLabel {
+  color: var(--color-fg-primary);
+  font-weight: var(--font-weight-medium);
 }

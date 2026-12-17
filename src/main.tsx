@@ -68,6 +68,11 @@ if (params.get("walkthrough")) {
   (proto === "stage" || proto === "shortlist" || proto === "shortlist-decision")
 ) {
   import("./proto/shortlist-decision").then(({ default: Proto }) => root.render(<Proto />));
+} else if (
+  import.meta.env.DEV &&
+  (proto === "plan" || proto === "employer-plan")
+) {
+  import("./proto/employer-plan").then(({ default: Proto }) => root.render(<Proto />));
 } else {
   root.render(app);
 }

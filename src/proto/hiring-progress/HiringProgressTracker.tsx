@@ -118,10 +118,10 @@ export function HiringProgressTracker({
                             roundItem.state === "current" && (
                               <LinkButton
                                 variant="brand"
-                                size="sm"
+                                size="md"
                                 onClick={() => onUpdateRound(roundItem.round)}
                               >
-                                Update
+                                Update Round {roundItem.round}
                               </LinkButton>
                             )}
                         </div>
@@ -140,10 +140,10 @@ export function HiringProgressTracker({
                   <div className={s.singleRoundAction}>
                     <LinkButton
                       variant="brand"
-                      size="sm"
+                      size="md"
                       onClick={() => onUpdateRound(currentInterviewRound)}
                     >
-                      Update
+                      Update Round {currentInterviewRound}
                     </LinkButton>
                   </div>
                 )}

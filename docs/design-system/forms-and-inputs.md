@@ -61,3 +61,10 @@ Variants: `filter` (default, toolbar chips), `form` (input-styled single/multi s
 - **`Radio`** (`16px` circle) — visible mutually exclusive options sharing `name`. Pass `label`.
 - **`Switch`** (`role="switch"`, `sm` | `md` default) — immediate boolean settings toggles (`checked`, `onCheckedChange`, `label`, `description`).
 - **`FileUpload`** — drag-and-drop file input (`value: File | null`, `onChange`, `accept`, `busy`, `error`, `compact`).
+
+---
+
+## Form Label & Value Typography
+
+- **Field labels** (above inputs, selects, or radio/checkbox groups): `14px` / `20px`, `medium` (`500`), `--input-label-fg`.
+- **Control values & option labels** (`Input` text, `Dropdown variant="form"` selected value, `Radio` and `Checkbox` labels): `14px` / `20px`, `regular` (`400`), primary (`--color-fg-primary`). Placeholders use `regular` (`400`) in muted placeholder color.

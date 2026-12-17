@@ -46,7 +46,9 @@ import {
   locationsTitle,
 } from "@/lib/format";
 import {
+  addPrivateNote,
   claimMarketplaceJob,
+  deletePrivateNote,
   logoUrl,
   markAllNotificationsRead,
   markNotificationRead,
@@ -54,6 +56,7 @@ import {
   submitMarketplaceCandidate,
   unclaimMarketplaceJob,
   updateMarketplaceCandidateProfile,
+  updatePrivateNote,
   useMarketplaceStore,
   withdrawMarketplaceCandidate,
   type BadgeKind,
@@ -467,14 +470,14 @@ export function RecruiterShellPreview({
 
     if (sourceCandidate) {
       toast.success(`Candidate submitted for ${targetJob.role}`, {
-        description: `Submitted ${newCandidate.name} to SuperHire vetting for ${targetJob.company}.`,
+        description: `Forwarded ${newCandidate.name} to ${targetJob.company} for review.`,
       });
       setAddRoleCandidate(null);
       setAddRoleJob(null);
       setSelectedId(newCandidate.id);
     } else {
       toast.success(`Submitted ${newCandidate.name} for ${targetJob.company}`, {
-        description: `Sent to SuperHire Admin vetting — track progress on Track page.`,
+        description: `Forwarded to ${targetJob.company} for review — track progress on Track page.`,
       });
     }
   };
@@ -997,6 +1000,10 @@ export function RecruiterShellPreview({
                           ctcRange={c.ctcRange}
                           noticePeriod={c.noticePeriod}
                           status={c.status}
+                          rejectedAtStage={c.rejectedAtStage}
+                          rejectedAtRound={c.rejectedAtRound}
+                          droppedAtStage={c.droppedAtStage}
+                          droppedAtRound={c.droppedAtRound}
                           commission={c.commission}
                           earningModel={c.earningModel}
                           linkedinUrl={`https://linkedin.com/in/${c.name.toLowerCase().replace(/\s+/g, "")}`}
@@ -1200,6 +1207,28 @@ export function RecruiterShellPreview({
               <CandidateDetail
                 key={selectedCandidate.id}
                 detail={toRecruiterDetail(selectedCandidate)}
+                onAddNote={(text, visibility, topic) => {
+                  addPrivateNote(selectedCandidate.id, "recruiter", text, {
+                    visibility,
+                    topic,
+                  });
+                  toast.success(
+                    visibility === "private"
+                      ? "Private note added"
+                      : "Note shared with SuperHire"
+                  );
+                }}
+                onUpdateNote={(noteId, text, visibility, topic) => {
+                  updatePrivateNote(selectedCandidate.id, "recruiter", noteId, text, {
+                    visibility,
+                    topic,
+                  });
+                  toast.success("Note updated");
+                }}
+                onDeleteNote={(noteId) => {
+                  deletePrivateNote(selectedCandidate.id, "recruiter", noteId);
+                  toast("Note deleted");
+                }}
                 onClose={() => {
                   setSelectedId(null);
                   setEditingCandidate(null);

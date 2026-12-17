@@ -117,7 +117,8 @@ export function TeamEditorDrawer({
               variant="form"
               size="lg"
               fullWidth
-              label={
+              label="Team Admin(s)"
+              placeholder={
                 teamAdmins.length > 0
                   ? "Assign Team Admins"
                   : "No Team Admins invited yet"
@@ -145,7 +146,8 @@ export function TeamEditorDrawer({
               variant="form"
               size="lg"
               fullWidth
-              label={
+              label="Reviewers"
+              placeholder={
                 reviewers.length > 0
                   ? "Assign Reviewers"
                   : "No Reviewers invited yet"

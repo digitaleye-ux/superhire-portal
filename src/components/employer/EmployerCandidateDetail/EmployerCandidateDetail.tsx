@@ -10,6 +10,7 @@ import {
   BriefcaseBusinessIcon,
   CheckIcon,
   IndianRupeeIcon,
+  LogOutIcon,
   MapPinIcon,
   MoreVerticalIcon,
   PauseIcon,
@@ -18,7 +19,7 @@ import {
 import { IconButton } from "@/components/shared/IconButton";
 import { Tab } from "@/components/shared/Tab";
 import type { CandidateDetail as CandidateDetailData } from "@/proto/candidate-panel/data";
-import { STATUS_LABEL, STATUS_TAG_VARIANT } from "@/proto/candidate-panel/shared";
+import { formatCandidateStatusLabel, STATUS_TAG_VARIANT } from "@/proto/candidate-panel/shared";
 import { ProfileHorizontalPills } from "@/proto/candidate-profile/ProfileHorizontalPills";
 import { HiringProgressTracker } from "@/proto/hiring-progress/HiringProgressTracker";
 import { NotesPrivateScratchpad } from "@/proto/recruiter-notes/NotesPrivateScratchpad";
@@ -30,6 +31,7 @@ export interface EmployerCandidateDetailProps {
   candidate: MarketplaceCandidate;
   canAdvancePostShortlist?: boolean;
   canViewFeeAmounts?: boolean;
+  initialRejectRequest?: { candidateId: number; key: number } | null;
   onClose: () => void;
   onTransitionStage: (
     nextStatus: CandidateStatus,
@@ -46,6 +48,7 @@ export function EmployerCandidateDetail({
   candidate,
   canAdvancePostShortlist = true,
   canViewFeeAmounts = true,
+  initialRejectRequest,
   onClose,
   onTransitionStage,
   onConfirmRetention,
@@ -60,17 +63,32 @@ export function EmployerCandidateDetail({
     round: number;
     key: number;
   } | null>(null);
+  const [rejectRequest, setRejectRequest] = useState<{ key: number } | null>(
+    initialRejectRequest?.candidateId === candidate.id
+      ? { key: initialRejectRequest.key }
+      : null
+  );
 
   useEffect(() => {
     setRoundUpdateRequest(null);
-  }, [candidate.id]);
+    if (initialRejectRequest?.candidateId === candidate.id) {
+      setRejectRequest({ key: initialRejectRequest.key });
+    } else {
+      setRejectRequest(null);
+    }
+  }, [candidate.id, initialRejectRequest]);
 
-  const hasReachedShortlist =
+  const isShortlistedOrBeyond =
     candidate.status === "shortlisted" ||
     candidate.status === "interview" ||
     candidate.status === "offered" ||
     candidate.status === "joined" ||
     Boolean(candidate.shortlistedDateIso);
+
+  const hasReachedShortlist =
+    isShortlistedOrBeyond ||
+    candidate.status === "rejected" ||
+    candidate.status === "dropped";
 
   const effectiveInterviewRound = (() => {
     if (candidate.interviewRound !== undefined) return candidate.interviewRound;
@@ -99,7 +117,7 @@ export function EmployerCandidateDetail({
     ? `Shortlisted by ${candidate.shortlistedByName}`
     : activityShortlister
       ? `Shortlisted by ${activityShortlister}`
-      : hasReachedShortlist
+      : isShortlistedOrBeyond
         ? "Shortlisted by Kiran Nair"
         : undefined;
 
@@ -107,8 +125,11 @@ export function EmployerCandidateDetail({
     .filter((st) => st.step >= 3)
     .map((st, idx) => {
       if (idx === 0 && shortlistedByText) {
+        const lowerUpdate = st.updateText?.toLowerCase() ?? "";
         const isGeneric =
-          !st.updateText || st.updateText.toLowerCase().includes("hiring team");
+          !st.updateText ||
+          lowerUpdate.includes("hiring team") ||
+          lowerUpdate.startsWith(`shortlisted by ${candidate.company.toLowerCase()}`);
         return {
           ...st,
           step: idx + 1,
@@ -193,7 +214,17 @@ export function EmployerCandidateDetail({
 
             <div className={s.topRowRight}>
               <Badge variant={needsInitialDecision ? "brand" : STATUS_TAG_VARIANT[candidate.status]}>
-                {needsInitialDecision ? "Needs review" : STATUS_LABEL[candidate.status]}
+                {needsInitialDecision
+                  ? "Needs review"
+                  : formatCandidateStatusLabel(
+                    candidate.status,
+                    candidate.status === "dropped"
+                      ? candidate.droppedAtStage
+                      : candidate.rejectedAtStage,
+                    candidate.status === "dropped"
+                      ? candidate.droppedAtRound
+                      : candidate.rejectedAtRound
+                  )}
               </Badge>
 
               {(needsInitialDecision || canAdvancePostShortlist) && (
@@ -229,17 +260,17 @@ export function EmployerCandidateDetail({
                         onSelect: () => onTransitionStage("on-hold"),
                       },
                       ...(candidate.status === "interview" ||
-                      candidate.status === "offered"
+                        candidate.status === "offered"
                         ? [
-                            {
-                              id: "dropped",
-                              label: "Candidate dropped",
-                              icon: <XIcon size="sm" />,
-                              variant: "danger" as const,
-                              dividerBefore: true,
-                              onSelect: () => onTransitionStage("dropped"),
-                            },
-                          ]
+                          {
+                            id: "dropped",
+                            label: "Candidate dropped",
+                            icon: <LogOutIcon size="sm" />,
+                            variant: "danger" as const,
+                            dividerBefore: true,
+                            onSelect: () => onTransitionStage("dropped"),
+                          },
+                        ]
                         : []),
                       {
                         id: "reject",
@@ -249,7 +280,7 @@ export function EmployerCandidateDetail({
                         dividerBefore:
                           candidate.status !== "interview" &&
                           candidate.status !== "offered",
-                        onSelect: () => onTransitionStage("rejected"),
+                        onSelect: () => setRejectRequest({ key: Date.now() }),
                       },
                     ]}
                   />
@@ -335,22 +366,24 @@ export function EmployerCandidateDetail({
 
             <Divider tone="subtle" />
 
-            <section
-              className={s.section}
-              aria-label={`${candidate.company} hiring team private notes`}
-            >
-              <NotesPrivateScratchpad
-                detail={detailForSubcomponents}
-                title="Hiring team notes"
-                description={`Private to ${candidate.company} — never shared with external recruiters.`}
-                emptyText="No hiring team notes yet. Record panel feedback, compensation alignment, or follow-up items."
-                placeholder="Add feedback from hiring manager or interview panel…"
-                notes={candidate.employerPrivateNotes}
-                onAddNote={onAddNote}
-                onUpdateNote={onUpdateNote}
-                onDeleteNote={onDeleteNote}
-              />
-            </section>
+            {candidate.status !== "employer-review" && (
+              <section
+                className={s.section}
+                aria-label={`${candidate.company} hiring team private notes`}
+              >
+                <NotesPrivateScratchpad
+                  detail={detailForSubcomponents}
+                  title="Hiring team notes"
+                  description={`Internal notes · Visible only to your ${candidate.company} hiring team.`}
+                  emptyText="No hiring team notes yet. Record panel feedback, compensation alignment, or follow-up items."
+                  placeholder="Add feedback from hiring manager or interview panel…"
+                  notes={candidate.employerPrivateNotes}
+                  onAddNote={onAddNote}
+                  onUpdateNote={onUpdateNote}
+                  onDeleteNote={onDeleteNote}
+                />
+              </section>
+            )}
           </Drawer.Body>
         ) : (
           <div className={s.profileTabPanel} role="tabpanel" aria-label="Candidate profile">
@@ -362,24 +395,26 @@ export function EmployerCandidateDetail({
           <ProfileHorizontalPills
             detail={detailForSubcomponents}
             afterSections={
-              <div className={s.afterSectionsStack}>
-                <section
-                  className={s.section}
-                  aria-label={`${candidate.company} hiring team private notes`}
-                >
-                  <NotesPrivateScratchpad
-                    detail={detailForSubcomponents}
-                    title="Hiring team notes"
-                    description={`Private to ${candidate.company} — never shared with external recruiters.`}
-                    emptyText="No hiring team notes yet. Record panel feedback, compensation alignment, or follow-up items."
-                    placeholder="Add feedback from hiring manager or interview panel…"
-                    notes={candidate.employerPrivateNotes}
-                    onAddNote={onAddNote}
-                    onUpdateNote={onUpdateNote}
-                    onDeleteNote={onDeleteNote}
-                  />
-                </section>
-              </div>
+              candidate.status !== "employer-review" ? (
+                <div className={s.afterSectionsStack}>
+                  <section
+                    className={s.section}
+                    aria-label={`${candidate.company} hiring team private notes`}
+                  >
+                    <NotesPrivateScratchpad
+                      detail={detailForSubcomponents}
+                      title="Hiring team notes"
+                      description={`Internal notes · Visible only to your ${candidate.company} hiring team.`}
+                      emptyText="No hiring team notes yet. Record panel feedback, compensation alignment, or follow-up items."
+                      placeholder="Add feedback from hiring manager or interview panel…"
+                      notes={candidate.employerPrivateNotes}
+                      onAddNote={onAddNote}
+                      onUpdateNote={onUpdateNote}
+                      onDeleteNote={onDeleteNote}
+                    />
+                  </section>
+                </div>
+              ) : undefined
             }
           />
         </div>
@@ -391,7 +426,12 @@ export function EmployerCandidateDetail({
           interviewRound={effectiveInterviewRound}
           previousStatus={candidate.previousStatus}
           previousInterviewRound={candidate.previousInterviewRound}
+          rejectedAtStage={candidate.rejectedAtStage}
+          rejectedAtRound={candidate.rejectedAtRound}
+          droppedAtStage={candidate.droppedAtStage}
+          droppedAtRound={candidate.droppedAtRound}
           updateRequest={roundUpdateRequest}
+          rejectRequest={rejectRequest}
           earningModel={candidate.earningModel}
           commissionLabel={candidate.commission}
           candidateName={candidate.name}

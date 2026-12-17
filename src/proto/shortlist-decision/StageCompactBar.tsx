@@ -4,6 +4,7 @@ import { Button } from "@/components/shared/Button";
 import { CheckCircle2Icon } from "@/components/shared/Icon";
 import { Dropdown, type DropdownOption } from "@/components/shared/Dropdown";
 import { Input } from "@/components/shared/Input";
+import { Textarea } from "@/components/shared/Textarea";
 import s from "./ShortlistDecision.module.css";
 import {
   NEXT_PRIMARY_STAGE,
@@ -42,6 +43,49 @@ const OFFER_CHIPS = [
   "Compensation & joining date aligned",
 ];
 
+function getRejectChipsFor(
+  status: CandidateStatus,
+  interviewRound = 1
+): string[] {
+  if (status === "interview") {
+    if (interviewRound === 1) {
+      return [
+        "Did not clear technical screening",
+        "Weak problem-solving fundamentals",
+        "Coding depth below bar",
+        "Role expectations misaligned",
+      ];
+    }
+    if (interviewRound === 2) {
+      return [
+        "System design depth below bar",
+        "Architecture & scale gaps",
+        "Did not clear Round 2 panel",
+        "Stronger candidates in pipeline",
+      ];
+    }
+    return [
+      "Hiring manager round not cleared",
+      "Team & leadership fit mismatch",
+      "Compensation expectations above band",
+      "Role priorities shifted",
+    ];
+  }
+  if (status === "offered") {
+    return [
+      "Offer terms not aligned",
+      "Compensation negotiation fell through",
+      "Position filled / headcount closed",
+    ];
+  }
+  return [
+    "Insufficient experience for role",
+    "Skillset mismatch",
+    "Compensation expectations above budget",
+    "Notice period too long",
+  ];
+}
+
 function defaultRoundTypeFor(round: number): string {
   if (round === 1) return "Technical screening";
   if (round === 2) return "System design & architecture";
@@ -58,22 +102,29 @@ export function StageCompactBar({
   interviewRound = 1,
   previousStatus,
   previousInterviewRound,
+  rejectedAtStage,
+  rejectedAtRound,
+  droppedAtStage,
+  droppedAtRound,
   earningModel,
   commissionLabel,
   candidateName,
   canAdvancePostShortlist,
   retentionVerified,
   updateRequest,
+  rejectRequest,
   onTransitionStage,
   onConfirmRetention,
 }: StagePrototypeProps) {
   const [pending, setPending] = useState<PendingTransition | null>(null);
   const [roundType, setRoundType] = useState<string>("Technical screening");
   const [actionTaken, setActionTaken] = useState<string>("Sent email to candidate");
+  const [rejectReason, setRejectReason] = useState<string>("");
   const [noteInput, setNoteInput] = useState("");
 
   useEffect(() => {
     setPending(null);
+    setRejectReason("");
     setNoteInput("");
   }, [candidateName, status, interviewRound]);
 
@@ -82,6 +133,12 @@ export function StageCompactBar({
       openInterviewComposer(updateRequest.round, true);
     }
   }, [updateRequest]);
+
+  useEffect(() => {
+    if (rejectRequest) {
+      openRejectComposer();
+    }
+  }, [rejectRequest]);
 
   const needsInitialDecision =
     status === "employer-review" || status === "under-review";
@@ -95,10 +152,22 @@ export function StageCompactBar({
       ? `Interview · Round ${previousInterviewRound ?? 1}`
       : STAGE_LABEL_MAP[resumeStatus];
 
+  const terminalStage = status === "rejected" ? rejectedAtStage : droppedAtStage;
+  const terminalRound = status === "rejected" ? rejectedAtRound : droppedAtRound;
+  const reopenStatus: CandidateStatus =
+    terminalStage &&
+    terminalStage !== "rejected" &&
+    terminalStage !== "dropped" &&
+    terminalStage !== "superhire-review"
+      ? terminalStage
+      : "shortlisted";
+
   const nextStep =
     status === "on-hold"
       ? { next: resumeStatus, cta: `Resume to ${resumeLabel}` }
-      : NEXT_PRIMARY_STAGE[status];
+      : status === "rejected" || status === "dropped"
+        ? { next: reopenStatus, cta: "Reopen candidate" }
+        : NEXT_PRIMARY_STAGE[status];
 
   const openInterviewComposer = (targetRound: number, isUpdate = false) => {
     setNoteInput("");
@@ -108,10 +177,10 @@ export function StageCompactBar({
       nextStatus: "interview",
       round: targetRound,
       title: isUpdate
-        ? `Update Interview · Round ${targetRound}`
-        : `Move to Interview · Round ${targetRound}`,
+        ? `Update Round ${targetRound}`
+        : `Move to Round ${targetRound}`,
       cta: isUpdate ? `Save Round ${targetRound}` : `Confirm Round ${targetRound}`,
-      placeholder: `Add optional note (e.g. Thu 3 PM with panel)…`,
+      placeholder: "Optional note (e.g. Thu 3 PM with panel)",
       chips: [],
     });
   };
@@ -127,15 +196,39 @@ export function StageCompactBar({
     });
   };
 
+  const openRejectComposer = () => {
+    setRejectReason("");
+    setNoteInput("");
+    setPending({
+      nextStatus: "rejected",
+      title: `Reject ${candidateName}`,
+      cta: "Confirm rejection",
+      placeholder: "Add panel feedback or specific notes…",
+      chips: getRejectChipsFor(status, interviewRound),
+    });
+  };
+
+  const isRejectOther = rejectReason === "Other";
+  const isConfirmDisabled =
+    pending?.nextStatus === "rejected" &&
+    (isRejectOther ? !noteInput.trim() : !rejectReason);
+
   const confirmPending = () => {
-    if (!pending) return;
+    if (!pending || isConfirmDisabled) return;
     let finalNote = noteInput.trim() || undefined;
     if (pending.nextStatus === "interview") {
       const summary = [roundType, actionTaken].filter(Boolean).join(" · ");
       finalNote = finalNote ? `${summary} — ${finalNote}` : summary || undefined;
+    } else if (pending.nextStatus === "rejected") {
+      finalNote = isRejectOther
+        ? noteInput.trim()
+        : noteInput.trim()
+          ? `${rejectReason} — ${noteInput.trim()}`
+          : rejectReason;
     }
     onTransitionStage(pending.nextStatus, finalNote, pending.round);
     setPending(null);
+    setRejectReason("");
     setNoteInput("");
   };
 
@@ -143,77 +236,146 @@ export function StageCompactBar({
     <section className={s.compactBar} aria-label="Stage advancement">
       {pending ? (
         <div className={s.composerBox} role="region" aria-label={pending.title}>
-          <p className={s.composerTitle}>{pending.title}</p>
+          <div className={s.composerHeader}>
+            <p className={s.composerTitle}>{pending.title}</p>
+          </div>
 
-          {pending.nextStatus === "interview" ? (
-            <div className={s.composerSelectors}>
-              <div className={s.composerField}>
-                <span className={s.composerFieldLabel}>Round</span>
-                <Dropdown
-                  label="Select round"
-                  options={ROUND_TYPE_OPTIONS}
-                  selected={roundType ? [roundType] : []}
-                  onChange={(next) => setRoundType(next[0] ?? "")}
-                  variant="form"
-                  size="sm"
-                  multiple={false}
-                  singleShowsValue
-                  fullWidth
-                  menuPlacement="top"
+          <div className={s.composerBody}>
+            {pending.nextStatus === "interview" ? (
+              <>
+                <div className={s.composerSelectors}>
+                  <div className={s.composerField}>
+                    <span className={s.composerFieldLabel}>Interview type</span>
+                    <Dropdown
+                      label="Select interview type"
+                      options={ROUND_TYPE_OPTIONS}
+                      selected={roundType ? [roundType] : []}
+                      onChange={(next) => setRoundType(next[0] ?? "")}
+                      variant="form"
+                      size="md"
+                      multiple={false}
+                      singleShowsValue
+                      fullWidth
+                      menuPlacement="top"
+                    />
+                  </div>
+                  <div className={s.composerField}>
+                    <span className={s.composerFieldLabel}>Action taken</span>
+                    <Dropdown
+                      label="Select action"
+                      options={ACTION_TAKEN_OPTIONS}
+                      selected={actionTaken ? [actionTaken] : []}
+                      onChange={(next) => setActionTaken(next[0] ?? "")}
+                      variant="form"
+                      size="md"
+                      multiple={false}
+                      singleShowsValue
+                      fullWidth
+                      align="right"
+                      menuPlacement="top"
+                    />
+                  </div>
+                </div>
+                <Input
+                  size="md"
+                  value={noteInput}
+                  placeholder={pending.placeholder}
+                  aria-label="Stage update note"
+                  onChange={(e) => setNoteInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      confirmPending();
+                    } else if (e.key === "Escape") {
+                      e.preventDefault();
+                      setPending(null);
+                      setNoteInput("");
+                    }
+                  }}
                 />
-              </div>
-              <div className={s.composerField}>
-                <span className={s.composerFieldLabel}>Action taken</span>
-                <Dropdown
-                  label="Select action"
-                  options={ACTION_TAKEN_OPTIONS}
-                  selected={actionTaken ? [actionTaken] : []}
-                  onChange={(next) => setActionTaken(next[0] ?? "")}
-                  variant="form"
-                  size="sm"
-                  multiple={false}
-                  singleShowsValue
-                  fullWidth
-                  align="right"
-                  menuPlacement="top"
+              </>
+            ) : pending.nextStatus === "rejected" ? (
+              <>
+                <div className={s.composerField}>
+                  <span className={s.composerFieldLabel}>Primary reason</span>
+                  <Dropdown
+                    label="Primary reason"
+                    placeholder="Select rejection reason"
+                    options={[
+                      ...pending.chips.map((r) => ({ value: r, label: r })),
+                      { value: "Other", label: "Other reason" },
+                    ]}
+                    selected={rejectReason ? [rejectReason] : []}
+                    onChange={(next) => setRejectReason(next[0] ?? "")}
+                    variant="form"
+                    size="lg"
+                    multiple={false}
+                    singleShowsValue
+                    fullWidth
+                    menuPlacement="top"
+                  />
+                </div>
+                <Textarea
+                  label={isRejectOther ? "Specify reason" : "Additional context"}
+                  optional={!isRejectOther}
+                  rows={3}
+                  value={noteInput}
+                  placeholder={
+                    isRejectOther
+                      ? "Describe why the candidate isn't moving forward…"
+                      : pending.placeholder
+                  }
+                  onChange={(e) => setNoteInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                      e.preventDefault();
+                      confirmPending();
+                    } else if (e.key === "Escape") {
+                      e.preventDefault();
+                      setPending(null);
+                      setRejectReason("");
+                      setNoteInput("");
+                    }
+                  }}
                 />
-              </div>
-            </div>
-          ) : (
-            <div className={s.composerChips}>
-              {pending.chips.map((chip) => {
-                const active = noteInput.trim() === chip;
-                return (
-                  <button
-                    key={chip}
-                    type="button"
-                    className={`${s.composerChip} ${active ? s.composerChipActive : ""}`}
-                    onClick={() => setNoteInput(active ? "" : chip)}
-                  >
-                    {chip}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          <Input
-            size="sm"
-            value={noteInput}
-            placeholder={pending.placeholder}
-            aria-label="Stage update note"
-            onChange={(e) => setNoteInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                confirmPending();
-              } else if (e.key === "Escape") {
-                e.preventDefault();
-                setPending(null);
-                setNoteInput("");
-              }
-            }}
-          />
+              </>
+            ) : (
+              <>
+                <div className={s.composerChips}>
+                  {pending.chips.map((chip) => {
+                    const active = noteInput.trim() === chip;
+                    return (
+                      <button
+                        key={chip}
+                        type="button"
+                        className={`${s.composerChip} ${active ? s.composerChipActive : ""}`}
+                        onClick={() => setNoteInput(active ? "" : chip)}
+                      >
+                        {chip}
+                      </button>
+                    );
+                  })}
+                </div>
+                <Input
+                  size="md"
+                  value={noteInput}
+                  placeholder={pending.placeholder}
+                  aria-label="Stage update note"
+                  onChange={(e) => setNoteInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      confirmPending();
+                    } else if (e.key === "Escape") {
+                      e.preventDefault();
+                      setPending(null);
+                      setNoteInput("");
+                    }
+                  }}
+                />
+              </>
+            )}
+          </div>
 
           <div className={s.composerFooter}>
             <Button
@@ -226,7 +388,12 @@ export function StageCompactBar({
             >
               Cancel
             </Button>
-            <Button variant="primary" size="md" onClick={confirmPending}>
+            <Button
+              variant={pending.nextStatus === "rejected" ? "danger" : "primary"}
+              size="md"
+              disabled={isConfirmDisabled}
+              onClick={confirmPending}
+            >
               {pending.cta}
             </Button>
           </div>
@@ -239,7 +406,7 @@ export function StageCompactBar({
             <Button
               variant="secondary"
               size="md"
-              onClick={() => onTransitionStage("rejected")}
+              onClick={openRejectComposer}
             >
               Reject candidate
             </Button>
@@ -282,11 +449,6 @@ export function StageCompactBar({
           ) : (
             <div className={s.actionRowBetween}>
               <div className={s.compactMeta}>
-                {status === "interview" && (
-                  <span className={`${s.footerNote} text-style-label-2`}>
-                    <strong>Round {interviewRound}</strong>
-                  </span>
-                )}
                 {status === "on-hold" && previousStatus && previousStatus !== "on-hold" && (
                   <span className={`${s.footerNote} text-style-caption`}>
                     Paused from <strong>{resumeLabel}</strong>
@@ -309,7 +471,15 @@ export function StageCompactBar({
                     variant="primary"
                     size="md"
                     onClick={() => {
-                      if (nextStep.next === "interview") {
+                      if (status === "rejected" || status === "dropped") {
+                        onTransitionStage(
+                          nextStep.next,
+                          undefined,
+                          nextStep.next === "interview"
+                            ? terminalRound ?? interviewRound ?? 1
+                            : undefined
+                        );
+                      } else if (nextStep.next === "interview") {
                         openInterviewComposer(
                           status === "on-hold" ? previousInterviewRound ?? 1 : 1
                         );

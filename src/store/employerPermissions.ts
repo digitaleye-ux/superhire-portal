@@ -54,9 +54,9 @@ export const EMPLOYER_SUBSCRIPTION_PLANS: Record<
     name: "Growth (6 Months)",
     shortLabel: "Growth · 6M",
     durationLabel: "180 days",
-    totalCredits: 30,
-    maxActiveJobs: 8,
-    prioritySlots: 3,
+    totalCredits: 60,
+    maxActiveJobs: 15,
+    prioritySlots: 5,
     allowsClosure: true,
     closureMinCtcLpa: 30,
     consolidatedGstInvoicing: false,
@@ -134,7 +134,7 @@ export function getEmployerPermissions(member: EmployerMember): EmployerPermissi
     canViewBillingAndSpend: isSuperAdmin,
     canViewFeeAmounts: !isReviewer,
     canManageCompanySettings: isSuperAdmin,
-    canAdvancePostShortlist: isSuperAdmin || isTeamAdmin,
+    canAdvancePostShortlist: true,
     canAccessTeamDirectory: isSuperAdmin || isTeamAdmin,
   };
 }

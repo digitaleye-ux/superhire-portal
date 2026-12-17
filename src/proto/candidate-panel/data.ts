@@ -85,12 +85,18 @@ export interface ActivityEntry {
   detail: string;
 }
 
+export type NoteVisibility = "superhire" | "private";
+
 export interface CandidateNote {
   id: string;
   author: string;
   authorRole: "recruiter" | "employer";
   date: string;
   text: string;
+  /** Optional structured topic for recruiter notes (e.g. "Availability & scheduling"). */
+  topic?: string;
+  /** Recruiter notes default to "superhire" (shared with SuperHire Admin) or "private". */
+  visibility?: NoteVisibility;
 }
 
 export interface CandidateDetail {
@@ -454,7 +460,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         state: "current",
         badgeLabel: "Shortlisted",
         date: "17 Nov",
-        updateText: `Shortlisted by ${item.company}. Coordinating availability for Round 1 technical interview.`,
+        updateText: `Shortlisted by ${item.company}.`,
       },
       {
         step: 4,

@@ -654,7 +654,7 @@ export function RecruiterDashboard({
               {
                 key: "role",
                 header: "Role",
-                width: "40%",
+                width: "32%",
                 render: (role) => (
                   <div className={s.roleCell}>
                     <img
@@ -726,11 +726,9 @@ export function RecruiterDashboard({
                   );
                   if (role.totalSubmitted === 0 || activeStages.length === 0) {
                     return (
-                      <div className={s.progressBadgeGroup}>
-                        <Tag variant="neutral" size="md">
-                          No candidates
-                        </Tag>
-                      </div>
+                      <span className={s.roleCompanyText} aria-label="No candidates">
+                        —
+                      </span>
                     );
                   }
                   return role.totalSubmitted === 1 ? (

@@ -91,6 +91,11 @@
   overflow: hidden;
 }
 
+.detailColCompact {
+  flex: 0 0 30vw;
+  min-width: 340px;
+}
+
 .detailCol > aside {
   border-left: none;
 }

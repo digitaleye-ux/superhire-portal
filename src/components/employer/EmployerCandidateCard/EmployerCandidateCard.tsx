@@ -18,7 +18,7 @@ import {
 } from "@/components/shared/Icon";
 import { IconButton } from "@/components/shared/IconButton";
 import { LinkButton } from "@/components/shared/LinkButton";
-import { STATUS_LABEL, STATUS_TAG_VARIANT } from "@/proto/candidate-panel/shared";
+import { formatCandidateStatusLabel, STATUS_TAG_VARIANT } from "@/proto/candidate-panel/shared";
 import type { EmployerCandidateCardProps } from "./EmployerCandidateCard.types";
 import s from "./EmployerCandidateCard.module.css";
 
@@ -45,7 +45,17 @@ export function EmployerCandidateCard({
 
   const needsReview =
     candidate.status === "employer-review" || candidate.status === "under-review";
-  const badgeLabel = needsReview ? "Needs review" : STATUS_LABEL[candidate.status];
+  const badgeLabel = needsReview
+    ? "Needs review"
+    : formatCandidateStatusLabel(
+      candidate.status,
+      candidate.status === "dropped"
+        ? candidate.droppedAtStage
+        : candidate.rejectedAtStage,
+      candidate.status === "dropped"
+        ? candidate.droppedAtRound
+        : candidate.rejectedAtRound
+    );
 
   const ctcText = formatCandidateCtc(
     candidate.ctcRange,
@@ -133,35 +143,35 @@ export function EmployerCandidateCard({
                 },
                 ...(needsReview && onQuickShortlist
                   ? [
-                      {
-                        id: "shortlist",
-                        label: "Shortlist candidate",
-                        icon: <CheckIcon size="sm" />,
-                        onSelect: onQuickShortlist,
-                      },
-                    ]
+                    {
+                      id: "shortlist",
+                      label: "Shortlist candidate",
+                      icon: <CheckIcon size="sm" />,
+                      onSelect: onQuickShortlist,
+                    },
+                  ]
                   : []),
                 ...((needsReview || canAdvancePostShortlist) && onQuickHold
                   ? [
-                      {
-                        id: "hold",
-                        label: "Put on hold",
-                        icon: <PauseIcon size="sm" />,
-                        onSelect: onQuickHold,
-                      },
-                    ]
+                    {
+                      id: "hold",
+                      label: "Put on hold",
+                      icon: <PauseIcon size="sm" />,
+                      onSelect: onQuickHold,
+                    },
+                  ]
                   : []),
                 ...((needsReview || canAdvancePostShortlist) && onQuickReject
                   ? [
-                      {
-                        id: "reject",
-                        label: "Reject candidate",
-                        icon: <XIcon size="sm" />,
-                        variant: "danger" as const,
-                        dividerBefore: true,
-                        onSelect: onQuickReject,
-                      },
-                    ]
+                    {
+                      id: "reject",
+                      label: "Reject candidate",
+                      icon: <XIcon size="sm" />,
+                      variant: "danger" as const,
+                      dividerBefore: true,
+                      onSelect: onQuickReject,
+                    },
+                  ]
                   : []),
               ]}
             />

@@ -3,7 +3,7 @@ import type { CandidateStatus } from "@/components/recruiter/CandidateCard";
 import type { JobDetailCompany } from "@/components/recruiter/JobDetail";
 import type { CandidateFormValues } from "@/components/recruiter/SubmitCandidate";
 import { formatLocations, formatPackage, locationsTitle } from "@/lib/format";
-import type { CandidateNote, InterviewRoundUpdate, TimelineStage } from "@/proto/candidate-panel/data";
+import type { CandidateNote, InterviewRoundUpdate, NoteVisibility, TimelineStage } from "@/proto/candidate-panel/data";
 import { saveSubmittedCandidateProfile } from "@/proto/candidate-profile/profileData";
 import {
   canMemberAccessJob,
@@ -40,6 +40,7 @@ import {
 const STORAGE_KEY = "superhire_marketplace_v1";
 const SESSION_MEMBER_KEY = "superhire_active_employer_member_v1";
 const CHANNEL_NAME = "superhire_marketplace_sync_v1";
+const STORE_VERSION = 12;
 
 function todayIso(): string {
   return "2026-12-08";
@@ -47,6 +48,16 @@ function todayIso(): string {
 
 function todayLabel(): string {
   return "8 Dec";
+}
+
+function formatIsoDateLabel(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`);
+  if (!Number.isFinite(d.getTime())) return iso;
+  return d.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 function nowTimeLabel(): string {
@@ -59,7 +70,7 @@ function nowTimeLabel(): string {
 
 function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
   if (
-    parsed.version >= 6 &&
+    parsed.version >= STORE_VERSION &&
     Array.isArray(parsed.employerTeams) &&
     Array.isArray(parsed.employerMembers) &&
     parsed.activeEmployerMemberId &&
@@ -70,40 +81,100 @@ function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
 
   const seed = createInitialMarketplaceState();
   const seedJobById = new Map(seed.jobs.map((j) => [j.id, j]));
+  const existingJobIds = new Set(parsed.jobs.map((j) => j.id));
+  const missingSeedJobs = seed.jobs.filter((j) => !existingJobIds.has(j.id));
+
   const seedCandById = new Map(seed.candidates.map((c) => [c.id, c]));
   const existingCandIds = new Set(parsed.candidates.map((c) => c.id));
   const missingSeedCandidates = seed.candidates.filter(
     (c) => !existingCandIds.has(c.id)
   );
   const existingInvoiceIds = new Set((parsed.invoices ?? []).map((i) => i.id));
+  const seedInvoiceById = new Map(seed.invoices.map((i) => [i.id, i]));
   const missingSeedInvoices = seed.invoices.filter(
     (i) => !existingInvoiceIds.has(i.id)
+  );
+  const existingTeamIds = new Set((parsed.employerTeams ?? []).map((t) => t.id));
+  const missingSeedTeams = seed.employerTeams.filter(
+    (t) => !existingTeamIds.has(t.id)
+  );
+  const existingMemberIds = new Set((parsed.employerMembers ?? []).map((m) => m.id));
+  const missingSeedMembers = seed.employerMembers.filter(
+    (m) => !existingMemberIds.has(m.id)
+  );
+  const existingNotifIds = new Set((parsed.notifications ?? []).map((n) => n.id));
+  const missingSeedNotifications = seed.notifications.filter(
+    (n) => !existingNotifIds.has(n.id)
+  );
+
+  const mergedTeams = [
+    ...(Array.isArray(parsed.employerTeams) && parsed.employerTeams.length > 0
+      ? parsed.employerTeams
+      : GOOGLE_SEED_TEAMS),
+    ...(Array.isArray(parsed.employerTeams) && parsed.employerTeams.length > 0
+      ? missingSeedTeams
+      : []),
+  ];
+
+  const mergedMembers = [
+    ...(Array.isArray(parsed.employerMembers) && parsed.employerMembers.length > 0
+      ? parsed.employerMembers
+      : GOOGLE_SEED_MEMBERS),
+    ...(Array.isArray(parsed.employerMembers) && parsed.employerMembers.length > 0
+      ? missingSeedMembers
+      : []),
+  ].map((m) =>
+    m.role === "super-admin"
+      ? {
+          ...m,
+          teamIds: Array.from(new Set([...m.teamIds, ...mergedTeams.map((t) => t.id)])),
+        }
+      : m
   );
 
   return {
     ...parsed,
-    version: 6,
-    employerSubscription:
-      parsed.employerSubscription ?? seed.employerSubscription,
-    employerTeams:
-      Array.isArray(parsed.employerTeams) && parsed.employerTeams.length > 0
-        ? parsed.employerTeams
-        : GOOGLE_SEED_TEAMS,
-    employerMembers:
-      Array.isArray(parsed.employerMembers) && parsed.employerMembers.length > 0
-        ? parsed.employerMembers
-        : GOOGLE_SEED_MEMBERS,
+    version: STORE_VERSION,
+    employerSubscription: parsed.employerSubscription
+      ? {
+          ...parsed.employerSubscription,
+          totalCredits: Math.max(
+            parsed.employerSubscription.totalCredits,
+            seed.employerSubscription.totalCredits
+          ),
+        }
+      : seed.employerSubscription,
+    employerTeams: mergedTeams,
+    employerMembers: mergedMembers,
     activeEmployerMemberId: parsed.activeEmployerMemberId || "emp-sa-arvind",
-    invoices: [...missingSeedInvoices, ...(parsed.invoices ?? [])],
-    jobs: parsed.jobs.map((j) => {
-      const seeded = seedJobById.get(j.id);
-      return {
-        ...j,
-        teamId: j.teamId ?? seeded?.teamId,
-        reviewerIds: j.reviewerIds ?? seeded?.reviewerIds ?? [],
-        createdByMemberId: j.createdByMemberId ?? seeded?.createdByMemberId,
-      };
-    }),
+    claimedJobIds: Array.from(
+      new Set([...(parsed.claimedJobIds ?? []), ...seed.claimedJobIds])
+    ),
+    invoices: [
+      ...missingSeedInvoices,
+      ...(parsed.invoices ?? []).map((inv) => {
+        const seeded = seedInvoiceById.get(inv.id);
+        return seeded
+          ? { ...inv, billingPeriodLabel: seeded.billingPeriodLabel }
+          : inv;
+      }),
+    ],
+    notifications: [
+      ...(parsed.notifications ?? []),
+      ...missingSeedNotifications,
+    ],
+    jobs: [
+      ...parsed.jobs.map((j) => {
+        const seeded = seedJobById.get(j.id);
+        return {
+          ...j,
+          teamId: j.teamId ?? seeded?.teamId,
+          reviewerIds: j.reviewerIds ?? seeded?.reviewerIds ?? [],
+          createdByMemberId: j.createdByMemberId ?? seeded?.createdByMemberId,
+        };
+      }),
+      ...missingSeedJobs,
+    ],
     candidates: [
       ...parsed.candidates.map((c) => {
         const seeded = seedCandById.get(c.id);
@@ -115,11 +186,17 @@ function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
         const parsedRole = actActor?.match(/\(([^)]+)\)/)?.[1];
         const hydratedStages = seeded
           ? c.stages.map((st) => {
-              if (st.roundUpdates && st.roundUpdates.length > 0) return st;
               const seedSt = seeded.stages.find((s) => s.step === st.step);
+              const nextSt =
+                st.step === 3 &&
+                st.updateText?.includes("Coordinating availability for Round 1 technical interview") &&
+                seedSt?.updateText
+                  ? { ...st, updateText: seedSt.updateText }
+                  : st;
+              if (nextSt.roundUpdates && nextSt.roundUpdates.length > 0) return nextSt;
               return seedSt?.roundUpdates
-                ? { ...st, roundUpdates: seedSt.roundUpdates }
-                : st;
+                ? { ...nextSt, roundUpdates: seedSt.roundUpdates }
+                : nextSt;
             })
           : c.stages;
         const derivedInterviewRound = (() => {
@@ -131,8 +208,14 @@ function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
         })();
         return {
           ...c,
+          commission: seeded?.commission ?? c.commission,
+          commissionAmount: seeded?.commissionAmount ?? c.commissionAmount,
           stages: hydratedStages,
           interviewRound: c.interviewRound ?? derivedInterviewRound,
+          shortlistedDateIso: seeded?.shortlistedDateIso ?? c.shortlistedDateIso,
+          joinedDateIso: seeded?.joinedDateIso ?? c.joinedDateIso,
+          retentionVerifiedDateIso:
+            seeded?.retentionVerifiedDateIso ?? c.retentionVerifiedDateIso,
           shortlistedByName: c.shortlistedByName ?? parsedName ?? seeded?.shortlistedByName,
           shortlistedByRole: c.shortlistedByRole ?? parsedRole ?? seeded?.shortlistedByRole,
         };
@@ -150,12 +233,9 @@ function loadInitialState(): MarketplaceState {
       const parsed = JSON.parse(raw) as MarketplaceState;
       if (
         parsed &&
-        (parsed.version === 1 ||
-          parsed.version === 2 ||
-          parsed.version === 3 ||
-          parsed.version === 4 ||
-          parsed.version === 5 ||
-          parsed.version === 6) &&
+        typeof parsed.version === "number" &&
+        parsed.version >= 1 &&
+        parsed.version <= STORE_VERSION &&
         Array.isArray(parsed.jobs) &&
         Array.isArray(parsed.candidates)
       ) {
@@ -188,17 +268,70 @@ const channel =
 if (channel) {
   channel.onmessage = (event) => {
     if (event.data?.type === "STATE_SYNC" && event.data.state) {
-      state = event.data.state as MarketplaceState;
+      const incoming = event.data.state as MarketplaceState;
+      state =
+        incoming.version < STORE_VERSION
+          ? hydrateMarketplaceState(incoming)
+          : incoming;
+      if (typeof window !== "undefined") {
+        try {
+          const serialized = JSON.stringify(state);
+          lastSerialized = serialized;
+          window.localStorage.setItem(STORAGE_KEY, serialized);
+        } catch {
+          // ignore
+        }
+      }
       listeners.forEach((l) => l());
     }
   };
+}
+
+let lastSerialized = "";
+if (typeof window !== "undefined") {
+  try {
+    lastSerialized = window.localStorage.getItem(STORAGE_KEY) ?? "";
+  } catch {
+    // ignore
+  }
+}
+
+function syncFromStorageIfChanged() {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw || raw === lastSerialized) return;
+    const next = JSON.parse(raw) as MarketplaceState;
+    if (next && Array.isArray(next.jobs) && Array.isArray(next.candidates)) {
+      lastSerialized = raw;
+      state = next.version < STORE_VERSION ? hydrateMarketplaceState(next) : next;
+      listeners.forEach((l) => l());
+    }
+  } catch {
+    // ignore invalid storage payload
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE_KEY || !event.newValue) return;
+    syncFromStorageIfChanged();
+  });
+  window.addEventListener("focus", syncFromStorageIfChanged);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      syncFromStorageIfChanged();
+    }
+  });
 }
 
 function commit(updater: (prev: MarketplaceState) => MarketplaceState, broadcast = true) {
   state = updater(state);
   if (typeof window !== "undefined") {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const serialized = JSON.stringify(state);
+      lastSerialized = serialized;
+      window.localStorage.setItem(STORAGE_KEY, serialized);
     } catch {
       // ignore
     }
@@ -368,7 +501,9 @@ export function selectEmployerBilling(
         status: inv ? (inv.status === "paid" ? "paid" : "invoiced") : "unbilled",
         triggerLabel: "Shortlisted by hiring team",
         triggeredDateIso: c.shortlistedDateIso ?? todayIso(),
-        triggeredDateLabel: c.shortlistedDateIso ? "20 Nov 2026" : "Today",
+        triggeredDateLabel: c.shortlistedDateIso
+          ? formatIsoDateLabel(c.shortlistedDateIso)
+          : "Today",
         invoiceId: inv?.id,
         invoiceReference: inv?.reference,
       });
@@ -406,8 +541,8 @@ export function selectEmployerBilling(
           : "Joined · In 30-day retention",
         triggeredDateIso: c.retentionVerifiedDateIso ?? c.joinedDateIso ?? todayIso(),
         triggeredDateLabel: c.retentionVerified
-          ? c.id === 1006
-            ? "10 Nov 2026"
+          ? c.retentionVerifiedDateIso
+            ? formatIsoDateLabel(c.retentionVerifiedDateIso)
             : "Today"
           : "Day 21 of 30",
         invoiceId: inv?.id,
@@ -779,15 +914,24 @@ export function submitMarketplaceCandidate(
       step: 2,
       key: "approved",
       label: "SuperHire review",
+      state: "done",
+      date: todayLabel(),
+      outcome: `Vetted and forwarded to ${targetJob.company}.`,
+    },
+    {
+      step: 3,
+      key: "shortlisted",
+      label: "Employer review",
       state: "current",
       date: todayLabel(),
-      updateText: `SuperHire vetting in progress before forwarding to ${targetJob.company}.`,
+      updateText: `Ready for ${targetJob.company} hiring team review.`,
     },
-    { step: 3, key: "shortlisted", label: "Employer review", state: "upcoming" },
     { step: 4, key: "interview", label: "Interviews", state: "upcoming" },
     { step: 5, key: "offer", label: "Offer", state: "upcoming" },
     { step: 6, key: "joined", label: "Joined", state: "upcoming" },
   ];
+
+  const matchScore = sourceCandidate?.matchScore || "94% fit";
 
   const newCandidate: MarketplaceCandidate = {
     id: newId,
@@ -818,9 +962,9 @@ export function submitMarketplaceCandidate(
     expectedCtc: values.expectedCtc
       ? `₹${values.expectedCtc.trim()} LPA`
       : sourceCandidate?.expectedCtc || "₹42 LPA",
-    status: "superhire-review",
-    stageName: "SuperHire review",
-    stageSubtext: "Awaiting SuperHire Admin vetting",
+    status: "employer-review",
+    stageName: "Employer Review",
+    stageSubtext: `Vetted by SuperHire · Awaiting ${targetJob.company} review`,
     stageDuration: "Submitted just now",
     commission: targetJob.commission,
     commissionAmount: targetJob.commissionAmount,
@@ -831,7 +975,7 @@ export function submitMarketplaceCandidate(
     earningModel: targetJob.earningModel,
     submitted: "Submitted today",
     submittedDateIso: todayIso(),
-    matchScore: sourceCandidate?.matchScore || "94% fit",
+    matchScore,
     topSkills:
       values.skillsList && values.skillsList.length > 0
         ? values.skillsList.slice(0, 4)
@@ -844,10 +988,17 @@ export function submitMarketplaceCandidate(
     stages,
     activities: [
       {
+        id: `act-${newId}-vetted`,
+        date: todayLabel(),
+        time: nowTimeLabel(),
+        title: `Forwarded to ${targetJob.company} for review`,
+        detail: `SuperHire verified ${candidateName}'s profile (${matchScore}) and forwarded to ${targetJob.company} hiring team.`,
+      },
+      {
         id: `act-${newId}`,
         date: todayLabel(),
         time: nowTimeLabel(),
-        title: "Profile submitted for SuperHire vetting",
+        title: "Profile submitted by recruiter",
         detail: `Submitted ${candidateName} for ${targetJob.role} at ${targetJob.company}.`,
       },
     ],
@@ -862,6 +1013,24 @@ export function submitMarketplaceCandidate(
   commit((prev) => ({
     ...prev,
     candidates: [newCandidate, ...prev.candidates],
+    jobs: prev.jobs.map((j) =>
+      j.id === targetJob.id ? { ...j, updatedAtIso: todayIso() } : j
+    ),
+    notifications: [
+      {
+        id: `emp-sub-${newId}`,
+        portal: "employer",
+        title: `${candidateName} submitted for review`,
+        description: `${targetJob.role} · ${matchScore} · Ready for review`,
+        time: "Just now",
+        unread: true,
+        candidateId: newId,
+        jobId: targetJob.id,
+        kind: "candidate",
+        avatarInitials: initials,
+      },
+      ...prev.notifications,
+    ],
   }));
 
   return newCandidate;
@@ -1088,11 +1257,19 @@ export function transitionCandidateStage({
       activityTitle = actor ? `Shortlisted by ${actor.name}` : `Shortlisted by ${target.company}`;
       notifTitle = `${target.name} shortlisted by ${actor ? actor.name : target.company}`;
     } else if (nextStatus === "interview") {
+      const isReopeningInterview =
+        (target.status === "rejected" || target.status === "dropped") &&
+        !cleanNote;
       stageName = `Interview · Round ${resolvedRound}`;
-      stageSubtext =
-        cleanNote || `Round ${resolvedRound} interview active with ${target.company}`;
-      activityTitle = `${target.name} in Round ${resolvedRound} interview`;
-      notifTitle = `${target.name} moved to Interview · Round ${resolvedRound}`;
+      stageSubtext = isReopeningInterview
+        ? `Reopened in Round ${resolvedRound} interview`
+        : cleanNote || `Round ${resolvedRound} interview active with ${target.company}`;
+      activityTitle = isReopeningInterview
+        ? `${target.name} reopened in Round ${resolvedRound} interview`
+        : `${target.name} in Round ${resolvedRound} interview`;
+      notifTitle = isReopeningInterview
+        ? `${target.name} reopened in Interview · Round ${resolvedRound}`
+        : `${target.name} moved to Interview · Round ${resolvedRound}`;
     } else if (nextStatus === "offered") {
       stageName = "Offer Extended";
       stageSubtext = cleanNote || "Formal offer shared directly with candidate";
@@ -1112,17 +1289,44 @@ export function transitionCandidateStage({
       stageSubtext = cleanNote || "Role / evaluation paused by employer";
       activityTitle = "Evaluation placed on hold";
       notifTitle = `${target.name} placed on hold`;
-    } else if (nextStatus === "dropped") {
-      stageName = "Candidate Dropped";
+    }
+
+    const isTerminalExit = nextStatus === "rejected" || nextStatus === "dropped";
+    const terminalFromStage: CandidateStatus | undefined = isTerminalExit
+      ? target.status === nextStatus
+        ? (nextStatus === "rejected"
+            ? target.rejectedAtStage
+            : target.droppedAtStage) ?? "employer-review"
+        : target.status === "on-hold" && target.previousStatus
+          ? target.previousStatus
+          : target.status
+      : undefined;
+    const terminalFromRound: number | undefined =
+      isTerminalExit && terminalFromStage === "interview"
+        ? target.status === nextStatus
+          ? nextStatus === "rejected"
+            ? target.rejectedAtRound
+            : target.droppedAtRound
+          : target.status === "on-hold"
+            ? target.previousInterviewRound ?? target.interviewRound ?? 1
+            : target.interviewRound ?? 1
+        : undefined;
+
+    if (nextStatus === "dropped") {
+      stageName = "Dropped";
       stageSubtext =
         cleanNote || "Candidate did not attend interview or declined offer";
-      activityTitle = "Candidate dropped out";
+      activityTitle = "Candidate dropped";
       notifTitle = `${target.name} dropped out at ${target.company}`;
     } else if (nextStatus === "rejected") {
-      stageName = "Profile Not Moving Forward";
+      if (terminalFromStage === "superhire-review") {
+        stageName = "Not approved · SuperHire";
+      } else {
+        stageName = "Rejected";
+      }
       stageSubtext = cleanNote || "Employer chose not to proceed";
-      activityTitle = "Profile not moving forward";
-      notifTitle = `${target.name} not moving forward at ${target.company}`;
+      activityTitle = stageName;
+      notifTitle = `${target.name} — ${stageName.toLowerCase()} at ${target.company}`;
     }
 
     const stages: TimelineStage[] = target.stages.map((st) => {
@@ -1140,17 +1344,50 @@ export function transitionCandidateStage({
         return { ...st, state: "upcoming" };
       }
 
-      if (nextStatus === "rejected") {
-        if (st.step < 3) return { ...st, state: "done" };
-        if (st.step === 3) {
+      if (isTerminalExit) {
+        const terminalStep = Math.max(
+          2,
+          STAGE_STEP_MAP[terminalFromStage ?? "employer-review"] ?? 3
+        );
+        const terminalState =
+          nextStatus === "dropped"
+            ? ("withdrawn" as const)
+            : terminalStep === 2
+              ? ("not-approved" as const)
+              : terminalStep === 4
+                ? ("interview-unsuccessful" as const)
+                : terminalStep === 5
+                  ? ("offer-declined" as const)
+                  : ("not-shortlisted" as const);
+
+        if (st.step < terminalStep) {
+          const finalizedRounds: InterviewRoundUpdate[] | undefined =
+            st.key === "interview" && st.roundUpdates?.length
+              ? st.roundUpdates.map((r) => ({
+                  ...r,
+                  state: "done" as const,
+                  updateText: r.updateText.startsWith(`Round ${r.round} interview active`)
+                    ? `Round ${r.round} completed`
+                    : r.updateText,
+                }))
+              : st.roundUpdates;
           return {
             ...st,
-            state: "not-shortlisted",
+            state: "done",
+            date: st.date || todayLabel(),
+            roundUpdates: finalizedRounds,
+          };
+        }
+        if (st.step === terminalStep) {
+          return {
+            ...st,
+            state: terminalState,
+            badgeLabel: stageName,
             date: todayLabel(),
             updateText: stageSubtext,
           };
         }
-        return { ...st, state: "upcoming" };
+        return { ...st, state: "upcoming", updateText: undefined };
       }
 
       if (nextStatus === "joined") {
@@ -1243,12 +1480,30 @@ export function transitionCandidateStage({
             roundUpdates: nextRounds,
           };
         }
+        const nextRoundUpdates =
+          (nextStatus as CandidateStatus) === "rejected" &&
+          st.key === "interview" &&
+          st.roundUpdates &&
+          st.roundUpdates.length > 0
+            ? st.roundUpdates.map((r, idx, arr) =>
+                r.round === terminalFromRound ||
+                (terminalFromRound === undefined && idx === arr.length - 1)
+                  ? {
+                      ...r,
+                      state: "current" as const,
+                      date: todayLabel(),
+                      updateText: stageSubtext,
+                    }
+                  : r
+              )
+            : st.roundUpdates;
         return {
           ...st,
           state: "current",
           badgeLabel: stageName,
           date: todayLabel(),
           updateText: stageSubtext,
+          roundUpdates: nextRoundUpdates,
         };
       }
       return { ...st, state: "upcoming", updateText: undefined };
@@ -1290,6 +1545,14 @@ export function transitionCandidateStage({
                 ? c.interviewRound
                 : c.previousInterviewRound
               : undefined,
+          rejectedAtStage:
+            nextStatus === "rejected" ? terminalFromStage : undefined,
+          rejectedAtRound:
+            nextStatus === "rejected" ? terminalFromRound : undefined,
+          droppedAtStage:
+            nextStatus === "dropped" ? terminalFromStage : undefined,
+          droppedAtRound:
+            nextStatus === "dropped" ? terminalFromRound : undefined,
           stageName,
           stageSubtext,
           stageDuration: "Updated just now",
@@ -1412,7 +1675,8 @@ export function confirmCandidateRetention(candidateId: number): void {
 export function addPrivateNote(
   candidateId: number,
   portal: PortalMode,
-  text: string
+  text: string,
+  options?: { visibility?: NoteVisibility; topic?: string }
 ): void {
   const clean = text.trim();
   if (!clean) return;
@@ -1426,6 +1690,8 @@ export function addPrivateNote(
     authorRole: portal,
     date: `${todayLabel()}, ${nowTimeLabel()}`,
     text: clean,
+    ...(options?.topic ? { topic: options.topic } : {}),
+    ...(options?.visibility ? { visibility: options.visibility } : {}),
   };
 
   commit((prev) => ({
@@ -1444,7 +1710,8 @@ export function updatePrivateNote(
   candidateId: number,
   portal: PortalMode,
   noteId: string,
-  text: string
+  text: string,
+  options?: { visibility?: NoteVisibility; topic?: string }
 ): void {
   const clean = text.trim();
   if (!clean) return;
@@ -1457,7 +1724,16 @@ export function updatePrivateNote(
       return {
         ...c,
         [listKey]: c[listKey].map((n) =>
-          n.id === noteId ? { ...n, text: clean } : n
+          n.id === noteId
+            ? {
+                ...n,
+                text: clean,
+                ...(options?.topic !== undefined ? { topic: options.topic } : {}),
+                ...(options?.visibility !== undefined
+                  ? { visibility: options.visibility }
+                  : {}),
+              }
+            : n
         ),
       };
     }),

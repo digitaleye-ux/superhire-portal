@@ -5,6 +5,10 @@ export interface StagePrototypeProps {
   interviewRound?: number;
   previousStatus?: CandidateStatus;
   previousInterviewRound?: number;
+  rejectedAtStage?: CandidateStatus;
+  rejectedAtRound?: number;
+  droppedAtStage?: CandidateStatus;
+  droppedAtRound?: number;
   earningModel: "shortlist" | "closure";
   commissionLabel: string;
   candidateName: string;
@@ -12,6 +16,7 @@ export interface StagePrototypeProps {
   canViewFeeAmounts: boolean;
   retentionVerified: boolean;
   updateRequest?: { round: number; key: number } | null;
+  rejectRequest?: { key: number } | null;
   onTransitionStage: (
     nextStatus: CandidateStatus,
     note?: string,

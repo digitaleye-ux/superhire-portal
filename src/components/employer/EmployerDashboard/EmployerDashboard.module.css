@@ -188,7 +188,7 @@
 }
 
 .timestamp {
-  color: var(--color-fg-tertiary);
+  color: var(--color-fg-secondary);
   font-variant-numeric: tabular-nums;
 }
 

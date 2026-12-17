@@ -1,5 +1,8 @@
 import { useState } from "react";
-import type { CandidateDetail as CandidateDetailData } from "@/proto/candidate-panel/data";
+import type {
+  CandidateDetail as CandidateDetailData,
+  NoteVisibility,
+} from "@/proto/candidate-panel/data";
 import { CandidateOverviewHeader, type CandidatePanelTab } from "@/proto/candidate-panel/shared";
 import { HiringProgressTracker } from "@/proto/hiring-progress/HiringProgressTracker";
 import { NotesPrivateScratchpad } from "@/proto/recruiter-notes/NotesPrivateScratchpad";
@@ -11,9 +14,23 @@ import s from "./CandidateDetail.module.css";
 export interface CandidateDetailProps {
   detail: CandidateDetailData;
   onClose: () => void;
+  onAddNote?: (text: string, visibility?: NoteVisibility, topic?: string) => void;
+  onUpdateNote?: (
+    noteId: string,
+    text: string,
+    visibility?: NoteVisibility,
+    topic?: string
+  ) => void;
+  onDeleteNote?: (noteId: string) => void;
 }
 
-export function CandidateDetail({ detail, onClose }: CandidateDetailProps) {
+export function CandidateDetail({
+  detail,
+  onClose,
+  onAddNote,
+  onUpdateNote,
+  onDeleteNote,
+}: CandidateDetailProps) {
   const [activeTab, setActiveTab] = useState<CandidatePanelTab>("status");
 
   return (
@@ -34,7 +51,14 @@ export function CandidateDetail({ detail, onClose }: CandidateDetailProps) {
           <Divider tone="subtle" />
 
           <section className={s.section} aria-label="Recruiter notes">
-            <NotesPrivateScratchpad detail={detail} />
+            <NotesPrivateScratchpad
+              detail={detail}
+              allowVisibilityToggle
+              notes={onAddNote ? detail.recruiterNotes : undefined}
+              onAddNote={onAddNote}
+              onUpdateNote={onUpdateNote}
+              onDeleteNote={onDeleteNote}
+            />
           </section>
         </Drawer.Body>
       ) : (

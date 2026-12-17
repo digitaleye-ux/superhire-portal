@@ -1738,13 +1738,44 @@ function stageLabelForStatus(status: CandidateItem["status"]): string {
   }
 }
 
+const OTHER_RECRUITER_GOOGLE_IDS = new Set([
+  1011, 1024, 1025, 1029, 1030, 1031, 1032, 1033, 1034,
+]);
+
+function formatShortCommissionDate(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`);
+  if (!Number.isFinite(d.getTime())) return iso;
+  return d.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export function buildCommissionRecords(
   liveCandidates?: CandidateItem[]
 ): CommissionRecord[] {
-  const liveById = new Map<number, CandidateItem & { retentionVerified?: boolean; jobId?: number }>();
+  const liveById = new Map<
+    number,
+    CandidateItem & {
+      retentionVerified?: boolean;
+      jobId?: number;
+      submittedDateIso?: string;
+      shortlistedDateIso?: string;
+      joinedDateIso?: string;
+      retentionVerifiedDateIso?: string;
+    }
+  >();
   if (liveCandidates) {
     for (const c of liveCandidates) {
-      liveById.set(c.id, c as CandidateItem & { retentionVerified?: boolean; jobId?: number });
+      liveById.set(c.id, c as CandidateItem & {
+        retentionVerified?: boolean;
+        jobId?: number;
+        submittedDateIso?: string;
+        shortlistedDateIso?: string;
+        joinedDateIso?: string;
+        retentionVerifiedDateIso?: string;
+      });
     }
   }
 
@@ -1785,8 +1816,15 @@ export function buildCommissionRecords(
 
   if (liveCandidates) {
     liveCandidates.forEach((c, idx) => {
-      if (baseCandidateIds.has(c.id)) return;
-      const liveExt = c as CandidateItem & { retentionVerified?: boolean; jobId?: number };
+      if (baseCandidateIds.has(c.id) || OTHER_RECRUITER_GOOGLE_IDS.has(c.id)) return;
+      const liveExt = c as CandidateItem & {
+        retentionVerified?: boolean;
+        jobId?: number;
+        submittedDateIso?: string;
+        shortlistedDateIso?: string;
+        joinedDateIso?: string;
+        retentionVerifiedDateIso?: string;
+      };
       const model: EarningsCommissionModel = c.earningModel || "shortlist";
       const amt =
         parseInt(c.commission.replace(/[^\d]/g, ""), 10) ||
@@ -1803,6 +1841,13 @@ export function buildCommissionRecords(
       const earningStatus =
         c.status === "rejected" ? "ineligible" : unlocked ? "earned" : "potential";
       const paymentStatus = unlocked ? "pending" : "not-payable";
+      const submittedIso = liveExt.submittedDateIso ?? "2026-11-24";
+      const earnedIso = unlocked
+        ? model === "shortlist"
+          ? liveExt.shortlistedDateIso ?? submittedIso
+          : liveExt.retentionVerifiedDateIso ?? liveExt.joinedDateIso ?? submittedIso
+        : undefined;
+      const updatedIso = earnedIso ?? submittedIso;
 
       records.unshift({
         id: `CM-LIVE-${500 + idx}`,
@@ -1832,18 +1877,18 @@ export function buildCommissionRecords(
           (model === "closure"
             ? "Commission becomes earned after the candidate joins the employer and completes one month."
             : "Commission becomes earned once the employer shortlists this candidate."),
-        submittedDateIso: "2026-11-24",
-        submittedDateLabel: "24 Nov 2026",
-        earnedDateIso: unlocked ? "2026-11-24" : undefined,
-        earnedDateLabel: unlocked ? "Today" : undefined,
-        updatedDateIso: "2026-11-24",
-        updatedDateLabel: "24 Nov 2026",
+        submittedDateIso: submittedIso,
+        submittedDateLabel: formatShortCommissionDate(submittedIso),
+        earnedDateIso: earnedIso,
+        earnedDateLabel: earnedIso ? formatShortCommissionDate(earnedIso) : undefined,
+        updatedDateIso: updatedIso,
+        updatedDateLabel: formatShortCommissionDate(updatedIso),
         updatedRelativeLabel: c.stageDuration || "Just now",
         milestones: [
           {
             id: "m1",
             label: "Submitted to SuperHire",
-            dateLabel: "24 Nov 2026",
+            dateLabel: formatShortCommissionDate(submittedIso),
             state: "completed",
           },
           {
@@ -1992,9 +2037,9 @@ export function buildEarningsChartSeries(
     });
   }
 
-  // Default Monthly grouping across Jan–Nov 2026 (zero-earnings periods preserved cleanly)
+  // Default Monthly grouping across Jan–Dec 2026 (zero-earnings periods preserved cleanly)
   const buckets: ChartBucket[] = [];
-  for (let m = 0; m <= 10; m++) {
+  for (let m = 0; m <= 11; m++) {
     const mm = String(m + 1).padStart(2, "0");
     const prefix = `2026-${mm}`;
     let earnedAmount = 0;

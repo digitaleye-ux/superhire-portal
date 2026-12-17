@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { PipelineFunnel } from "@/components/shared/PipelineFunnel";
 import { Table } from "@/components/shared/Table";
 import { Tag } from "@/components/shared/Tag";
-import { STATUS_LABEL, STATUS_TAG_VARIANT } from "@/proto/candidate-panel/shared";
+import { formatCandidateStatusLabel, STATUS_TAG_VARIANT } from "@/proto/candidate-panel/shared";
 import {
   EMPLOYER_SUBSCRIPTION_PLANS,
   formatInr,
@@ -103,12 +103,12 @@ export function EmployerDashboard({
     : undefined;
   const daysLeftInPlan = subscription
     ? Math.max(
-        0,
-        Math.ceil(
-          (new Date(subscription.expiresDateIso).getTime() - Date.now()) /
-            (1000 * 60 * 60 * 24)
-        )
+      0,
+      Math.ceil(
+        (new Date(subscription.expiresDateIso).getTime() - Date.now()) /
+        (1000 * 60 * 60 * 24)
       )
+    )
     : 0;
 
   return (
@@ -181,11 +181,10 @@ export function EmployerDashboard({
                   <KpiCard
                     label="Interview credits"
                     value={`${creditsRemaining} / ${subscription.totalCredits}`}
-                    subtext={`${plan?.shortLabel ?? "Plan"} · ${
-                      daysLeftInPlan > 0
-                        ? `${daysLeftInPlan} ${daysLeftInPlan === 1 ? "day" : "days"} left`
-                        : "Plan expired"
-                    }`}
+                    subtext={`${plan?.shortLabel ?? "Plan"} · ${daysLeftInPlan > 0
+                      ? `${daysLeftInPlan} ${daysLeftInPlan === 1 ? "day" : "days"} left`
+                      : "Plan expired"
+                      }`}
                     onClick={onNavigateToBilling}
                   />
                 ) : (
@@ -323,7 +322,7 @@ export function EmployerDashboard({
                     legendDetail
                     size={220}
                     thickness={24}
-                    totalOverline="Total billed spend"
+                    totalOverline="Total spend"
                     formatValue={formatInr}
                     data={[
                       {
@@ -331,14 +330,14 @@ export function EmployerDashboard({
                         legendLabel: "Pay per closure",
                         value: billingSummary.closureSpend,
                         detail: `${closureVerifiedCount} ${closureVerifiedCount === 1 ? "hire" : "hires"}`,
-                        color: "var(--color-fg-success-accent)",
+                        color: "var(--color-fg-info-accent)",
                       },
                       {
                         label: "Shortlist",
                         legendLabel: "Pay per shortlist",
                         value: billingSummary.shortlistSpend,
                         detail: `${shortlistCount} ${shortlistCount === 1 ? "shortlist" : "shortlists"}`,
-                        color: "var(--color-border-success-subtle)",
+                        color: "var(--color-border-info-subtle)",
                       },
                     ]}
                   />
@@ -424,7 +423,15 @@ export function EmployerDashboard({
                         >
                           {isNeedsReview
                             ? "Needs review"
-                            : STATUS_LABEL[c.status]}
+                            : formatCandidateStatusLabel(
+                              c.status,
+                              c.status === "dropped"
+                                ? c.droppedAtStage
+                                : c.rejectedAtStage,
+                              c.status === "dropped"
+                                ? c.droppedAtRound
+                                : c.rejectedAtRound
+                            )}
                         </Badge>
                       );
                     },
@@ -436,7 +443,7 @@ export function EmployerDashboard({
                     align: "right",
                     numeric: true,
                     render: (c) => (
-                      <span className={`${s.timestamp} text-style-label-3`}>
+                      <span className={`${s.timestamp} text-style-label-2`}>
                         {formatUpdatedTime(c.stageDuration)}
                       </span>
                     ),
@@ -502,29 +509,29 @@ export function EmployerDashboard({
               },
               ...(permissions.canViewFeeAmounts
                 ? [
-                    {
-                      key: "model",
-                      header: "Fee model",
-                      width: "156px",
-                      align: "right" as const,
-                      render: (job: MarketplaceJob) => (
-                        <Tag variant="neutral" size="md">
-                          {job.earningModel === "closure"
-                            ? "Pay per closure"
-                            : "Pay per shortlist"}
-                        </Tag>
-                      ),
-                    },
-                    {
-                      key: "fee",
-                      header: "Fee",
-                      width: "110px",
-                      numeric: true,
-                      render: (job: MarketplaceJob) => (
-                        <span className={s.numCell}>{job.commission}</span>
-                      ),
-                    },
-                  ]
+                  {
+                    key: "model",
+                    header: "Fee model",
+                    width: "156px",
+                    align: "right" as const,
+                    render: (job: MarketplaceJob) => (
+                      <Tag variant="neutral" size="md">
+                        {job.earningModel === "closure"
+                          ? "Pay per closure"
+                          : "Pay per shortlist"}
+                      </Tag>
+                    ),
+                  },
+                  {
+                    key: "fee",
+                    header: "Fee",
+                    width: "110px",
+                    numeric: true,
+                    render: (job: MarketplaceJob) => (
+                      <span className={s.numCell}>{job.commission}</span>
+                    ),
+                  },
+                ]
                 : []),
               {
                 key: "candidates",

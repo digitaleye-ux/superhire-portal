@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { EmployerBilling } from "@/components/employer/EmployerBilling";
 import { EmployerCandidateCard } from "@/components/employer/EmployerCandidateCard";
 import { EmployerCandidateDetail } from "@/components/employer/EmployerCandidateDetail";
@@ -37,7 +37,6 @@ import { IconButton } from "@/components/shared/IconButton";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { SideNavbar, type NavEntry, type SideNavbarUpdateItem } from "@/components/shared/SideNavbar";
 import logo from "@/components/shared/SideNavbar/assets/logo.svg";
-import avatar from "@/components/shared/SideNavbar/assets/avatar-sample.png";
 import { toast } from "@/components/shared/Toast";
 import {
   addPrivateNote,
@@ -48,6 +47,7 @@ import {
   EMPLOYER_ROLE_LABEL,
   getEmployerPermissions,
   inviteEmployerMember,
+  logoUrl,
   markAllNotificationsRead,
   markNotificationRead,
   removeEmployerMember,
@@ -199,6 +199,10 @@ export function EmployerShellPreview() {
   const [candTeamFilter, setCandTeamFilter] = useState<string[]>([]);
   const [candSort, setCandSort] = useState<string>("needs-review");
   const [selectedCandidateId, setSelectedCandidateId] = useState<number | null>(null);
+  const [pendingRejectRequest, setPendingRejectRequest] = useState<{
+    candidateId: number;
+    key: number;
+  } | null>(null);
   const [teamInviteContext, setTeamInviteContext] = useState<{
     teamId?: string;
     role?: Extract<EmployerRole, "team-admin" | "reviewer">;
@@ -302,7 +306,7 @@ export function EmployerShellPreview() {
       return b.updatedAtIso.localeCompare(a.updatedAtIso);
     });
 
-  const visibleCandidates = vettedCandidates
+  const baseVisibleCandidates = vettedCandidates
     .filter((c) => {
       if (candStageFilter.length > 0) {
         const match = candStageFilter.some((st) => {
@@ -339,6 +343,39 @@ export function EmployerShellPreview() {
       }
       return b.id - a.id;
     });
+
+  const frozenOrderRef = useRef<number[] | null>(null);
+  const frozenFilterKeyRef = useRef<string>("");
+  const candFilterKey = `${candSort}|${candQuery}|${candTeamFilter.join(",")}|${candStageFilter.join(",")}`;
+
+  const visibleCandidates = useMemo(() => {
+    if (active !== "candidates" || selectedCandidateId === null) {
+      frozenOrderRef.current = null;
+      frozenFilterKeyRef.current = candFilterKey;
+      return baseVisibleCandidates;
+    }
+
+    if (
+      frozenOrderRef.current === null ||
+      frozenFilterKeyRef.current !== candFilterKey
+    ) {
+      frozenOrderRef.current = baseVisibleCandidates.map((c) => c.id);
+      frozenFilterKeyRef.current = candFilterKey;
+      return baseVisibleCandidates;
+    }
+
+    const orderIndex = new Map<number, number>();
+    frozenOrderRef.current.forEach((id, idx) => orderIndex.set(id, idx));
+
+    return [...baseVisibleCandidates].sort((a, b) => {
+      const aIdx = orderIndex.get(a.id);
+      const bIdx = orderIndex.get(b.id);
+      if (aIdx !== undefined && bIdx !== undefined) return aIdx - bIdx;
+      if (aIdx !== undefined) return -1;
+      if (bIdx !== undefined) return 1;
+      return 0;
+    });
+  }, [active, selectedCandidateId, candFilterKey, baseVisibleCandidates]);
 
   const selectedJob =
     active === "roles" && selectedJobId !== null
@@ -425,7 +462,7 @@ export function EmployerShellPreview() {
     if (existingJobId) {
       updateEmployerJob(existingJobId, input);
       toast.success("Role updated", {
-        description: `${input.role} synced with SuperHire recruiters.`,
+        description: `${input.role} details have been updated.`,
       });
       setEditingJob(null);
       setSelectedJobId(existingJobId);
@@ -452,7 +489,7 @@ export function EmployerShellPreview() {
           onMarkAllRead: () => markAllNotificationsRead("employer"),
         }}
         user={{
-          avatarUrl: avatar,
+          avatarUrl: logoUrl(companyProfile?.website || "google.com"),
           name: activeMember.name,
           email: `${activeMember.email} · ${EMPLOYER_ROLE_LABEL[activeMember.role]}`,
           menuItems: [
@@ -667,7 +704,11 @@ export function EmployerShellPreview() {
                             setEmployerJobStatus(job.id, nextStatus);
                             toast.info(
                               nextStatus === "paused" ? "Role paused" : "Role resumed",
-                              { description: `${job.role} synced with recruiters.` }
+                              {
+                                description: `${job.role} is ${
+                                  nextStatus === "paused" ? "now paused" : "active again"
+                                }.`,
+                              }
                             );
                           }}
                           onCloseRole={() => {
@@ -797,7 +838,7 @@ export function EmployerShellPreview() {
                             nextStatus: "shortlisted",
                           });
                           toast.success(`${c.name} shortlisted`, {
-                            description: "Synced with Recruiter Tracker.",
+                            description: `Moved ${c.name} to the shortlisted stage.`,
                           });
                         }}
                         onQuickHold={() => {
@@ -808,22 +849,10 @@ export function EmployerShellPreview() {
                           toast.info(`${c.name} placed on hold`);
                         }}
                         onQuickReject={() => {
-                          const previousStatus = c.status;
-                          transitionCandidateStage({
+                          setSelectedCandidateId(c.id);
+                          setPendingRejectRequest({
                             candidateId: c.id,
-                            nextStatus: "rejected",
-                          });
-                          toast.error(`${c.name} rejected`, {
-                            description: `${c.role}`,
-                            action: {
-                              label: "Undo",
-                              onClick: () => {
-                                transitionCandidateStage({
-                                  candidateId: c.id,
-                                  nextStatus: previousStatus,
-                                });
-                              },
-                            },
+                            key: Date.now(),
                           });
                         }}
                       />
@@ -872,6 +901,13 @@ export function EmployerShellPreview() {
                 setTeamEditorTarget(null);
                 setMemberAccessTarget(member);
               }}
+              onSelectTeam={(team) => {
+                setRoleTeamFilter([team.id]);
+                setRoleStatusFilter("active");
+                setRoleQuery("");
+                setActive("roles");
+                setSelectedJobId(null);
+              }}
             />
           )}
 
@@ -919,7 +955,13 @@ export function EmployerShellPreview() {
         </div>
 
         {isSplit && (
-          <div className={s.detailCol}>
+          <div
+            className={`${s.detailCol} ${
+              active === "team" && (teamEditorTarget || teamInviteContext)
+                ? s.detailColCompact
+                : ""
+            }`}
+          >
             {active === "roles" && (isPostingRole || editingJob) && permissions.canManageJobs && (
               <PostJobDrawer
                 key={editingJob?.id ?? "new"}
@@ -1025,10 +1067,24 @@ export function EmployerShellPreview() {
               <EmployerCandidateDetail
                 candidate={selectedCandidate}
                 canAdvancePostShortlist={permissions.canAdvancePostShortlist}
+                initialRejectRequest={pendingRejectRequest}
                 canViewFeeAmounts={permissions.canViewFeeAmounts}
-                onClose={() => setSelectedCandidateId(null)}
+                onClose={() => {
+                  setSelectedCandidateId(null);
+                  setPendingRejectRequest(null);
+                }}
                 onTransitionStage={(nextStatus, note, interviewRound) => {
                   const previousStatus = selectedCandidate.status;
+                  const existingRounds =
+                    selectedCandidate.stages
+                      .find((st) => st.key === "interview")
+                      ?.roundUpdates?.map((r) => r.round) ?? [];
+                  const isEditingRound = Boolean(
+                    interviewRound &&
+                      previousStatus === "interview" &&
+                      (interviewRound <= (selectedCandidate.interviewRound ?? 0) ||
+                        existingRounds.includes(interviewRound))
+                  );
                   transitionCandidateStage({
                     candidateId: selectedCandidate.id,
                     nextStatus,
@@ -1050,14 +1106,20 @@ export function EmployerShellPreview() {
                     });
                     return;
                   }
+                  if (isEditingRound && interviewRound) {
+                    toast.success(`Interview · Round ${interviewRound} updated`, {
+                      description: `Updated Round ${interviewRound} notes for ${selectedCandidate.name}.`,
+                    });
+                    return;
+                  }
                   toast.success(
                     interviewRound
                       ? `Moved to Interview · Round ${interviewRound}`
                       : "Candidate stage updated",
                     {
                       description: interviewRound
-                        ? `${selectedCandidate.name} advanced to Round ${interviewRound}. Synced with Recruiter Tracker.`
-                        : `${selectedCandidate.name} moved to ${nextStatus}. Synced with Recruiter Tracker.`,
+                        ? `${selectedCandidate.name} advanced to Round ${interviewRound}.`
+                        : `${selectedCandidate.name} moved to ${nextStatus}.`,
                     }
                   );
                 }}

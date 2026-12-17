@@ -1,15 +1,31 @@
 import { useState, useRef, useEffect } from "react";
-import type { CandidateDetail, CandidateNote } from "@/proto/candidate-panel/data";
+import type {
+  CandidateDetail,
+  CandidateNote,
+  NoteVisibility,
+} from "@/proto/candidate-panel/data";
+import { Button } from "@/components/shared/Button";
 import { IconButton } from "@/components/shared/IconButton";
 import { LinkButton } from "@/components/shared/LinkButton";
+import { Textarea } from "@/components/shared/Textarea";
+import {
+  SegmentedControl,
+  type SegmentedControlOption,
+} from "@/components/shared/SegmentedControl";
 import { MoreVerticalIcon } from "@/components/shared/Icon";
 import {
   useRecruiterNotes,
+  LockMiniIcon,
   PlusMiniIcon,
   PencilMiniIcon,
   TrashMiniIcon,
 } from "./useRecruiterNotes";
 import s from "./RecruiterNotes.module.css";
+
+const VISIBILITY_OPTIONS: SegmentedControlOption<NoteVisibility>[] = [
+  { value: "superhire", label: "Share with SuperHire" },
+  { value: "private", label: "Private to me" },
+];
 
 export interface NotesPrivateScratchpadProps {
   detail: CandidateDetail;
@@ -17,27 +33,125 @@ export interface NotesPrivateScratchpadProps {
   description?: string;
   emptyText?: string;
   placeholder?: string;
+  /** Enables "Share with SuperHire" vs "Private" toggle per note. Defaults to true when uncontrolled (recruiter view). */
+  allowVisibilityToggle?: boolean;
   /** Optional controlled notes array (overrides internal recruiter notes state). */
   notes?: CandidateNote[];
-  onAddNote?: (text: string) => void;
-  onUpdateNote?: (noteId: string, text: string) => void;
+  onAddNote?: (text: string, visibility?: NoteVisibility, topic?: string) => void;
+  onUpdateNote?: (
+    noteId: string,
+    text: string,
+    visibility?: NoteVisibility,
+    topic?: string
+  ) => void;
   onDeleteNote?: (noteId: string) => void;
 }
 
+interface RoundStyleNoteComposerProps {
+  title: string;
+  submitLabel: string;
+  showVisibility?: boolean;
+  placeholder?: string;
+  topic: string;
+  onTopicChange: (next: string) => void;
+  visibility: NoteVisibility;
+  onVisibilityChange: (next: NoteVisibility) => void;
+  text: string;
+  onTextChange: (next: string) => void;
+  onSubmit: () => void;
+  onCancel: () => void;
+  inputRef?: React.RefObject<HTMLTextAreaElement>;
+}
+
+function RoundStyleNoteComposer({
+  title,
+  submitLabel,
+  showVisibility = true,
+  placeholder: customPlaceholder,
+  topic: _topic,
+  onTopicChange: _onTopicChange,
+  visibility,
+  onVisibilityChange,
+  text,
+  onTextChange,
+  onSubmit,
+  onCancel,
+  inputRef,
+}: RoundStyleNoteComposerProps) {
+  const placeholder =
+    customPlaceholder ?? "Add a note for SuperHire or a private reminder…";
+
+  return (
+    <form
+      className={s.roundComposerBox}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!text.trim()) return;
+        onSubmit();
+      }}
+    >
+      {(title !== "Add note" || showVisibility) && (
+        <div className={s.roundComposerHeader}>
+          {title !== "Add note" && (
+            <p className={s.roundComposerTitle}>{title}</p>
+          )}
+          {showVisibility && (
+            <div className={s.roundComposerVisibility}>
+              <SegmentedControl<NoteVisibility>
+                options={VISIBILITY_OPTIONS}
+                value={visibility}
+                onChange={onVisibilityChange}
+                size="sm"
+                ariaLabel="Note visibility"
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      <Textarea
+        ref={inputRef}
+        rows={3}
+        value={text}
+        placeholder={placeholder}
+        aria-label={title}
+        onChange={(e) => onTextChange(e.target.value)}
+        onKeyDown={(e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+            e.preventDefault();
+            if (text.trim()) onSubmit();
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            onCancel();
+          }
+        }}
+        autoFocus
+      />
+
+      <div className={s.roundComposerFooter}>
+        <Button type="button" variant="secondary" size="md" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit" variant="primary" size="md" disabled={!text.trim()}>
+          {submitLabel}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 /**
- * Private Notes Scratchpad (used for Recruiter notes and Employer hiring team notes)
- *
- * Hierarchy:
- *   1. Header: Section title (16px semibold) + "Add note" trigger + privacy subtitle
- *   2. Saved notes list: Crisp editorial entries with purple left accent, timestamp, and kebab menu (⋮)
- *   3. "Add note" button: Clean trigger that opens the interactive composer on demand
+ * Candidate Notes Scratchpad
+ * - Recruiter view: Supports two-tier visibility ("Share with SuperHire" vs "Private")
+ * - Employer view (controlled): Strictly private "Hiring team notes"
  */
 export function NotesPrivateScratchpad({
   detail,
   title = "Recruiter notes",
-  description = "Notes are private and won’t be shared with the employer.",
-  emptyText = "No private notes yet. Record preferences, availability, compensation flexibility, or follow-up reminders.",
-  placeholder = "Add a note (e.g., available after 5 PM, evaluating another offer)…",
+  description,
+  emptyText,
+  placeholder,
+  allowVisibilityToggle,
   notes: controlledNotes,
   onAddNote: externalAddNote,
   onUpdateNote: externalUpdateNote,
@@ -45,23 +159,76 @@ export function NotesPrivateScratchpad({
 }: NotesPrivateScratchpadProps) {
   const internal = useRecruiterNotes(detail);
   const isControlled = controlledNotes !== undefined;
+  const showVisibility = allowVisibilityToggle ?? !isControlled;
+
+  const resolvedDescription =
+    description ??
+    (showVisibility
+      ? "Share context with SuperHire, or keep notes private to you."
+      : "Notes are private and won’t be shared with the employer.");
+  const resolvedEmptyText =
+    emptyText ??
+    (showVisibility
+      ? "No notes yet. Share availability, comp flexibility, or competing offers with SuperHire—or add a private reminder."
+      : "No private notes yet. Record preferences, availability, compensation flexibility, or follow-up reminders.");
+  const resolvedPlaceholder =
+    placeholder ??
+    (showVisibility
+      ? "Add context for SuperHire (e.g., available after 5 PM, competing offer) or a private reminder…"
+      : "Add a note (e.g., available after 5 PM, evaluating another offer)…");
+
   const [controlledDraft, setControlledDraft] = useState("");
+  const [controlledDraftTopic, setControlledDraftTopic] = useState(
+    "Availability & scheduling"
+  );
+  const [controlledDraftVisibility, setControlledDraftVisibility] =
+    useState<NoteVisibility>("superhire");
   const [controlledEditingId, setControlledEditingId] = useState<string | null>(null);
   const [controlledEditText, setControlledEditText] = useState("");
+  const [controlledEditTopic, setControlledEditTopic] = useState(
+    "Availability & scheduling"
+  );
+  const [controlledEditVisibility, setControlledEditVisibility] =
+    useState<NoteVisibility>("superhire");
 
   const notes = isControlled ? controlledNotes : internal.notes;
   const draftText = isControlled ? controlledDraft : internal.draftText;
   const setDraftText = isControlled ? setControlledDraft : internal.setDraftText;
+  const draftTopic = isControlled ? controlledDraftTopic : internal.draftTopic;
+  const setDraftTopic = isControlled
+    ? setControlledDraftTopic
+    : internal.setDraftTopic;
+  const draftVisibility = isControlled
+    ? controlledDraftVisibility
+    : internal.draftVisibility;
+  const setDraftVisibility = isControlled
+    ? setControlledDraftVisibility
+    : internal.setDraftVisibility;
+
   const editingId = isControlled ? controlledEditingId : internal.editingId;
   const editText = isControlled ? controlledEditText : internal.editText;
   const setEditText = isControlled ? setControlledEditText : internal.setEditText;
+  const editTopic = isControlled ? controlledEditTopic : internal.editTopic;
+  const setEditTopic = isControlled ? setControlledEditTopic : internal.setEditTopic;
+  const editVisibility = isControlled
+    ? controlledEditVisibility
+    : internal.editVisibility;
+  const setEditVisibility = isControlled
+    ? setControlledEditVisibility
+    : internal.setEditVisibility;
 
   const handleAddNote = () => {
     if (isControlled) {
       const trimmed = controlledDraft.trim();
       if (!trimmed) return;
-      externalAddNote?.(trimmed);
+      if (showVisibility) {
+        externalAddNote?.(trimmed, controlledDraftVisibility, controlledDraftTopic);
+      } else {
+        externalAddNote?.(trimmed);
+      }
       setControlledDraft("");
+      setControlledDraftTopic("Availability & scheduling");
+      setControlledDraftVisibility("superhire");
     } else {
       internal.handleAddNote();
     }
@@ -71,6 +238,8 @@ export function NotesPrivateScratchpad({
     if (isControlled) {
       setControlledEditingId(note.id);
       setControlledEditText(note.text);
+      setControlledEditTopic(note.topic ?? "Availability & scheduling");
+      setControlledEditVisibility(note.visibility ?? "superhire");
     } else {
       internal.startEditing(note);
     }
@@ -80,6 +249,8 @@ export function NotesPrivateScratchpad({
     if (isControlled) {
       setControlledEditingId(null);
       setControlledEditText("");
+      setControlledEditTopic("Availability & scheduling");
+      setControlledEditVisibility("superhire");
     } else {
       internal.cancelEditing();
     }
@@ -89,9 +260,15 @@ export function NotesPrivateScratchpad({
     if (isControlled) {
       const trimmed = controlledEditText.trim();
       if (!trimmed) return;
-      externalUpdateNote?.(id, trimmed);
+      if (showVisibility) {
+        externalUpdateNote?.(id, trimmed, controlledEditVisibility, controlledEditTopic);
+      } else {
+        externalUpdateNote?.(id, trimmed);
+      }
       setControlledEditingId(null);
       setControlledEditText("");
+      setControlledEditTopic("Availability & scheduling");
+      setControlledEditVisibility("superhire");
     } else {
       internal.handleSaveEdit(id);
     }
@@ -109,13 +286,17 @@ export function NotesPrivateScratchpad({
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
+  const roundInputRef = useRef<HTMLTextAreaElement>(null);
 
-  // Focus textarea when composer opens
+  // Focus input when composer opens
   useEffect(() => {
-    if (isAdding && composerRef.current) {
-      composerRef.current.focus();
+    if (!isAdding) return;
+    if (showVisibility) {
+      roundInputRef.current?.focus();
+    } else {
+      composerRef.current?.focus();
     }
-  }, [isAdding]);
+  }, [isAdding, showVisibility]);
 
   // Close kebab menu when clicking outside or pressing Escape
   useEffect(() => {
@@ -155,65 +336,32 @@ export function NotesPrivateScratchpad({
           )}
         </div>
 
-        <p className={s.headerDescription}>{description}</p>
+        <p className={s.headerDescription}>{resolvedDescription}</p>
       </div>
 
       {/* Interactive composer on demand */}
       {isAdding && (
-        <form
-          className={s.quickCaptureBox}
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!draftText.trim()) return;
+        <RoundStyleNoteComposer
+          title="Add note"
+          submitLabel="Save note"
+          showVisibility={showVisibility}
+          placeholder={resolvedPlaceholder}
+          topic={draftTopic}
+          onTopicChange={setDraftTopic}
+          visibility={draftVisibility}
+          onVisibilityChange={setDraftVisibility}
+          text={draftText}
+          onTextChange={setDraftText}
+          onSubmit={() => {
             handleAddNote();
             setIsAdding(false);
           }}
-        >
-          <textarea
-            ref={composerRef}
-            className={`${s.quickInput} ${s.quickInputExpanded}`}
-            aria-label={`Add a private note for ${detail.name}`}
-            placeholder={placeholder}
-            value={draftText}
-            onChange={(e) => setDraftText(e.target.value)}
-            onKeyDown={(e) => {
-              if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                e.preventDefault();
-                if (draftText.trim()) {
-                  handleAddNote();
-                  setIsAdding(false);
-                }
-              } else if (e.key === "Escape") {
-                e.preventDefault();
-                setDraftText("");
-                setIsAdding(false);
-              }
-            }}
-            spellCheck={false}
-            autoFocus
-          />
-          <div className={s.composerFooter}>
-            <div className={s.composerActions}>
-              <button
-                type="button"
-                className={s.btnCancel}
-                onClick={() => {
-                  setDraftText("");
-                  setIsAdding(false);
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className={s.btnPrimary}
-                disabled={!draftText.trim()}
-              >
-                Add note
-              </button>
-            </div>
-          </div>
-        </form>
+          onCancel={() => {
+            setDraftText("");
+            setIsAdding(false);
+          }}
+          inputRef={roundInputRef}
+        />
       )}
 
       {/* Saved Notes: Rendered as distinct cards with top-right kebab action menu */}
@@ -222,55 +370,81 @@ export function NotesPrivateScratchpad({
           {notes.map((note) => {
             const isEditing = editingId === note.id;
             const isMenuOpen = openMenuId === note.id;
+            const noteVisibility: NoteVisibility = note.visibility ?? "superhire";
 
             return (
-              <li key={note.id} className={s.savedNoteCard}>
+              <li
+                key={note.id}
+                className={`${s.savedNoteCard} ${
+                  showVisibility && noteVisibility === "private"
+                    ? s.savedNoteCardPrivate
+                    : ""
+                }`}
+              >
                 {isEditing ? (
-                  <form
-                    className={s.composerForm}
-                    style={{ marginTop: 0 }}
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleSaveEdit(note.id);
-                    }}
-                  >
-                    <textarea
-                      className={s.textarea}
-                      aria-label="Edit recruiter note"
-                      value={editText}
-                      onChange={(e) => setEditText(e.target.value)}
-                      onKeyDown={(e) => {
-                        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                          e.preventDefault();
-                          handleSaveEdit(note.id);
-                        } else if (e.key === "Escape") {
-                          cancelEditing();
-                        }
-                      }}
-                      spellCheck={false}
-                      autoFocus
+                  showVisibility ? (
+                    <RoundStyleNoteComposer
+                      title="Edit note"
+                      submitLabel="Save changes"
+                      topic={editTopic}
+                      onTopicChange={setEditTopic}
+                      visibility={editVisibility}
+                      onVisibilityChange={setEditVisibility}
+                      text={editText}
+                      onTextChange={setEditText}
+                      onSubmit={() => handleSaveEdit(note.id)}
+                      onCancel={cancelEditing}
                     />
-                    <div className={s.composerFooter}>
-                      <div className={s.composerActions}>
-                        <button
-                          type="button"
-                          className={s.btnCancel}
-                          onClick={cancelEditing}
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="submit"
-                          className={s.btnPrimary}
-                          disabled={!editText.trim()}
-                        >
-                          Save changes
-                        </button>
+                  ) : (
+                    <form
+                      className={s.composerForm}
+                      style={{ marginTop: 0 }}
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        handleSaveEdit(note.id);
+                      }}
+                    >
+                      <textarea
+                        className={s.textarea}
+                        aria-label="Edit recruiter note"
+                        value={editText}
+                        onChange={(e) => setEditText(e.target.value)}
+                        onKeyDown={(e) => {
+                          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                            e.preventDefault();
+                            handleSaveEdit(note.id);
+                          } else if (e.key === "Escape") {
+                            cancelEditing();
+                          }
+                        }}
+                        spellCheck={false}
+                        autoFocus
+                      />
+                      <div className={s.composerFooter}>
+                        <div className={s.composerActions}>
+                          <button
+                            type="button"
+                            className={s.btnCancel}
+                            onClick={cancelEditing}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            className={s.btnPrimary}
+                            disabled={!editText.trim()}
+                          >
+                            Save changes
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  </form>
+                    </form>
+                  )
                 ) : (
                   <>
+                    {showVisibility && note.topic && note.topic !== "General note" && (
+                      <span className={s.noteTopicLabel}>{note.topic}</span>
+                    )}
                     <div className={s.noteTopRow}>
                       <p className={s.noteBody}>{note.text}</p>
 
@@ -329,6 +503,22 @@ export function NotesPrivateScratchpad({
                       <span className={s.metaTimestamp}>
                         {note.date}
                       </span>
+                      {showVisibility && (
+                        <span
+                          className={`${s.visibilityBadge} ${
+                            noteVisibility === "superhire"
+                              ? s.visibilityBadgeShared
+                              : s.visibilityBadgePrivate
+                          }`}
+                        >
+                          {noteVisibility === "private" && <LockMiniIcon />}
+                          <span>
+                            {noteVisibility === "superhire"
+                              ? "Shared with SuperHire"
+                              : "Private"}
+                          </span>
+                        </span>
+                      )}
                     </div>
                   </>
                 )}
@@ -336,9 +526,9 @@ export function NotesPrivateScratchpad({
             );
           })}
         </ul>
-      ) : (
-        <div className={s.scratchpadEmpty}>{emptyText}</div>
-      )}
+      ) : !isAdding ? (
+        <div className={s.scratchpadEmpty}>{resolvedEmptyText}</div>
+      ) : null}
     </div>
   );
 }
