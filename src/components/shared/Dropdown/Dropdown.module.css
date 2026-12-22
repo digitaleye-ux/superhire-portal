@@ -263,19 +263,43 @@
   width: max-content;
   min-width: 100%;
   max-height: var(--dropdown-menu-max-height);
-  overflow-y: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-1);
   background: var(--dropdown-menu-bg);
   border: var(--border-width-thin) solid var(--dropdown-menu-border);
   border-radius: var(--dropdown-radius);
   box-shadow: var(--dropdown-menu-shadow);
-  scrollbar-width: thin;
   transform-origin: top left;
   will-change: transform, opacity;
   animation: dropdownIn var(--duration-fast) var(--easing-out);
+}
+
+.menuList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  scrollbar-width: thin;
+}
+
+.menuFooter {
+  flex-shrink: 0;
+  padding: var(--space-1);
+  border-top: var(--border-width-thin) solid var(--color-border-subtle);
+  background: var(--dropdown-menu-bg);
+}
+
+.emptyState {
+  padding: var(--space-3);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-18);
+  color: var(--color-fg-tertiary);
+  text-align: center;
 }
 
 .fullWidth .menu {
@@ -292,6 +316,7 @@
   top: auto;
   bottom: calc(100% + var(--space-1));
   transform-origin: bottom left;
+  animation-name: dropdownInTop;
 }
 
 .menuTop.alignRight {
@@ -308,6 +333,17 @@
   from {
     opacity: 0;
     transform: translateY(calc(-1 * var(--space-1))) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dropdownInTop {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1)) scale(0.98);
   }
   to {
     opacity: 1;

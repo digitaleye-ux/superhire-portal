@@ -48,16 +48,6 @@ const BADGE_META: Record<
     variant: "warning",
     tooltip: "Hiring is temporarily on hold.",
   },
-  trending: {
-    label: "Trending",
-    variant: "danger",
-    tooltip: "High recruiter interest and active shortlist movement.",
-  },
-  spotlight: {
-    label: "Spotlight",
-    variant: "brand",
-    tooltip: "Featured role highlighted by SuperHire.",
-  },
   success: { label: "Success", variant: "success", tooltip: "Success" },
   warning: { label: "Warning", variant: "warning", tooltip: "Warning" },
   error: { label: "Error", variant: "danger", tooltip: "Error" },

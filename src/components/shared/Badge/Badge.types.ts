@@ -11,9 +11,7 @@ export type BadgeVariant =
 export type BadgeSize = "sm" | "md";
 
 export type BadgeType =
-  | "trending"
   | "priority"
-  | "spotlight"
   | "just-in"
   | "paused"
   | "closed"

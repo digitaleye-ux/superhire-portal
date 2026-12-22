@@ -1048,6 +1048,10 @@ export function EmployerShellPreview() {
                 teamAdmins={allCompanyMembers.filter((m) => m.role === "team-admin")}
                 reviewers={allCompanyMembers.filter((m) => m.role === "reviewer")}
                 canAssignTeamAdmins={permissions.canManageTeams}
+                canCreateTeam={permissions.canManageTeams}
+                canInviteTeamAdmins={permissions.canInviteTeamAdmins}
+                onCreateTeam={(input) => createEmployerTeam(input)}
+                onInviteMember={(input) => inviteEmployerMember(input)}
                 subscription={store.employerSubscription}
                 activeJobsCount={
                   store.jobs.filter(

@@ -15,7 +15,7 @@ export interface PrototypeJob {
   matchScore: string;
   matchReason?: string;
   mustHaves: string[];
-  badge?: "trending" | "priority" | "spotlight" | "just-in" | "closed";
+  badge?: "priority" | "just-in" | "closed";
 }
 
 export const SAMPLE_CANDIDATE: CandidateItem = DUMMY_CANDIDATE_ITEMS[0]; // Rohan Mehta
@@ -39,7 +39,6 @@ export const PROTOTYPE_CLAIMED_JOBS: PrototypeJob[] = [
       "Proficient in Go, Java, or Node.js with distributed caching",
       "Experience with payments, fintech, or ledger architectures",
     ],
-    badge: "spotlight",
   },
   {
     id: 8,
@@ -59,7 +58,6 @@ export const PROTOTYPE_CLAIMED_JOBS: PrototypeJob[] = [
       "Deep mastery of TypeScript, modern CSS, and accessibility",
       "Cross-functional collaboration with product design teams",
     ],
-    badge: "trending",
   },
   {
     id: 12,
@@ -113,6 +111,5 @@ export const PROTOTYPE_CLAIMED_JOBS: PrototypeJob[] = [
     commission: "₹2,000",
     matchScore: "Current Application",
     mustHaves: ["React", "TypeScript", "Performance"],
-    badge: "trending",
   },
 ];

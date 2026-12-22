@@ -95,13 +95,17 @@ export function HiringProgressTracker({
               {hasMultipleRounds && stage.roundUpdates && (
                 <ul className={s.roundList} aria-label="Interview rounds">
                   {stage.roundUpdates.map((roundItem) => {
-                    const cleanText = roundItem.updateText.replace(
+                    const withoutPrefix = roundItem.updateText.replace(
                       new RegExp(`^Round\\s+${roundItem.round}\\s*[-·—:]?\\s*`, "i"),
                       ""
                     );
+                    // On the recruiter portal (no onUpdateRound), keep employer free-text notes private
+                    const cleanText = onUpdateRound
+                      ? withoutPrefix
+                      : withoutPrefix.split(/\s+—\s+/)[0].trim();
                     const formattedText = cleanText
                       ? cleanText.charAt(0).toUpperCase() + cleanText.slice(1)
-                      : roundItem.updateText;
+                      : withoutPrefix;
                     return (
                       <li key={roundItem.round} className={s.roundItem}>
                         <div className={s.roundTextCol}>

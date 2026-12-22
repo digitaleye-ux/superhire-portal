@@ -351,7 +351,7 @@ export default function CardShowcase() {
                     variant="brand"
                     label="SuperHire Vetted"
                     value="98%"
-                    badge={<Badge type="spotlight">Top 2%</Badge>}
+                    badge={<Badge variant="brand">Top 2%</Badge>}
                     subtext="Quality verification rate"
                     onClick={() => toast("View vetted stats")}
                   />
@@ -411,7 +411,6 @@ export default function CardShowcase() {
                     location="Bengaluru"
                     commission="₹2,500"
                     earningModel="shortlist"
-                    badge="spotlight"
                     onClaim={() => toast.success("Claimed Google role")}
                     onClick={() => toast("Opening role details")}
                   />
@@ -480,7 +479,6 @@ export default function CardShowcase() {
                     location="Bengaluru"
                     commission="₹2,500"
                     earningModel="shortlist"
-                    badge="trending"
                     onClaim={() => toast.success("Claim role triggered")}
                     onClick={() => toast("Open detail")}
                   />

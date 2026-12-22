@@ -3,9 +3,7 @@ import type { BadgeProps, BadgeType, BadgeVariant } from "./Badge.types";
 import styles from "./Badge.module.css";
 
 const TYPE_TO_VARIANT: Record<BadgeType, BadgeVariant> = {
-  trending: "danger",
   priority: "warning",
-  spotlight: "brand",
   "just-in": "info",
   paused: "warning",
   closed: "neutral",
@@ -17,9 +15,7 @@ const TYPE_TO_VARIANT: Record<BadgeType, BadgeVariant> = {
 };
 
 const DEFAULT_LABEL: Record<BadgeType, string> = {
-  trending: "Trending",
   priority: "Priority",
-  spotlight: "Spotlight",
   "just-in": "Just In",
   paused: "Paused",
   closed: "Closed",

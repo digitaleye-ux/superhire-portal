@@ -224,7 +224,23 @@ function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
                 seedSt?.updateText
                   ? { ...st, updateText: seedSt.updateText }
                   : st;
-              if (nextSt.roundUpdates && nextSt.roundUpdates.length > 0) return nextSt;
+              if (nextSt.roundUpdates && nextSt.roundUpdates.length > 0) {
+                const isLegacyInterviewCopy =
+                  st.key === "interview" &&
+                  nextSt.roundUpdates.some((r) =>
+                    /Round 1 completed — Passed|Calendar invite sent to|Scheduled interview invite —|Round 1 technical screening cleared|Scorecard in review with hiring panel|Portfolio & craft walkthrough cleared|Systems & product critique round cleared|Leadership & team fit round cleared|architecture & deep-dive cleared|hiring manager & culture fit cleared/i.test(
+                      r.updateText
+                    )
+                  );
+                if (isLegacyInterviewCopy && seedSt?.roundUpdates) {
+                  return {
+                    ...nextSt,
+                    updateText: seedSt.updateText ?? nextSt.updateText,
+                    roundUpdates: seedSt.roundUpdates,
+                  };
+                }
+                return nextSt;
+              }
               return seedSt?.roundUpdates
                 ? { ...nextSt, roundUpdates: seedSt.roundUpdates }
                 : nextSt;
@@ -247,6 +263,21 @@ function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
           commission: seeded?.commission ?? c.commission,
           commissionAmount: seeded?.commissionAmount ?? c.commissionAmount,
           stages: hydratedStages,
+          recruiterPrivateNotes:
+            c.recruiterPrivateNotes &&
+            c.recruiterPrivateNotes.length > 0 &&
+            !(
+              c.id === 23 &&
+              (c.recruiterPrivateNotes.every((n) => n.id === "rn1" || n.id === "rn2") ||
+                c.recruiterPrivateNotes.some(
+                  (n) =>
+                    n.id === "rn-ishaan-1" &&
+                    (n.visibility !== "private" ||
+                      n.text.includes("Strong hands-on Kubernetes"))
+                ))
+            )
+              ? c.recruiterPrivateNotes
+              : seeded?.recruiterPrivateNotes ?? [],
           interviewRound: c.interviewRound ?? derivedInterviewRound,
           shortlistedDateIso: seeded?.shortlistedDateIso ?? c.shortlistedDateIso,
           joinedDateIso: seeded?.joinedDateIso ?? c.joinedDateIso,

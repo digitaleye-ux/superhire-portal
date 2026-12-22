@@ -519,11 +519,6 @@ export function NotesPrivateScratchpad({
                           variant={noteVisibility === "superhire" ? "brand" : "neutral"}
                           size="md"
                         >
-                          {noteVisibility === "private" ? (
-                            <LockMiniIcon />
-                          ) : (
-                            <UsersRoundIcon size="xs" />
-                          )}
                           {noteVisibility === "superhire"
                             ? "Shared with SuperHire"
                             : "Private"}

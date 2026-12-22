@@ -1,4 +1,12 @@
-import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { ChevronDownIcon, XIcon } from "@/components/shared/Icon";
 import { Checkbox } from "@/components/shared/Checkbox";
 import { Radio } from "@/components/shared/Radio";
@@ -50,10 +58,12 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
       leadingIcon,
       fullWidth = false,
       align = "left",
-      menuPlacement = "bottom",
+      menuPlacement = "auto",
       disabled = false,
       invalid = false,
       error,
+      emptyText,
+      menuFooter,
       className,
       triggerClassName,
       menuClassName,
@@ -61,9 +71,115 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
     forwardedRef
   ) {
     const [open, setOpen] = useState(false);
+    const [autoPlacement, setAutoPlacement] = useState<"bottom" | "top">("bottom");
+    const [menuMaxHeight, setMenuMaxHeight] = useState<number | undefined>(
+      undefined
+    );
     const localRef = useRef<HTMLDivElement | null>(null);
+    const menuRef = useRef<HTMLDivElement | null>(null);
+    const menuListRef = useRef<HTMLDivElement | null>(null);
+    const menuFooterRef = useRef<HTMLDivElement | null>(null);
     const menuId = useId();
     const radioName = useId();
+
+    const effectivePlacement: "bottom" | "top" =
+      menuPlacement === "auto" ? autoPlacement : menuPlacement;
+
+    const updatePlacement = useCallback(() => {
+      if (menuPlacement !== "auto") return;
+      const rootEl = localRef.current;
+      const menuEl = menuRef.current;
+      if (!rootEl || !menuEl) return;
+
+      const rootRect = rootEl.getBoundingClientRect();
+
+      let clipTop = 0;
+      let clipBottom = window.innerHeight;
+      let node = rootEl.parentElement;
+      while (
+        node &&
+        node !== document.body &&
+        node !== document.documentElement
+      ) {
+        const overflowY = window.getComputedStyle(node).overflowY;
+        if (
+          overflowY === "auto" ||
+          overflowY === "scroll" ||
+          overflowY === "hidden" ||
+          overflowY === "clip"
+        ) {
+          const rect = node.getBoundingClientRect();
+          clipTop = Math.max(clipTop, rect.top);
+          clipBottom = Math.min(clipBottom, rect.bottom);
+        }
+        node = node.parentElement;
+      }
+
+      const prevInlineMaxHeight = menuEl.style.maxHeight;
+      menuEl.style.maxHeight = "";
+      const menuStyle = window.getComputedStyle(menuEl);
+      const cssMaxHeight = Number.parseFloat(menuStyle.maxHeight);
+      const borderY =
+        (Number.parseFloat(menuStyle.borderTopWidth) || 0) +
+        (Number.parseFloat(menuStyle.borderBottomWidth) || 0);
+      const listEl = menuListRef.current;
+      const footerEl = menuFooterRef.current;
+      const naturalHeight = listEl
+        ? listEl.scrollHeight + (footerEl?.offsetHeight ?? 0) + borderY
+        : menuEl.scrollHeight + borderY;
+      menuEl.style.maxHeight = prevInlineMaxHeight;
+      const desiredHeight = Number.isFinite(cssMaxHeight)
+        ? Math.min(naturalHeight, cssMaxHeight)
+        : naturalHeight;
+
+      const gap = 4;
+      const edgePadding = 8;
+      const spaceBelow = clipBottom - rootRect.bottom - gap - edgePadding;
+      const spaceAbove = rootRect.top - clipTop - gap - edgePadding;
+
+      let nextPlacement: "bottom" | "top";
+      if (spaceBelow >= desiredHeight) {
+        nextPlacement = "bottom";
+      } else if (spaceAbove >= desiredHeight) {
+        nextPlacement = "top";
+      } else {
+        nextPlacement = spaceAbove > spaceBelow ? "top" : "bottom";
+      }
+
+      const chosenSpace = nextPlacement === "top" ? spaceAbove : spaceBelow;
+      const nextMaxHeight =
+        chosenSpace < desiredHeight
+          ? Math.max(120, Math.floor(chosenSpace))
+          : undefined;
+
+      setAutoPlacement((prev) => (prev === nextPlacement ? prev : nextPlacement));
+      setMenuMaxHeight((prev) => (prev === nextMaxHeight ? prev : nextMaxHeight));
+    }, [menuPlacement]);
+
+    // Measure available space before paint when opening in "auto" mode and keep updated on resize/scroll.
+    useLayoutEffect(() => {
+      if (!open || disabled || menuPlacement !== "auto") {
+        setAutoPlacement("bottom");
+        setMenuMaxHeight(undefined);
+        return;
+      }
+
+      updatePlacement();
+
+      const onScroll = (e: Event) => {
+        if (menuRef.current && menuRef.current.contains(e.target as Node)) {
+          return;
+        }
+        updatePlacement();
+      };
+
+      window.addEventListener("resize", updatePlacement);
+      document.addEventListener("scroll", onScroll, true);
+      return () => {
+        window.removeEventListener("resize", updatePlacement);
+        document.removeEventListener("scroll", onScroll, true);
+      };
+    }, [open, disabled, menuPlacement, options.length, updatePlacement]);
 
     const isInvalid = Boolean(invalid || error);
 
@@ -238,66 +354,87 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
 
         {open && !disabled && (
           <div
+            ref={menuRef}
             className={[
               styles.menu,
+              menuFooter ? styles.menuWithFooter : "",
               align === "right" ? styles.alignRight : "",
-              menuPlacement === "top" ? styles.menuTop : "",
+              effectivePlacement === "top" ? styles.menuTop : "",
               menuClassName,
             ]
               .filter(Boolean)
               .join(" ")}
+            style={
+              menuMaxHeight !== undefined
+                ? { maxHeight: `${menuMaxHeight}px` }
+                : undefined
+            }
             id={menuId}
             role="listbox"
           >
-            {options.map((opt) => {
-              const isChecked =
-                selected.length > 0
-                  ? selected.includes(opt.value)
-                  : defaultValue === opt.value;
-              const isOptDisabled = Boolean(opt.disabled);
+            <div ref={menuListRef} className={styles.menuList}>
+              {options.length === 0 && emptyText ? (
+                <div className={styles.emptyState}>{emptyText}</div>
+              ) : (
+                options.map((opt) => {
+                  const isChecked =
+                    selected.length > 0
+                      ? selected.includes(opt.value)
+                      : defaultValue === opt.value;
+                  const isOptDisabled = Boolean(opt.disabled);
 
-              return (
-                <div
-                  key={opt.value}
-                  className={[
-                    styles.item,
-                    "text-style-label-2",
-                    isOptDisabled ? styles.itemDisabled : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  onClick={(e) => {
-                    if ((e.target as HTMLElement).closest("label, input")) return;
-                    toggleValue(opt.value, isOptDisabled);
-                  }}
-                >
-                  {multiple ? (
-                    <Checkbox
-                      label={opt.label}
-                      checked={isChecked}
-                      disabled={isOptDisabled}
-                      onChange={() => toggleValue(opt.value, isOptDisabled)}
-                    />
-                  ) : (
-                    <Radio
-                      name={radioName}
-                      label={opt.label}
-                      checked={isChecked}
-                      disabled={isOptDisabled}
-                      onChange={() => toggleValue(opt.value, isOptDisabled)}
-                    />
-                  )}
+                  return (
+                    <div
+                      key={opt.value}
+                      className={[
+                        styles.item,
+                        "text-style-label-2",
+                        isOptDisabled ? styles.itemDisabled : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                      onClick={(e) => {
+                        if ((e.target as HTMLElement).closest("label, input")) return;
+                        toggleValue(opt.value, isOptDisabled);
+                      }}
+                    >
+                      {multiple ? (
+                        <Checkbox
+                          label={opt.label}
+                          checked={isChecked}
+                          disabled={isOptDisabled}
+                          onChange={() => toggleValue(opt.value, isOptDisabled)}
+                        />
+                      ) : (
+                        <Radio
+                          name={radioName}
+                          label={opt.label}
+                          checked={isChecked}
+                          disabled={isOptDisabled}
+                          onChange={() => toggleValue(opt.value, isOptDisabled)}
+                        />
+                      )}
 
-                  {(opt.badge || opt.description) && (
-                    <div className={styles.itemMeta}>
-                      {opt.badge && (
-                        <span className={styles.itemBadge}>{opt.badge}</span>
+                      {(opt.badge || opt.description) && (
+                        <div className={styles.itemMeta}>
+                          {opt.badge && (
+                            <span className={styles.itemBadge}>{opt.badge}</span>
+                          )}
+                        </div>
                       )}
                     </div>
-                  )}
-                </div>
-              );
-            })}
+                  );
+                })
+              )}
+            </div>
+
+            {menuFooter && (
+              <div ref={menuFooterRef} className={styles.menuFooter}>
+                {typeof menuFooter === "function"
+                  ? menuFooter({ close: () => setOpen(false) })
+                  : menuFooter}
+              </div>
+            )}
           </div>
         )}
       </div>

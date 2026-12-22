@@ -188,7 +188,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
     const interviewSummary = hasSpecificStageName
       ? `${item.stageName} with ${item.company} is scheduled for ${scheduleLabel}`
       : `${scheduleLabel} with ${item.company}`;
-    const interviewUpdateText = `${interviewSummary}. Calendar invite sent to ${first}.`;
+    const interviewUpdateText = `System design & architecture · Scheduled interview invite`;
     const isWithin24h =
       Boolean(item.stageDuration) &&
       /\b\d+\s*(h|hr|hrs|m|min|mins)\s*ago\b/i.test(item.stageDuration!);
@@ -233,7 +233,7 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
             round: 1,
             date: "16 Nov",
             state: "done",
-            updateText: "Round 1 completed — Passed.",
+            updateText: "Technical screening · Cleared previous round",
           },
           {
             round: 2,
@@ -354,19 +354,19 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
         state: "current",
         badgeLabel: "Feedback in review",
         date: "13 Nov",
-        updateText: "Round 2 completed. Scorecard in review with hiring panel.",
+        updateText: "System design & architecture · Awaiting panel feedback",
         roundUpdates: [
           {
             round: 1,
             date: "12 Nov",
             state: "done",
-            updateText: "Round 1 technical screening cleared.",
+            updateText: "Technical screening · Cleared previous round",
           },
           {
             round: 2,
             date: "13 Nov",
             state: "current",
-            updateText: "Round 2 completed. Scorecard in review with hiring panel.",
+            updateText: "System design & architecture · Awaiting panel feedback",
           },
         ],
       },
@@ -640,19 +640,19 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
             round: 1,
             date: "8 Nov",
             state: "done",
-            updateText: "Portfolio & craft walkthrough cleared.",
+            updateText: "Technical screening · Cleared previous round",
           },
           {
             round: 2,
             date: "10 Nov",
             state: "done",
-            updateText: "Systems & product critique round cleared.",
+            updateText: "System design & architecture · Cleared previous round",
           },
           {
             round: 3,
             date: "12 Nov",
             state: "done",
-            updateText: "Leadership & team fit round cleared.",
+            updateText: "Hiring manager round · Cleared previous round",
           },
         ],
       },
@@ -767,19 +767,19 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
             round: 1,
             date: "11 Oct",
             state: "done",
-            updateText: "Round 1 technical screening cleared.",
+            updateText: "Technical screening · Cleared previous round",
           },
           {
             round: 2,
             date: "14 Oct",
             state: "done",
-            updateText: "Round 2 architecture & deep-dive cleared.",
+            updateText: "System design & architecture · Cleared previous round",
           },
           {
             round: 3,
             date: "18 Oct",
             state: "done",
-            updateText: "Round 3 hiring manager & culture fit cleared.",
+            updateText: "Hiring manager round · Cleared previous round",
           },
         ],
       },
@@ -1086,9 +1086,45 @@ export function buildDetail(item: CandidateItem): CandidateDetail {
       },
     ];
 
-    recruiterNotes = [];
+    recruiterNotes = [
+      {
+        id: `rn-default-${item.id}-1`,
+        author: "Added by you",
+        authorRole: "recruiter",
+        date: "2 days ago",
+        text: `${first} is actively interviewing and prefers evening call slots after 5 PM.`,
+      },
+      {
+        id: `rn-default-${item.id}-2`,
+        author: "Added by you",
+        authorRole: "recruiter",
+        date: "3 days ago",
+        text: `Double-checked notice period and compensation expectations before submitting to ${item.company}.`,
+      },
+    ];
 
     employerNotes = [];
+  }
+
+  if (item.id === 23) {
+    recruiterNotes = [
+      {
+        id: "rn-ishaan-1",
+        author: "Added by you",
+        authorRole: "recruiter",
+        date: "4h ago",
+        visibility: "private",
+        text: "Final round with Razorpay next week. Follow up Friday morning to check if PhonePe is still his first choice.",
+      },
+      {
+        id: "rn-ishaan-2",
+        author: "Added by you",
+        authorRole: "recruiter",
+        date: "2 days ago",
+        visibility: "superhire",
+        text: "30-day notice (buyout possible up to 15 days). Looking for ₹46 LPA fixed, available for interviews after 4 PM.",
+      },
+    ];
   }
 
   return {

@@ -50,8 +50,8 @@ export interface JobCardProps {
    */
   earningModel?: EarningModel;
   /**
-   * Optional status badge shown in the header (e.g. "trending", "priority",
-   * "spotlight", "just-in", "closed"). Omit for no badge.
+   * Optional status badge shown in the header (e.g. "priority", "just-in",
+   * "paused", "closed"). Omit for no badge.
    */
   badge?: BadgeType;
   /**

@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NOTICE_OPTIONS as RECRUITER_NOTICE_OPTIONS } from "@/components/recruiter/SubmitCandidate/useCandidateForm";
+import { Badge } from "@/components/shared/Badge";
 import { Button } from "@/components/shared/Button";
 import { Divider } from "@/components/shared/Divider";
 import { Drawer } from "@/components/shared/Drawer";
@@ -21,6 +22,7 @@ import {
   type CreateJobInput,
   type EarningModel,
   type EmployerMember,
+  type EmployerRole,
   type EmployerSubscription,
   type EmployerTeam,
   type MarketplaceJob,
@@ -34,6 +36,16 @@ export interface PostJobDrawerProps {
   teamAdmins?: EmployerMember[];
   reviewers?: EmployerMember[];
   canAssignTeamAdmins?: boolean;
+  canCreateTeam?: boolean;
+  canInviteTeamAdmins?: boolean;
+  onCreateTeam?: (input: { name: string; description: string }) => EmployerTeam | null;
+  onInviteMember?: (input: {
+    name: string;
+    email: string;
+    title: string;
+    role: Extract<EmployerRole, "team-admin" | "reviewer">;
+    teamIds: string[];
+  }) => EmployerMember | null;
   subscription?: EmployerSubscription;
   activeJobsCount?: number;
   activePriorityJobsCount?: number;
@@ -71,6 +83,10 @@ export function PostJobDrawer({
   teamAdmins = [],
   reviewers = [],
   canAssignTeamAdmins = false,
+  canCreateTeam = false,
+  canInviteTeamAdmins = false,
+  onCreateTeam,
+  onInviteMember,
   subscription,
   activeJobsCount = 0,
   activePriorityJobsCount = 0,
@@ -97,6 +113,93 @@ export function PostJobDrawer({
   const [reviewerIds, setReviewerIds] = useState<string[]>(
     editingJob?.reviewerIds ?? []
   );
+  const [quickModal, setQuickModal] = useState<
+    null | { kind: "team" } | { kind: "invite-admin" }
+  >(null);
+  const [newTeamName, setNewTeamName] = useState("");
+  const [inviteName, setInviteName] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteTeamId, setInviteTeamId] = useState("");
+
+  const canShowCreateTeam = Boolean(canCreateTeam && onCreateTeam);
+  const canShowInviteAdmin = Boolean(canInviteTeamAdmins && onInviteMember);
+
+  const selectedTeam = teams.find((t) => t.id === teamId);
+  const resolvedInviteTeamId = inviteTeamId || teamId || teams[0]?.id || "";
+
+  const openInviteAdminModal = () => {
+    setInviteTeamId(teamId || teams[0]?.id || "");
+    setQuickModal({ kind: "invite-admin" });
+  };
+
+  const closeQuickModal = () => {
+    setQuickModal(null);
+    setNewTeamName("");
+    setInviteName("");
+    setInviteEmail("");
+    setInviteTeamId("");
+  };
+
+  useEffect(() => {
+    if (!quickModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        closeQuickModal();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => document.removeEventListener("keydown", onKeyDown, true);
+  }, [quickModal]);
+
+  const handleQuickCreateTeam = (e: React.FormEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const cleanName = newTeamName.trim();
+    if (!cleanName) {
+      toast.error("Team name is required");
+      return;
+    }
+    const created = onCreateTeam?.({ name: cleanName, description: "" });
+    if (!created) return;
+    setTeamId(created.id);
+    setTeamAdminIds([]);
+    setReviewerIds([]);
+    toast.success(`Team "${created.name}" created and selected`);
+    closeQuickModal();
+  };
+
+  const handleQuickInvite = (e: React.FormEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (quickModal?.kind !== "invite-admin") return;
+    const cleanName = inviteName.trim();
+    const cleanEmail = inviteEmail.trim();
+    if (!cleanName || !cleanEmail) {
+      toast.error("Name and work email are required");
+      return;
+    }
+    if (!resolvedInviteTeamId) {
+      toast.error("Create or select a hiring team first");
+      return;
+    }
+    const created = onInviteMember?.({
+      name: cleanName,
+      email: cleanEmail,
+      title: "",
+      role: "team-admin",
+      teamIds: [resolvedInviteTeamId],
+    });
+    if (!created) return;
+    if (!teamId && resolvedInviteTeamId) {
+      setTeamId(resolvedInviteTeamId);
+    }
+    setTeamAdminIds((prev) =>
+      prev.includes(created.id) ? prev : [...prev, created.id]
+    );
+    toast.success(`Invited ${created.name} as Team Admin`);
+    closeQuickModal();
+  };
   const [role, setRole] = useState(editingJob?.role ?? "");
   const [jobType, setJobType] = useState(editingJob?.jobType ?? "");
   const [mode, setMode] = useState(editingJob?.mode ?? "");
@@ -387,7 +490,7 @@ export function PostJobDrawer({
                 value={pkgMaxLpa}
                 onChange={(e) => setPkgMaxLpa(e.target.value)}
               />
-              {teams.length > 0 && (
+              {(teams.length > 0 || canShowCreateTeam) && (
                 <div className={s.field}>
                   <span className={s.fieldLabel}>Hiring team</span>
                   <Dropdown
@@ -395,11 +498,33 @@ export function PostJobDrawer({
                     size="lg"
                     fullWidth
                     label="Hiring team"
-                    placeholder="Select hiring team"
+                    placeholder={
+                      teams.length === 0
+                        ? "No teams yet — create one"
+                        : "Select hiring team"
+                    }
+                    emptyText="No teams created yet."
                     options={teams.map((t) => ({ value: t.id, label: t.name }))}
                     selected={teamId ? [teamId] : []}
                     multiple={false}
                     singleShowsValue
+                    menuFooter={
+                      canShowCreateTeam
+                        ? ({ close }) => (
+                            <button
+                              type="button"
+                              className={s.dropdownFooterAction}
+                              onClick={() => {
+                                close();
+                                setQuickModal({ kind: "team" });
+                              }}
+                            >
+                              <PlusIcon size="xs" />
+                              <span>Create new team</span>
+                            </button>
+                          )
+                        : undefined
+                    }
                     onChange={(vals) => {
                       const nextTeamId = vals[0] ?? "";
                       setTeamId(nextTeamId);
@@ -432,6 +557,11 @@ export function PostJobDrawer({
                         ? "Select team admin(s) for this team"
                         : "Select team admin(s)"
                     }
+                    emptyText={
+                      teamId
+                        ? "No team admins in this team yet."
+                        : "No team admins yet."
+                    }
                     options={(teamId
                       ? teamAdmins.filter((a) => a.teamIds.includes(teamId))
                       : teamAdmins
@@ -439,29 +569,47 @@ export function PostJobDrawer({
                       value: a.id,
                       label: a.name,
                       description: a.title,
+                      badge: a.status === "invited" ? "Invited" : undefined,
                     }))}
                     selected={teamAdminIds}
                     multiple
+                    menuFooter={
+                      canShowInviteAdmin
+                        ? ({ close }) => (
+                            <button
+                              type="button"
+                              className={s.dropdownFooterAction}
+                              onClick={() => {
+                                close();
+                                openInviteAdminModal();
+                              }}
+                            >
+                              <PlusIcon size="xs" />
+                              <span>Invite team admin</span>
+                            </button>
+                          )
+                        : undefined
+                    }
                     onChange={setTeamAdminIds}
                   />
                 </div>
               )}
               {teamId && (
                 <div className={s.field}>
-                  <span className={s.fieldLabel}>
-                    Assigned reviewers
-                  </span>
+                  <span className={s.fieldLabel}>Assigned reviewers</span>
                   <Dropdown
                     variant="form"
                     size="lg"
                     fullWidth
                     label="Select reviewers"
+                    emptyText="No reviewers in this team yet."
                     options={reviewers
                       .filter((r) => r.teamIds.includes(teamId))
                       .map((r) => ({
                         value: r.id,
                         label: r.name,
                         description: r.title,
+                        badge: r.status === "invited" ? "Invited" : undefined,
                       }))}
                     selected={reviewerIds}
                     multiple
@@ -800,6 +948,141 @@ export function PostJobDrawer({
           </Button>
         </div>
       </Drawer.Footer>
+
+      {quickModal && (
+        <div
+          className={s.modalBackdrop}
+          onClick={closeQuickModal}
+          role="presentation"
+        >
+          <div
+            className={s.modalDialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="quick-assign-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={s.modalHeader}>
+              <h3
+                id="quick-assign-modal-title"
+                className={`${s.modalTitle} text-style-heading-4`}
+              >
+                {quickModal.kind === "team"
+                  ? "Create new team"
+                  : "Invite team admin"}
+              </h3>
+              <IconButton
+                ariaLabel="Close dialog"
+                size="sm"
+                onClick={closeQuickModal}
+              >
+                <XIcon size="sm" />
+              </IconButton>
+            </div>
+
+            {quickModal.kind === "team" ? (
+              <form className={s.modalForm} onSubmit={handleQuickCreateTeam}>
+                <div className={s.modalBody}>
+                  <p className={`${s.modelHint} text-style-body-2`}>
+                    Add a hiring team now—it will be automatically selected for
+                    this role.
+                  </p>
+                  <Input
+                    id="quick-team-name"
+                    size="lg"
+                    label="Team name"
+                    placeholder="e.g. Platform Infrastructure"
+                    autoFocus
+                    value={newTeamName}
+                    onChange={(e) => setNewTeamName(e.target.value)}
+                  />
+                </div>
+                <div className={s.modalFooter}>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="md"
+                    onClick={closeQuickModal}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" variant="primary" size="md">
+                    Create & select
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <form className={s.modalForm} onSubmit={handleQuickInvite}>
+                <div className={s.modalBody}>
+                  <div className={s.modalContextRow}>
+                    <Badge variant="neutral" size="sm">
+                      Team Admin
+                    </Badge>
+                    {teamId && selectedTeam && (
+                      <Badge variant="brand" size="sm">
+                        {selectedTeam.name}
+                      </Badge>
+                    )}
+                  </div>
+                  {!teamId && teams.length > 0 && (
+                    <div className={s.field}>
+                      <span className={s.fieldLabel}>Team</span>
+                      <Dropdown
+                        variant="form"
+                        size="lg"
+                        fullWidth
+                        label="Hiring team"
+                        placeholder="Select a team"
+                        options={teams.map((t) => ({
+                          value: t.id,
+                          label: t.name,
+                        }))}
+                        selected={
+                          resolvedInviteTeamId ? [resolvedInviteTeamId] : []
+                        }
+                        multiple={false}
+                        singleShowsValue
+                        onChange={(vals) => setInviteTeamId(vals[0] ?? "")}
+                      />
+                    </div>
+                  )}
+                  <Input
+                    id="quick-invite-name"
+                    size="lg"
+                    label="Full name"
+                    placeholder="e.g. Priya Sharma"
+                    autoFocus
+                    value={inviteName}
+                    onChange={(e) => setInviteName(e.target.value)}
+                  />
+                  <Input
+                    id="quick-invite-email"
+                    size="lg"
+                    type="email"
+                    label="Work email"
+                    placeholder="e.g. priya@company.com"
+                    value={inviteEmail}
+                    onChange={(e) => setInviteEmail(e.target.value)}
+                  />
+                </div>
+                <div className={s.modalFooter}>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="md"
+                    onClick={closeQuickModal}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" variant="primary" size="md">
+                    Send invite & select
+                  </Button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </Drawer>
   );
 }

@@ -72,14 +72,27 @@ export interface DropdownProps {
    * "right" anchors the menu's right edge to the trigger so it opens leftward.
    */
   align?: DropdownAlign;
-  /** Vertical menu placement relative to the trigger. Defaults to "bottom". */
-  menuPlacement?: "bottom" | "top";
+  /**
+   * Vertical menu placement relative to the trigger.
+   * Defaults to "auto", which opens downward when space allows and flips upward
+   * (constraining max-height if needed) when near the bottom of the viewport or
+   * a scrollable container.
+   */
+  menuPlacement?: "auto" | "bottom" | "top";
   /** Disable opening and changing options. */
   disabled?: boolean;
   /** Marks the trigger as invalid (error border & focus ring). */
   invalid?: boolean;
   /** Optional helper text or error message for forms. */
   error?: string;
+  /** Optional message shown when `options` is empty. */
+  emptyText?: string;
+  /**
+   * Optional sticky footer content rendered below the scrollable option list
+   * (e.g. a "+ Create new team" action button). Passing a render function lets
+   * the footer close the menu via `close()`.
+   */
+  menuFooter?: ReactNode | ((ctx: { close: () => void }) => ReactNode);
   className?: string;
   triggerClassName?: string;
   menuClassName?: string;

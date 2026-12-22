@@ -7,7 +7,7 @@
  * real DOM (hover, click, drop, scroll, check). NOTHING here is a re-created
  * design: each component is the production one fed real data. This file only
  * isolates and places it. */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import s from "./ReelSlides.module.css";
 
 import { JobCard } from "@/components/recruiter/JobCard";
@@ -94,14 +94,20 @@ const STAGE_OUTCOMES: Record<number, string> = {
   1: "Profile and verified resume submitted.",
   2: `Vetted by SuperHire and forwarded to ${JOB.company}.`,
   3: `Shortlisted by ${JOB.company} hiring team.`,
-  4: `Technical rounds cleared with the ${JOB.company} panel.`,
+  // Interviews: one short, generic line — no per-round ("Round 1 / Round 2")
+  // breakdown in the reel.
+  4: `Interviews cleared with the ${JOB.company} panel.`,
   5: `Offer extended by ${JOB.company} and accepted.`,
   6: `Joined ${JOB.company} as ${JOB.role}.`,
 };
-// The interview-candidate data dates steps 1–4 (14 Nov … 22 Nov) but leaves
-// Offer and Joined blank, so the tracker renders them without a date. Backfill
-// dates that continue the existing progression so every row carries one.
+// Each stage's date, keyed by step. A stage's date is only attached once the
+// stage is reached (see advanceStages) so dates appear as the journey
+// progresses rather than all at once.
 const STAGE_DATES: Record<number, string> = {
+  1: "14 Nov",
+  2: "14 Nov",
+  3: "15 Nov",
+  4: "22 Nov",
   5: "26 Nov",
   6: "2 Dec",
 };
@@ -109,7 +115,12 @@ const DETAIL: CandidateDetail = {
   ...BASE_DETAIL,
   stages: BASE_DETAIL.stages.map((st) => ({
     ...st,
-    date: st.date ?? STAGE_DATES[st.step],
+    // Drop the real per-round interview breakdown so the Interviews stage
+    // shows a single generic description in the reel.
+    roundUpdates: undefined,
+    // Dates are applied per-step in advanceStages, not here, so a stage shows
+    // its date only when triggered. Start every stage dateless.
+    date: undefined,
     outcome: STAGE_OUTCOMES[st.step] ?? st.outcome,
     updateText: STAGE_OUTCOMES[st.step] ?? st.updateText,
   })),
@@ -178,9 +189,13 @@ function advanceStages(detail: CandidateDetail, toStep: number): CandidateDetail
   if (!toStep) return detail;
   const stages = detail.stages.map((x) => ({ ...x }));
   for (let i = 0; i < stages.length; i++) {
-    if (i < toStep - 1) stages[i] = { ...stages[i], state: "done" } as TimelineStage;
-    else if (i === toStep - 1) stages[i] = { ...stages[i], state: "current" } as TimelineStage;
-    else stages[i] = { ...stages[i], state: "upcoming" } as TimelineStage;
+    // A stage's date is revealed only once it is reached (done or current);
+    // upcoming stages stay dateless so dates appear as the walk-up advances.
+    const reached = i <= toStep - 1;
+    const date = reached ? STAGE_DATES[stages[i].step] : undefined;
+    if (i < toStep - 1) stages[i] = { ...stages[i], state: "done", date } as TimelineStage;
+    else if (i === toStep - 1) stages[i] = { ...stages[i], state: "current", date } as TimelineStage;
+    else stages[i] = { ...stages[i], state: "upcoming", date } as TimelineStage;
   }
   const status = STEP_STATUS[toStep] ?? detail.item.status;
   return { ...detail, stages, item: { ...detail.item, status } };
@@ -317,8 +332,12 @@ function ConfettiBurst({ progress }: { progress: number }) {
 // 1 — real JobCard (claimed; hover reveal is its own behavior, driven by the
 //     film script moving a real pointer over it)
 function SlideJobCard() {
+  // No outer surface wrapper — the JobCard renders its own bordered card, so
+  // we show it directly on the gradient ground (no extra white backing card).
+  // The reel wrapper bumps the card's corner radius (see .jobCardSurface) and
+  // the card carries the metallic "Priority" badge.
   return (
-    <div className={`${s.surface} ${s.jobCardSurface}`} id="reel-target">
+    <div className={s.jobCardSurface} id="reel-target">
       <JobCard
         variant="claimed"
         company={JOB.company}
@@ -330,6 +349,7 @@ function SlideJobCard() {
         mode={JOB.mode}
         commission={JOB.commission}
         earningModel="shortlist"
+        badge="priority"
         actionLabel="Submit candidate"
         onClick={() => {}}
         onAction={() => {}}
@@ -384,10 +404,42 @@ function SlideMilestone({ state }: { state: Record<string, unknown> }) {
   const advance = Number((state as { advance?: number }).advance ?? 1);
   const toStep = Math.min(DETAIL.stages.length, Math.max(1, advance));
   const detail = advanceStages(DETAIL, toStep);
+  // Staggered row reveal (0 → 1), driven frame-by-frame by the film script.
+  // Each timeline row fades + lifts into place in sequence as the slide opens.
+  // CSS transitions are force-disabled during filming, so we compute each
+  // row's opacity/offset here per frame and write them inline. `revealRows`
+  // undefined (or >= 1) means fully revealed (production / end of reveal).
+  const revealRows = (state as { revealRows?: number }).revealRows;
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const root = bodyRef.current;
+    if (!root) return;
+    // Cascade only the timeline rows. The card chrome (header, "Hiring
+    // progress" title) stays fully visible from the first frame so the slide
+    // is never an empty card while the incoming transition plays over it.
+    const rows = Array.from(root.querySelectorAll("li")) as HTMLElement[];
+    const rv = revealRows === undefined ? 1 : Math.min(1, Math.max(0, revealRows));
+    const n = rows.length;
+    // Each row gets a window of the reveal; windows overlap so it reads as a
+    // smooth cascade rather than discrete pops. `span` is each row's share.
+    const span = 0.55;
+    rows.forEach((el, idx) => {
+      const start = n > 1 ? (idx / (n - 1)) * (1 - span) : 0;
+      const local = Math.min(1, Math.max(0, (rv - start) / span));
+      const eased = 1 - Math.pow(1 - local, 3); // easeOut
+      el.style.opacity = String(eased);
+      el.style.transform = `translateY(${(1 - eased) * 14}px)`;
+      el.style.willChange = rv < 1 ? "opacity, transform" : "";
+    });
+    return () => {
+      // Clear inline styles once fully revealed so nothing lingers.
+      if (rv >= 1) rows.forEach((el) => { el.style.opacity = ""; el.style.transform = ""; el.style.willChange = ""; });
+    };
+  });
   return (
     <div className={`${s.surface} ${s.trackerSurface}`} id="reel-target">
       <CandidateOverviewHeader detail={detail} onClose={() => {}} showJobInline />
-      <div className={s.trackerBody}>
+      <div className={s.trackerBody} ref={bodyRef}>
         <HiringProgressTracker detail={detail} alwaysExpanded />
       </div>
     </div>
@@ -407,17 +459,20 @@ function SlideDonut({ state }: { state: Record<string, unknown> }) {
   // number animates.
   const finalTotal = EARNINGS.reduce((sum, d) => sum + d.value, 0);
   const totalValueOverride = Math.round(finalTotal * Math.min(1, Math.max(0, sweep)));
+  // Hero donut on a square white card: the large ring is the hero, no legend.
+  // The square card gives it a solid backing; the reel CSS enlarges the center
+  // readout text so it reads at the ring's bigger size.
   return (
     <div className={`${s.surface} ${s.donutSurface}`} id="reel-target">
       <DonutChart
         title="Earnings split by model"
         data={EARNINGS}
-        size={220}
-        thickness={24}
+        size={400}
+        thickness={40}
         hero
+        legend={false}
         totalOverline="Total earnings"
         formatValue={inr}
-        legendDetail
         sweep={sweep}
         totalValueOverride={totalValueOverride}
       />

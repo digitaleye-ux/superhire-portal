@@ -130,7 +130,15 @@
    Real drawers (JobDetail, SubmitCandidate) are full-height side panels; we
    give them a fixed drawer width + viewport-ish height and let the component's
    own header / scroll area / sticky footer render exactly as designed. */
-.jobCardSurface { width: 460px; padding: var(--space-4); }
+/* Job card floats directly on the ground — no outer backing card, no padding.
+   The JobCard component provides its own border/shadow. Bump the card's corner
+   radius for the reel by overriding the compact-card radius token (cascades
+   into the hashed JobCard styles without editing the shared component). */
+.jobCardSurface {
+  width: 460px;
+  background: transparent;
+  --card-radius-compact: var(--radius-xl); /* 8px -> 16px */
+}
 /* Drawer surface matches the real split-view detail pane width so the real
    sticky footer (Submit + Unclaim, side by side) renders without clipping. */
 .drawerSurface  {
@@ -148,8 +156,9 @@
 .trackerSurface {
   width: 640px;
   /* Fixed height (not max-height) so the panel never resizes as milestones
-     advance — every stage shows its description from the start. */
-  height: 640px;
+     advance. Matches the drawer box (640×680) so the camera frames this slide
+     at the same width as the job-details and submit-candidate slides. */
+  height: 680px;
   padding: 0;
   overflow: hidden;
   display: flex;
@@ -159,8 +168,55 @@
    milestone timeline line up with the candidate name / job line above. */
 .trackerBody {
   padding: var(--space-5) var(--space-6) var(--space-6);
+  /* Grow to fill the remaining surface height so the timeline uses the space
+     below "Joined" instead of leaving a gap. */
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
-.donutSurface   { width: 560px; padding: var(--space-8); display: grid; place-items: center; }
+/* The HiringProgressTracker root (div.tracker) and its timeline (<ol>) are
+   rendered with hashed class names, so target them structurally. Make both
+   grow and spread the milestone items (<li>) evenly across the extra height.
+   The items keep their own min padding-bottom; space-between distributes the
+   slack so the last stage ("Joined") reaches the bottom of the card. */
+.trackerBody > div {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.trackerBody > div > ol {
+  flex: 1 1 auto;
+}
+/* Grow each milestone row equally so the extra card height is absorbed into
+   the rows. The connector rail is anchored to each row's bottom padding edge,
+   so stretching the row also stretches the rail — the spine stays unbroken.
+   The last row ("Joined") has no rail, so exclude it from the stretch to avoid
+   a long dangling gap under the final node. */
+.trackerBody > div > ol > li:not(:last-child) {
+  flex: 1 1 auto;
+}
+/* Hero donut on a square white card. The .surface class gives it the white
+   background / border / shadow; this makes it a square and centers the ring. */
+.donutSurface {
+  width: 560px;
+  height: 560px;
+  display: grid;
+  place-items: center;
+}
+/* Enlarge the donut's center readout for the reel so the text reads at the
+   larger ring size. The readout value/overline carry fixed font sizes in the
+   component; bump them here via the hashed-class-free structure (the readout
+   is the only text node left now that the legend is hidden). */
+.donutSurface :global(span[class*="readoutOverline"]) {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+}
+.donutSurface :global(span[class*="readoutValueHero"]) {
+  font-size: var(--font-size-40);
+  line-height: var(--line-height-48);
+}
 
 /* Celebration confetti canvas — full-bleed, above the floating surface,
    drawn frame-by-frame by the film script. */

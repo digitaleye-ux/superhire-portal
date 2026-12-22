@@ -37,6 +37,33 @@ const onlySlide = onlyArg ? onlyArg.split("=")[1] : null;
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const lerp = (a, b, t) => a + (b - a) * t;
+// Gentle back-ease: overshoots slightly past 1 then settles. Used for the card
+// entrance so it arrives with a little weight instead of a flat glide.
+// `s` controls the overshoot amount (small = subtle). Returns ~1 at t=1.
+const easeOutBack = (t, s = 1.2) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+
+// ---- slow camera push-in (Ken Burns) --------------------------------------
+// Every slide pushes in by a small amount across its whole duration, so the
+// frame is never static. `shoot()` reads this and re-applies the camera zoomed
+// toward the stage center before each screenshot. `begin()` arms it per slide
+// with the base camera and an estimated total frame count (the push eases in
+// over that span); `disarm()` turns it off (intro frames drive the camera
+// themselves). Push is intentionally tiny — confident, not showy.
+const PUSH = {
+  cam: null,
+  frame: 0,
+  total: 1,
+  amount: 0, // final extra zoom (e.g. 0.04 = +4%)
+  begin(cam, total, amount = 0.045) { this.cam = cam; this.frame = 0; this.total = Math.max(1, total); this.amount = amount; },
+  disarm() { this.cam = null; },
+  // factor for the current frame, eased; advances the frame counter.
+  nextFactor() {
+    if (!this.cam) return 1;
+    const t = easeInOut(Math.min(1, this.frame / this.total));
+    this.frame += 1;
+    return 1 + this.amount * t;
+  },
+};
 
 // -------------------------------------------- injected camera + cursor -----
 const SETUP = () => {
@@ -72,6 +99,20 @@ const SETUP = () => {
     else { fh = w / AR; fy = y - (fh - h) * ay; }
     const scale = window.__stageW / fw;
     return { x: fx, y: fy, scale, tx: -fx * scale, ty: -fy * scale };
+  };
+  // Zoom a camera toward the stage center by `factor` (1 = no zoom). Keeps the
+  // framed center fixed while scaling up, so the surface pushes in without
+  // drifting. Returns a new cam object (same shape) that cursor/ring helpers
+  // can use so overlays stay aligned with the pushed surface.
+  window.__pushCam = (cam, factor = 1) => {
+    if (factor === 1) return cam;
+    const cx = window.__stageW / 2, cy = window.__stageH / 2;
+    return {
+      x: cam.x, y: cam.y,
+      scale: cam.scale * factor,
+      tx: factor * cam.tx + cx * (1 - factor),
+      ty: factor * cam.ty + cy * (1 - factor),
+    };
   };
   // Apply camera to the floating surface + a soft intro offset/opacity.
   window.__applyCam = (cam, introY = 0, opacity = 1) => {
@@ -159,11 +200,23 @@ async function frameSurface(page, fill = 0.78) {
 
 function dirFor(slide) { const d = path.join(FRAMES_DIR, slide); fs.mkdirSync(d, { recursive: true }); return d; }
 async function shoot(page, dir, i) {
+  // Apply the slow push-in for this frame (when armed) before capturing, so
+  // the camera creeps in across the slide. The pushed cam is stored as
+  // window.__cam so cursor/ring overlays stay aligned with the surface.
+  if (PUSH.cam) {
+    const factor = PUSH.nextFactor();
+    await page.evaluate(([cam, f]) => { window.__applyCam(window.__pushCam(cam, f), 0, 1); }, [PUSH.cam, factor]);
+  }
   await page.screenshot({ path: path.join(dir, `f${String(i).padStart(4, "0")}.png`), clip: { x: 0, y: 0, width: STAGE_W, height: STAGE_H } });
 }
 
 // intro: surface rises + fades in; then body(frameIndexStart) runs holds/action.
-async function renderSlide(page, slide, { initialState = {}, frameState, action, holdSec = 1.4, fill = 0.78 } = {}) {
+// `intro` plays the 0.45s rise+fade entrance. Only the FIRST slide (jobcard)
+// should do this — the others are cross-dissolved into by film.sh, and playing
+// their own fade-in under the dissolve causes a double-fade + vertical pop
+// (the "jerk"). Dissolved-into slides start already framed at full opacity so
+// the xfade blends settled card -> settled card.
+async function renderSlide(page, slide, { initialState = {}, frameState, action, holdSec = 1.4, fill = 0.78, intro = true, pushSec = 5.5, pushAmount = 0.045 } = {}) {
   const dir = dirFor(slide);
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   // If the slide's layout grows during the action (e.g. tracker steps expand
@@ -173,19 +226,34 @@ async function renderSlide(page, slide, { initialState = {}, frameState, action,
   const cam = await frameSurface(page, fill);
   if (frameState) { await page.evaluate((s) => window.__setState(s), initialState); await page.waitForTimeout(60); }
   let i = 0;
-  // intro rise+fade (0.45s)
-  const introN = Math.round(0.45 * FPS);
-  for (let k = 0; k <= introN; k++) {
-    const t = easeOut(k / introN);
-    await page.evaluate(([c, y, o]) => window.__applyCam(c, y, o), [cam, (1 - t) * 40, t]);
-    await shoot(page, dir, i++); 
+  // Intro frames drive the camera themselves (rise + fade), so keep the push
+  // disarmed through the entrance.
+  PUSH.disarm();
+  if (intro) {
+    // Intro rise + fade (0.55s). The vertical rise uses a gentle back-ease so
+    // the card overshoots a touch past its resting spot and settles — a little
+    // weight on the entrance. Opacity stays on a plain ease (no overshoot).
+    const introN = Math.round(0.55 * FPS);
+    for (let k = 0; k <= introN; k++) {
+      const p = k / introN;
+      const yEase = easeOutBack(p);      // can exceed 1 near the end (overshoot)
+      const oEase = easeOut(p);
+      await page.evaluate(([c, y, o]) => window.__applyCam(c, y, o), [cam, (1 - yEase) * 44, oEase]);
+      await shoot(page, dir, i++);
+    }
   }
   await page.evaluate(([c]) => window.__applyCam(c, 0, 1), [cam]);
+  // Arm the slow push-in for the rest of the slide (action + hold). `pushSec`
+  // is the span the ease runs over; it's fine if the real frame count differs
+  // a little — the push just won't quite reach `pushAmount`, which is subtle
+  // either way.
+  PUSH.begin(cam, Math.round(pushSec * FPS), pushAmount);
   // slide-specific action (may add frames via the shoot callback)
   if (action) i = await action(page, dir, i, cam);
   // hold
   const holdN = Math.round(holdSec * FPS);
   for (let k = 0; k < holdN; k++) await shoot(page, dir, i++);
+  PUSH.disarm();
   console.log(`  ${slide}: ${i} frames`);
   return i;
 }
@@ -257,7 +325,7 @@ async function run() {
   // --- 2 JOB DETAIL PANEL: quick scroll through the job-detail sections,
   //     then cursor to the sticky footer and click "Submit candidate". ------
   if (want("panel")) await renderSlide(page, "panel", {
-    holdSec: 0.9, fill: 0.82,
+    holdSec: 0.9, fill: 0.82, intro: false,
     action: async (page, dir, i) => {
       // settle a beat
       for (let k = 0; k < Math.round(0.4 * FPS); k++) await shoot(page, dir, i++);
@@ -296,7 +364,7 @@ async function run() {
   //     scroll to the must-have requirements, check them all, then click the
   //     footer "Submit candidate". ------------------------------------------
   if (want("submit")) await renderSlide(page, "submit", {
-    initialState: {}, holdSec: 0.8, fill: 0.82,
+    initialState: {}, holdSec: 0.8, fill: 0.82, intro: false,
     action: async (page, dir, i) => {
       const scrollTo = async (v) => page.evaluate((y) => { const sc = document.querySelector("#reel-target [class*=scroll]"); if (sc) sc.scrollTop = y; }, v);
       // settle
@@ -358,10 +426,19 @@ async function run() {
   // --- 4 MILESTONE: the full journey walks Submitted (1) -> Joined (6) at a
   //     fast ~0.25s/step, then a longer hold on Joined with confetti. -------
   if (want("milestone")) await renderSlide(page, "milestone", {
-    initialState: { advance: 1, confetti: 0 }, frameState: { advance: 6, confetti: 0 }, holdSec: 1.2, fill: 0.82,
+    initialState: { advance: 1, confetti: 0, revealRows: 0 }, frameState: { advance: 6, confetti: 0, revealRows: 1 }, holdSec: 1.2, fill: 0.82, intro: false,
     action: async (page, dir, i) => {
+      // Staggered row reveal: the header/title and each timeline stage fade +
+      // lift into place in a cascade as the slide opens (0.75s). The push-in is
+      // already running, so this reveal rides on top of the slow zoom.
+      const rn = Math.round(0.75 * FPS);
+      for (let k = 0; k <= rn; k++) {
+        await page.evaluate((v) => window.__setState({ revealRows: v }), k / rn);
+        await shoot(page, dir, i++);
+      }
+      await page.evaluate(() => window.__setState({ revealRows: 1 }));
       // settle on Submitted
-      for (let k = 0; k < Math.round(0.4 * FPS); k++) await shoot(page, dir, i++);
+      for (let k = 0; k < Math.round(0.3 * FPS); k++) await shoot(page, dir, i++);
       // fast walk-up: 2 -> 6, ~0.25s per step
       const stepN = Math.round(0.25 * FPS);
       for (let step = 2; step <= 6; step++) {
@@ -384,7 +461,7 @@ async function run() {
   //     starts at the top (12 o'clock) and fills clockwise to a full ring over
   //     ~1.2s, then holds. No confetti. ------------------------------------
   if (want("donut")) await renderSlide(page, "donut", {
-    initialState: { sweep: 0 }, holdSec: 2.0,
+    initialState: { sweep: 0 }, holdSec: 2.0, fill: 0.82, intro: false,
     action: async (page, dir, i) => {
       const n = Math.round(1.2 * FPS);
       for (let k = 0; k <= n; k++) {

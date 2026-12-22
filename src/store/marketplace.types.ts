@@ -50,9 +50,7 @@ export interface EmployerMember {
   createdAtIso: string;
 }
 export type BadgeKind =
-  | "trending"
   | "priority"
-  | "spotlight"
   | "just-in"
   | "paused"
   | "closed";

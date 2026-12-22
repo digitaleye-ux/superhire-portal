@@ -14,3 +14,6 @@ npm-debug.log*
 *.tsbuildinfo
 .env
 .env.*
+Videos/
+cover-reel/_p/
+cover-reel/_probe/

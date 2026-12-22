@@ -1,0 +1,2004 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Designing the SuperHire Employer Portal — UX Case Study</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Bolt Design System Tokens */
+      :root {
+        --color-bg-canvas: #F8FAFC;
+        --color-bg-surface: #FFFFFF;
+        --color-bg-subtle: #F8FAFC;
+        --color-bg-muted: #F1F5F9;
+        --color-bg-brand: #6938EF;
+        --color-bg-brand-subtle: #FAFAFF;
+        --color-bg-brand-pill: #EBE9FE;
+        --color-bg-success-subtle: #ECFDF5;
+        --color-bg-danger-subtle: #FEF2F2;
+        --color-bg-info-subtle: #EFF6FF;
+
+        --color-fg-primary: #0F172A;
+        --color-fg-secondary: #334155;
+        --color-fg-tertiary: #64748B;
+        --color-fg-brand: #6938EF;
+        --color-fg-link: #5925DC;
+        --color-fg-success: #047857;
+        --color-fg-danger: #B91C1C;
+
+        --color-border-subtle: #F1F5F9;
+        --color-border-default: #E2E8F0;
+        --color-border-strong: #CBD5E1;
+        --color-border-brand-subtle: #D9D6FE;
+        --color-border-success-subtle: #A7F3D0;
+
+        --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+        --radius-sm: 6px;
+        --radius-md: 8px;
+        --radius-lg: 12px;
+        --radius-xl: 16px;
+        --radius-full: 9999px;
+
+        --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+        --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--color-bg-canvas);
+        color: var(--color-fg-secondary);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.72;
+      }
+
+      /* Reading Progress Bar */
+      .progress-track {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: transparent;
+        z-index: 50;
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--color-bg-brand);
+        transition: width 80ms linear;
+      }
+
+      /* Top Header */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(248, 250, 252, 0.88);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--color-border-default);
+      }
+
+      .topbar-inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand-lockup {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--color-fg-primary);
+        letter-spacing: -0.01em;
+      }
+
+      .brand-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: var(--radius-full);
+        background: var(--color-bg-brand);
+        box-shadow: 0 0 0 3px var(--color-bg-brand-pill);
+      }
+
+      .topbar-meta {
+        font-size: 13px;
+        color: var(--color-fg-tertiary);
+        font-weight: 500;
+      }
+
+      /* Main Layout */
+      .page-layout {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 48px 24px 96px;
+        display: grid;
+        grid-template-columns: 220px minmax(0, 740px);
+        gap: 48px;
+        align-items: start;
+      }
+
+      .article-shell {
+        min-width: 0;
+      }
+
+      /* Sticky Editorial TOC */
+      .toc {
+        position: sticky;
+        top: 84px;
+        padding: 4px 0;
+      }
+
+      .toc-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .toc-list li {
+        margin: 0;
+      }
+
+      .toc-link {
+        display: block;
+        padding: 3px 0;
+        font-size: 13.5px;
+        line-height: 1.4;
+        font-weight: 500;
+        color: #94A3B8;
+        text-decoration: none;
+        transition: color 120ms ease;
+      }
+
+      .toc-link:hover {
+        color: var(--color-fg-secondary);
+      }
+
+      .toc-link.is-active {
+        color: var(--color-fg-primary);
+        font-weight: 600;
+      }
+
+      @media (max-width: 980px) {
+        .page-layout {
+          grid-template-columns: 1fr;
+          gap: 28px;
+          max-width: 780px;
+        }
+
+        .toc {
+          position: static;
+        }
+      }
+
+      /* Hero */
+      .hero {
+        margin-bottom: 40px;
+      }
+
+      .tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: var(--radius-full);
+        font-size: 12px;
+        font-weight: 500;
+        background: var(--color-bg-surface);
+        color: var(--color-fg-secondary);
+        border: 1px solid var(--color-border-default);
+      }
+
+      .tag--brand {
+        background: var(--color-bg-brand-pill);
+        color: var(--color-fg-link);
+        border-color: var(--color-border-brand-subtle);
+      }
+
+      h1 {
+        margin: 0 0 16px;
+        font-size: clamp(28px, 4.2vw, 40px);
+        line-height: 1.18;
+        letter-spacing: -0.025em;
+        font-weight: 700;
+        color: var(--color-fg-primary);
+      }
+
+      .subtitle {
+        margin: 0 0 28px;
+        font-size: 18px;
+        line-height: 1.6;
+        color: var(--color-fg-tertiary);
+        max-width: 680px;
+      }
+
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+        padding: 16px 20px;
+        background: var(--color-bg-surface);
+        border: 1px solid var(--color-border-default);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-xs);
+      }
+
+      .meta-item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .meta-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--color-fg-tertiary);
+      }
+
+      .meta-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--color-fg-primary);
+      }
+
+      /* Prose */
+      .prose {
+        max-width: 720px;
+      }
+
+      .section-block {
+        margin-top: 52px;
+        scroll-margin-top: 80px;
+      }
+
+      .section-block:first-child {
+        margin-top: 0;
+      }
+
+      .eyebrow {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--color-fg-tertiary);
+        margin-bottom: 10px;
+      }
+
+      h2 {
+        margin: 0 0 16px;
+        font-size: 24px;
+        line-height: 1.3;
+        letter-spacing: -0.02em;
+        font-weight: 700;
+        color: var(--color-fg-primary);
+      }
+
+      h3 {
+        margin: 28px 0 10px;
+        font-size: 18px;
+        line-height: 1.4;
+        letter-spacing: -0.01em;
+        font-weight: 600;
+        color: var(--color-fg-primary);
+      }
+
+      p {
+        margin: 0 0 18px;
+      }
+
+      strong {
+        color: var(--color-fg-primary);
+        font-weight: 600;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.875em;
+        padding: 2px 6px;
+        border-radius: var(--radius-sm);
+        background: var(--color-bg-muted);
+        color: var(--color-fg-primary);
+        border: 1px solid var(--color-border-default);
+      }
+
+      ul,
+      ol {
+        margin: 0 0 22px;
+        padding-left: 22px;
+      }
+
+      li {
+        margin-bottom: 10px;
+      }
+
+      li::marker {
+        color: var(--color-fg-brand);
+        font-weight: 600;
+      }
+
+      /* Thesis Callout */
+      .callout {
+        margin: 28px 0;
+        padding: 20px 24px;
+        background: var(--color-bg-brand-subtle);
+        border: 1px solid var(--color-border-brand-subtle);
+        border-left: 4px solid var(--color-bg-brand);
+        border-radius: var(--radius-lg);
+      }
+
+      .callout-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--color-fg-link);
+        margin-bottom: 6px;
+      }
+
+      .callout p {
+        margin: 0;
+        font-size: 17px;
+        line-height: 1.55;
+        font-weight: 500;
+        color: var(--color-fg-primary);
+      }
+
+      /* Insight 2x2 Grid */
+      .insight-shell {
+        margin: 24px 0 28px;
+        padding: 18px;
+        background: var(--color-bg-muted);
+        border: 1px solid var(--color-border-default);
+        border-radius: var(--radius-lg);
+      }
+
+      .insight-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .insight-card {
+        padding: 18px;
+        background: var(--color-bg-surface);
+        border: 1px solid var(--color-border-default);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-xs);
+      }
+
+      .insight-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: var(--radius-sm);
+        background: var(--color-bg-brand-pill);
+        color: var(--color-fg-brand);
+        margin-bottom: 10px;
+      }
+
+      .insight-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--color-fg-primary);
+        margin: 0 0 6px;
+        line-height: 1.35;
+      }
+
+      .insight-desc {
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--color-fg-tertiary);
+        margin: 0;
+      }
+
+      @media (max-width: 640px) {
+        .insight-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Diagram & Comparison Cards */
+      .diagram-card {
+        margin: 24px 0 28px;
+        padding: 20px;
+        background: var(--color-bg-surface);
+        border: 1px solid var(--color-border-default);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-xs);
+      }
+
+      .diagram-caption {
+        margin: 12px 0 0;
+        font-size: 12.5px;
+        color: var(--color-fg-tertiary);
+        text-align: center;
+      }
+
+      /* Role Access Matrix */
+      .role-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 24px 0 28px;
+      }
+
+      .role-card {
+        padding: 18px 16px;
+        background: var(--color-bg-surface);
+        border: 1px solid var(--color-border-default);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-xs);
+      }
+
+      .role-card--brand {
+        background: var(--color-bg-brand-subtle);
+        border-color: var(--color-border-brand-subtle);
+      }
+
+      .role-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: var(--radius-full);
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--color-bg-muted);
+        color: var(--color-fg-secondary);
+        margin-bottom: 10px;
+      }
+
+      .role-card--brand .role-pill {
+        background: var(--color-bg-brand-pill);
+        color: var(--color-fg-link);
+      }
+
+      .role-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--color-fg-primary);
+        margin: 0 0 8px;
+      }
+
+      .role-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--color-fg-tertiary);
+      }
+
+      .role-list li {
+        margin-bottom: 6px;
+        padding-left: 16px;
+        position: relative;
+      }
+
+      .role-list li::before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: var(--color-fg-brand);
+        font-weight: 700;
+        font-size: 11px;
+      }
+
+      .role-list li.is-off::before {
+        content: "–";
+        color: var(--color-border-strong);
+      }
+
+      @media (max-width: 720px) {
+        .role-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Before / After Layout Comparison */
+      .compare-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .compare-box {
+        padding: 16px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border-default);
+        background: var(--color-bg-subtle);
+      }
+
+      .compare-box--after {
+        background: var(--color-bg-brand-subtle);
+        border-color: var(--color-border-brand-subtle);
+      }
+
+      .compare-label {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 10px;
+        color: var(--color-fg-tertiary);
+      }
+
+      .compare-box--after .compare-label {
+        color: var(--color-fg-link);
+      }
+
+      .mini-block {
+        height: 22px;
+        border-radius: 5px;
+        background: var(--color-border-default);
+        margin-bottom: 8px;
+      }
+
+      .mini-block--tall {
+        height: 36px;
+      }
+
+      .mini-chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px;
+        background: var(--color-bg-surface);
+        border: 1px solid var(--color-border-brand-subtle);
+        border-radius: var(--radius-sm);
+        margin-bottom: 10px;
+      }
+
+      .mini-chip {
+        height: 18px;
+        padding: 0 8px;
+        border-radius: var(--radius-full);
+        background: var(--color-bg-brand-pill);
+        color: var(--color-fg-link);
+        font-size: 10.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .mini-chip--add {
+        background: var(--color-bg-surface);
+        border: 1px dashed var(--color-border-strong);
+        color: var(--color-fg-tertiary);
+      }
+
+      .mini-jd-line {
+        height: 7px;
+        border-radius: 3px;
+        background: var(--color-border-default);
+        margin-bottom: 6px;
+      }
+
+      .mini-jd-line--short {
+        width: 68%;
+        margin-bottom: 0;
+      }
+
+      @media (max-width: 700px) {
+        .compare-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Pricing Plan Cards */
+      .plan-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin: 24px 0;
+      }
+
+      .plan-card {
+        padding: 16px 14px;
+        background: var(--color-bg-surface);
+        border: 1px solid var(--color-border-default);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-xs);
+      }
+
+      .plan-card--rec {
+        background: var(--color-bg-brand-subtle);
+        border-color: var(--color-bg-brand);
+      }
+
+      .plan-name {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--color-fg-primary);
+        margin-bottom: 2px;
+      }
+
+      .plan-dur {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--color-fg-link);
+        margin-bottom: 10px;
+      }
+
+      .plan-meta {
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--color-fg-tertiary);
+      }
+
+      @media (max-width: 720px) {
+        .plan-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      /* Credit Rule Strip */
+      .credit-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin: 22px 0 26px;
+      }
+
+      .credit-item {
+        padding: 14px 16px;
+        border-radius: var(--radius-md);
+        background: var(--color-bg-surface);
+        border: 1px solid var(--color-border-default);
+        box-shadow: var(--shadow-xs);
+      }
+
+      .credit-cost {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--color-fg-success);
+        margin-bottom: 4px;
+        letter-spacing: -0.02em;
+      }
+
+      .credit-cost--spend {
+        color: var(--color-fg-brand);
+      }
+
+      .credit-event {
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--color-fg-secondary);
+        font-weight: 500;
+      }
+
+      @media (max-width: 640px) {
+        .credit-strip {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Decision / Pivot Cards */
+      .decision-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        margin: 24px 0 28px;
+      }
+
+      .decision-card {
+        padding: 22px 24px;
+        background: var(--color-bg-surface);
+        border: 1px solid var(--color-border-default);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-xs);
+      }
+
+      .decision-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 9px;
+        border-radius: var(--radius-full);
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--color-bg-brand-pill);
+        color: var(--color-fg-link);
+        margin-bottom: 10px;
+      }
+
+      .decision-card h3 {
+        margin: 0 0 10px;
+      }
+
+      .decision-card p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* Screenshot Figures */
+      .shot-figure {
+        margin: 32px 0;
+        background: var(--color-bg-surface);
+        border: 1px solid var(--color-border-default);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .shot-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-bottom: 1px solid var(--color-border-subtle);
+      }
+
+      .shot-figure figcaption {
+        padding: 12px 16px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--color-fg-tertiary);
+        background: var(--color-bg-subtle);
+      }
+
+      .shot-pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin: 28px 0;
+      }
+
+      .shot-pair .shot-figure {
+        margin: 0;
+      }
+
+      @media (max-width: 720px) {
+        .shot-pair {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* KPI Grid */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin: 24px 0 28px;
+      }
+
+      .kpi-card {
+        padding: 18px 16px;
+        background: var(--color-bg-surface);
+        border: 1px solid var(--color-border-default);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-xs);
+      }
+
+      .kpi-value {
+        font-size: 26px;
+        line-height: 1.15;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--color-fg-primary);
+        margin-bottom: 6px;
+      }
+
+      .kpi-label {
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--color-fg-tertiary);
+        font-weight: 500;
+      }
+
+      @media (max-width: 700px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      /* Design System Layers */
+      .ds-layers {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .ds-layer {
+        padding: 12px;
+        border-radius: var(--radius-md);
+        background: var(--color-bg-subtle);
+        border: 1px solid var(--color-border-default);
+        text-align: center;
+      }
+
+      .ds-layer--brand {
+        background: var(--color-bg-brand-subtle);
+        border-color: var(--color-border-brand-subtle);
+      }
+
+      .ds-layer-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--color-fg-primary);
+        margin-bottom: 3px;
+      }
+
+      .ds-layer-sub {
+        font-size: 11.5px;
+        color: var(--color-fg-tertiary);
+        line-height: 1.4;
+      }
+
+      @media (max-width: 700px) {
+        .ds-layers {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Milestone Stepper */
+      .milestone-track {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .ms-step {
+        flex: 1 1 90px;
+        padding: 10px 10px;
+        border-radius: var(--radius-md);
+        background: var(--color-bg-subtle);
+        border: 1px solid var(--color-border-default);
+        text-align: center;
+      }
+
+      .ms-step--active {
+        background: var(--color-bg-brand-subtle);
+        border-color: var(--color-border-brand-subtle);
+      }
+
+      .ms-step--hold {
+        background: #FFFBEB;
+        border-color: #FDE68A;
+      }
+
+      .ms-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--color-fg-primary);
+      }
+
+      .ms-sub {
+        font-size: 11px;
+        color: var(--color-fg-tertiary);
+        margin-top: 2px;
+      }
+
+      .reason-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .reason-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 11px;
+        border-radius: var(--radius-full);
+        font-size: 12.5px;
+        font-weight: 500;
+        background: var(--color-bg-surface);
+        border: 1px solid var(--color-border-default);
+        color: var(--color-fg-secondary);
+      }
+
+      .reason-group-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--color-fg-tertiary);
+        margin: 14px 0 0;
+      }
+
+      .reason-group-label:first-child {
+        margin-top: 0;
+      }
+
+      /* Terminal Status Comparison */
+      .terminal-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin: 20px 0 24px;
+      }
+
+      .terminal-card {
+        padding: 18px;
+        border-radius: var(--radius-md);
+        background: var(--color-bg-surface);
+        border: 1px solid var(--color-border-default);
+        box-shadow: var(--shadow-xs);
+      }
+
+      .terminal-card--danger {
+        border-top: 3px solid #DC2626;
+      }
+
+      .terminal-card--neutral {
+        border-top: 3px solid #64748B;
+      }
+
+      .terminal-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--color-fg-primary);
+        margin: 0 0 6px;
+      }
+
+      .terminal-meta {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--color-fg-tertiary);
+        margin-bottom: 10px;
+      }
+
+      .terminal-card p {
+        font-size: 13.5px;
+        line-height: 1.55;
+        margin: 0;
+        color: var(--color-fg-secondary);
+      }
+
+      /* Lifecycle Stage List */
+      .stage-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 20px 0 26px;
+      }
+
+      .stage-row {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: 14px;
+        padding: 14px 16px;
+        border-radius: var(--radius-md);
+        background: var(--color-bg-surface);
+        border: 1px solid var(--color-border-default);
+        box-shadow: var(--shadow-xs);
+        align-items: start;
+      }
+
+      .stage-row-name {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--color-fg-primary);
+      }
+
+      .stage-row-sub {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--color-fg-link);
+        margin-top: 2px;
+      }
+
+      .stage-row-desc {
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--color-fg-secondary);
+        margin: 0;
+      }
+
+      @media (max-width: 640px) {
+        .terminal-grid,
+        .stage-row {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+      }
+
+      .divider {
+        height: 1px;
+        background: var(--color-border-default);
+        margin: 48px 0 36px;
+        border: 0;
+      }
+
+      .footer {
+        margin-top: 56px;
+        padding-top: 24px;
+        border-top: 1px solid var(--color-border-default);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--color-fg-tertiary);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressBar"></div>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-lockup">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>SuperHire</span>
+        </div>
+        <div class="topbar-meta">UX Case Study · Employer Portal</div>
+      </div>
+    </header>
+
+    <div class="page-layout">
+      <aside class="toc" aria-label="Table of contents">
+        <ul class="toc-list">
+          <li><a class="toc-link is-active" href="#context">Context</a></li>
+          <li><a class="toc-link" href="#tldr">TL;DR</a></li>
+          <li><a class="toc-link" href="#problem">Problem</a></li>
+          <li><a class="toc-link" href="#ecosystem">Ecosystem</a></li>
+          <li><a class="toc-link" href="#teams">Teams &amp; Roles</a></li>
+          <li><a class="toc-link" href="#posting">Posting Without Detours</a></li>
+          <li><a class="toc-link" href="#pricing">Plans &amp; Credits</a></li>
+          <li><a class="toc-link" href="#trust">Fair Screening</a></li>
+          <li><a class="toc-link" href="#milestones">Milestones &amp; Feedback</a></li>
+          <li><a class="toc-link" href="#decisions">Key Decisions</a></li>
+          <li><a class="toc-link" href="#process">Process</a></li>
+          <li><a class="toc-link" href="#results">Results</a></li>
+          <li><a class="toc-link" href="#learnings">Learnings</a></li>
+        </ul>
+      </aside>
+
+      <main class="article-shell">
+        <section class="hero">
+          <div class="tag-row">
+            <span class="tag tag--brand">Employer Portal</span>
+            <span class="tag">UX &amp; Product Design</span>
+            <span class="tag">B2B SaaS</span>
+            <span class="tag">Design System</span>
+          </div>
+          <h1>Designing the SuperHire Employer Portal: Less Noise, Smarter Hiring</h1>
+          <p class="subtitle">
+            How we turned resume chaos, seat-capped collaboration, and rigid annual subscriptions
+            into one calm workspace built around how teams actually hire.
+          </p>
+          <div class="meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">Role</span>
+              <span class="meta-value">Founding Product Designer</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Team</span>
+              <span class="meta-value">Solo Designer + Engineering</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Scope</span>
+              <span class="meta-value">3 Portals &amp; Design System</span>
+            </div>
+          </div>
+        </section>
+
+        <article class="prose">
+          <section id="context" class="section-block">
+            <span class="eyebrow">Context</span>
+            <p>
+              SuperHire connects companies with pre-vetted, interview-ready candidates through a
+              network of independent recruiters. When I joined as the founding Product Designer, I
+              started from a blank canvas and designed all three parts of the product: the Employer
+              Portal, the Recruiter Portal, the Internal Dashboard, and the shared design system
+              powering them.
+            </p>
+            <p>
+              If the Recruiter Portal kept the supply side moving, the Employer Portal was where
+              trust was won. A single bad shortlist—or a billing model that felt like a trap—meant
+              a company wouldn't post a second role.
+            </p>
+          </section>
+
+          <section id="tldr" class="section-block">
+            <span class="eyebrow">TL;DR</span>
+            <p>
+              Hiring teams using big job boards like Naukri or Indeed were drowning in irrelevant
+              applications and stuck paying monthly subscriptions even when hiring paused. I
+              designed the Employer Portal around three promises: <strong>only show vetted
+              candidates</strong>, <strong>let the whole hiring team collaborate without seat
+              fees</strong>, and <strong>bend billing around real hiring cycles</strong> with
+              flexible 1, 3, 6, and 12-month credit plans. After launch, SuperHire grew to 100+
+              active employers and 500+ monthly active recruiters, with most roles getting
+              submissions in under 48 hours and a 65% employer shortlist rate.
+            </p>
+          </section>
+
+          <figure class="shot-figure">
+            <img
+              src="case-study-assets/employer-01-overview.png"
+              alt="SuperHire Employer Portal Overview showing roles, candidates needing review, Interview Credits, and total hiring spend"
+            />
+            <figcaption>
+              The Employer Overview acts as a calm daily check-in: what needs review today, open
+              roles, remaining Interview Credits, and total hiring spend—no buried tabs.
+            </figcaption>
+          </figure>
+
+          <section id="problem" class="section-block">
+            <span class="eyebrow">Problem</span>
+            <h2>Hiring teams didn't have a talent problem. They had a noise problem.</h2>
+            <p>
+              Watch what happens the morning after a startup posts a backend role on Naukri or
+              Indeed. By lunch, the inbox has 200+ resumes. Half are missing core skills. Another
+              quarter didn't read the location or experience bar. The hiring manager spends two
+              evenings rejecting strangers instead of talking to the three people who could actually
+              do the job.
+            </p>
+            <p>
+              And the software around that inbox made everything stiffer: per-seat fees punished
+              teams for pulling in engineers to review profiles, while fixed subscriptions kept
+              charging even during quiet quarters with zero open roles.
+            </p>
+
+            <div class="insight-shell">
+              <div class="insight-grid">
+                <div class="insight-card">
+                  <div class="insight-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                  </div>
+                  <h3 class="insight-title">Signal buried in spam</h3>
+                  <p class="insight-desc">
+                    Teams spent days filtering irrelevant resumes before ever scheduling a single real
+                    interview.
+                  </p>
+                </div>
+                <div class="insight-card">
+                  <div class="insight-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                  </div>
+                  <h3 class="insight-title">Pricing fought reality</h3>
+                  <p class="insight-desc">
+                    Hiring happens in sprints, yet traditional tools forced flat subscriptions every
+                    single month.
+                  </p>
+                </div>
+                <div class="insight-card">
+                  <div class="insight-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </div>
+                  <h3 class="insight-title">Slow team handoffs</h3>
+                  <p class="insight-desc">
+                    Per-seat limits kept hiring managers and engineers out of the tool, pushing
+                    feedback into messy chat threads.
+                  </p>
+                </div>
+                <div class="insight-card">
+                  <div class="insight-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                  </div>
+                  <h3 class="insight-title">Zero spend clarity</h3>
+                  <p class="insight-desc">
+                    Leadership couldn't quickly tell which roles were moving, who owned them, or
+                    what each hire really cost.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="callout">
+              <div class="callout-label">The Core Bet</div>
+              <p>
+                If employers only see vetted fits, can invite every reviewer for free, and only
+                spend credits on real interviews, hiring stops feeling like a gamble.
+              </p>
+            </div>
+          </section>
+
+          <section id="ecosystem" class="section-block">
+            <span class="eyebrow">Ecosystem</span>
+            <h2>How the three portals protect signal</h2>
+            <p>
+              The Employer Portal is where a role begins and where a hire closes. Between those two
+              moments, SuperHire's internal vetting team stands between the recruiter network and
+              the employer's inbox. That middle step is why hiring managers open the portal and see
+              three real candidates instead of 200 raw PDFs.
+            </p>
+
+            <div class="diagram-card">
+              <svg
+                viewBox="0 0 680 180"
+                width="100%"
+                height="auto"
+                role="img"
+                aria-label="Flowchart showing Employer Portal posting a job, Recruiter Portal submitting candidates, Internal Dashboard vetting them, and Employer Portal interviewing and hiring with feedback syncing back."
+              >
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B" />
+                  </marker>
+                  <marker id="arrow-brand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6938EF" />
+                  </marker>
+                </defs>
+
+                <rect x="8" y="24" width="146" height="76" rx="10" fill="#FAFAFF" stroke="#6938EF" stroke-width="1.5" />
+                <text x="22" y="48" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#6938EF">1 · EMPLOYER PORTAL</text>
+                <text x="22" y="68" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#0F172A">Posts a role</text>
+                <text x="22" y="85" font-family="Inter, sans-serif" font-size="11.5" fill="#64748B">Assigns team &amp; model</text>
+
+                <line x1="154" y1="62" x2="180" y2="62" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)" />
+
+                <rect x="184" y="24" width="146" height="76" rx="10" fill="#F8FAFC" stroke="#CBD5E1" />
+                <text x="198" y="48" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#64748B">2 · RECRUITER PORTAL</text>
+                <text x="198" y="68" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#0F172A">Sends candidates</text>
+                <text x="198" y="85" font-family="Inter, sans-serif" font-size="11.5" fill="#64748B">Checked vs must-haves</text>
+
+                <line x1="330" y1="62" x2="356" y2="62" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)" />
+
+                <rect x="360" y="24" width="146" height="76" rx="10" fill="#F8FAFC" stroke="#CBD5E1" />
+                <text x="374" y="48" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#64748B">3 · INTERNAL DASHBOARD</text>
+                <text x="374" y="68" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#0F172A">Vets &amp; filters</text>
+                <text x="374" y="85" font-family="Inter, sans-serif" font-size="11.5" fill="#64748B">Stops spam early</text>
+
+                <line x1="506" y1="62" x2="532" y2="62" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)" />
+
+                <rect x="536" y="24" width="136" height="76" rx="10" fill="#FAFAFF" stroke="#6938EF" stroke-width="1.5" />
+                <text x="550" y="48" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#6938EF">4 · EMPLOYER</text>
+                <text x="550" y="68" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#0F172A">Screens &amp; hires</text>
+                <text x="550" y="85" font-family="Inter, sans-serif" font-size="11.5" fill="#64748B">Only vetted fits</text>
+
+                <path d="M 604 100 L 604 142 L 257 142 L 257 104" fill="none" stroke="#6938EF" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-brand)" />
+                <rect x="318" y="130" width="234" height="22" rx="11" fill="#EBE9FE" />
+                <text x="435" y="145" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#5925DC">Decisions &amp; interview checks sync back</text>
+              </svg>
+            </div>
+
+            <p>
+              Every decision an employer makes—shortlisting, putting on hold, confirming Round 1—flows
+              straight back to the recruiter portal, keeping both sides aligned without manual
+              status-chasing emails.
+            </p>
+          </section>
+
+          <section id="teams" class="section-block">
+            <span class="eyebrow">Teams &amp; Roles</span>
+            <h2>Built for the whole hiring team, not just one seat</h2>
+            <p>
+              In real companies, hiring is a team sport. Founders or HR leads set the budget, team
+              leads own their department's pipeline, and engineers jump in just to review resumes.
+              When software charges per seat, companies share logins or paste PDFs into Slack—and
+              the feedback trail disappears.
+            </p>
+            <p>
+              So we made <strong>teams, Team Admins, and Reviewers unlimited on every plan</strong>,
+              and gave each role only the controls they actually need:
+            </p>
+
+            <div class="role-grid">
+              <div class="role-card role-card--brand">
+                <span class="role-pill">Org-wide</span>
+                <h3 class="role-title">Super Admin</h3>
+                <ul class="role-list">
+                  <li>Every team, role &amp; candidate</li>
+                  <li>Creates teams &amp; invites Team Admins</li>
+                  <li>Manages plans, credits &amp; billing</li>
+                </ul>
+              </div>
+              <div class="role-card">
+                <span class="role-pill">Team-scoped</span>
+                <h3 class="role-title">Team Admin</h3>
+                <ul class="role-list">
+                  <li>Runs their own team's roles</li>
+                  <li>Invites &amp; assigns Reviewers later</li>
+                  <li>Moves shortlisted candidates to offer</li>
+                  <li class="is-off">No billing or org settings</li>
+                </ul>
+              </div>
+              <div class="role-card">
+                <span class="role-pill">Role-scoped</span>
+                <h3 class="role-title">Reviewer</h3>
+                <ul class="role-list">
+                  <li>Only sees assigned roles</li>
+                  <li>Focused screening actions</li>
+                  <li>Shortlist, hold, or pass cleanly</li>
+                  <li class="is-off">Zero admin or billing clutter</li>
+                </ul>
+              </div>
+            </div>
+
+            <h3>Keeping ownership compact inside Job Detail</h3>
+            <p>
+              Early wireframes for assigning people inside the Job Detail drawer got heavy fast. We
+              tried three patterns—a stacked <strong>Dropdown + Tags</strong> form, a full
+              <strong>People List</strong> that shoved the job description off-screen, and a tall
+              <strong>Checklist Panel</strong> that broke down as teams grew. None respected the
+              primary task: reading the role.
+            </p>
+            <p>
+              We landed on a <strong>compact inline chip strip</strong> (~60–70px tall) pinned at
+              the top of the drawer. You can see who owns the role at a glance, tweak assignments in
+              one click, and keep the actual job description right above the fold.
+            </p>
+
+            <div class="diagram-card">
+              <div class="compare-grid">
+                <div class="compare-box">
+                  <span class="compare-label">Rejected · Stacked Form / List</span>
+                  <div class="mini-block"></div>
+                  <div class="mini-block mini-block--tall"></div>
+                  <div class="mini-block mini-block--tall" style="margin-bottom: 0"></div>
+                </div>
+                <div class="compare-box compare-box--after">
+                  <span class="compare-label">Shipped · Inline Chip Strip</span>
+                  <div class="mini-chip-row">
+                    <span class="mini-chip">Priya S.</span>
+                    <span class="mini-chip">Arjun M.</span>
+                    <span class="mini-chip mini-chip--add">+ Assign</span>
+                  </div>
+                  <div class="mini-jd-line"></div>
+                  <div class="mini-jd-line"></div>
+                  <div class="mini-jd-line mini-jd-line--short"></div>
+                </div>
+              </div>
+              <p class="diagram-caption">
+                Moving role assignment into a single compact strip kept the job description visible
+                without scrolling.
+              </p>
+            </div>
+
+            <figure class="shot-figure">
+              <img
+                src="case-study-assets/employer-02-roles-chip-strip.png"
+                alt="Employer Roles grid and Job Detail drawer showing inline Team Admin and Reviewer chips"
+              />
+              <figcaption>
+                Team Admin and Reviewer chips stay visible yet compact at the top of the Job Detail
+                drawer so the role context stays front and center.
+              </figcaption>
+            </figure>
+
+            <figure class="shot-figure">
+              <img
+                src="case-study-assets/employer-04-team-rbac.png"
+                alt="Employer Team and RBAC management view"
+              />
+              <figcaption>
+                Unlimited teams, Team Admins, and Reviewers keep hiring velocity high—no awkward seat
+                upgrades before adding a technical reviewer.
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="posting" class="section-block">
+            <span class="eyebrow">Posting Without Detours</span>
+            <h2>Fixing the dead end inside role creation</h2>
+            <p>
+              Small UX friction hides inside multi-step setup flows. When an employer opened the
+              <strong>Post a role</strong> drawer and got to <em>Hiring team</em> and
+              <em>Team admin(s)</em>, we noticed a painful detour: if the team didn't exist yet—or
+              the right Team Admin hadn't been invited—they had to abandon their draft, switch to
+              the Team tab, create it, and come back to start over.
+            </p>
+            <p>
+              Instead of stacking a heavy second drawer or pushing them off the page, we added
+              lightweight, in-flow actions right inside the dropdown footers:
+            </p>
+            <ul>
+              <li>
+                <strong>Create new team inline:</strong> A pinned <code>+ Create new team</code>
+                footer action opens a one-field modal and auto-selects the new team immediately.
+              </li>
+              <li>
+                <strong>Invite a Team Admin without leaving the draft:</strong> Even if no team is
+                selected yet, <code>+ Invite team admin</code> opens a compact modal, lets you pick
+                or confirm the team, and auto-checks the invited admin (badged <code>Invited</code>).
+              </li>
+              <li>
+                <strong>Leave reviewer invites for later:</strong> We intentionally omitted
+                <em>Invite reviewer</em> from role creation—Team Admins can bring reviewers onto
+                their team once the role is live, keeping posting fast and focused.
+              </li>
+            </ul>
+            <p>
+              We also upgraded the shared <code>Dropdown</code> to automatically flip upward when a
+              drawer has more room above than below—no clipping, and no forced scrolling just to
+              read the options.
+            </p>
+
+            <figure class="shot-figure">
+              <img
+                src="case-study-assets/employer-06-post-role-team-create.png"
+                alt="Post a role drawer with Hiring team dropdown open showing pinned Create new team action"
+              />
+              <figcaption>
+                The pinned <strong>+ Create new team</strong> footer stays visible inside the
+                <strong>Hiring team</strong> dropdown without interrupting the role draft.
+              </figcaption>
+            </figure>
+
+            <div class="shot-pair">
+              <figure class="shot-figure">
+                <img
+                  src="case-study-assets/employer-07-create-team-modal.png"
+                  alt="Compact Create new team modal open over the Post a role drawer"
+                />
+                <figcaption>
+                  One-field <strong>Create new team</strong> modal auto-selects the new team on save.
+                </figcaption>
+              </figure>
+              <figure class="shot-figure">
+                <img
+                  src="case-study-assets/employer-11-invite-admin-modal.png"
+                  alt="Invite team admin modal open over the Post a role drawer"
+                />
+                <figcaption>
+                  <strong>Invite team admin</strong> modal lets you pick or confirm the team and
+                  auto-checks the invited admin.
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="pricing" class="section-block">
+            <span class="eyebrow">Plans &amp; Credits</span>
+            <h2>Pricing that bends around hiring cycles</h2>
+            <p>
+              Companies don't hire at a steady hum. They sprint to hire four engineers, pause for
+              two months, then spin up a new pod. Locking everyone into a flat 12-month subscription
+              felt disconnected from how teams actually work.
+            </p>
+            <p>
+              So we designed four duration-based credit plans matched to real hiring waves:
+            </p>
+
+            <div class="plan-grid">
+              <div class="plan-card">
+                <div class="plan-name">Sprint</div>
+                <div class="plan-dur">1 Month</div>
+                <div class="plan-meta">5 Interview Credits<br />Up to 2 active jobs<br />0 Priority slots</div>
+              </div>
+              <div class="plan-card">
+                <div class="plan-name">Quarterly</div>
+                <div class="plan-dur">3 Months</div>
+                <div class="plan-meta">15 Interview Credits<br />Up to 4 active jobs<br />1 Priority slot</div>
+              </div>
+              <div class="plan-card plan-card--rec">
+                <div class="plan-name">Growth</div>
+                <div class="plan-dur">6 Months · Popular</div>
+                <div class="plan-meta">30 Interview Credits<br />Up to 8 active jobs<br />3 Priority slots</div>
+              </div>
+              <div class="plan-card">
+                <div class="plan-name">Enterprise</div>
+                <div class="plan-dur">12 Months</div>
+                <div class="plan-meta">75 Interview Credits<br />Unlimited active jobs<br />8+ Priority slots</div>
+              </div>
+            </div>
+
+            <p>
+              Just as important as the plan tiers was <em>when</em> a credit gets deducted. We tied
+              consumption strictly to real value—never to browsing or bad luck:
+            </p>
+
+            <div class="credit-strip">
+              <div class="credit-item">
+                <div class="credit-cost">0 credits</div>
+                <div class="credit-event">Shortlisting a candidate for review or scheduling</div>
+              </div>
+              <div class="credit-item">
+                <div class="credit-cost">0 credits</div>
+                <div class="credit-event">Candidate no-show or cancelled interview</div>
+              </div>
+              <div class="credit-item">
+                <div class="credit-cost credit-cost--spend">1 credit</div>
+                <div class="credit-event">Round 1 interview completed &amp; confirmed by both sides</div>
+              </div>
+            </div>
+
+            <p>
+              Capping Priority slots per plan solved another subtle marketplace problem: if every
+              company can mark every role as Priority, the badge stops meaning anything to
+              recruiters. Scarcity kept the signal honest.
+            </p>
+
+            <figure class="shot-figure">
+              <img
+                src="case-study-assets/employer-05-billing-credits.png"
+                alt="Employer Billing and Interview Credits view"
+              />
+              <figcaption>
+                Billing puts active plan duration, remaining Interview Credits, Priority job slots,
+                and full spend history in plain sight—no surprise invoices.
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="trust" class="section-block">
+            <span class="eyebrow">Fair Screening</span>
+            <h2>Transparent profiles and fair accountability</h2>
+            <p>
+              Heavy lockouts and redacted resumes slow down real hiring, because hiring managers and
+              engineers need full context to trust a profile and move fast. We chose not to block or
+              mask candidate information—<strong>email, phone, projects, work history, skills,
+              vetting proof, and GitHub or portfolio links are all visible</strong> right from the
+              start.
+            </p>
+            <p>
+              Instead of restricting access, we built fairness into the workflow itself: Round 1
+              completion is confirmed by both sides so no one can wrongly mark a no-show just to
+              save an Interview Credit.
+            </p>
+
+            <figure class="shot-figure">
+              <img
+                src="case-study-assets/employer-03-candidates.png"
+                alt="Employer Candidates screening view"
+              />
+              <figcaption>
+                Vetted candidates arrive ready to review with full profiles, projects, skills,
+                portfolio links, and contact details visible up front.
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="milestones" class="section-block">
+            <span class="eyebrow">Milestones &amp; Lifecycle</span>
+            <h2>From first review to 30-day retention—every transition inside one drawer</h2>
+            <p>
+              In most hiring tools, moving a candidate forward means clicking through popups,
+              losing context, and leaving recruiters guessing what happened. We replaced all of
+              that with a <strong>compact action bar pinned to the bottom of the candidate
+              drawer</strong>. Every stage change opens an inline composer right above the footer—no
+              extra pages, no lost profile context.
+            </p>
+
+            <div class="diagram-card">
+              <div class="milestone-track">
+                <div class="ms-step">
+                  <div class="ms-title">Needs Review</div>
+                  <div class="ms-sub">Shortlist / Reject</div>
+                </div>
+                <div class="ms-step">
+                  <div class="ms-title">Shortlisted</div>
+                  <div class="ms-sub">0 credits · unlocks tab</div>
+                </div>
+                <div class="ms-step ms-step--active">
+                  <div class="ms-title">Interview Rounds</div>
+                  <div class="ms-sub">R1 → R2 → R3 → Final</div>
+                </div>
+                <div class="ms-step">
+                  <div class="ms-title">Offered</div>
+                  <div class="ms-sub">CTC &amp; fee calc</div>
+                </div>
+                <div class="ms-step">
+                  <div class="ms-title">Joined</div>
+                  <div class="ms-sub">30-day check</div>
+                </div>
+              </div>
+              <p class="diagram-caption">
+                Side paths from the header <code>⋮</code> menu handle <strong>On Hold</strong>,
+                <strong>Candidate Dropped</strong>, and <strong>Reject Candidate</strong> without
+                cluttering the primary forward flow.
+              </p>
+            </div>
+
+            <h3>How every transition actually works</h3>
+            <div class="stage-list">
+              <div class="stage-row">
+                <div class="stage-row-name">
+                  1. Shortlisting
+                  <span class="stage-row-sub">Reviewer or Admin</span>
+                </div>
+                <p class="stage-row-desc">
+                  Vetted candidates arrive as <strong>Needs review</strong>. Both Reviewers and Team
+                  Admins get two clear buttons in the footer: <strong>Shortlist candidate</strong>
+                  (0 credits) or <strong>Reject candidate</strong>. Once shortlisted, the drawer
+                  unlocks the full milestone tracking tab—and for Reviewers, the footer switches to
+                  a calm note explaining that post-shortlist steps are managed by the Team Admin.
+                </p>
+              </div>
+
+              <div class="stage-row">
+                <div class="stage-row-name">
+                  2. Interview Rounds
+                  <span class="stage-row-sub">Inline composer</span>
+                </div>
+                <p class="stage-row-desc">
+                  Clicking <strong>Move to Round 1</strong> (or <strong>Move to Round N+1</strong>)
+                  opens an inline composer with two dropdowns: <strong>Interview type</strong>
+                  (<em>Technical screening</em>, <em>Coding &amp; problem solving</em>,
+                  <em>System design &amp; architecture</em>, <em>Hiring manager round</em>,
+                  <em>Culture &amp; team fit</em>, <em>Final leadership round</em>—smartly
+                  defaulted by round number) and <strong>Action taken</strong> (<em>Sent email to
+                  candidate</em>, <em>Scheduled interview invite</em>, <em>Coordinating
+                  availability</em>, <em>Awaiting panel feedback</em>, <em>Cleared previous
+                  round</em>), plus an optional note. Existing rounds can also be edited in place.
+                </p>
+              </div>
+
+              <div class="stage-row">
+                <div class="stage-row-name">
+                  3. Extending an Offer
+                  <span class="stage-row-sub">Live fee preview</span>
+                </div>
+                <p class="stage-row-desc">
+                  Advancing from an interview opens <strong>Extend Offer</strong> with one-tap chips
+                  (<em>“Formal offer shared with candidate”</em>, <em>“Compensation &amp; joining
+                  date aligned”</em>) and an optional note. On <strong>Pay per Closure</strong>
+                  roles, entering the offered CTC in LPA live-calculates the exact
+                  <strong>1.33% closure fee</strong> right underneath the field.
+                </p>
+              </div>
+
+              <div class="stage-row">
+                <div class="stage-row-name">
+                  4. Joined &amp; Retention
+                  <span class="stage-row-sub">Finalizes payout</span>
+                </div>
+                <p class="stage-row-desc">
+                  On shortlist roles, marking <strong>Joined</strong> completes the flow. On
+                  <strong>Pay per Closure</strong> roles, the footer switches to a
+                  <strong>30-day retention verification</strong> banner where the Team Admin clicks
+                  <strong>Confirm 30-day retention</strong> after one month to finalize the
+                  recruiter's closure payout.
+                </p>
+              </div>
+
+              <div class="stage-row">
+                <div class="stage-row-name">
+                  5. Put on Hold
+                  <span class="stage-row-sub">Exact resume memory</span>
+                </div>
+                <p class="stage-row-desc">
+                  Available from the header <code>⋮</code> menu at any active stage. Pausing saves
+                  both the previous stage and interview round (e.g. <em>“Paused from Interview ·
+                  Round 2”</em>) and turns the primary footer button into
+                  <strong>Resume to Interview · Round 2</strong> so teams never lose their spot.
+                </p>
+              </div>
+
+              <div class="stage-row">
+                <div class="stage-row-name">
+                  6. Team Notes
+                  <span class="stage-row-sub">Shared context</span>
+                </div>
+                <p class="stage-row-desc">
+                  Adding or editing internal hiring team notes reuses the exact same inline footer
+                  composer (<code>Cmd/Ctrl + Enter</code> to save, <code>Esc</code> to cancel),
+                  keeping panel feedback attached directly to the candidate record.
+                </p>
+              </div>
+            </div>
+
+            <figure class="shot-figure">
+              <img
+                src="case-study-assets/employer-08-interview-composer.png"
+                alt="Candidate status tab showing Hiring progress timeline and the inline Move to Round 3 composer"
+              />
+              <figcaption>
+                Inside the <strong>Candidate status</strong> tab, completed rounds sit right above
+                the inline <strong>Move to Round 3</strong> composer with pre-filled interview type
+                and action selectors.
+              </figcaption>
+            </figure>
+
+            <h3>Rejected vs. Dropped—and why both can be reopened</h3>
+            <p>
+              Early on, it's tempting to lump every exit under one red “Rejected” badge. We kept
+              <strong>company-side rejections</strong> and <strong>candidate-side
+              withdrawals</strong> strictly separate, because they mean completely different things
+              for both hiring managers and recruiters:
+            </p>
+
+            <div class="terminal-grid">
+              <div class="terminal-card terminal-card--danger">
+                <div class="terminal-title">Rejected</div>
+                <div class="terminal-meta">Company-side · Any active stage</div>
+                <p>
+                  Requires choosing a <strong>Primary reason</strong> tailored to the stage/round
+                  (or <strong>Other reason</strong>, which unlocks a required custom text box).
+                  Saves <code>rejectedAtStage</code> and <code>rejectedAtRound</code> so recruiters
+                  see <em>where</em> and <em>why</em> the candidate didn't move forward.
+                </p>
+              </div>
+              <div class="terminal-card terminal-card--neutral">
+                <div class="terminal-title">Candidate Dropped</div>
+                <div class="terminal-meta">Candidate-side · Interview or Offered</div>
+                <p>
+                  Appears in the header <code>⋮</code> menu only once a candidate is in
+                  <strong>Interview</strong> or <strong>Offered</strong>. Records
+                  <code>droppedAtStage</code> and <code>droppedAtRound</code> separately so
+                  withdrawals never distort rejection reasons or recruiter quality scores.
+                </p>
+              </div>
+            </div>
+
+            <div class="callout">
+              <div class="callout-label">Reversible by Design</div>
+              <p>
+                Neither exit is a dead end. Both <strong>Rejected</strong> and
+                <strong>Dropped</strong> show a <strong>Reopen candidate</strong> action that
+                restores the candidate straight back to the exact stage and round where they left
+                (falling back to <strong>Shortlisted</strong> when needed).
+              </p>
+            </div>
+
+            <figure class="shot-figure">
+              <img
+                src="case-study-assets/employer-10-dropped-reopen.png"
+                alt="Dropped candidate view with neutral Dropped badge, hiring progress, team notes, and Reopen candidate CTA"
+              />
+              <figcaption>
+                <strong>Candidate Dropped</strong> stays visually distinct from company rejections
+                and offers a one-click <strong>Reopen candidate</strong> action in the footer.
+              </figcaption>
+            </figure>
+
+            <h3>Stage-aware rejection reasons (no silent black holes)</h3>
+            <p>
+              Instead of forcing employers to write feedback from scratch—or letting them click
+              reject silently—the <strong>Primary reason</strong> dropdown adapts to the candidate's
+              current stage and round, with optional <strong>Additional context</strong> notes (or
+              required context when <em>Other reason</em> is chosen):
+            </p>
+
+            <div class="insight-shell">
+              <div class="reason-group-label">During screening</div>
+              <div class="reason-chips">
+                <span class="reason-chip">Insufficient experience for role</span>
+                <span class="reason-chip">Skillset mismatch</span>
+                <span class="reason-chip">Compensation expectations above budget</span>
+                <span class="reason-chip">Notice period too long</span>
+                <span class="reason-chip">Other reason</span>
+              </div>
+
+              <div class="reason-group-label">Round 1 · Technical screening</div>
+              <div class="reason-chips">
+                <span class="reason-chip">Did not clear technical screening</span>
+                <span class="reason-chip">Weak problem-solving fundamentals</span>
+                <span class="reason-chip">Coding depth below bar</span>
+                <span class="reason-chip">Role expectations misaligned</span>
+              </div>
+
+              <div class="reason-group-label">Round 2 · System design &amp; architecture</div>
+              <div class="reason-chips">
+                <span class="reason-chip">System design depth below bar</span>
+                <span class="reason-chip">Architecture &amp; scale gaps</span>
+                <span class="reason-chip">Did not clear Round 2 panel</span>
+                <span class="reason-chip">Stronger candidates in pipeline</span>
+              </div>
+
+              <div class="reason-group-label">Hiring manager / Later rounds</div>
+              <div class="reason-chips">
+                <span class="reason-chip">Hiring manager round not cleared</span>
+                <span class="reason-chip">Team &amp; leadership fit mismatch</span>
+                <span class="reason-chip">Compensation expectations above band</span>
+                <span class="reason-chip">Role priorities shifted</span>
+              </div>
+
+              <div class="reason-group-label">Offered stage</div>
+              <div class="reason-chips">
+                <span class="reason-chip">Offer terms not aligned</span>
+                <span class="reason-chip">Compensation negotiation fell through</span>
+                <span class="reason-chip">Position filled / headcount closed</span>
+              </div>
+            </div>
+
+            <p>
+              Every decision, round update, note, hold, drop, and rejection reason syncs directly
+              back to the recruiter's tracking timeline—turning feedback from a manual chore into a
+              built-in habit that improves the very next batch of submissions.
+            </p>
+
+            <figure class="shot-figure">
+              <img
+                src="case-study-assets/employer-09-reject-reasons.png"
+                alt="Reject candidate composer showing the Primary reason dropdown open with stage-specific options"
+              />
+              <figcaption>
+                The <strong>Reject candidate</strong> composer surfaces stage-specific reasons and
+                auto-flips the dropdown upward so all options stay readable inside the drawer.
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="decisions" class="section-block">
+            <span class="eyebrow">Key Decisions</span>
+            <h2>Where product rules mattered as much as the UI</h2>
+            <p>
+              Looking back, the biggest wins in the Employer Portal came from making deliberate
+              trade-offs between business safety and hiring speed:
+            </p>
+
+            <div class="decision-grid">
+              <div class="decision-card">
+                <span class="decision-badge">Decision 01</span>
+                <h3>Unlimited seats over per-user upsells</h3>
+                <p>
+                  Charging per reviewer is easy SaaS revenue, but it punishes collaboration. Making
+                  teams, Team Admins, and Reviewers free removed the friction that slows down real
+                  hiring decisions—and made the portal stickier inside larger orgs.
+                </p>
+              </div>
+              <div class="decision-card">
+                <span class="decision-badge">Decision 02</span>
+                <h3>Full transparency over contact masking</h3>
+                <p>
+                  Hiding emails and phone numbers treats customers like suspects and slows down
+                  urgent outreach. Keeping profiles completely open—paired with two-sided Round 1
+                  confirmation—kept the experience fast and grounded in trust.
+                </p>
+              </div>
+              <div class="decision-card">
+                <span class="decision-badge">Decision 03</span>
+                <h3>Scoped actions instead of one bloated form</h3>
+                <p>
+                  During role posting, Super Admins can create a team or invite a Team Admin inline,
+                  while Reviewer invitations stay inside the Team Admin's workflow. Every role sees
+                  the exact shortcut it needs—nothing extra.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <hr class="divider" />
+
+          <section id="process" class="section-block">
+            <span class="eyebrow">Process</span>
+            <h2>One shared design system across all three portals</h2>
+            <p>
+              As the only founding designer, I built the Employer Portal on top of the exact same
+              documented design system as the Recruiter Portal and Internal Dashboard. Taking
+              everything from rough flows to tokens, components, and developer handoff meant
+              engineers never had to guess spacing, states, or edge cases—and both sides of the
+              marketplace always felt like one cohesive product.
+            </p>
+            <p>
+              I also leaned on AI as a daily thinking partner to stress-test edge cases (like zero-team
+              onboarding and credit rules), tighten interface copy, and iterate faster—while every
+              final call came from balancing real employer workflows with engineering realities.
+            </p>
+            <div class="diagram-card">
+              <div class="ds-layers">
+                <div class="ds-layer">
+                  <div class="ds-layer-title">1. Primitives</div>
+                  <div class="ds-layer-sub">Colors, type, 4px spacing, radii</div>
+                </div>
+                <div class="ds-layer">
+                  <div class="ds-layer-title">2. Semantic Tokens</div>
+                  <div class="ds-layer-sub">Intent-based surface &amp; text roles</div>
+                </div>
+                <div class="ds-layer ds-layer--brand">
+                  <div class="ds-layer-title">3. 32 Components</div>
+                  <div class="ds-layer-sub">Cards, drawers, tables, pills</div>
+                </div>
+                <div class="ds-layer">
+                  <div class="ds-layer-title">4. 3 Portals</div>
+                  <div class="ds-layer-sub">Recruiter, Employer &amp; Internal</div>
+                </div>
+              </div>
+              <p class="diagram-caption">
+                Bolt Design System architecture shared across the entire SuperHire ecosystem.
+              </p>
+            </div>
+          </section>
+
+          <section id="results" class="section-block">
+            <span class="eyebrow">Results</span>
+            <h2>SuperHire grew into an active marketplace</h2>
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-value">100+</div>
+                <div class="kpi-label">Active employers</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-value">500+</div>
+                <div class="kpi-label">Monthly active recruiters</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-value">&lt;48 hrs</div>
+                <div class="kpi-label">Most roles received submissions</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-value">65%</div>
+                <div class="kpi-label">Employer shortlist rate</div>
+              </div>
+            </div>
+            <p>
+              That <strong>65% shortlist rate</strong> tells the real story of the Employer Portal:
+              instead of rejecting 95% of an overflowing inbox, teams were genuinely excited to talk
+              to most of the profiles that landed on their desk. And flexible credit plans made it
+              easy to return whenever the next hiring wave kicked off.
+            </p>
+          </section>
+
+          <section id="learnings" class="section-block">
+            <span class="eyebrow">Learnings</span>
+            <h2>What I'd do differently next time</h2>
+            <p>
+              Being the only designer early in my career meant wearing every hat—figuring out RBAC
+              hierarchies, credit economics, and multi-portal workflows largely through trial and
+              error. Having a senior design mentor or peers to challenge decisions early would have
+              helped me spot simpler answers faster.
+            </p>
+            <p>
+              Even so, designing both sides of a marketplace together changed how I think about
+              product work. Every rule you put on an employer—like Priority slot limits or two-sided
+              interview confirmation—shows up as motivation or friction on the recruiter side. Good
+              design isn't just clean screens; it's making the whole system feel fair.
+            </p>
+          </section>
+        </article>
+
+        <footer class="footer">
+          <span>SuperHire Employer Portal · UX Case Study</span>
+          <span>Built with Bolt Design System tokens</span>
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      const bar = document.getElementById("progressBar");
+      const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
+      const sections = tocLinks
+        .map((link) => document.querySelector(link.getAttribute("href")))
+        .filter(Boolean);
+
+      function onScroll() {
+        const doc = document.documentElement;
+        const scrollable = doc.scrollHeight - doc.clientHeight;
+        const pct = scrollable > 0 ? (doc.scrollTop / scrollable) * 100 : 0;
+        bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+
+        let activeId = sections[0]?.id;
+        for (const s of sections) {
+          if (s.getBoundingClientRect().top <= 120) {
+            activeId = s.id;
+          }
+        }
+        for (const link of tocLinks) {
+          link.classList.toggle("is-active", link.getAttribute("href") === `#${activeId}`);
+        }
+      }
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    </script>
+  </body>
+</html>

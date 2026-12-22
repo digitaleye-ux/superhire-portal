@@ -1,7 +1,9 @@
 import { Dropdown } from "@/components/shared/Dropdown";
+import { LinkButton } from "@/components/shared/LinkButton";
 import {
   FILTER_OPTIONS,
   SORT_OPTIONS,
+  type FilterState,
   type SortFilterBarProps,
 } from "./SortFilterBar.types";
 import styles from "./SortFilterBar.module.css";
@@ -20,6 +22,17 @@ export function SortFilterBar({
   className,
 }: SortFilterBarProps) {
   const activeFilterOptions = filterOptions ?? FILTER_OPTIONS;
+  const activeFilterCount = activeFilterOptions.filter(
+    ({ id }) => (filters[id]?.length ?? 0) > 0,
+  ).length;
+
+  const handleRemoveAll = () => {
+    const next: FilterState = { ...filters };
+    for (const { id } of activeFilterOptions) {
+      next[id] = [];
+    }
+    onFiltersChange(next);
+  };
 
   return (
     <div className={[styles.bar, className].filter(Boolean).join(" ")}>
@@ -57,6 +70,20 @@ export function SortFilterBar({
             />
           );
         })}
+
+        {activeFilterCount >= 2 && (
+          <div className={styles.removeAllGroup}>
+            <span className={styles.removeAllDivider} aria-hidden="true" />
+            <LinkButton
+              variant="neutral"
+              size="md"
+              className={styles.removeAll}
+              onClick={handleRemoveAll}
+            >
+              Clear all
+            </LinkButton>
+          </div>
+        )}
       </div>
 
       <div className={styles.sort}>

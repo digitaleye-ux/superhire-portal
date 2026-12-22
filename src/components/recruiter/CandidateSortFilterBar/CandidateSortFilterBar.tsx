@@ -1,7 +1,9 @@
 import { Dropdown } from "@/components/shared/Dropdown";
+import { LinkButton } from "@/components/shared/LinkButton";
 import {
   CANDIDATE_FILTER_OPTIONS,
   CANDIDATE_SORT_OPTIONS,
+  type CandidateFilterState,
   type CandidateSortFilterBarProps,
 } from "./CandidateSortFilterBar.types";
 import styles from "@/components/recruiter/SortFilterBar/SortFilterBar.module.css";
@@ -20,6 +22,17 @@ export function CandidateSortFilterBar({
   className,
 }: CandidateSortFilterBarProps) {
   const activeFilterOptions = filterOptions ?? CANDIDATE_FILTER_OPTIONS;
+  const activeFilterCount = activeFilterOptions.filter(
+    ({ id }) => (filters[id]?.length ?? 0) > 0,
+  ).length;
+
+  const handleRemoveAll = () => {
+    const next: CandidateFilterState = { ...filters };
+    for (const { id } of activeFilterOptions) {
+      next[id] = [];
+    }
+    onFiltersChange(next);
+  };
 
   return (
     <div className={[styles.bar, className].filter(Boolean).join(" ")}>
@@ -36,6 +49,20 @@ export function CandidateSortFilterBar({
             multiple
           />
         ))}
+
+        {activeFilterCount >= 2 && (
+          <div className={styles.removeAllGroup}>
+            <span className={styles.removeAllDivider} aria-hidden="true" />
+            <LinkButton
+              variant="neutral"
+              size="md"
+              className={styles.removeAll}
+              onClick={handleRemoveAll}
+            >
+              Clear all
+            </LinkButton>
+          </div>
+        )}
       </div>
 
       <div className={styles.sort}>

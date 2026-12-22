@@ -539,7 +539,14 @@ export function SubmitCandidate({
       className={[styles.panel, className].filter(Boolean).join(" ")}
       aria-label={`${submitLabel} for ${job.role} at ${job.company}`}
     >
-      <header className={styles.header}>
+      <header
+        className={[
+          styles.header,
+          form.status === "done" && styles.headerDone,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
         <div className={styles.headMain}>
           <div className={styles.topRow}>
             <div className={styles.headerLeft}>
@@ -556,6 +563,16 @@ export function SubmitCandidate({
               <span className={styles.company} title={job.company}>
                 {job.company}
               </span>
+              {onBack && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={onBack}
+                >
+                  Change role
+                </Button>
+              )}
             </div>
             {job.badge && (
               <JobStatusTag
@@ -563,16 +580,6 @@ export function SubmitCandidate({
                 className={styles.badge}
                 placement="bottom"
               />
-            )}
-            {onBack && (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={onBack}
-              >
-                Change role
-              </Button>
             )}
             <IconButton
               icon={<XIcon size="md" />}

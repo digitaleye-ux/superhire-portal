@@ -5,9 +5,25 @@ set -e
 cd "$(dirname "$0")"
 
 FPS=60
-XF=0.4          # default cross-dissolve duration (seconds)
-XF1=0.22        # faster first transition (jobcard -> job details panel)
+# Transition durations (seconds). Slightly longer than a hard cut so the
+# directional slides read as confident, not snappy.
+XF=0.55         # default transition duration
+XF1=0.45        # first transition (jobcard -> job details panel)
 SLIDES=(jobcard panel submit milestone donut)
+
+# Per-cut transition style. Confident-and-subtle: gentle directional slides
+# that read as forward motion through the flow, with a clean dissolve on the
+# loop back to the first slide.
+#   jobcard -> panel      : smoothup   (move up into the detail)
+#   panel   -> submit     : smoothleft (advance in the flow)
+#   submit  -> milestone  : smoothup   (progress)
+#   milestone -> donut    : smoothleft (advance to the payoff)
+#   donut   -> jobcard    : fade       (clean loop)
+T1=smoothup
+T2=smoothleft
+T3=smoothup
+T4=smoothleft
+T5=fade
 
 mkdir -p clips
 # 1) encode each slide folder to a lossless-ish intermediate clip
@@ -31,11 +47,11 @@ ffmpeg -y \
   -i clips/milestone.mp4 -i clips/donut.mp4 \
   -i clips/jobcard.mp4 \
   -filter_complex "
-    [0][1]xfade=transition=fade:duration=$XF1:offset=$(printf '%.3f' $((DUR[jobcard]-XF1)))[a];
-    [a][2]xfade=transition=fade:duration=$XF:offset=$(printf '%.3f' $((DUR[jobcard]+DUR[panel]-XF1-XF)))[b];
-    [b][3]xfade=transition=fade:duration=$XF:offset=$(printf '%.3f' $((DUR[jobcard]+DUR[panel]+DUR[submit]-XF1-2*XF)))[c];
-    [c][4]xfade=transition=fade:duration=$XF:offset=$(printf '%.3f' $((DUR[jobcard]+DUR[panel]+DUR[submit]+DUR[milestone]-XF1-3*XF)))[d];
-    [d][5]xfade=transition=fade:duration=$XF:offset=$(printf '%.3f' $((DUR[jobcard]+DUR[panel]+DUR[submit]+DUR[milestone]+DUR[donut]-XF1-4*XF)))[v]
+    [0][1]xfade=transition=$T1:duration=$XF1:offset=$(printf '%.3f' $((DUR[jobcard]-XF1)))[a];
+    [a][2]xfade=transition=$T2:duration=$XF:offset=$(printf '%.3f' $((DUR[jobcard]+DUR[panel]-XF1-XF)))[b];
+    [b][3]xfade=transition=$T3:duration=$XF:offset=$(printf '%.3f' $((DUR[jobcard]+DUR[panel]+DUR[submit]-XF1-2*XF)))[c];
+    [c][4]xfade=transition=$T4:duration=$XF:offset=$(printf '%.3f' $((DUR[jobcard]+DUR[panel]+DUR[submit]+DUR[milestone]-XF1-3*XF)))[d];
+    [d][5]xfade=transition=$T5:duration=$XF:offset=$(printf '%.3f' $((DUR[jobcard]+DUR[panel]+DUR[submit]+DUR[milestone]+DUR[donut]-XF1-4*XF)))[v]
   " -map "[v]" \
   -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p -movflags +faststart \
   cover-reel.mp4
