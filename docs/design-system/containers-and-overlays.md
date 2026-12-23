@@ -25,7 +25,13 @@ Variants: `default` (surface white), `subtle` (inset background), `interactive` 
 
 ## Drawer (`@/components/shared/Drawer`)
 
-Compound split-view / slide-over panel (`Drawer`, `Drawer.Header`, `Drawer.Body`, `Drawer.Footer`) consuming `--drawer-*` tokens. Set `elevated` when overlaying content (`--shadow-drawer`).
+Compound split-view / slide-over panel (`Drawer`, `Drawer.Header`, `Drawer.Body`, `Drawer.Footer`, `Drawer.Overlay`) consuming `--drawer-*` tokens. Set `elevated` when overlaying content (`--shadow-drawer`). Use `Drawer.Overlay` for modal slide-over sheets with backdrop dismissal and `Escape` handling.
+
+---
+
+## Modal (`@/components/shared/Modal`)
+
+Centered accessible dialog (`Modal`, `Modal.Header`, `Modal.Body`, `Modal.Footer`) consuming `--modal-*` tokens. Handles `Escape` key dismissal and backdrop clicks (`closeOnBackdropClick`, `closeOnEscape`). Sizes: `sm` (default), `md`, `lg`.
 
 ---
 

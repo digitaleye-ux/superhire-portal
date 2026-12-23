@@ -36,6 +36,11 @@
   --button-danger-fg: var(--color-action-danger-fg);
   --button-danger-bg-disabled: var(--color-bg-disabled);
   --button-danger-fg-disabled: var(--color-fg-disabled-subtle);
+  --button-danger-outline-bg: var(--color-bg-surface);
+  --button-danger-outline-fg: var(--color-fg-danger);
+  --button-danger-outline-border: var(--color-border-danger-subtle);
+  --button-danger-outline-bg-hover: var(--color-bg-danger-subtle);
+  --button-danger-outline-border-hover: var(--color-border-danger);
 
   --button-border-width: var(--border-width-thin);
   --button-radius: var(--radius-md);
@@ -97,6 +102,7 @@
   --action-menu-item-padding-x: var(--space-2);
   --action-menu-item-gap: var(--space-2);
   --action-menu-item-fg: var(--color-fg-primary);
+  --action-menu-item-subtitle-fg: var(--color-fg-tertiary);
   --action-menu-item-bg-hover: var(--color-bg-subtle);
   --action-menu-item-bg-active: var(--color-bg-strong);
   --action-menu-item-danger-fg: var(--color-fg-danger);
@@ -171,6 +177,12 @@
   --dropdown-item-radius: var(--radius-sm);
   --dropdown-item-bg-hover: var(--color-bg-subtle);
   --dropdown-item-bg-selected: var(--color-bg-brand-subtle);
+  --dropdown-item-fg-secondary: var(--color-fg-secondary);
+  --dropdown-item-fg-tertiary: var(--color-fg-tertiary);
+  --dropdown-clear-fg: var(--color-fg-link);
+  --dropdown-clear-bg-hover: var(--color-bg-brand-subtle-hover);
+  --dropdown-footer-border: var(--color-border-subtle);
+  --dropdown-group-bg: var(--color-bg-subtle);
   --dropdown-focus-ring: var(--focus-ring-color);
   --dropdown-z: var(--z-dropdown);
 
@@ -180,6 +192,8 @@
   --checkbox-bg: var(--color-bg-surface);
   --checkbox-bg-hover: var(--color-bg-subtle);
   --checkbox-bg-checked: var(--color-bg-brand);
+  --checkbox-bg-checked-hover: var(--color-action-primary-bg-hover);
+  --checkbox-bg-checked-active: var(--color-action-primary-bg-active);
   --checkbox-bg-disabled: var(--color-bg-disabled);
   --checkbox-border: var(--color-border-strong);
   --checkbox-border-hover: var(--color-border-hover);
@@ -199,9 +213,12 @@
   --radio-border: var(--color-border-strong);
   --radio-border-hover: var(--color-border-hover);
   --radio-border-checked: var(--color-border-brand);
+  --radio-border-checked-hover: var(--color-action-primary-bg-hover);
+  --radio-border-checked-active: var(--color-action-primary-bg-active);
   --radio-border-error: var(--color-border-danger);
   --radio-border-disabled: var(--color-border-disabled);
   --radio-dot-bg: var(--color-bg-brand);
+  --radio-dot-bg-hover: var(--color-action-primary-bg-hover);
   --radio-label-fg: var(--color-fg-secondary);
   --radio-label-fg-disabled: var(--color-fg-disabled);
   --radio-focus-ring: var(--focus-ring-color);
@@ -233,6 +250,7 @@
   --file-upload-border: var(--color-border-strong);
   --file-upload-border-hover: var(--color-border-brand);
   --file-upload-border-error: var(--color-border-danger);
+  --file-upload-card-border: var(--color-border-default);
   --file-upload-radius: var(--radius-md);
   --file-upload-icon-bg: var(--color-bg-brand-subtle);
   --file-upload-icon-fg: var(--color-fg-brand);
@@ -253,6 +271,10 @@
   --segmented-item-fg-disabled: var(--color-fg-disabled);
   --segmented-count-fg: var(--color-fg-tertiary);
   --segmented-count-fg-active: var(--color-fg-link);
+  --segmented-track-bg-disabled: var(--color-bg-disabled);
+  --segmented-track-bg-muted: var(--color-bg-muted);
+  --segmented-item-bg-brand-subtle: var(--color-bg-brand-subtle);
+  --segmented-item-bg-subtle: var(--color-bg-subtle);
 
   --tab-fg: var(--color-fg-tertiary);
   --tab-fg-hover: var(--color-fg-primary);
@@ -262,6 +284,7 @@
   --tab-indicator-hover: var(--color-border-strong);
   --tab-indicator-active: var(--color-border-brand);
   --tab-count-bg: var(--color-bg-muted);
+  --tab-count-bg-disabled: var(--color-bg-disabled);
   --tab-count-bg-active: var(--color-bg-brand-subtle);
   --tab-count-fg-active: var(--color-fg-link);
 
@@ -275,6 +298,9 @@
   --pill-nav-fg-active: var(--color-fg-link);
   --pill-nav-border-active: transparent;
   --pill-nav-fg-disabled: var(--color-fg-disabled);
+  --pill-nav-count-bg: var(--color-bg-muted);
+  --pill-nav-count-bg-hover: var(--color-bg-strong);
+  --pill-nav-count-fg: var(--color-fg-tertiary);
 
   /* ---- SideNavbar, NavItem, PageHeader ---- */
   --side-navbar-width: var(--layout-rail-width);
@@ -283,6 +309,17 @@
   --side-navbar-z: var(--z-dropdown);
   --side-navbar-drawer-width: var(--layout-drawer-width);
   --side-navbar-drawer-z: var(--z-popover);
+  --side-navbar-bg-muted: var(--color-bg-muted);
+  --side-navbar-bg-subtle: var(--color-bg-subtle);
+  --side-navbar-border-strong: var(--color-border-strong);
+  --side-navbar-fg-primary: var(--color-fg-primary);
+  --side-navbar-fg-secondary: var(--color-fg-secondary);
+  --side-navbar-fg-tertiary: var(--color-fg-tertiary);
+  --side-navbar-badge-brand-bg: var(--color-bg-brand-subtle);
+  --side-navbar-badge-brand-fg: var(--color-fg-link);
+  --side-navbar-badge-success-bg: var(--color-bg-success-subtle);
+  --side-navbar-badge-success-fg: var(--color-fg-success);
+  --side-navbar-accent-bg: var(--color-bg-brand);
 
   --nav-item-size: var(--layout-rail-width);
   --nav-item-fg: var(--color-fg-tertiary);
@@ -293,6 +330,9 @@
   --nav-item-indicator: var(--color-border-brand);
   --nav-item-fg-disabled: var(--color-fg-disabled);
   --nav-item-dot-bg: var(--color-bg-danger);
+  --nav-item-bg-active-press: var(--color-bg-muted);
+  --nav-item-badge-bg: var(--color-bg-brand);
+  --nav-item-badge-fg: var(--color-fg-on-brand);
 
   --page-header-padding-x: var(--space-8);
   --page-header-padding-y: var(--space-6);
@@ -315,6 +355,11 @@
   --badge-warning-fg: var(--color-fg-warning);
   --badge-danger-bg: var(--color-bg-danger-subtle);
   --badge-danger-fg: var(--color-fg-danger-hover);
+  --badge-counter-fg: var(--color-fg-inverse);
+  --badge-priority-surface: var(--color-bg-surface);
+  --badge-priority-accent: var(--color-fg-brand);
+  --badge-priority-border-accent: var(--color-border-brand);
+  --badge-priority-border-subtle: var(--color-border-subtle);
 
   /* ---- Tag (Skills, Taxonomies, Metadata — 1px border, no fill) ---- */
   --tag-radius: var(--radius-sm);
@@ -330,9 +375,11 @@
   --tag-warning-border: var(--color-border-warning-subtle);
   --tag-warning-fg: var(--color-fg-warning);
   --tag-danger-border: var(--color-border-danger-subtle);
-  --tag-danger-fg: var(--color-fg-danger);
+  --tag-danger-fg: var(--color-fg-danger-hover);
+  --tag-remove-fg: var(--color-fg-tertiary);
   --tag-remove-bg-hover: var(--color-bg-hover);
   --tag-remove-fg-hover: var(--color-fg-primary);
+  --tag-fg-disabled: var(--color-fg-disabled);
 
   /* ---- Avatar ---- */
   --avatar-size-sm: var(--space-7);
@@ -350,11 +397,11 @@
   --avatar-neutral-solid-fg: var(--color-fg-inverse);
   --avatar-success-subtle-bg: var(--color-bg-success-subtle);
   --avatar-success-subtle-fg: var(--color-fg-success);
-  --avatar-success-solid-bg: var(--color-bg-success);
+  --avatar-success-solid-bg: var(--color-fg-success);
   --avatar-success-solid-fg: var(--color-fg-inverse);
   --avatar-warning-subtle-bg: var(--color-bg-warning-subtle);
   --avatar-warning-subtle-fg: var(--color-fg-warning);
-  --avatar-warning-solid-bg: var(--color-bg-warning);
+  --avatar-warning-solid-bg: var(--color-fg-warning);
   --avatar-warning-solid-fg: var(--color-fg-inverse);
   --avatar-danger-subtle-bg: var(--color-bg-danger-subtle);
   --avatar-danger-subtle-fg: var(--color-fg-danger);
@@ -393,8 +440,16 @@
   --kpi-card-subtext-fg: var(--color-fg-secondary);
   --kpi-card-trend-up-fg: var(--color-fg-success);
   --kpi-card-trend-down-fg: var(--color-fg-danger);
+  --kpi-card-trend-up-bg: var(--color-bg-success-subtle);
+  --kpi-card-trend-down-bg: var(--color-bg-danger-subtle);
+  --kpi-card-trend-neutral-bg: var(--color-bg-subtle);
+  --kpi-card-bg-disabled: var(--color-bg-disabled);
+  --kpi-card-fg-disabled: var(--color-fg-disabled);
+  --kpi-card-fg-accent: var(--color-fg-link);
+  --kpi-card-skeleton-bg: var(--color-bg-muted);
 
   /* ---- Drawer ---- */
+  --drawer-backdrop-bg: var(--color-bg-overlay);
   --drawer-bg: var(--color-bg-surface);
   --drawer-border: var(--color-border-default);
   --drawer-shadow: var(--shadow-drawer);
@@ -404,6 +459,22 @@
   --drawer-footer-padding-x: var(--space-6);
   --drawer-footer-padding-y: var(--space-4);
   --drawer-z: var(--z-drawer);
+
+  /* ---- Modal ---- */
+  --modal-backdrop-bg: var(--color-bg-overlay);
+  --modal-bg: var(--color-bg-surface);
+  --modal-border: var(--color-border-default);
+  --modal-radius: var(--radius-lg);
+  --modal-shadow: var(--shadow-lg);
+  --modal-header-padding-x: var(--space-6);
+  --modal-header-padding-y: var(--space-5);
+  --modal-body-padding: var(--space-6);
+  --modal-footer-padding-x: var(--space-6);
+  --modal-footer-padding-y: var(--space-4);
+  --modal-max-width-sm: var(--layout-drawer-width);
+  --modal-max-width-md: var(--layout-settings-max-width);
+  --modal-max-width-lg: var(--layout-page-max-width);
+  --modal-z: var(--z-modal);
 
   /* ---- Divider & EmptyState ---- */
   --divider-subtle: var(--color-border-subtle);
@@ -441,6 +512,16 @@
   --toast-bar-error: var(--color-fg-danger-accent);
   --toast-bar-warning: var(--color-fg-warning-accent);
   --toast-bar-info: var(--color-fg-info-accent);
+  --toast-fg-primary: var(--color-fg-primary);
+  --toast-fg-secondary: var(--color-fg-secondary);
+  --toast-fg-tertiary: var(--color-fg-tertiary);
+  --toast-icon-success: var(--color-fg-success);
+  --toast-icon-danger: var(--color-fg-danger);
+  --toast-icon-warning: var(--color-fg-warning);
+  --toast-icon-info: var(--color-fg-info);
+  --toast-icon-loading: var(--color-fg-link);
+  --toast-action-bg-hover: var(--color-bg-subtle);
+  --toast-action-border-hover: var(--color-border-strong);
   --toast-z: var(--z-toast);
 
   /* ---- Table ---- */
@@ -450,9 +531,12 @@
   --table-row-border: var(--color-border-subtle);
   --table-row-bg-hover: var(--color-bg-subtle);
   --table-row-bg-active: var(--color-bg-muted);
+  --table-row-bg-selected: var(--color-bg-brand-subtle);
   --table-header-bg: var(--color-bg-subtle);
   --table-header-fg: var(--color-fg-tertiary);
   --table-header-fg-hover: var(--color-fg-primary);
+  --table-header-fg-active: var(--color-fg-link);
+  --table-skeleton-bg: var(--color-bg-muted);
   --table-cell-fg: var(--color-fg-secondary);
   --table-cell-fg-strong: var(--color-fg-primary);
   --table-radius: var(--radius-lg);
@@ -473,6 +557,9 @@
   --milestone-title-fg: var(--color-fg-primary);
   --milestone-title-muted-fg: var(--color-fg-tertiary);
   --milestone-meta-fg: var(--color-fg-tertiary);
+  --milestone-detail-fg: var(--color-fg-secondary);
+  --milestone-warning-fg: var(--color-fg-warning);
+  --milestone-danger-fg: var(--color-fg-danger);
 
   /* ---- PipelineFunnel & DonutChart ---- */
   --pipeline-funnel-bg: var(--color-bg-surface);
@@ -483,17 +570,165 @@
   --pipeline-funnel-bar-fill: var(--color-bg-brand);
   --pipeline-funnel-stage-fg: var(--color-fg-secondary);
   --pipeline-funnel-count-fg: var(--color-fg-primary);
+  --pipeline-funnel-fg-muted: var(--color-fg-tertiary);
+  --pipeline-funnel-fg-accent: var(--color-fg-link);
+  --pipeline-funnel-fg-disabled: var(--color-fg-disabled);
+  --pipeline-funnel-bg-active: var(--color-bg-brand-subtle);
+  --pipeline-funnel-bg-hover: var(--color-bg-hover);
+  --pipeline-funnel-bg-disabled: var(--color-bg-disabled);
+  --pipeline-funnel-border-focus: var(--color-border-brand);
+  --pipeline-funnel-connector-fg: var(--color-border-default);
 
   --donut-chart-track: var(--color-bg-muted);
   --donut-chart-center-title-fg: var(--color-fg-tertiary);
   --donut-chart-center-value-fg: var(--color-fg-primary);
   --donut-chart-legend-fg: var(--color-fg-secondary);
+  --donut-chart-legend-muted-fg: var(--color-fg-tertiary);
   --donut-chart-legend-bg-hover: var(--color-bg-subtle);
   --donut-chart-legend-radius: var(--radius-md);
+
+  /* ---- BarChart ---- */
+  --bar-chart-grid-line: var(--color-border-subtle);
+  --bar-chart-grid-base: var(--color-border-default);
+  --bar-chart-axis-fg: var(--color-fg-tertiary);
+  --bar-chart-label-fg: var(--color-fg-secondary);
+  --bar-chart-bar-bg: var(--color-bg-brand);
+  --bar-chart-bar-hover-bg: var(--color-action-primary-bg-hover);
+  --bar-chart-bar-radius: var(--radius-sm);
+  --bar-chart-zero-bg: var(--color-border-default);
+  --bar-chart-tooltip-title-fg: var(--color-fg-on-inverse-muted);
+  --bar-chart-tooltip-value-fg: var(--color-fg-inverse);
+  --bar-chart-focus-ring: var(--focus-ring-color);
+  --bar-chart-z-bars: var(--z-raised);
 
   /* ---- Icon ---- */
   --icon-size-xs: var(--size-icon-xs);
   --icon-size-sm: var(--size-icon-sm);
   --icon-size-md: var(--size-icon-md);
   --icon-size-lg: var(--size-icon-lg);
+
+  /* ---- RollingNumber ---- */
+  --rolling-number-duration: var(--motion-rolling-dur);
+  --rolling-number-distance: var(--motion-rolling-distance);
+  --rolling-number-blur: var(--motion-rolling-blur);
+  --rolling-number-ease: var(--motion-ease);
+  --rolling-number-stagger: var(--motion-stagger);
+
+  /* ---- Alert ---- */
+  --alert-radius: var(--radius-md);
+  --alert-border-width: var(--border-width-thin);
+  --alert-padding-y: var(--space-3);
+  --alert-padding-x: var(--space-4);
+  --alert-padding-y-sm: var(--space-2);
+  --alert-padding-x-sm: var(--space-3);
+  --alert-gap: var(--space-3);
+  --alert-content-gap: var(--space-1);
+
+  --alert-neutral-bg: var(--color-bg-subtle);
+  --alert-neutral-border: var(--color-border-default);
+  --alert-neutral-fg: var(--color-fg-primary);
+  --alert-neutral-icon: var(--color-fg-tertiary);
+
+  --alert-info-bg: var(--color-bg-info-subtle);
+  --alert-info-border: var(--color-border-info-subtle);
+  --alert-info-fg: var(--color-fg-info);
+  --alert-info-icon: var(--color-fg-info);
+
+  --alert-success-bg: var(--color-bg-success-subtle);
+  --alert-success-border: var(--color-border-success-subtle);
+  --alert-success-fg: var(--color-fg-success);
+  --alert-success-icon: var(--color-fg-success);
+
+  --alert-warning-bg: var(--color-bg-warning-subtle);
+  --alert-warning-border: var(--color-border-warning-subtle);
+  --alert-warning-fg: var(--color-fg-warning);
+  --alert-warning-icon: var(--color-fg-warning);
+
+  --alert-danger-bg: var(--color-bg-danger-subtle);
+  --alert-danger-border: var(--color-border-danger-subtle);
+  --alert-danger-fg: var(--color-fg-danger-hover);
+  --alert-danger-icon: var(--color-fg-danger-hover);
+
+  /* ---- Skeleton ---- */
+  --skeleton-bg: var(--color-bg-muted);
+  --skeleton-highlight: var(--color-bg-strong);
+  --skeleton-radius-text: var(--radius-sm);
+  --skeleton-radius-rect: var(--radius-md);
+  --skeleton-radius-circle: var(--radius-full);
+  --skeleton-height-text: var(--space-4);
+  --skeleton-height-rect: var(--space-12);
+  --skeleton-duration: var(--duration-pulse);
+  --skeleton-ease: var(--easing-standard);
+
+  /* ---- Spinner ---- */
+  --spinner-size-xs: var(--size-icon-xs);
+  --spinner-size-sm: var(--size-icon-sm);
+  --spinner-size-md: var(--size-icon-md);
+  --spinner-size-lg: var(--size-icon-lg);
+  --spinner-border-width: var(--border-width-thick);
+  --spinner-duration: var(--duration-spin);
+  --spinner-ease: var(--easing-linear);
+  --spinner-track: var(--color-border-default);
+  --spinner-track-inverse: var(--color-fg-on-brand-muted);
+  --spinner-brand-fg: var(--color-fg-brand);
+  --spinner-neutral-fg: var(--color-fg-tertiary);
+  --spinner-inverse-fg: var(--color-fg-inverse);
+
+  /* ---- Pagination ---- */
+  --pagination-border: var(--color-border-default);
+  --pagination-gap: var(--space-1);
+  --pagination-padding-top: var(--space-4);
+  --pagination-height: var(--size-control-sm);
+  --pagination-height-sm: var(--size-control-xs);
+  --pagination-radius: var(--radius-md);
+  --pagination-item-fg: var(--color-fg-secondary);
+  --pagination-item-bg-hover: var(--color-bg-muted);
+  --pagination-item-fg-hover: var(--color-fg-primary);
+  --pagination-item-bg-active: var(--color-bg-brand-subtle);
+  --pagination-item-fg-active: var(--color-fg-link);
+  --pagination-item-border-active: var(--color-border-brand-subtle);
+  --pagination-item-fg-disabled: var(--color-fg-disabled);
+  --pagination-summary-fg: var(--color-fg-tertiary);
+  --pagination-focus-ring: var(--focus-ring-color);
+
+  /* ---- Popover ---- */
+  --popover-bg: var(--color-bg-surface);
+  --popover-border: var(--color-border-strong);
+  --popover-fg: var(--color-fg-primary);
+  --popover-radius: var(--radius-lg);
+  --popover-shadow: var(--shadow-md);
+  --popover-padding: var(--space-4);
+  --popover-max-width: var(--layout-popover-width);
+  --popover-max-height: var(--layout-popover-max-height);
+  --popover-z: var(--z-popover);
+
+  /* ---- ProgressBar ---- */
+  --progress-track-bg: var(--color-bg-muted);
+  --progress-radius: var(--radius-full);
+  --progress-height-sm: var(--space-1);
+  --progress-height-md: var(--space-2);
+  --progress-height-lg: var(--space-3);
+  --progress-header-gap: var(--space-1-5);
+  --progress-label-fg: var(--color-fg-secondary);
+  --progress-value-fg: var(--color-fg-secondary);
+  --progress-disabled-fg: var(--color-fg-disabled);
+  --progress-disabled-fill: var(--color-border-strong);
+  --progress-brand-fill: var(--color-bg-brand);
+  --progress-success-fill: var(--color-bg-success);
+  --progress-warning-fill: var(--color-bg-warning);
+  --progress-danger-fill: var(--color-bg-danger);
+  --progress-info-fill: var(--color-bg-info);
+
+  /* ---- Breadcrumb ---- */
+  --breadcrumb-gap: var(--space-1-5);
+  --breadcrumb-item-padding-y: var(--space-0-5);
+  --breadcrumb-item-padding-x: var(--space-1);
+  --breadcrumb-item-radius: var(--radius-sm);
+  --breadcrumb-fg: var(--color-fg-tertiary);
+  --breadcrumb-fg-hover: var(--color-fg-primary);
+  --breadcrumb-fg-active: var(--color-fg-link);
+  --breadcrumb-fg-current: var(--color-fg-primary);
+  --breadcrumb-fg-disabled: var(--color-fg-disabled);
+  --breadcrumb-separator-fg: var(--color-fg-placeholder);
+  --breadcrumb-focus-ring: var(--focus-ring-color);
 }

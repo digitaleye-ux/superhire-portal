@@ -49,7 +49,7 @@
   /* ---- Foregrounds (Text & Icons) ---- */
   --color-fg-primary: var(--primitive-color-neutral-900);
   --color-fg-secondary: var(--primitive-color-neutral-700);
-  --color-fg-tertiary: var(--primitive-color-neutral-500);
+  --color-fg-tertiary: var(--primitive-color-neutral-600);
   --color-fg-placeholder: var(--primitive-color-neutral-400);
   --color-fg-disabled: var(--primitive-color-neutral-400);
   --color-fg-disabled-subtle: var(--primitive-color-neutral-300);
@@ -226,6 +226,50 @@
   --easing-spring: var(--primitive-easing-spring);
   --easing-linear: var(--primitive-easing-linear);
 
+  /* ---- Semantic Motion Tokens (transitions-ds) ---- */
+  --motion-hover-in: 120ms;
+  --motion-hover-out: 200ms;
+  --motion-press: 80ms;
+  --motion-release: 150ms;
+  --motion-press-scale: 0.97;
+  --motion-press-scale-icon: 0.95;
+
+  --motion-overlay-enter: 250ms;
+  --motion-overlay-exit: 150ms;
+  --motion-sheet-enter: 400ms;
+  --motion-sheet-exit: 250ms;
+  --motion-toast-enter: 350ms;
+  --motion-toast-exit: 250ms;
+
+  --motion-swap: 150ms;
+  --motion-swap-icon: 250ms;
+  --motion-slide: 250ms;
+  --motion-collapse: 250ms;
+
+  --motion-list-enter: 250ms;
+  --motion-list-exit: 150ms;
+  --motion-list-collapse: 200ms;
+  --motion-stagger: 40ms;
+
+  --motion-indicator-in: 150ms;
+  --motion-indicator-out: 100ms;
+  --motion-feedback-delay: 300ms;
+  --motion-feedback-min: 500ms;
+
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-exit: var(--motion-ease);
+  --motion-ease-swap: ease-in-out;
+  --motion-ease-pop: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --motion-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-distance-enter: var(--primitive-space-1);
+  --motion-blur-swap: var(--primitive-space-0-5);
+  --motion-rolling-dur: 560ms;
+  --motion-rolling-distance: 0.72em;
+  --motion-rolling-blur: 0.015em;
+  --motion-scale-large: 0.96;
+  --motion-scale-medium: 0.97;
+  --motion-scale-small: 0.98;
+
   /* ---- Z-Index Layers ---- */
   --z-base: var(--primitive-z-base);
   --z-raised: var(--primitive-z-raised);
@@ -367,4 +411,16 @@
   line-height: var(--line-height-16);
   font-weight: var(--font-weight-regular);
   letter-spacing: var(--tracking-normal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-press-scale: 1;
+    --motion-press-scale-icon: 1;
+    --motion-distance-enter: 0px;
+    --motion-blur-swap: 0px;
+    --motion-rolling-distance: 0px;
+    --motion-rolling-blur: 0px;
+    --motion-ease-pop: var(--motion-ease);
+  }
 }

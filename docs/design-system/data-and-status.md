@@ -13,7 +13,7 @@ Is this pill a system status, priority, or count — or a category/skill/metadat
 ```
 
 ### Badge (`@/components/shared/Badge`)
-Non-interactive status, priority, or count pill used across cards, tables, and panel headers. **Soft tinted fill, no border, no dots.** Never attach `onClick` or `onRemove`.
+Non-interactive status, priority, or count pill used across cards, tables, and panel headers. **Soft tinted fill, no border, no dots** (exception: the `priority` preset uses a tokenized subtle hairline border and shimmer sweep via `--badge-priority-*`). Never attach `onClick` or `onRemove`.
 Variants: `neutral` (default), `brand`, `info`, `success`, `warning`, `danger` (plus domain `type` presets: `trending`, `priority`, `spotlight`, `just-in`, `paused`, `closed`). Sizes: `sm` (`20px`), `md` (`24px`, default). Pass `count` for numeric counters.
 
 ### Tag (`@/components/shared/Tag`)
@@ -36,12 +36,13 @@ Initials avatar (`getAvatarVariant(name)` for deterministic hashing). Sizes: `sm
 
 ---
 
-## Data Display (`Table`, `KpiCard`, `Milestone`, `PipelineFunnel`, `DonutChart`)
+## Data Display (`Table`, `KpiCard`, `Milestone`, `PipelineFunnel`, `DonutChart`, `BarChart`)
 - **`Table`** — typed columns (`align`: `"left" | "center" | "right"`, `numeric?: boolean`), `density` (`"compact" | "default" | "comfortable"`), `variant` (`"default" | "subtle" | "bordered"`), `stickyHeader`, `loading` skeletons, and `emptyState`.
 - **`KpiCard`** — metric tile with `.text-style-overline` label, tabular value, optional `trend` (`up | down | neutral`), `size` (`sm | md | lg`), `variant` (`default | brand | subtle`).
 - **`Milestone` / `MilestoneTimeline`** — vertical progression spine (`completed | current | upcoming | warning | danger`).
 - **`PipelineFunnel`** — multi-stage recruitment funnel (`variant`: `default | subtle`, `size`: `sm | md | lg`, `layout`: `grid | chart`).
 - **`DonutChart`** — interactive SVG breakdown (`variant`: `donut | pie`, `hero`, `legendDetail`, `formatValue`).
+- **`BarChart`** — discrete vertical column chart with hover tooltips, keyboard focus, zero-value ticks, and optional screen-reader data table (`srCaption`), tokenized via `--bar-chart-*`.
 
 ---
 

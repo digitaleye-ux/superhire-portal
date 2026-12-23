@@ -22,8 +22,8 @@ primitives.css (--primitive-*)  ──►  global.css (--color-*, --space-*, ...
 - **Actions:** `--button-{primary|secondary|tertiary|danger}-{bg|fg|border}[-hover|-active|-disabled]`, `--icon-button-*`, `--link-button-*`, `--action-menu-*`
 - **Forms:** `--input-{bg|fg|border|shadow}[-hover|-focus|-error|-disabled]`, `--textarea-*`, `--search-input-*`, `--dropdown-*`, `--checkbox-*`, `--radio-*`, `--switch-*`, `--file-upload-*`
 - **Navigation:** `--segmented-*`, `--tab-*`, `--pill-nav-*`, `--nav-item-*`, `--side-navbar-*`, `--page-header-*`
-- **Containers & Overlays:** `--card-*`, `--kpi-card-*`, `--drawer-*`, `--divider-*`, `--empty-state-*`, `--tooltip-*`, `--toast-*`
-- **Data & Status:** `--badge-*`, `--tag-*`, `--avatar-*`, `--table-*`, `--milestone-*`, `--pipeline-funnel-*`, `--donut-chart-*`, `--icon-*`
+- **Containers & Overlays:** `--card-*`, `--kpi-card-*`, `--drawer-*`, `--modal-*`, `--divider-*`, `--empty-state-*`, `--tooltip-*`, `--toast-*`
+- **Data & Status:** `--badge-*`, `--tag-*`, `--avatar-*`, `--table-*`, `--milestone-*`, `--pipeline-funnel-*`, `--donut-chart-*`, `--bar-chart-*`, `--rolling-number-*`, `--icon-*`
 
 ---
 

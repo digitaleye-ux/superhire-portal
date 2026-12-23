@@ -10,7 +10,7 @@ This document records the 3-tier token architecture, Figma node IDs (`R4SLa0NOU3
 | :--- | :--- | :--- | :--- |
 | **1. Primitives (Private)** | [`src/tokens/primitives.css`](../src/tokens/primitives.css) | `--primitive-*` | `src/tokens/global.css` only |
 | **2. Global Semantics** | [`src/tokens/global.css`](../src/tokens/global.css) | `--color-*`, `--space-*`, `--radius-*`, `--border-width-*`, `--shadow-*`, `--focus-ring-*`, `--size-*`, `--font-*`, `--duration-*`, `--easing-*`, `--z-*`, `--layout-*`, `.text-style-*` | `src/tokens/components.css`, feature layouts |
-| **3. Component Semantics** | [`src/tokens/components.css`](../src/tokens/components.css) | `--{component}-*` (32 component namespaces) | `src/components/shared/*` |
+| **3. Component Semantics** | [`src/tokens/components.css`](../src/tokens/components.css) | `--{component}-*` (36 component namespaces) | `src/components/shared/*` |
 
 ---
 
@@ -32,13 +32,13 @@ This document records the 3-tier token architecture, Figma node IDs (`R4SLa0NOU3
 
 ## 3. Shared Component Inventory (`src/components/shared/`)
 
-| Category | Components (32) | Component Token Namespace |
+| Category | Components (36) | Component Token Namespace |
 | :--- | :--- | :--- |
 | **Actions & Menus** | `Button`, `IconButton`, `LinkButton`, `ActionMenu` | `--button-*`, `--icon-button-*`, `--link-button-*`, `--action-menu-*` |
 | **Forms & Controls** | `Input`, `Textarea`, `SearchInput`, `Dropdown`, `Checkbox`, `Radio`, `Switch`, `FileUpload` | `--input-*`, `--textarea-*`, `--search-input-*`, `--dropdown-*`, `--checkbox-*`, `--radio-*`, `--switch-*`, `--file-upload-*` |
 | **Navigation & Shell** | `SideNavbar`, `NavItem`, `PageHeader`, `Tab`, `SegmentedControl`, `PillNav` | `--side-navbar-*`, `--nav-item-*`, `--page-header-*`, `--tab-*`, `--segmented-*`, `--pill-nav-*` |
-| **Containers & Overlays** | `Card`, `Drawer`, `Divider`, `EmptyState`, `Tooltip`, `Toast` | `--card-*`, `--drawer-*`, `--divider-*`, `--empty-state-*`, `--tooltip-*`, `--toast-*` |
-| **Data, Status & Icons** | `Badge`, `Tag`, `Avatar`, `Table`, `KpiCard`, `Milestone`, `PipelineFunnel`, `DonutChart`, `Icon` | `--badge-*`, `--tag-*`, `--avatar-*`, `--table-*`, `--kpi-card-*`, `--milestone-*`, `--pipeline-funnel-*`, `--donut-chart-*`, `--icon-*` |
+| **Containers & Overlays** | `Card`, `Drawer`, `Modal`, `Divider`, `EmptyState`, `Tooltip`, `Toast` | `--card-*`, `--drawer-*`, `--modal-*`, `--divider-*`, `--empty-state-*`, `--tooltip-*`, `--toast-*` |
+| **Data, Status & Icons** | `Badge`, `Tag`, `Avatar`, `Table`, `KpiCard`, `Milestone`, `PipelineFunnel`, `DonutChart`, `BarChart`, `RollingNumber`, `Icon` | `--badge-*`, `--tag-*`, `--avatar-*`, `--table-*`, `--kpi-card-*`, `--milestone-*`, `--pipeline-funnel-*`, `--donut-chart-*`, `--bar-chart-*`, `--rolling-number-*`, `--icon-*` |
 
 ---
 
