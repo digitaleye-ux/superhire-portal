@@ -9,6 +9,7 @@ import {
   LogOutIcon,
   MailIcon,
   SettingsIcon,
+  ShieldCheckIcon,
   UsersRoundIcon,
 } from "@/components/shared/Icon";
 import { toast } from "@/components/shared/Toast";
@@ -17,16 +18,16 @@ import { SideNavbar } from "@/components/shared/SideNavbar";
 import type { NavEntry, SideNavbarUpdateItem } from "@/components/shared/SideNavbar";
 import { Button } from "@/components/shared/Button";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { JobCard } from "@/components/recruiter/JobCard";
+import { JobCard } from "@/components/shared/JobCard";
 import { JobDetail } from "@/components/recruiter/JobDetail";
 import { SubmitCandidate } from "@/components/recruiter/SubmitCandidate";
 import type { JobDetailData } from "@/components/recruiter/JobDetail";
-import { CandidateCard } from "@/components/recruiter/CandidateCard";
+import { CandidateCard } from "@/components/shared/CandidateCard";
 import {
   CANDIDATE_FILTER_OPTIONS,
   CandidateSortFilterBar,
-} from "@/components/recruiter/CandidateSortFilterBar";
-import type { CandidateFilterState } from "@/components/recruiter/CandidateSortFilterBar";
+} from "@/components/shared/CandidateSortFilterBar";
+import type { CandidateFilterState } from "@/components/shared/CandidateSortFilterBar";
 import { SelectRoleForCandidate } from "@/components/recruiter/SelectRoleForCandidate";
 import type { ClaimedRoleItem } from "@/components/recruiter/SelectRoleForCandidate";
 import type { CandidateFormValues } from "@/components/recruiter/SubmitCandidate";
@@ -39,8 +40,8 @@ import type { CandidateDetail as CandidateDetailData } from "@/proto/candidate-p
 import {
   FILTER_OPTIONS,
   SortFilterBar,
-} from "@/components/recruiter/SortFilterBar";
-import type { FilterState } from "@/components/recruiter/SortFilterBar";
+} from "@/components/shared/SortFilterBar";
+import type { FilterState } from "@/components/shared/SortFilterBar";
 import {
   formatPackage,
   formatLocations,
@@ -892,6 +893,16 @@ export function RecruiterShellPreview({
               onClick: () => {
                 if (typeof window !== "undefined") {
                   window.location.assign("/employer");
+                }
+              },
+            },
+            {
+              id: "switch-internal",
+              label: "Switch to Internal Admin",
+              icon: ShieldCheckIcon,
+              onClick: () => {
+                if (typeof window !== "undefined") {
+                  window.location.assign("/internal");
                 }
               },
             },

@@ -1,0 +1,45 @@
+/* Employer cover-reel extras. The ground, mesh backgrounds, drawer surface
+   and confetti come from ../cover-reel/ReelSlides.module.css so both reels
+   share one look. Dev-only; filmed by employer-cover-reel/reel.mjs. */
+
+/* The lone "Post a role" button. No backing card; the camera frames it. */
+.ctaTarget {
+  display: inline-flex;
+  background: transparent;
+}
+
+/* Employer job card floats directly on the ground (it has its own border). */
+.jobCardSurface {
+  width: 460px;
+  background: transparent;
+}
+
+/* Toast slide: the real Sonner toaster, re-anchored to the stage center.
+   Sonner positions its <ol data-sonner-toaster> fixed at the top; here it is
+   pinned to the middle and scaled up so the toast reads like the other
+   slides. The film script drives --reel-toast-y / --reel-toast-o / scale. */
+.toastStage {
+  position: fixed;
+  inset: 0;
+}
+.toastStage :global([data-sonner-toaster]) {
+  top: 50% !important;
+  bottom: auto !important;
+  left: 50% !important;
+  right: auto !important;
+  transform-origin: 50% 0;
+  transform:
+    translate(-50%, calc(var(--reel-toast-shift, -46px) + var(--reel-toast-y, 0px)))
+    scale(var(--reel-toast-scale, 1.55)) !important;
+  opacity: var(--reel-toast-o, 1);
+}
+
+/* Lock milestone description height so revealing descriptions as stages
+   advance never shifts the timeline rows or Hiring team notes below. */
+.milestoneLock :global(p[class*="description"]) {
+  min-height: 20px;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

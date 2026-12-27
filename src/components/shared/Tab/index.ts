@@ -1,2 +1,2 @@
-export { Tab, default } from "./Tab";
-export type { TabProps } from "./Tab";
+export { Tab, TabList, default } from "./Tab";
+export type { TabProps, TabListProps } from "./Tab";

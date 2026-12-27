@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { CandidateStatus } from "@/components/recruiter/CandidateCard";
+import type { CandidateStatus } from "@/components/shared/CandidateCard";
 import { Button } from "@/components/shared/Button";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { CheckCircle2Icon } from "@/components/shared/Icon";

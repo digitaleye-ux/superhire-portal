@@ -29,6 +29,7 @@ Load only the file needed for your current task:
 
 | Topic | File | Covers |
 | :--- | :--- | :--- |
+| **Complete Color Palette** | [`docs/design-system/color-palette.md`](docs/design-system/color-palette.md) | Every primitive color + all 80 `--color-*` semantic tokens with alias and resolved hex/rgba (generated: `npm run docs:colors`) |
 | **Global Semantic Tokens** | [`docs/design-system/tokens-global.md`](docs/design-system/tokens-global.md) | 3-tier layering, `--color-bg-*`, `--color-fg-*`, `--color-border-*`, `--shadow-*`, `--space-*`, `--z-*` |
 | **Component Semantic Tokens** | [`docs/design-system/tokens-components.md`](docs/design-system/tokens-components.md) | Component-level token namespaces (`components.css`) and authoring contract |
 | **Typography & Motion** | [`docs/design-system/typography.md`](docs/design-system/typography.md) | Typescale (`10px`–`40px`), `.text-style-*`, tracking, `65ch` prose cap, motion curves |

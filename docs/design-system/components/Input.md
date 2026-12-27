@@ -118,11 +118,23 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Input
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Input } from "@/components/shared/Input";
 
-// Example usage (supply required props per interface below)
-<Input />
+```tsx
+import { MailIcon } from "@/components/shared/Icon";
+import { Input } from "@/components/shared/Input";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### States
+```tsx
+<div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", width: "360px" }}>
+  <Input label="Work email" placeholder="name@company.com" leadingIcon={<MailIcon size="sm" />} hint="We never share your email." />
+  <Input label="Phone" prefix="+91" placeholder="98765 43210" size="md" optional />
+  <Input label="IFSC code" mono defaultValue="HDFC0001234" size="sm" />
+  <Input label="CTC" suffix="LPA" defaultValue="42" error="Value must be between 1 and 200." />
+  <Input label="Disabled field" defaultValue="Locked value" disabled />
+</div>
 ```
 
 ### Development — TypeScript Interface (`Input.types.ts`)

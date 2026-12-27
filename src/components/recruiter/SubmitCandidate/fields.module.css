@@ -69,7 +69,7 @@
   line-height: var(--line-height-20);
   letter-spacing: var(--tracking-normal);
   color: var(--color-fg-primary);
-  transition: border-color var(--duration-fast) var(--easing-standard);
+  transition: border-color var(--motion-hover-in) var(--motion-ease);
   appearance: none;
   -webkit-appearance: none;
 }
@@ -162,7 +162,7 @@
   border: 1px solid var(--input-border);
   border-radius: var(--radius-md);
   background: var(--input-bg);
-  transition: border-color var(--duration-fast) var(--easing-standard);
+  transition: border-color var(--motion-hover-in) var(--motion-ease);
   position: relative;
   overflow: hidden;
 }
@@ -262,7 +262,7 @@
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-14);
   color: var(--color-fg-tertiary);
-  transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out;
+  transition: background-color var(--motion-hover-in) var(--motion-ease), color var(--motion-hover-in) var(--motion-ease), box-shadow var(--motion-hover-in) var(--motion-ease);
   touch-action: manipulation;
 }
 .segment:hover .segmentFace {
@@ -307,10 +307,10 @@
   line-height: var(--line-height-20);
   color: var(--color-fg-secondary);
   transition:
-    background-color var(--duration-fast) var(--easing-out),
-    border-color var(--duration-fast) var(--easing-out),
-    color var(--duration-fast) var(--easing-out),
-    transform var(--duration-fast) var(--easing-out);
+    background-color var(--motion-hover-in) var(--motion-ease),
+    border-color var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-hover-in) var(--motion-ease);
   touch-action: manipulation;
 }
 .chipCheck {
@@ -320,8 +320,8 @@
   opacity: 0;
   transform: scale(0.75);
   transition:
-    transform var(--duration-fast) var(--easing-out),
-    opacity var(--duration-fast) var(--easing-out);
+    transform var(--motion-hover-in) var(--motion-ease),
+    opacity var(--motion-hover-in) var(--motion-ease);
 }
 .chip:hover .chipFace {
   border-color: var(--input-border-hover);
@@ -381,8 +381,8 @@
   background: var(--color-bg-surface);
   cursor: pointer;
   transition:
-    border-color var(--duration-fast) var(--easing-standard),
-    background-color var(--duration-fast) var(--easing-standard);
+    border-color var(--motion-hover-in) var(--motion-ease),
+    background-color var(--motion-hover-in) var(--motion-ease);
   touch-action: manipulation;
 }
 
@@ -439,7 +439,7 @@
   color: var(--color-fg-secondary);
   overflow-wrap: anywhere;
   user-select: none;
-  transition: color var(--duration-fast) var(--easing-standard);
+  transition: color var(--motion-hover-in) var(--motion-ease);
 }
 
 .checkRow[data-on] .checkText {
@@ -456,7 +456,7 @@
   border-radius: var(--radius-md);
   background: var(--color-bg-surface);
   cursor: pointer;
-  transition: border-color 120ms ease, background-color 120ms ease;
+  transition: border-color var(--motion-hover-in) var(--motion-ease), background-color var(--motion-hover-in) var(--motion-ease);
 }
 .drop:hover,
 .drop[data-drag] {
@@ -571,7 +571,7 @@
   left: 0;
   width: 1px;
   height: 1px;
-  margin: -1px;
+  margin: calc(-1 * var(--space-px));
   padding: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);

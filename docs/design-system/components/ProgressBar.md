@@ -113,11 +113,22 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Progr
 ```
 
 ### Development — Basic Usage
+
 ```tsx
 import { ProgressBar } from "@/components/shared/ProgressBar";
+```
 
-// Example usage (supply required props per interface below)
-<ProgressBar />
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Variants
+```tsx
+<div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", width: "360px" }}>
+  <ProgressBar label="Profile completion" value={72} showValue variant="brand" />
+  <ProgressBar label="KYC verified" value={100} showValue variant="success" />
+  <ProgressBar label="Job slots used" value={80} showValue variant="warning" />
+  <ProgressBar label="Quota exceeded" value={96} showValue variant="danger" />
+  <ProgressBar label="Uploading resume..." indeterminate variant="info" />
+</div>
 ```
 
 ### Development — TypeScript Interface (`ProgressBar.types.ts`)

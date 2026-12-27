@@ -113,11 +113,28 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Table
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Table } from "@/components/shared/Table";
 
-// Example usage (supply required props per interface below)
-<Table />
+```tsx
+import { Badge } from "@/components/shared/Badge";
+import { Table } from "@/components/shared/Table";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Default
+```tsx
+<div style={{ width: "680px", maxWidth: "100%" }}>
+  <Table
+    data={ROWS}
+    getRowKey={(r) => r.id}
+    columns={[
+      { key: "name", header: "Candidate", render: (r) => r.name },
+      { key: "role", header: "Role", render: (r) => r.role },
+      { key: "status", header: "Status", render: (r) => <Badge variant="brand" size="sm">{r.status}</Badge> },
+      { key: "ctc", header: "CTC", numeric: true, render: (r) => r.ctc },
+    ]}
+  />
+</div>
 ```
 
 ### Development — TypeScript Interface (`Table.types.ts`)

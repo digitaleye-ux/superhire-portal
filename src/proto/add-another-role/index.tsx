@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Toaster } from "sonner";
 import { SideNavbar } from "@/components/shared/SideNavbar";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { CandidateCard } from "@/components/recruiter/CandidateCard";
+import { CandidateCard } from "@/components/shared/CandidateCard";
 import {
   ArrowRightIcon,
   BriefcaseBusinessIcon,

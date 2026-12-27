@@ -256,11 +256,28 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
       ? options.find((o) => o.value === selected[0])
       : undefined;
 
+    // For multi-select, join the labels of the currently selected options
+    // (preserving menu order) so the trigger reflects the chosen values.
+    const selectedLabels = multiple
+      ? options
+          .filter((o) => selected.includes(o.value))
+          .map((o) => o.label)
+      : [];
+
     let triggerText = label;
     let isShowingPlaceholder = false;
 
     if (variant === "form") {
-      if (selectedOption) {
+      if (multiple) {
+        if (selectedLabels.length > 0) {
+          triggerText = selectedLabels.join(", ");
+        } else if (placeholder) {
+          triggerText = placeholder;
+          isShowingPlaceholder = true;
+        } else {
+          triggerText = label;
+        }
+      } else if (selectedOption) {
         triggerText = selectedOption.label;
       } else if (placeholder && selected.length === 0) {
         triggerText = placeholder;

@@ -3,10 +3,10 @@ import type {
   CandidateDetail as CandidateDetailData,
   NoteVisibility,
 } from "@/proto/candidate-panel/data";
-import { CandidateOverviewHeader, type CandidatePanelTab } from "@/proto/candidate-panel/shared";
-import { HiringProgressTracker } from "@/proto/hiring-progress/HiringProgressTracker";
-import { NotesPrivateScratchpad } from "@/proto/recruiter-notes/NotesPrivateScratchpad";
-import { ProfileHorizontalPills } from "@/proto/candidate-profile/ProfileHorizontalPills";
+import { CandidateOverviewHeader, type CandidatePanelTab } from "@/components/shared/CandidateOverviewHeader";
+import { HiringProgressTracker } from "@/components/shared/HiringProgressTracker";
+import { NotesPrivateScratchpad } from "@/components/shared/NotesPrivateScratchpad";
+import { ProfileHorizontalPills } from "@/components/shared/ProfileHorizontalPills";
 import { Divider } from "@/components/shared/Divider";
 import { Drawer } from "@/components/shared/Drawer";
 import {

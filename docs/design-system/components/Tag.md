@@ -116,11 +116,28 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Tag/T
 ```
 
 ### Development — Basic Usage
+
 ```tsx
 import { Tag } from "@/components/shared/Tag";
+```
 
-// Example usage (supply required props per interface below)
-<Tag />
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Default
+```tsx
+<Tag variant="neutral">TypeScript</Tag>
+```
+
+#### All Variants
+```tsx
+<div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
+  <Tag variant="neutral">React</Tag>
+  <Tag variant="brand">Full-time</Tag>
+  <Tag variant="info">Remote</Tag>
+  <Tag variant="success">10% TDS</Tag>
+  <Tag variant="warning">Notice 30d</Tag>
+  <Tag variant="danger" onRemove={() => {}} removeAriaLabel="Remove tag">Urgent</Tag>
+</div>
 ```
 
 ### Development — TypeScript Interface (`Tag.types.ts`)

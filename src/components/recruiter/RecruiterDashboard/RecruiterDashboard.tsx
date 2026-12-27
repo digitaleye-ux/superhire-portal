@@ -4,12 +4,14 @@ import {
   STATUS_LABEL as CANDIDATE_STATUS_LABEL,
   STATUS_TAG_VARIANT as CANDIDATE_STATUS_TAG_VARIANT,
   type CandidateStatus,
-} from "@/components/recruiter/CandidateCard";
+} from "@/components/shared/CandidateCard";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { Badge, type BadgeSize, type BadgeVariant } from "@/components/shared/Badge";
+import { Button } from "@/components/shared/Button";
 import { DonutChart } from "@/components/shared/DonutChart";
 import { KpiCard } from "@/components/shared/KpiCard";
 import { LinkButton } from "@/components/shared/LinkButton";
+import { Modal } from "@/components/shared/Modal";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { PipelineFunnel } from "@/components/shared/PipelineFunnel";
 import { SegmentedControl } from "@/components/shared/SegmentedControl";
@@ -200,31 +202,24 @@ function EarningsLedgerModal({
   });
 
   return (
-    <div
-      className={s.modalBackdrop}
-      data-open={open ? "true" : "false"}
-      onClick={requestClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Earnings and commission ledger"
+    <Modal
+      open={open}
+      onClose={requestClose}
+      size="lg"
+      ariaLabel="Earnings and commission ledger"
     >
-      <div
-        className={s.modalSheet}
-        data-open={open ? "true" : "false"}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className={s.modalHeader}>
-          <h2 className={s.sectionTitle}>Commission &amp; payouts ledger</h2>
-          <button
-            type="button"
-            className={s.secondaryBtn}
-            onClick={requestClose}
-            aria-label="Close earnings ledger"
-          >
-            <XIcon size="sm" />
-            <span>Close</span>
-          </button>
-        </div>
+      <Modal.Header className={s.modalHeader}>
+        <h2 className={s.sectionTitle}>Commission &amp; payouts ledger</h2>
+        <Button
+          variant="secondary"
+          size="sm"
+          leadingIcon={<XIcon size="sm" />}
+          onClick={requestClose}
+          aria-label="Close earnings ledger"
+        >
+          Close
+        </Button>
+      </Modal.Header>
 
         <div className={s.modalTabs}>
           <SegmentedControl<EarningsFilterCategory>
@@ -318,8 +313,7 @@ function EarningsLedgerModal({
             ]}
           />
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
 

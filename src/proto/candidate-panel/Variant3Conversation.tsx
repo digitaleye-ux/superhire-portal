@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { CandidateDetail } from "./data";
 import { CandidateOverviewHeader, type CandidatePanelTab } from "./shared";
-import { HiringProgressTracker } from "@/proto/hiring-progress/HiringProgressTracker";
+import { HiringProgressTracker } from "@/components/shared/HiringProgressTracker";
 import { NotesPrivateScratchpad } from "@/proto/recruiter-notes/NotesPrivateScratchpad";
 import { ProfileHorizontalPills } from "@/proto/candidate-profile/ProfileHorizontalPills";
 import s from "./panel.module.css";

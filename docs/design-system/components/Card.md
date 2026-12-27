@@ -111,11 +111,29 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Card/
 ```
 
 ### Development — Basic Usage
+
 ```tsx
 import { Card } from "@/components/shared/Card";
+```
 
-// Example usage (supply required props per interface below)
-<Card />
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Variants
+```tsx
+<div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(180px, 1fr))", gap: "var(--space-4)" }}>
+  <Card variant="default" padding="md">
+    <Card.Header><div className="text-style-label-2">Default</div></Card.Header>
+    <Card.Body><div className="text-style-body-2">Surface container</div></Card.Body>
+  </Card>
+  <Card variant="subtle" padding="md">
+    <Card.Header><div className="text-style-label-2">Subtle</div></Card.Header>
+    <Card.Body><div className="text-style-body-2">Inset surface</div></Card.Body>
+  </Card>
+  <Card variant="interactive" padding="md" selected>
+    <Card.Header><div className="text-style-label-2">Interactive</div></Card.Header>
+    <Card.Body><div className="text-style-body-2">Selected state</div></Card.Body>
+  </Card>
+</div>
 ```
 
 ### Development — TypeScript Interface (`Card.types.ts`)

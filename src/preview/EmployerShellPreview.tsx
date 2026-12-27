@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EmployerBilling } from "@/components/employer/EmployerBilling";
-import { EmployerCandidateCard } from "@/components/employer/EmployerCandidateCard";
+import { EmployerCandidateCard } from "@/components/shared/EmployerCandidateCard";
 import { EmployerCandidateDetail } from "@/components/employer/EmployerCandidateDetail";
 import { EmployerDashboard } from "@/components/employer/EmployerDashboard";
-import { EmployerJobCard } from "@/components/employer/EmployerJobCard";
+import { EmployerJobCard } from "@/components/shared/EmployerJobCard";
 import { EmployerJobDetail } from "@/components/employer/EmployerJobDetail";
 import { EmployerSettings } from "@/components/employer/EmployerSettings";
 import {
@@ -13,7 +13,7 @@ import {
   TeamEditorDrawer,
 } from "@/components/employer/EmployerTeam";
 import { PostJobDrawer } from "@/components/employer/PostJobDrawer";
-import type { CandidateStatus } from "@/components/recruiter/CandidateCard";
+import type { CandidateStatus } from "@/components/shared/CandidateCard";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { Badge } from "@/components/shared/Badge";
 import { Button } from "@/components/shared/Button";
@@ -542,6 +542,16 @@ export function EmployerShellPreview() {
               onClick: () => {
                 if (typeof window !== "undefined") {
                   window.location.assign("/recruiter");
+                }
+              },
+            },
+            {
+              id: "switch-internal",
+              label: "Switch to Internal Admin",
+              icon: ShieldCheckIcon,
+              onClick: () => {
+                if (typeof window !== "undefined") {
+                  window.location.assign("/internal");
                 }
               },
             },
@@ -1342,18 +1352,12 @@ export function EmployerShellPreview() {
           </div>
         )}
       </main>
-      {personaOpen && (
-        <div
-          className={s.personaOverlay}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Switch employer member"
-          onClick={() => setPersonaOpen(false)}
-        >
-          <div
-            className={s.personaDrawerWrap}
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Drawer.Overlay
+        open={personaOpen}
+        onClose={() => setPersonaOpen(false)}
+        ariaLabel="Switch employer member"
+        className={s.personaDrawerWrap}
+      >
             <Drawer aria-label="Switch employer member" elevated>
               <Drawer.Header>
                 <div className={s.personaHeaderRow}>
@@ -1449,9 +1453,7 @@ export function EmployerShellPreview() {
                 </div>
               </Drawer.Body>
             </Drawer>
-          </div>
-        </div>
-      )}
+      </Drawer.Overlay>
     </div>
   );
 }

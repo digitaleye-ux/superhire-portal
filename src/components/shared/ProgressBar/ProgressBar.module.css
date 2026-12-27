@@ -1,0 +1,103 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--progress-header-gap);
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.label {
+  color: var(--progress-label-fg);
+}
+
+.value {
+  color: var(--progress-value-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.disabled .label,
+.disabled .value {
+  color: var(--progress-disabled-fg);
+}
+
+.track {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--progress-radius);
+  background: var(--progress-track-bg);
+}
+
+.sm .track {
+  height: var(--progress-height-sm);
+}
+
+.md .track {
+  height: var(--progress-height-md);
+}
+
+.lg .track {
+  height: var(--progress-height-lg);
+}
+
+.fill {
+  height: 100%;
+  border-radius: var(--progress-radius);
+  transition: width var(--motion-slide) var(--motion-ease);
+}
+
+.brand .fill {
+  background: var(--progress-brand-fill);
+}
+
+.success .fill {
+  background: var(--progress-success-fill);
+}
+
+.warning .fill {
+  background: var(--progress-warning-fill);
+}
+
+.danger .fill {
+  background: var(--progress-danger-fill);
+}
+
+.info .fill {
+  background: var(--progress-info-fill);
+}
+
+.disabled .fill {
+  background: var(--progress-disabled-fill);
+}
+
+.indeterminate {
+  width: 40%;
+  animation: progressSlide var(--duration-spin) var(--easing-standard) infinite;
+}
+
+@keyframes progressSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+
+  .indeterminate {
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
+  }
+}

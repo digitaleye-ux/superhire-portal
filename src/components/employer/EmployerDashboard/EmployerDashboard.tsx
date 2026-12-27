@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { PipelineFunnel } from "@/components/shared/PipelineFunnel";
 import { Table } from "@/components/shared/Table";
 import { Tag } from "@/components/shared/Tag";
-import { formatCandidateStatusLabel, STATUS_TAG_VARIANT } from "@/proto/candidate-panel/shared";
+import { formatCandidateStatusLabel, STATUS_TAG_VARIANT } from "@/components/shared/CandidateCard";
 import {
   formatInr,
   type MarketplaceCandidate,

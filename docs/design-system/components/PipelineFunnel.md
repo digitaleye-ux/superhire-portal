@@ -114,11 +114,24 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Pipel
 ```
 
 ### Development — Basic Usage
+
 ```tsx
 import { PipelineFunnel } from "@/components/shared/PipelineFunnel";
+```
 
-// Example usage (supply required props per interface below)
-<PipelineFunnel />
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Grid Layout
+```tsx
+<PipelineFunnel layout="grid" stages={[
+      { id: "submitted", label: "Submitted", count: 48 },
+      { id: "review", label: "In review", count: 24 },
+      { id: "interview", label: "Interview", count: 11 },
+      { id: "joined", label: "Joined", count: 4 },
+    ]} footerItems={[
+      { count: 11, label: "active in pipeline" },
+      { count: 3, label: "on hold" },
+    ]} />
 ```
 
 ### Development — TypeScript Interface (`PipelineFunnel.types.ts`)

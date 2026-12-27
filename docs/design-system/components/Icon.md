@@ -118,12 +118,11 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Icon/
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Icon } from "@/components/shared/Icon";
 
-// Example usage (supply required props per interface below)
-<Icon />
+```tsx
 ```
+
+> No Storybook examples found for this component yet.
 
 ### Development — TypeScript Interface (`Icon.types.ts`)
 ```ts

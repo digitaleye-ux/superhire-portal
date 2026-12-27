@@ -104,11 +104,27 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Searc
 ```
 
 ### Development — Basic Usage
-```tsx
-import { SearchInput } from "@/components/shared/SearchInput";
 
-// Example usage (supply required props per interface below)
-<SearchInput />
+```tsx
+import { useState } from "react";
+import { SearchInput } from "@/components/shared/SearchInput";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Interactive
+```tsx
+() => {
+    const [query, setQuery] = useState("Frontend");
+    return (
+      <SearchInput
+        value={query}
+        placeholder="Search roles, skills, or companies..."
+        onChange={(e) => setQuery(e.target.value)}
+        onClear={() => setQuery("")}
+      />
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`SearchInput.types.ts`)

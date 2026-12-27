@@ -75,7 +75,7 @@
   color: inherit;
   cursor: pointer;
   touch-action: manipulation;
-  transition: color var(--duration-fast) var(--easing-out);
+  transition: color var(--motion-hover-in) var(--motion-ease);
 }
 
 .sortBtn:focus-visible {
@@ -98,7 +98,7 @@
 }
 
 .sortIconActive {
-  color: var(--color-fg-link);
+  color: var(--table-header-fg-active);
 }
 
 .tr {
@@ -149,7 +149,7 @@
 .rowInteractive {
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color var(--duration-fast) var(--easing-out);
+  transition: background-color var(--motion-hover-in) var(--motion-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -168,7 +168,7 @@
 }
 
 .rowSelected {
-  background-color: var(--color-bg-brand-subtle);
+  background-color: var(--table-row-bg-selected);
 }
 
 .rowExpanded .td {
@@ -216,7 +216,7 @@
   width: 75%;
   height: var(--font-size-14);
   border-radius: var(--radius-xs);
-  background: var(--color-bg-muted);
+  background: var(--table-skeleton-bg);
   animation: pulse var(--duration-pulse) ease-in-out infinite;
 }
 

@@ -103,11 +103,30 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Rolli
 ```
 
 ### Development — Basic Usage
-```tsx
-import { RollingNumber } from "@/components/shared/RollingNumber";
 
-// Example usage (supply required props per interface below)
-<RollingNumber />
+```tsx
+import { useState } from "react";
+import { Button } from "@/components/shared/Button";
+import { RollingNumber } from "@/components/shared/RollingNumber";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Interactive
+```tsx
+() => {
+    const [val, setVal] = useState(125000);
+    return (
+      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)" }}>
+        <span className="text-style-heading-1">
+          <RollingNumber value={`₹${val.toLocaleString("en-IN")}`} />
+        </span>
+        <Button size="sm" variant="secondary" onClick={() => setVal((n) => n + 15000)}>
+          +15,000
+        </Button>
+      </div>
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`RollingNumber.tsx`)

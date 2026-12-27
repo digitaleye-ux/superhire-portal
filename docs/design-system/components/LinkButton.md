@@ -110,11 +110,27 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/LinkB
 ```
 
 ### Development — Basic Usage
+
 ```tsx
 import { LinkButton } from "@/components/shared/LinkButton";
+```
 
-// Example usage (supply required props per interface below)
-<LinkButton />
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Default
+```tsx
+<LinkButton variant="brand" size="md" arrow>Claim role</LinkButton>
+```
+
+#### All Variants
+```tsx
+<div style={{ display: "flex", gap: "var(--space-4)", alignItems: "center", flexWrap: "wrap" }}>
+  <LinkButton variant="brand" arrow>Brand link</LinkButton>
+  <LinkButton variant="neutral" underline="hover">Neutral link</LinkButton>
+  <LinkButton variant="danger" underline="always">Remove role</LinkButton>
+  <LinkButton as="a" href="#docs" variant="brand">Anchor link</LinkButton>
+  <LinkButton variant="brand" disabled>Disabled</LinkButton>
+</div>
 ```
 
 ### Development — TypeScript Interface (`LinkButton.types.ts`)

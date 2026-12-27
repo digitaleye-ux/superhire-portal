@@ -105,11 +105,21 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Donut
 ```
 
 ### Development — Basic Usage
+
 ```tsx
 import { DonutChart } from "@/components/shared/DonutChart";
+```
 
-// Example usage (supply required props per interface below)
-<DonutChart />
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Default
+```tsx
+<DonutChart title="Submissions by status" totalLabel="Total" data={[
+      { label: "Shortlisted", value: 18 },
+      { label: "Interview", value: 11 },
+      { label: "Joined", value: 5 },
+      { label: "On hold", value: 4 },
+    ]} />
 ```
 
 ### Development — TypeScript Interface (`DonutChart.types.ts`)

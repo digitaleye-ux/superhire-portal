@@ -115,11 +115,26 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Switc
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Switch } from "@/components/shared/Switch";
 
-// Example usage (supply required props per interface below)
-<Switch />
+```tsx
+import { useState } from "react";
+import { Switch } from "@/components/shared/Switch";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### States
+```tsx
+() => {
+    const [on, setOn] = useState(true);
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", width: "320px" }}>
+        <Switch checked={on} onCheckedChange={setOn} label="Email notifications" description="Receive updates on shortlisted candidates." />
+        <Switch checked={!on} onCheckedChange={() => setOn((v) => !v)} size="sm" label="Compact toggle" />
+        <Switch checked={false} onCheckedChange={() => {}} label="Disabled toggle" disabled />
+      </div>
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`Switch.types.ts`)

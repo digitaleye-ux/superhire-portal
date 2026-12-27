@@ -1,4 +1,4 @@
-import type { CandidateStatus } from "@/components/recruiter/CandidateCard";
+import type { CandidateStatus } from "@/components/shared/CandidateCard";
 import type { JobDetailCompany, JobDetailData } from "@/components/recruiter/JobDetail";
 import type { CandidateItem } from "@/proto/candidate-cards/data";
 import type {
@@ -8,7 +8,7 @@ import type {
 } from "@/proto/candidate-panel/data";
 import type { CandidateProfileData } from "@/proto/candidate-profile/profileData";
 
-export type PortalMode = "recruiter" | "employer";
+export type PortalMode = "recruiter" | "employer" | "internal";
 export type EmployerJobStatus = "active" | "paused" | "closed";
 export type EarningModel = "shortlist" | "closure";
 export type EmployerRole = "super-admin" | "team-admin" | "reviewer";
@@ -18,6 +18,141 @@ export type EmployerSubscriptionPlanId =
   | "quarterly-3m"
   | "growth-6m"
   | "enterprise-1y";
+
+export type InternalAdminRole =
+  | "super-admin"
+  | "vetting-specialist"
+  | "account-manager"
+  | "finance-admin";
+
+export type VettingDecision =
+  | "pending"
+  | "approved"
+  | "changes-requested"
+  | "rejected";
+
+export type EmployerAccountStatus = "active" | "onboarding" | "paused";
+export type RecruiterKycStatus = "verified" | "pending" | "suspended";
+export type RecruiterPayoutStatus =
+  | "in-retention"
+  | "ready"
+  | "processing"
+  | "paid";
+
+export type EscalationCategory =
+  | "credit-dispute"
+  | "stalled-review"
+  | "retention-due"
+  | "plan-override"
+  | "profile-issue"
+  | "bypass-alert";
+
+export type EscalationSeverity = "critical" | "high" | "normal";
+export type EscalationStatus = "open" | "in-progress" | "resolved";
+
+export interface InternalTeamMember {
+  id: string;
+  name: string;
+  initials: string;
+  email: string;
+  title: string;
+  role: InternalAdminRole;
+  status: "active" | "invited";
+}
+
+export interface EmployerAccountRecord {
+  company: string;
+  status: EmployerAccountStatus;
+  subscription: EmployerSubscription & {
+    bonusCredits?: number;
+    customMaxActiveJobs?: number | null;
+    customPrioritySlots?: number;
+  };
+  billingProfile: EmployerBillingProfile;
+  notificationSettings: EmployerNotificationSettings;
+  primaryContact: {
+    name: string;
+    role: string;
+    email: string;
+  };
+  accountManagerId?: string;
+  createdAtIso: string;
+}
+
+export interface RecruiterAccount {
+  id: string;
+  name: string;
+  initials: string;
+  email: string;
+  phone: string;
+  recruiterType: "Independent Recruiter" | "Boutique Agency";
+  kycStatus: RecruiterKycStatus;
+  pan: string;
+  gstin?: string;
+  payoutMethod: "bank" | "upi";
+  bankSummary?: string;
+  upiId?: string;
+  joinedDateIso: string;
+  location: string;
+}
+
+export interface RecruiterPayoutRecord {
+  id: string;
+  recruiterId: string;
+  recruiterName: string;
+  candidateId: number;
+  candidateName: string;
+  company: string;
+  jobId: number;
+  roleTitle: string;
+  earningModel: EarningModel;
+  amount: number;
+  status: RecruiterPayoutStatus;
+  triggerLabel: string;
+  triggeredDateIso: string;
+  utrReference?: string;
+  paidDateLabel?: string;
+}
+
+export interface EscalationTicket {
+  id: string;
+  category: EscalationCategory;
+  severity: EscalationSeverity;
+  status: EscalationStatus;
+  title: string;
+  description: string;
+  company?: string;
+  candidateId?: number;
+  jobId?: number;
+  recruiterId?: string;
+  reportedBy: "employer" | "recruiter" | "system";
+  assignedToAdminId?: string;
+  createdAtLabel: string;
+  createdAtIso: string;
+  resolutionNote?: string;
+  resolvedByAdminName?: string;
+  resolvedAtLabel?: string;
+}
+
+export interface AdminAuditEntry {
+  id: string;
+  timestampIso: string;
+  timeLabel: string;
+  adminId: string;
+  adminName: string;
+  adminRole: InternalAdminRole;
+  action: string;
+  targetType: "candidate" | "employer" | "job" | "recruiter" | "escalation" | "finance" | "team";
+  targetLabel: string;
+  detail: string;
+  company?: string;
+}
+
+export interface InternalPortalSettings {
+  autoApproveVettingDemo: boolean;
+  vettingSlaHours: number;
+  stalledReviewDays: number;
+}
 
 export interface EmployerSubscription {
   planId: EmployerSubscriptionPlanId;
@@ -92,6 +227,10 @@ export interface MarketplaceCandidate extends CandidateItem {
   submissionRemarks: string;
   recruiterPrivateNotes: CandidateNote[];
   employerPrivateNotes: CandidateNote[];
+  internalPrivateNotes?: CandidateNote[];
+  vettingDecision?: VettingDecision;
+  vettedByAdminName?: string;
+  vettedDateIso?: string;
   submittedDateIso: string;
   shortlistedDateIso?: string;
   shortlistedByName?: string;
@@ -218,6 +357,14 @@ export interface MarketplaceState {
   employerTeams: EmployerTeam[];
   employerMembers: EmployerMember[];
   activeEmployerMemberId: string;
+  employerAccounts?: EmployerAccountRecord[];
+  recruiterAccounts?: RecruiterAccount[];
+  recruiterPayoutOverrides?: Record<string, { status: RecruiterPayoutStatus; utrReference?: string; paidDateLabel?: string }>;
+  internalTeamMembers?: InternalTeamMember[];
+  activeInternalMemberId?: string;
+  internalSettings?: InternalPortalSettings;
+  escalations?: EscalationTicket[];
+  auditLog?: AdminAuditEntry[];
   jobs: MarketplaceJob[];
   claimedJobIds: number[];
   candidates: MarketplaceCandidate[];

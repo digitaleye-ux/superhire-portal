@@ -102,11 +102,26 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Texta
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Textarea } from "@/components/shared/Textarea";
 
-// Example usage (supply required props per interface below)
-<Textarea />
+```tsx
+import { useState } from "react";
+import { Textarea } from "@/components/shared/Textarea";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Default
+```tsx
+() => {
+    const [val, setVal] = useState("Strong React and TypeScript background with design systems experience.");
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", width: "400px" }}>
+        <Textarea label="Candidate summary" value={val} onChange={(e) => setVal(e.target.value)} maxLength={200} showCount />
+        <Textarea label="Rejection note" optional error="Please add a brief reason before closing." />
+        <Textarea label="Locked notes" defaultValue="Read-only historical note." disabled />
+      </div>
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`Textarea.types.ts`)

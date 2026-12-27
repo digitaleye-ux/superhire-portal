@@ -16,6 +16,8 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   CircleCheckBig,
   CircleHelp,
@@ -132,6 +134,8 @@ export const Building2Icon = createIconComponent(Building2, "Building2Icon");
 export const CheckIcon = createIconComponent(Check, "CheckIcon");
 export const CheckCircle2Icon = createIconComponent(CheckCircle2, "CheckCircle2Icon");
 export const ChevronDownIcon = createIconComponent(ChevronDown, "ChevronDownIcon");
+export const ChevronLeftIcon = createIconComponent(ChevronLeft, "ChevronLeftIcon");
+export const ChevronRightIcon = createIconComponent(ChevronRight, "ChevronRightIcon");
 export const ChevronUpIcon = createIconComponent(ChevronUp, "ChevronUpIcon");
 export const CircleCheckBigIcon = createIconComponent(CircleCheckBig, "CircleCheckBigIcon");
 export const CircleHelpIcon = createIconComponent(CircleHelp, "CircleHelpIcon");
@@ -253,6 +257,8 @@ export const ICON_REGISTRY: Record<IconName, ComponentType<IconBaseProps>> = {
   "building-2": Building2Icon,
   "check": CheckIcon,
   "chevron-down": ChevronDownIcon,
+  "chevron-left": ChevronLeftIcon,
+  "chevron-right": ChevronRightIcon,
   "chevron-up": ChevronUpIcon,
   "circle-check": CircleCheckBigIcon,
   "circle-check-big": CircleCheckBigIcon,
@@ -392,6 +398,8 @@ export const Icons = {
   BriefcaseBusiness: BriefcaseBusinessIcon,
   Check: CheckIcon,
   ChevronDown: ChevronDownIcon,
+  ChevronLeft: ChevronLeftIcon,
+  ChevronRight: ChevronRightIcon,
   ChevronUp: ChevronUpIcon,
   CircleCheck: CircleCheckBigIcon,
   CircleCheckBig: CircleCheckBigIcon,

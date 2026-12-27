@@ -88,9 +88,7 @@
   color: var(--input-fg);
   outline: none;
   transition:
-    border-color var(--duration-fast) var(--easing-standard),
-    box-shadow var(--duration-fast) var(--easing-standard),
-    background-color var(--duration-fast) var(--easing-standard);
+    background-color var(--motion-hover-out) var(--motion-ease);
   appearance: none;
   -webkit-appearance: none;
 }

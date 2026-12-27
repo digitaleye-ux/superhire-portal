@@ -117,11 +117,43 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Actio
 ```
 
 ### Development — Basic Usage
-```tsx
-import { ActionMenu } from "@/components/shared/ActionMenu";
 
-// Example usage (supply required props per interface below)
-<ActionMenu />
+```tsx
+import { useState } from "react";
+import { CopyIcon, EditIcon, MoreVerticalIcon, PauseIcon } from "@/components/shared/Icon";
+import { IconButton } from "@/components/shared/IconButton";
+import { ActionMenu } from "@/components/shared/ActionMenu";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Interactive
+```tsx
+() => {
+    const [open, setOpen] = useState(true);
+    return (
+      <div style={{ position: "relative", minHeight: "220px", display: "flex", alignItems: "flex-start" }}>
+        <IconButton
+          ariaLabel="Job options"
+          variant="bordered"
+          icon={<MoreVerticalIcon size="sm" />}
+          active={open}
+          onClick={() => setOpen((v) => !v)}
+        />
+        <ActionMenu
+          open={open}
+          onOpenChange={setOpen}
+          align="left"
+          ariaLabel="Job options"
+          items={[
+            { id: "edit", label: "Edit role", icon: <EditIcon size="sm" />, onSelect: () => {} },
+            { id: "copy", label: "Copy link", subtitle: "Share externally", icon: <CopyIcon size="sm" />, onSelect: () => {} },
+            { id: "pause", label: "Pause hiring", icon: <PauseIcon size="sm" />, dividerBefore: true, variant: "danger", onSelect: () => {} },
+          ]}
+        />
+      </div>
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`ActionMenu.types.ts`)

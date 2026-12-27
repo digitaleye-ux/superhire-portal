@@ -108,11 +108,24 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Toolt
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Tooltip } from "@/components/shared/Tooltip";
 
-// Example usage (supply required props per interface below)
-<Tooltip />
+```tsx
+import { Button } from "@/components/shared/Button";
+import { Tooltip } from "@/components/shared/Tooltip";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Variants
+```tsx
+<div style={{ display: "flex", gap: "var(--space-6)", padding: "var(--space-8)" }}>
+  <Tooltip content="Dark informational tooltip" variant="dark" open>
+    <Button variant="secondary" size="sm">Dark</Button>
+  </Tooltip>
+  <Tooltip content="Light tooltip variant" variant="light" placement="bottom" open>
+    <Button variant="secondary" size="sm">Light</Button>
+  </Tooltip>
+</div>
 ```
 
 ### Development — TypeScript Interface (`Tooltip.types.ts`)

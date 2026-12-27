@@ -22,9 +22,9 @@
   cursor: pointer;
   pointer-events: auto;
   transition:
-    color var(--duration-fast) var(--easing-standard),
-    background-color var(--duration-fast) var(--easing-standard),
-    transform var(--duration-fast) var(--easing-standard);
+    color var(--motion-hover-in) var(--motion-ease),
+    background-color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-hover-in) var(--motion-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {

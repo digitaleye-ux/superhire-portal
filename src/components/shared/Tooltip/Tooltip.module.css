@@ -20,9 +20,9 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity var(--duration-fast) var(--easing-out),
-    transform var(--duration-fast) var(--easing-out),
-    visibility var(--duration-fast) var(--easing-out);
+    opacity var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-hover-in) var(--motion-ease),
+    visibility var(--motion-hover-in) var(--motion-ease);
 }
 
 .placementTop {

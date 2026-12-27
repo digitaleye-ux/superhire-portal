@@ -3,8 +3,8 @@ import { toast } from "sonner";
 import { Badge } from "@/components/shared/Badge";
 import { KpiCard } from "@/components/shared/KpiCard";
 import { PipelineFunnel } from "@/components/shared/PipelineFunnel";
-import { JobCard } from "@/components/recruiter/JobCard";
-import { CandidateCard } from "@/components/recruiter/CandidateCard";
+import { JobCard } from "@/components/shared/JobCard";
+import { CandidateCard } from "@/components/shared/CandidateCard";
 import styles from "./showcase.module.css";
 
 export default function CardShowcase() {

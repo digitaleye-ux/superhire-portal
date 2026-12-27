@@ -118,11 +118,25 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Toast
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Toast } from "@/components/shared/Toast";
 
-// Example usage (supply required props per interface below)
-<Toast />
+```tsx
+import { Button } from "@/components/shared/Button";
+import { Toaster, toast } from "@/components/shared/Toast";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Triggers
+```tsx
+<>
+  <Toaster />
+  <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
+    <Button size="sm" onClick={() => toast.success("Candidate saved")}>Success</Button>
+    <Button size="sm" variant="danger-secondary" onClick={() => toast.error("Failed to save")}>Error</Button>
+    <Button size="sm" variant="secondary" onClick={() => toast.warning("1 slot remaining")}>Warning</Button>
+    <Button size="sm" variant="secondary" onClick={() => toast.info("Review in progress")}>Info</Button>
+  </div>
+</>
 ```
 
 ### Development — TypeScript Interface (`Toast.types.ts`)

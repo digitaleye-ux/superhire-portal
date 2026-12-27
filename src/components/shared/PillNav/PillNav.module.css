@@ -31,9 +31,9 @@
   flex-shrink: 0;
   touch-action: manipulation;
   transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard),
-    transform var(--duration-fast) var(--easing-standard);
+    background-color var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-hover-in) var(--motion-ease);
 }
 
 .sm .pill {
@@ -60,8 +60,8 @@
   justify-content: center;
   padding: var(--space-0) var(--space-1);
   border-radius: var(--radius-full);
-  background: var(--color-bg-muted);
-  color: var(--color-fg-tertiary);
+  background: var(--pill-nav-count-bg);
+  color: var(--pill-nav-count-fg);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -72,7 +72,7 @@
 }
 
 .pill:active:not(:disabled) {
-  background: var(--color-bg-strong);
+  background: var(--pill-nav-count-bg-hover);
   transform: scale(0.98);
 }
 

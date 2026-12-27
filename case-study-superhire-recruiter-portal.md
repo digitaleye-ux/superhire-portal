@@ -1,10 +1,10 @@
 ---
 title: "Making recruiting easier to manage"
 description: "SuperHire Recruiter Portal case study: right info at the right time for independent recruiters."
-date: 2022-12-31
+date: 2024-01-31
 status: "Shipped"
 role: "Founding Product Designer"
-timeline: "Jan 2022 - Dec 2022 (Multiple releases)"
+timeline: "Jan 2022 - Jan 2024 (Multiple releases across 3 portals + DS)"
 team: ["1 PM", "4 Engineers", "1 Designer (Me)"]
 skills: ["Product Design", "User Research", "Prototyping"]
 ---
@@ -15,11 +15,9 @@ skills: ["Product Design", "User Research", "Prototyping"]
 
 ## Context
 
-SuperHire is an HR-tech platform that helps companies hire pre-vetted, interview-ready candidates through a network of freelance recruiters and recruitment agencies.
+SuperHire helps companies hire double-vetted, interview-ready candidates through freelance recruiters and recruitment agencies.
 
-This case study focuses on the recruiter experience. The recruiter portal is one part of the SuperHire ecosystem, alongside the employer and internal portals.
-
-On SuperHire, a recruiter's job is to source and submit suitable candidates for open roles. Once an employer shortlists a candidate, all further communication happens directly between the employer and the candidate.
+We started manually, with no software at all. The Recruiter Portal came first, feeding candidates into a basic internal dashboard our developers built without design. The Employer Portal followed later, and all three evolved over two years. This case study covers the recruiter experience, where recruiters source and submit candidates for open roles. Once shortlisted, the employer talks to the candidate directly.
 
 ## TL;DR
 

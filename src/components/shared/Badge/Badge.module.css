@@ -63,7 +63,7 @@
   height: var(--space-4);
   padding: var(--space-0) var(--space-1);
   border-radius: var(--radius-full);
-  color: var(--color-fg-inverse);
+  color: var(--badge-counter-fg);
   font-size: var(--font-size-10);
   line-height: var(--line-height-12);
   font-weight: var(--font-weight-semibold);
@@ -99,17 +99,17 @@
   overflow: hidden;
   background: linear-gradient(
     120deg,
-    color-mix(in srgb, var(--color-fg-brand) 16%, var(--color-bg-surface)) 0%,
-    color-mix(in srgb, var(--color-fg-brand) 6%, var(--color-bg-surface)) 38%,
-    var(--color-bg-surface) 50%,
-    color-mix(in srgb, var(--color-fg-brand) 8%, var(--color-bg-surface)) 62%,
-    color-mix(in srgb, var(--color-fg-brand) 18%, var(--color-bg-surface)) 100%
+    color-mix(in srgb, var(--badge-priority-accent) 16%, var(--badge-priority-surface)) 0%,
+    color-mix(in srgb, var(--badge-priority-accent) 6%, var(--badge-priority-surface)) 38%,
+    var(--badge-priority-surface) 50%,
+    color-mix(in srgb, var(--badge-priority-accent) 8%, var(--badge-priority-surface)) 62%,
+    color-mix(in srgb, var(--badge-priority-accent) 18%, var(--badge-priority-surface)) 100%
   );
   color: var(--badge-brand-fg);
   border: var(--border-width-thin) solid
-    color-mix(in srgb, var(--color-border-brand) 22%, var(--color-border-subtle));
+    color-mix(in srgb, var(--badge-priority-border-accent) 22%, var(--badge-priority-border-subtle));
   box-shadow: inset 0 1px 0
-    color-mix(in srgb, var(--color-bg-surface) 90%, transparent);
+    color-mix(in srgb, var(--badge-priority-surface) 90%, transparent);
 }
 
 .priority::after {
@@ -119,7 +119,7 @@
   background: linear-gradient(
     110deg,
     transparent 20%,
-    color-mix(in srgb, var(--color-bg-surface) 75%, transparent) 50%,
+    color-mix(in srgb, var(--badge-priority-surface) 75%, transparent) 50%,
     transparent 80%
   );
   transform: translateX(-120%);

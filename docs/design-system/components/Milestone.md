@@ -116,11 +116,22 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Miles
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Milestone } from "@/components/shared/Milestone";
 
-// Example usage (supply required props per interface below)
-<Milestone />
+```tsx
+import { Milestone, MilestoneTimeline } from "@/components/shared/Milestone";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Timeline
+```tsx
+<div style={{ width: "360px" }}>
+  <MilestoneTimeline>
+    <Milestone title="Submitted" variant="completed" date="12 Dec" outcome="Reviewed by SuperHire" connectorDone />
+    <Milestone title="Employer interview" variant="current" date="18 Dec" description="Round 2 scheduled." />
+    <Milestone title="Offer extended" variant="upcoming" isLast />
+  </MilestoneTimeline>
+</div>
 ```
 
 ### Development — TypeScript Interface (`Milestone.types.ts`)

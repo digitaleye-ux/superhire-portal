@@ -90,7 +90,7 @@ export type NoteVisibility = "superhire" | "private";
 export interface CandidateNote {
   id: string;
   author: string;
-  authorRole: "recruiter" | "employer";
+  authorRole: "recruiter" | "employer" | "internal";
   date: string;
   text: string;
   /** Optional structured topic for recruiter notes (e.g. "Availability & scheduling"). */

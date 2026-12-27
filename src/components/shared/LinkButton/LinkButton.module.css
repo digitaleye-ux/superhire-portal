@@ -13,8 +13,8 @@
   letter-spacing: var(--tracking-normal);
   border-radius: var(--link-button-radius);
   transition:
-    color var(--duration-fast) var(--easing-standard),
-    transform var(--duration-fast) var(--easing-standard);
+    color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-hover-in) var(--motion-ease);
   user-select: none;
   vertical-align: middle;
   line-height: inherit;

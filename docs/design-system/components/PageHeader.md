@@ -104,11 +104,18 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/PageH
 ```
 
 ### Development — Basic Usage
-```tsx
-import { PageHeader } from "@/components/shared/PageHeader";
 
-// Example usage (supply required props per interface below)
-<PageHeader />
+```tsx
+import { Button } from "@/components/shared/Button";
+import { PlusIcon } from "@/components/shared/Icon";
+import { PageHeader } from "@/components/shared/PageHeader";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Default
+```tsx
+<PageHeader title="Explore roles" search={{ placeholder: "Search roles, skills..." }} actions={<Button leadingIcon={<PlusIcon size="sm" />}>Post job</Button>} />
 ```
 
 ### Development — TypeScript Interface (`PageHeader.tsx`)

@@ -16,10 +16,10 @@
   gap: var(--button-gap);
   border-radius: var(--button-radius);
   transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    border-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard),
-    transform var(--duration-fast) var(--easing-standard);
+    background-color var(--motion-hover-out) var(--motion-ease),
+    border-color var(--motion-hover-out) var(--motion-ease),
+    color var(--motion-hover-out) var(--motion-ease),
+    transform var(--motion-release) var(--motion-ease);
 }
 
 .xs {
@@ -63,7 +63,12 @@
 
 .primary:active:not(:disabled):not([data-state="default"]) {
   background: var(--button-primary-bg-active);
-  transform: scale(0.97);
+  transform: scale(var(--motion-press-scale));
+  transition:
+    background-color var(--motion-hover-in) var(--motion-ease),
+    border-color var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-press) var(--motion-ease);
 }
 
 .primary:focus-visible:not(:disabled),
@@ -96,7 +101,12 @@
 .secondary:active:not(:disabled):not([data-state="default"]) {
   background: var(--button-secondary-bg-active);
   border-color: var(--button-secondary-border-hover);
-  transform: scale(0.97);
+  transform: scale(var(--motion-press-scale));
+  transition:
+    background-color var(--motion-hover-in) var(--motion-ease),
+    border-color var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-press) var(--motion-ease);
 }
 
 .secondary:focus-visible:not(:disabled),
@@ -128,7 +138,12 @@
 
 .tertiary:active:not(:disabled):not([data-state="default"]) {
   background: var(--button-tertiary-bg-active);
-  transform: scale(0.97);
+  transform: scale(var(--motion-press-scale));
+  transition:
+    background-color var(--motion-hover-in) var(--motion-ease),
+    border-color var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-press) var(--motion-ease);
 }
 
 .tertiary:focus-visible:not(:disabled),
@@ -158,7 +173,12 @@
 
 .danger:active:not(:disabled):not([data-state="default"]) {
   background: var(--button-danger-bg-active);
-  transform: scale(0.97);
+  transform: scale(var(--motion-press-scale));
+  transition:
+    background-color var(--motion-hover-in) var(--motion-ease),
+    border-color var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-press) var(--motion-ease);
 }
 
 .danger:focus-visible:not(:disabled),
@@ -176,25 +196,30 @@
 }
 
 .danger-secondary {
-  background: var(--color-bg-surface);
-  color: var(--color-fg-danger);
-  border: var(--border-width-thin) solid var(--color-border-danger-subtle);
+  background: var(--button-danger-outline-bg);
+  color: var(--button-danger-outline-fg);
+  border: var(--border-width-thin) solid var(--button-danger-outline-border);
 }
 
 .danger-secondary:hover:not(:disabled):not([data-state="default"]),
 .danger-secondary[data-state="hover"] {
-  background: var(--color-bg-danger-subtle);
-  border-color: var(--color-border-danger);
+  background: var(--button-danger-outline-bg-hover);
+  border-color: var(--button-danger-outline-border-hover);
 }
 
 .danger-secondary:active:not(:disabled):not([data-state="default"]) {
-  background: var(--color-bg-danger-subtle);
-  transform: scale(0.97);
+  background: var(--button-danger-outline-bg-hover);
+  transform: scale(var(--motion-press-scale));
+  transition:
+    background-color var(--motion-hover-in) var(--motion-ease),
+    border-color var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-press) var(--motion-ease);
 }
 
 .danger-secondary:focus-visible:not(:disabled),
 .danger-secondary[data-state="focus"] {
-  background: var(--color-bg-danger-subtle);
+  background: var(--button-danger-outline-bg-hover);
   outline: var(--button-focus-ring-width) solid var(--button-focus-ring-danger);
   outline-offset: var(--button-focus-ring-offset);
 }

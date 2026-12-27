@@ -116,7 +116,16 @@ export const ActionMenu = forwardRef<HTMLDivElement, ActionMenuProps>(function A
                 {item.icon}
               </span>
             )}
-            <span className={styles.label}>{item.label}</span>
+            {item.subtitle ? (
+              <span className={styles.labelGroup}>
+                <span className={styles.label}>{item.label}</span>
+                <span className={`${styles.subtitle} text-style-caption`}>
+                  {item.subtitle}
+                </span>
+              </span>
+            ) : (
+              <span className={styles.label}>{item.label}</span>
+            )}
           </button>
         </Fragment>
       ))}

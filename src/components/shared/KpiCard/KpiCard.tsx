@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 import { ArrowRightIcon } from "@/components/shared/Icon";
+import { RollingNumber } from "@/components/shared/RollingNumber";
 import type { KpiCardProps, KpiCardSize, KpiCardVariant } from "./KpiCard.types";
 import styles from "./KpiCard.module.css";
 
@@ -96,7 +97,13 @@ export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(function KpiCard(
       {loading ? (
         <div className={styles.skeletonValue} aria-hidden="true" />
       ) : (
-        <span className={styles.value}>{value}</span>
+        <span className={styles.value}>
+          {typeof value === "string" || typeof value === "number" ? (
+            <RollingNumber value={value} />
+          ) : (
+            value
+          )}
+        </span>
       )}
 
       {trendNode ?? (subtext && <span className={styles.subtext}>{subtext}</span>)}

@@ -110,7 +110,7 @@
 .switchInfo {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-0-5);
 }
 
 .payoutRow {
@@ -344,8 +344,8 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  background: rgb(15 23 42 / 35%);
-  animation: modalFadeIn var(--duration-fast) var(--easing-out);
+  background: var(--color-bg-overlay);
+  animation: modalFadeIn var(--motion-hover-in) var(--motion-ease);
 }
 
 .modalDialog {
@@ -353,12 +353,12 @@
   max-width: 420px;
   display: flex;
   flex-direction: column;
-  background: var(--color-bg-surface, var(--drawer-bg));
+  background: var(--color-bg-surface);
   border: var(--border-width-thin) solid var(--color-border-subtle);
-  border-radius: var(--radius-lg, 12px);
+  border-radius: var(--radius-lg);
   box-shadow: var(--dropdown-menu-shadow);
   overflow: hidden;
-  animation: modalScaleIn var(--duration-fast) var(--easing-out);
+  animation: modalScaleIn var(--motion-hover-in) var(--motion-ease);
 }
 
 .modalHeader {

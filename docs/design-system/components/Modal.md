@@ -112,11 +112,33 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Modal
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Modal } from "@/components/shared/Modal";
 
-// Example usage (supply required props per interface below)
-<Modal />
+```tsx
+import { useState } from "react";
+import { Button } from "@/components/shared/Button";
+import { Modal } from "@/components/shared/Modal";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Default
+```tsx
+() => {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open modal</Button>
+        <Modal open={open} onClose={() => setOpen(false)} ariaLabel="Invite member" size="sm">
+          <Modal.Header><h2 className="text-style-heading-4" style={{ margin: 0 }}>Invite member</h2></Modal.Header>
+          <Modal.Body><p className="text-style-body-2" style={{ margin: 0 }}>Accessible modal dialog with focus trap and portal.</p></Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button onClick={() => setOpen(false)}>Send invite</Button>
+          </Modal.Footer>
+        </Modal>
+      </>
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`Modal.types.ts`)

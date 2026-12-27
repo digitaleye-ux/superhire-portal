@@ -1,5 +1,7 @@
-import { forwardRef } from "react";
-import type { DrawerProps, DrawerSectionProps } from "./Drawer.types";
+import { forwardRef, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import type { DrawerOverlayProps, DrawerProps, DrawerSectionProps } from "./Drawer.types";
+import { useFocusTrap } from "../useFocusTrap";
 import styles from "./Drawer.module.css";
 
 const DrawerRoot = forwardRef<HTMLElement, DrawerProps>(function Drawer(
@@ -52,10 +54,66 @@ const DrawerFooter = forwardRef<HTMLDivElement, DrawerSectionProps>(function Dra
   );
 });
 
+const DrawerOverlay = forwardRef<HTMLDivElement, DrawerOverlayProps>(function DrawerOverlay(
+  { open, onClose, ariaLabel, ariaLabelledBy, className, children, ...rest },
+  ref
+) {
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  useFocusTrap(panelRef, open);
+
+  const setRef = (node: HTMLDivElement | null) => {
+    panelRef.current = node;
+    if (typeof ref === "function") {
+      ref(node);
+    } else if (ref) {
+      ref.current = node;
+    }
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const content = (
+    <div
+      className={styles.overlayBackdrop}
+      role="presentation"
+      onClick={onClose}
+    >
+      <div
+        ref={setRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy}
+        tabIndex={-1}
+        className={[styles.overlayPanel, className].filter(Boolean).join(" ")}
+        onClick={(event) => event.stopPropagation()}
+        {...rest}
+      >
+        {children}
+      </div>
+    </div>
+  );
+
+  return typeof document !== "undefined" ? createPortal(content, document.body) : content;
+});
+
 export const Drawer = Object.assign(DrawerRoot, {
   Header: DrawerHeader,
   Body: DrawerBody,
   Footer: DrawerFooter,
+  Overlay: DrawerOverlay,
 });
 
 export default Drawer;

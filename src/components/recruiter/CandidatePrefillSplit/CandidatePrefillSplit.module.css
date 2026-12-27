@@ -27,9 +27,9 @@
   border-style: solid;
   border-color: var(--color-border-default);
   transition:
-    border-color var(--duration-fast) var(--easing-standard),
-    background-color var(--duration-fast) var(--easing-standard),
-    box-shadow var(--duration-fast) var(--easing-standard);
+    border-color var(--motion-hover-in) var(--motion-ease),
+    background-color var(--motion-hover-in) var(--motion-ease),
+    box-shadow var(--motion-hover-in) var(--motion-ease);
 }
 
 .splitColDrop > div > label:hover {
@@ -83,9 +83,9 @@
   border-radius: var(--radius-md);
   background: var(--color-bg-surface);
   transition:
-    border-color var(--duration-fast) var(--easing-standard),
-    background-color var(--duration-fast) var(--easing-standard),
-    box-shadow var(--duration-fast) var(--easing-standard);
+    border-color var(--motion-hover-in) var(--motion-ease),
+    background-color var(--motion-hover-in) var(--motion-ease),
+    box-shadow var(--motion-hover-in) var(--motion-ease);
 }
 
 .splitCardWrap:hover {
@@ -167,7 +167,7 @@
   display: inline-flex;
   align-items: center;
   color: var(--color-fg-tertiary);
-  transition: transform var(--duration-fast) var(--easing-standard);
+  transition: transform var(--motion-hover-in) var(--motion-ease);
 }
 
 .splitTrailingOpen {
@@ -230,7 +230,7 @@
   background: transparent;
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--easing-standard);
+  transition: background-color var(--motion-hover-in) var(--motion-ease);
 }
 
 .optionRow:hover:not(:disabled) {

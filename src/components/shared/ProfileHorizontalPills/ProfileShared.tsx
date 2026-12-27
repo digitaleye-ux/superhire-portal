@@ -1,0 +1,633 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { Badge } from "@/components/shared/Badge";
+import { IconButton } from "@/components/shared/IconButton";
+import { Tag } from "@/components/shared/Tag";
+import {
+  BriefcaseBusinessIcon,
+  CircleCheckBigIcon,
+  DownloadIcon,
+  EyeIcon,
+  FileTextIcon,
+  FolderGit2Icon,
+  GraduationCapIcon,
+  Link2Icon,
+  SparklesIcon,
+  UserIcon,
+} from "@/components/shared/Icon";
+import type {
+  CandidateProfileData,
+  ProfileSectionId,
+} from "./profileData";
+import { PROFILE_TOC_SECTIONS } from "./profileData";
+import s from "./CandidateProfile.module.css";
+
+/* --------------------------------------------------------------------------
+   Section Icons matching the reference TOC screenshot (16x16 clean stroke)
+   -------------------------------------------------------------------------- */
+
+export function TocSectionIcon({
+  id,
+  className,
+}: {
+  id: ProfileSectionId;
+  className?: string;
+}) {
+  switch (id) {
+    case "personal-info":
+      return <UserIcon size="sm" className={className} />;
+    case "resume":
+      return <FileTextIcon size="sm" className={className} />;
+    case "education":
+      return <GraduationCapIcon size="sm" className={className} />;
+    case "work-experience":
+      return <BriefcaseBusinessIcon size="sm" className={className} />;
+    case "projects":
+      return <FolderGit2Icon size="sm" className={className} />;
+    case "certifications":
+      return <CircleCheckBigIcon size="sm" className={className} />;
+    case "links":
+      return <Link2Icon size="sm" className={className} />;
+    case "skills":
+      return <SparklesIcon size="sm" className={className} />;
+  }
+}
+
+export function VerifiedCheckMiniIcon() {
+  return (
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8.5 12 2.3 2.3 4.7-4.7" />
+    </svg>
+  );
+}
+
+export function CopyMiniIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </svg>
+  );
+}
+
+export function ExternalMiniIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M7 17 17 7" />
+      <path d="M7 7h10v10" />
+    </svg>
+  );
+}
+
+export function DownloadMiniIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="7 10 12 15 17 10" />
+      <line x1="12" y1="15" x2="12" y2="3" />
+    </svg>
+  );
+}
+
+export function EyeMiniIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+/* --------------------------------------------------------------------------
+   Scroll-Spy + Smooth Section Navigation Hook
+   -------------------------------------------------------------------------- */
+
+export function useProfileScrollSpy(leadingSectionId?: string) {
+  const [activeSection, setActiveSection] = useState<string>(
+    leadingSectionId ?? "links"
+  );
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
+  const isProgrammaticScroll = useRef(false);
+  const scrollTimeoutRef = useRef<number | null>(null);
+
+  const registerSection = useCallback(
+    (id: string) => (el: HTMLElement | null) => {
+      sectionRefs.current[id] = el;
+    },
+    []
+  );
+
+  const scrollToSection = useCallback((id: string) => {
+    const container = scrollContainerRef.current;
+    const target = sectionRefs.current[id];
+    if (!container || !target) return;
+
+    setActiveSection(id);
+    isProgrammaticScroll.current = true;
+
+    if (scrollTimeoutRef.current) {
+      window.clearTimeout(scrollTimeoutRef.current);
+    }
+
+    const containerRect = container.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const offset = targetRect.top - containerRect.top + container.scrollTop - 16;
+
+    container.scrollTo({
+      top: Math.max(0, offset),
+      behavior: "smooth",
+    });
+
+    scrollTimeoutRef.current = window.setTimeout(() => {
+      isProgrammaticScroll.current = false;
+    }, 520);
+  }, []);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const handleScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = container;
+      const maxScroll = Math.max(1, scrollHeight - clientHeight);
+      setScrollProgress(Math.min(1, Math.max(0, scrollTop / maxScroll)));
+
+      if (isProgrammaticScroll.current) return;
+
+      // If scrolled to the very bottom, activate the last section
+      if (scrollTop + clientHeight >= scrollHeight - 16) {
+        setActiveSection(
+          PROFILE_TOC_SECTIONS[PROFILE_TOC_SECTIONS.length - 1].id
+        );
+        return;
+      }
+
+      const containerTop = container.getBoundingClientRect().top;
+      const orderedIds: string[] = [
+        ...(leadingSectionId ? [leadingSectionId] : []),
+        ...PROFILE_TOC_SECTIONS.map((s) => s.id),
+      ];
+      let currentId: string = orderedIds[0];
+
+      for (const id of orderedIds) {
+        const el = sectionRefs.current[id];
+        if (!el) continue;
+        const relTop = el.getBoundingClientRect().top - containerTop;
+        if (relTop <= 84) {
+          currentId = id;
+        }
+      }
+      setActiveSection(currentId);
+    };
+
+    container.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      container.removeEventListener("scroll", handleScroll);
+      if (scrollTimeoutRef.current) {
+        window.clearTimeout(scrollTimeoutRef.current);
+      }
+    };
+  }, [leadingSectionId]);
+
+  return {
+    activeSection,
+    scrollProgress,
+    scrollContainerRef,
+    registerSection,
+    scrollToSection,
+  };
+}
+
+/* --------------------------------------------------------------------------
+   Shared Candidate Profile Section Content Stream
+   -------------------------------------------------------------------------- */
+
+function formatCtc(val: string): string {
+  if (!val) return "";
+  const cleaned = val.replace(/₹/g, "").replace(/LPA/gi, "").trim();
+  return `₹${cleaned} LPA`;
+}
+
+export function CandidateProfileSections({
+  profile,
+  registerSection,
+  variant = "editorial",
+}: {
+  profile: CandidateProfileData;
+  registerSection: (id: ProfileSectionId) => (el: HTMLElement | null) => void;
+  variant?: "editorial" | "form-readonly" | "cards";
+}) {
+  const copyValue = (label: string, val: string) => {
+    navigator.clipboard?.writeText(val);
+    toast.success(`${label} copied`, { description: val });
+  };
+
+  const wrapClass =
+    variant === "cards"
+      ? s.sectionCard
+      : variant === "form-readonly"
+        ? s.sectionFormBlock
+        : s.sectionEditorial;
+
+  return (
+    <div
+      className={
+        variant === "cards" ? s.sectionsStreamCards : s.sectionsStream
+      }
+    >
+      {/* 1. LINKS */}
+      <section
+        ref={registerSection("links")}
+        id="section-links"
+        className={wrapClass}
+        aria-label="Links"
+      >
+        <div className={s.sectionHeader}>
+          <h3 className={s.sectionTitle}>Links</h3>
+        </div>
+        <div className={s.linksGrid}>
+          {profile.links.map((lnk) => (
+            <button
+              key={lnk.id}
+              type="button"
+              className={s.linkCard}
+              onClick={() =>
+                toast(`Opening ${lnk.label}`, { description: lnk.url })
+              }
+            >
+              <div className={s.linkCardLeft}>
+                <span className={s.linkLabel}>{lnk.label}</span>
+                <span className={s.linkHandle}>{lnk.handle}</span>
+              </div>
+              <ExternalMiniIcon />
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {variant !== "cards" && <hr className={s.sectionDivider} />}
+
+      {/* 2. PERSONAL INFO */}
+      <section
+        ref={registerSection("personal-info")}
+        id="section-personal-info"
+        className={wrapClass}
+        aria-label="Personal info"
+      >
+        <div className={s.sectionHeader}>
+          <h3 className={s.sectionTitle}>Personal info</h3>
+        </div>
+
+        {variant === "form-readonly" ? (
+          /* Matches uploaded screenshot's clean read-only field boxes */
+          <div className={s.readonlyFormGrid}>
+            <div className={s.readonlyFieldFull}>
+              <span className={s.readonlyLabel}>Full legal name</span>
+              <div className={s.readonlyInputBox}>{profile.fullName}</div>
+            </div>
+
+            <div className={s.readonlyField}>
+              <span className={s.readonlyLabel}>Email</span>
+              <div className={s.readonlyInputBox}>
+                <span className={s.truncateText}>{profile.email}</span>
+                <button
+                  type="button"
+                  className={s.inlineCopyBtn}
+                  onClick={() => copyValue("Email", profile.email)}
+                  title="Copy email"
+                  aria-label="Copy email"
+                >
+                  <CopyMiniIcon />
+                </button>
+              </div>
+            </div>
+
+            <div className={s.readonlyField}>
+              <span className={s.readonlyLabel}>Phone number</span>
+              <div className={s.readonlyInputBox}>
+                <span>{profile.phone}</span>
+                <button
+                  type="button"
+                  className={s.inlineCopyBtn}
+                  onClick={() => copyValue("Phone", profile.phone)}
+                  title="Copy phone number"
+                  aria-label="Copy phone number"
+                >
+                  <CopyMiniIcon />
+                </button>
+              </div>
+            </div>
+
+            <div className={s.readonlyField}>
+              <span className={s.readonlyLabel}>LinkedIn URL</span>
+              <div className={s.readonlyInputBox}>
+                <span className={s.truncateText}>{profile.linkedinUrl}</span>
+              </div>
+            </div>
+
+            <div className={s.readonlyField}>
+              <span className={s.readonlyLabel}>Location & preference</span>
+              <div className={s.readonlyInputBox}>
+                <span>
+                  {profile.location} · {profile.workModePreference}
+                </span>
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* Clean 2-column recruiter attribute grid */
+          <div className={s.kvGrid}>
+            <div className={s.kvItem}>
+              <span className={s.kvLabel}>Full legal name</span>
+              <span className={s.kvValue}>{profile.fullName}</span>
+            </div>
+            <div className={s.kvItem}>
+              <span className={s.kvLabel}>Location</span>
+              <span className={s.kvValue}>
+                {profile.location} ({profile.workModePreference})
+              </span>
+            </div>
+            <div className={s.kvItem}>
+              <span className={s.kvLabel}>Email address</span>
+              <button
+                type="button"
+                className={s.kvCopyValue}
+                onClick={() => copyValue("Email", profile.email)}
+              >
+                <span className={s.truncateText}>{profile.email}</span>
+                <CopyMiniIcon />
+              </button>
+            </div>
+            <div className={s.kvItem}>
+              <span className={s.kvLabel}>Phone number</span>
+              <button
+                type="button"
+                className={s.kvCopyValue}
+                onClick={() => copyValue("Phone", profile.phone)}
+              >
+                <span>{profile.phone}</span>
+                <CopyMiniIcon />
+              </button>
+            </div>
+            <div className={s.kvItem}>
+              <span className={s.kvLabel}>Current / Expected CTC</span>
+              <span className={s.kvValue}>
+                {formatCtc(profile.currentCtc)} / {formatCtc(profile.expectedCtc)}
+              </span>
+            </div>
+            <div className={s.kvItem}>
+              <span className={s.kvLabel}>Notice period</span>
+              <span className={s.kvValue}>{profile.noticePeriod}</span>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {variant !== "cards" && <hr className={s.sectionDivider} />}
+
+      {/* 2. RESUME */}
+      <section
+        ref={registerSection("resume")}
+        id="section-resume"
+        className={wrapClass}
+        aria-label="Resume"
+      >
+        <div className={s.sectionHeader}>
+          <h3 className={s.sectionTitle}>Resume</h3>
+        </div>
+
+        <div className={s.resumeDropCard}>
+          <div className={s.resumeFileMeta}>
+            <span className={s.resumeFileName}>{profile.resumeFileName}</span>
+            <span className={s.resumeSubMeta}>
+              Uploaded on {profile.resumeUploadedAt} · {profile.resumeFileSize}
+            </span>
+          </div>
+          <div className={s.resumeActions}>
+            <IconButton
+              icon={<EyeIcon size="xs" />}
+              ariaLabel="Preview resume"
+              title="Preview resume"
+              size="xs"
+              variant="bordered"
+              onClick={() =>
+                toast("Opening resume preview", {
+                  description: profile.resumeFileName,
+                })
+              }
+            />
+            <IconButton
+              icon={<DownloadIcon size="xs" />}
+              ariaLabel="Download resume"
+              title="Download resume"
+              size="xs"
+              variant="bordered"
+              onClick={() =>
+                toast.success("Downloading resume", {
+                  description: profile.resumeFileName,
+                })
+              }
+            />
+          </div>
+        </div>
+      </section>
+
+      {variant !== "cards" && <hr className={s.sectionDivider} />}
+
+      {/* 3. EDUCATION */}
+      <section
+        ref={registerSection("education")}
+        id="section-education"
+        className={wrapClass}
+        aria-label="Education"
+      >
+        <div className={s.sectionHeader}>
+          <h3 className={s.sectionTitle}>Education</h3>
+        </div>
+        <div className={s.entryList}>
+          {profile.education.map((edu) => (
+            <div key={edu.id} className={s.entryBlock}>
+              <div className={s.entryTopRow}>
+                <div className={s.eduGroup}>
+                  <h4 className={s.entryTitle}>{edu.degree}</h4>
+                  <p className={s.entrySub}>
+                    {edu.institution} · {edu.location}
+                  </p>
+                </div>
+                <span className={s.entryDate}>{edu.duration}</span>
+              </div>
+              <p className={s.entryGrade}>{edu.grade}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {variant !== "cards" && <hr className={s.sectionDivider} />}
+
+      {/* 4. WORK EXPERIENCE */}
+      <section
+        ref={registerSection("work-experience")}
+        id="section-work-experience"
+        className={wrapClass}
+        aria-label="Work experience"
+      >
+        <div className={s.sectionHeader}>
+          <h3 className={s.sectionTitle}>Work experience</h3>
+          <Badge variant="neutral">
+            {profile.totalExperience} total
+          </Badge>
+        </div>
+        <div className={s.experienceList}>
+          {profile.workExperience.map((exp) => (
+            <div key={exp.id} className={s.experienceItem}>
+              <div className={s.entryTopRow}>
+                <div className={s.expRoleGroup}>
+                  <h4 className={s.entryTitle}>{exp.role}</h4>
+                  <span className={s.expCompanyLine}>
+                    {exp.company} · {exp.location}
+                  </span>
+                </div>
+                <div className={s.expDurationRight}>
+                  <span className={s.entryDate}>{exp.duration}</span>
+                </div>
+              </div>
+              <ul className={s.bulletList}>
+                {exp.highlights.map((h, idx) => (
+                  <li key={idx}>{h}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {variant !== "cards" && <hr className={s.sectionDivider} />}
+
+      {/* 5. PROJECTS */}
+      <section
+        ref={registerSection("projects")}
+        id="section-projects"
+        className={wrapClass}
+        aria-label="Projects"
+      >
+        <div className={s.sectionHeader}>
+          <h3 className={s.sectionTitle}>Projects</h3>
+        </div>
+        <div className={s.entryList}>
+          {profile.projects.map((proj) => (
+            <div key={proj.id} className={s.projectItem}>
+              <div className={s.entryTopRow}>
+                <h4 className={s.entryTitle}>{proj.title}</h4>
+                <span className={s.entryDate}>{proj.subtitle}</span>
+              </div>
+              <p className={s.projectDesc}>{proj.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {variant !== "cards" && <hr className={s.sectionDivider} />}
+
+      {/* 6. CERTIFICATIONS */}
+      <section
+        ref={registerSection("certifications")}
+        id="section-certifications"
+        className={wrapClass}
+        aria-label="Certifications"
+      >
+        <div className={s.sectionHeader}>
+          <h3 className={s.sectionTitle}>Certifications</h3>
+        </div>
+        <div className={s.entryList}>
+          {profile.certifications.map((cert) => (
+            <div key={cert.id} className={s.certRow}>
+              <div className={s.certMain}>
+                <h4 className={s.entryTitle}>{cert.name}</h4>
+                <span className={s.entrySub}>
+                  {cert.issuer} · ID: {cert.credentialId}
+                </span>
+              </div>
+              <span className={s.entryDate}>{cert.issuedDate}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {variant !== "cards" && <hr className={s.sectionDivider} />}
+
+      {/* 8. SKILLS */}
+      <section
+        ref={registerSection("skills")}
+        id="section-skills"
+        className={wrapClass}
+        aria-label="Skills"
+      >
+        <div className={s.sectionHeader}>
+          <h3 className={s.sectionTitle}>Skills</h3>
+        </div>
+        <div className={s.skillChipsWrap}>
+          {profile.skills.map((skill) => (
+            <Tag key={skill}>
+              {skill}
+            </Tag>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

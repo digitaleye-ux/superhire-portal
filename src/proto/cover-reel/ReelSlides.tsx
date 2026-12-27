@@ -10,12 +10,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import s from "./ReelSlides.module.css";
 
-import { JobCard } from "@/components/recruiter/JobCard";
+import { JobCard } from "@/components/shared/JobCard";
 import { JobDetail, type JobDetailData } from "@/components/recruiter/JobDetail";
 import { SubmitCandidate } from "@/components/recruiter/SubmitCandidate";
 import { DonutChart } from "@/components/shared/DonutChart";
-import { HiringProgressTracker } from "@/proto/hiring-progress/HiringProgressTracker";
-import { CandidateOverviewHeader } from "@/proto/candidate-panel/shared";
+import { HiringProgressTracker } from "@/components/shared/HiringProgressTracker";
+import { CandidateOverviewHeader } from "@/components/shared/CandidateOverviewHeader";
 import { buildDetail, PANEL_CANDIDATES } from "@/proto/candidate-panel/data";
 import type { CandidateDetail, TimelineStage } from "@/proto/candidate-panel/data";
 import type { CandidateItem } from "@/proto/candidate-cards/data";

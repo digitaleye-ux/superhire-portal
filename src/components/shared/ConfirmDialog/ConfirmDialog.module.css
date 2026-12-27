@@ -1,0 +1,49 @@
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.iconBadge {
+  flex-shrink: 0;
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--alert-danger-bg);
+  color: var(--alert-danger-icon);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-fg-primary);
+}
+
+.description {
+  margin: 0;
+  color: var(--color-fg-secondary);
+}
+
+.extra {
+  margin-top: var(--space-4);
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+@media (max-width: 420px) {
+  .footerActions {
+    flex-direction: column-reverse;
+  }
+
+  .footerActions > button {
+    width: 100%;
+  }
+}

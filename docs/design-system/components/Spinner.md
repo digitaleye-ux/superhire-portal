@@ -110,11 +110,22 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Spinn
 ```
 
 ### Development — Basic Usage
+
 ```tsx
 import { Spinner } from "@/components/shared/Spinner";
+```
 
-// Example usage (supply required props per interface below)
-<Spinner />
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### All Sizes
+```tsx
+<div style={{ display: "flex", gap: "var(--space-4)", alignItems: "center" }}>
+  <Spinner size="xs" />
+  <Spinner size="sm" />
+  <Spinner size="md" />
+  <Spinner size="lg" />
+  <Spinner size="md" variant="neutral" />
+</div>
 ```
 
 ### Development — TypeScript Interface (`Spinner.types.ts`)

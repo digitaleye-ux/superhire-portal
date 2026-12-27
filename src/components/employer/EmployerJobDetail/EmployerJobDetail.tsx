@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { ComponentType } from "react";
 import { ActionMenu } from "@/components/shared/ActionMenu";
-import { CommissionInfoIcon } from "@/components/recruiter/JobCard";
+import { CommissionInfoIcon } from "@/components/shared/JobCard";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { Badge, PriorityBadge } from "@/components/shared/Badge";
 import { Button } from "@/components/shared/Button";
@@ -283,10 +283,16 @@ export function EmployerJobDetail({
                         style={{ flexGrow: needsReviewCount }}
                       />
                     )}
-                    {interviewingCount + offeredCount > 0 && (
+                    {interviewingCount > 0 && (
                       <span
                         className={`${s.funnelSegment} ${s.dotInfo}`}
-                        style={{ flexGrow: interviewingCount + offeredCount }}
+                        style={{ flexGrow: interviewingCount }}
+                      />
+                    )}
+                    {offeredCount > 0 && (
+                      <span
+                        className={`${s.funnelSegment} ${s.dotOffer}`}
+                        style={{ flexGrow: offeredCount }}
                       />
                     )}
                     {job.filledCount > 0 && (
@@ -326,11 +332,19 @@ export function EmployerJobDetail({
                 <span className={`${s.funnelValue} text-style-heading-2`}>
                   {interviewingCount}
                 </span>
-                {offeredCount > 0 && (
-                  <span className={`${s.funnelUnit} text-style-body-2`}>
-                    · {offeredCount} {offeredCount === 1 ? "offer" : "offers"}
-                  </span>
-                )}
+              </div>
+            </div>
+            <div className={s.funnelCell}>
+              <span className={s.funnelLabelRow}>
+                <span className={`${s.funnelDot} ${s.dotOffer}`} aria-hidden="true" />
+                <span className={`${s.funnelLabel} text-style-overline`}>
+                  Offer
+                </span>
+              </span>
+              <div className={s.funnelFigure}>
+                <span className={`${s.funnelValue} text-style-heading-2`}>
+                  {offeredCount}
+                </span>
               </div>
             </div>
             <div className={s.funnelCell}>
@@ -437,40 +451,27 @@ export function EmployerJobDetail({
                           <PlusIcon size="xs" />
                           <span>Add</span>
                         </button>
-                        {adminMenuOpen && (
-                          <div
-                            className={s.addPopover}
-                            role="menu"
-                            aria-label="Add team admin"
-                          >
-                            {availableAdmins.map((admin) => (
-                              <button
-                                key={admin.id}
-                                type="button"
-                                role="menuitem"
-                                className={s.addOption}
-                                onClick={() => {
-                                  onUpdateTeamAdmins([...resolvedAdminIds, admin.id]);
-                                  setAdminMenuOpen(false);
-                                }}
-                              >
-                                <Avatar
-                                  initials={getInitials(admin.name)}
-                                  size="sm"
-                                  variant={getAvatarVariant(admin.name)}
-                                />
-                                <div className={s.addOptionText}>
-                                  <span className={`${s.addOptionName} text-style-label-2`}>
-                                    {admin.name}
-                                  </span>
-                                  <span className={`${s.addOptionTitle} text-style-caption`}>
-                                    {admin.title}
-                                  </span>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                        <ActionMenu
+                          open={adminMenuOpen}
+                          onOpenChange={setAdminMenuOpen}
+                          align="left"
+                          ariaLabel="Add team admin"
+                          items={availableAdmins.map((admin) => ({
+                            id: admin.id,
+                            label: admin.name,
+                            subtitle: admin.email,
+                            icon: (
+                              <Avatar
+                                initials={getInitials(admin.name)}
+                                size="sm"
+                                variant={getAvatarVariant(admin.name)}
+                              />
+                            ),
+                            onSelect: () => {
+                              onUpdateTeamAdmins([...resolvedAdminIds, admin.id]);
+                            },
+                          }))}
+                        />
                       </div>
                     )}
                   </div>
@@ -513,22 +514,22 @@ export function EmployerJobDetail({
                     ))}
 
                     {assignedReviewers.length === 0 &&
-                      !(canAssignReviewers && onUpdateReviewers && availableReviewers.length > 0) && (
+                      !(canAssignReviewers && onUpdateReviewers) && (
                         <span className={`${s.emptyReviewers} text-style-caption`}>
                           No reviewers assigned yet
                         </span>
                       )}
 
-                    {canAssignReviewers &&
-                      onUpdateReviewers &&
-                      availableReviewers.length > 0 && (
+                    {canAssignReviewers && onUpdateReviewers && (
                         <div ref={reviewerMenuRef} className={s.addPopoverWrap}>
                           <button
                             type="button"
                             className={`${s.addChipBtn} text-style-label-2`}
                             aria-expanded={reviewerMenuOpen}
                             aria-haspopup="menu"
+                            disabled={availableReviewers.length === 0}
                             onClick={() => {
+                              if (availableReviewers.length === 0) return;
                               setAdminMenuOpen(false);
                               setReviewerMenuOpen((prev) => !prev);
                             }}
@@ -536,40 +537,27 @@ export function EmployerJobDetail({
                             <PlusIcon size="xs" />
                             <span>Add</span>
                           </button>
-                          {reviewerMenuOpen && (
-                            <div
-                              className={s.addPopover}
-                              role="menu"
-                              aria-label="Add reviewer"
-                            >
-                              {availableReviewers.map((rev) => (
-                                <button
-                                  key={rev.id}
-                                  type="button"
-                                  role="menuitem"
-                                  className={s.addOption}
-                                  onClick={() => {
-                                    onUpdateReviewers([...assignedReviewerIds, rev.id]);
-                                    setReviewerMenuOpen(false);
-                                  }}
-                                >
-                                  <Avatar
-                                    initials={getInitials(rev.name)}
-                                    size="sm"
-                                    variant={getAvatarVariant(rev.name)}
-                                  />
-                                  <div className={s.addOptionText}>
-                                    <span className={`${s.addOptionName} text-style-label-2`}>
-                                      {rev.name}
-                                    </span>
-                                    <span className={`${s.addOptionTitle} text-style-caption`}>
-                                      {rev.title}
-                                    </span>
-                                  </div>
-                                </button>
-                              ))}
-                            </div>
-                          )}
+                          <ActionMenu
+                            open={reviewerMenuOpen}
+                            onOpenChange={setReviewerMenuOpen}
+                            align="left"
+                            ariaLabel="Add reviewer"
+                            items={availableReviewers.map((rev) => ({
+                              id: rev.id,
+                              label: rev.name,
+                              subtitle: rev.email,
+                              icon: (
+                                <Avatar
+                                  initials={getInitials(rev.name)}
+                                  size="sm"
+                                  variant={getAvatarVariant(rev.name)}
+                                />
+                              ),
+                              onSelect: () => {
+                                onUpdateReviewers([...assignedReviewerIds, rev.id]);
+                              },
+                            }))}
+                          />
                         </div>
                       )}
                   </div>

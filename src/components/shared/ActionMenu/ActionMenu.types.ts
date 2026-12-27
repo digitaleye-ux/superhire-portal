@@ -6,6 +6,7 @@ export type ActionMenuItemVariant = "default" | "danger";
 export interface ActionMenuItem {
   id: string;
   label: string;
+  subtitle?: string;
   icon?: ReactNode;
   variant?: ActionMenuItemVariant;
   disabled?: boolean;

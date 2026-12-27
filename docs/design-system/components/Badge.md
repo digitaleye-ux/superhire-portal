@@ -116,11 +116,29 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Badge
 ```
 
 ### Development — Basic Usage
+
 ```tsx
 import { Badge } from "@/components/shared/Badge";
+```
 
-// Example usage (supply required props per interface below)
-<Badge />
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Default
+```tsx
+<Badge variant="brand">Shortlisted</Badge>
+```
+
+#### All Variants
+```tsx
+<div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
+  <Badge variant="neutral">Neutral</Badge>
+  <Badge variant="brand">Brand</Badge>
+  <Badge variant="info">Info</Badge>
+  <Badge variant="success">Verified</Badge>
+  <Badge variant="warning">Pending</Badge>
+  <Badge variant="danger">Rejected</Badge>
+  <Badge variant="brand" count={12} />
+</div>
 ```
 
 ### Development — TypeScript Interface (`Badge.types.ts`)

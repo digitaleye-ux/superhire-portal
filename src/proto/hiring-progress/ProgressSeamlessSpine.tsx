@@ -1,5 +1,5 @@
 import type { CandidateDetail } from "@/proto/candidate-panel/data";
-import { HiringProgressTracker } from "./HiringProgressTracker";
+import { HiringProgressTracker } from "@/components/shared/HiringProgressTracker";
 
 /**
  * Direction 1 — "Seamless Spine"

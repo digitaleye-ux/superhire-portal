@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { CandidateStatus } from "@/components/recruiter/CandidateCard";
+import type { CandidateStatus } from "@/components/shared/CandidateCard";
 import { Button } from "@/components/shared/Button";
 import { Toaster, toast } from "@/components/shared/Toast";
 import s from "./ShortlistDecision.module.css";

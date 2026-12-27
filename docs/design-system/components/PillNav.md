@@ -111,11 +111,32 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/PillN
 ```
 
 ### Development — Basic Usage
-```tsx
-import { PillNav } from "@/components/shared/PillNav";
 
-// Example usage (supply required props per interface below)
-<PillNav />
+```tsx
+import { useState } from "react";
+import { PillNav } from "@/components/shared/PillNav";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Interactive
+```tsx
+() => {
+    const [activeId, setActiveId] = useState("summary");
+    return (
+      <PillNav
+        activeId={activeId}
+        onSelect={setActiveId}
+        ariaLabel="Candidate sections"
+        items={[
+          { id: "summary", label: "Summary" },
+          { id: "experience", label: "Experience", badge: 4 },
+          { id: "skills", label: "Skills" },
+          { id: "education", label: "Education" },
+        ]}
+      />
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`PillNav.types.ts`)

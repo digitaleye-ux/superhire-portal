@@ -114,11 +114,27 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Check
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Checkbox } from "@/components/shared/Checkbox";
 
-// Example usage (supply required props per interface below)
-<Checkbox />
+```tsx
+import { useState } from "react";
+import { Checkbox } from "@/components/shared/Checkbox";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### States
+```tsx
+() => {
+    const [checked, setChecked] = useState(true);
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+        <Checkbox label="Include remote roles" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
+        <Checkbox label="Unchecked option" />
+        <Checkbox label="Disabled checked" checked disabled onChange={() => {}} />
+        <Checkbox label="Disabled unchecked" disabled />
+      </div>
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`Checkbox.types.ts`)

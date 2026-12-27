@@ -17,3 +17,23 @@ npm-debug.log*
 Videos/
 cover-reel/_p/
 cover-reel/_probe/
+
+# Storybook build output
+storybook-static/
+
+# Generated cover-reel / ds-cover render output (keep source scripts, drop renders)
+cover-reel/frames/
+cover-reel/clips/
+cover-reel/stills/
+cover-reel/bg-previews/
+employer-cover-reel/frames/
+employer-cover-reel/clips/
+employer-cover-reel/stills/
+employer-cover-reel/bg-previews/
+ds-cover/frames/
+ds-cover/clips/
+ds-cover/stills/
+
+# Rendered media
+*.mp4
+*.mov

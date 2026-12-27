@@ -114,11 +114,28 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/IconB
 ```
 
 ### Development — Basic Usage
-```tsx
-import { IconButton } from "@/components/shared/IconButton";
 
-// Example usage (supply required props per interface below)
-<IconButton />
+```tsx
+import { MoreVerticalIcon, PlusIcon, XIcon } from "@/components/shared/Icon";
+import { IconButton } from "@/components/shared/IconButton";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Default
+```tsx
+<IconButton ariaLabel="More options" icon={<MoreVerticalIcon size="sm" />} variant="bordered" size="sm" />
+```
+
+#### All Variants And Sizes
+```tsx
+<div style={{ display: "flex", gap: "var(--space-3)", alignItems: "center" }}>
+  <IconButton ariaLabel="Close" icon={<XIcon size="xs" />} size="xs" variant="default" />
+  <IconButton ariaLabel="Add" icon={<PlusIcon size="sm" />} size="sm" variant="bordered" />
+  <IconButton ariaLabel="More" icon={<MoreVerticalIcon size="md" />} size="md" variant="ghost" />
+  <IconButton ariaLabel="Active" icon={<MoreVerticalIcon size="md" />} size="lg" variant="bordered" active />
+  <IconButton ariaLabel="Disabled" icon={<XIcon size="sm" />} size="sm" disabled />
+</div>
 ```
 
 ### Development — TypeScript Interface (`IconButton.types.ts`)

@@ -1,4 +1,4 @@
-import type { CandidateStatus } from "@/components/recruiter/CandidateCard";
+import type { CandidateStatus } from "@/components/shared/CandidateCard";
 import type { CandidateItem } from "@/proto/candidate-cards/data";
 import type { EarningsNavigationPreset } from "@/components/recruiter/RecruiterEarnings";
 

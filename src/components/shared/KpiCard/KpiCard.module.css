@@ -11,8 +11,8 @@
   user-select: none;
   font-family: var(--font-family-sans);
   transition:
-    border-color var(--duration-fast) var(--easing-out),
-    background-color var(--duration-fast) var(--easing-out);
+    border-color var(--motion-hover-in) var(--motion-ease),
+    background-color var(--motion-hover-in) var(--motion-ease);
 }
 
 .sizeMd {
@@ -57,13 +57,13 @@
   }
 
   .interactive:hover .arrow {
-    color: var(--color-fg-link);
+    color: var(--kpi-card-fg-accent);
     transform: translateX(var(--space-0-5));
   }
 }
 
 .interactive:active {
-  border-color: var(--color-border-brand);
+  border-color: var(--kpi-card-border-hover);
   background-color: var(--kpi-card-bg-subtle);
 }
 
@@ -73,13 +73,13 @@
 }
 
 .selected {
-  border-color: var(--color-border-brand);
+  border-color: var(--kpi-card-border-hover);
   background-color: var(--kpi-card-bg-brand);
 }
 
 .disabled {
-  background: var(--color-bg-disabled);
-  color: var(--color-fg-disabled);
+  background: var(--kpi-card-bg-disabled);
+  color: var(--kpi-card-fg-disabled);
   cursor: not-allowed;
   pointer-events: none;
 }
@@ -126,8 +126,8 @@
   color: var(--kpi-card-label-fg);
   flex-shrink: 0;
   transition:
-    transform var(--duration-fast) var(--easing-out),
-    color var(--duration-fast) var(--easing-out);
+    transform var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease);
 }
 
 .valueRow {
@@ -182,17 +182,17 @@
 }
 
 .trendUp {
-  background: var(--color-bg-success-subtle);
+  background: var(--kpi-card-trend-up-bg);
   color: var(--kpi-card-trend-up-fg);
 }
 
 .trendDown {
-  background: var(--color-bg-danger-subtle);
+  background: var(--kpi-card-trend-down-bg);
   color: var(--kpi-card-trend-down-fg);
 }
 
 .trendNeutral {
-  background: var(--color-bg-subtle);
+  background: var(--kpi-card-trend-neutral-bg);
   color: var(--kpi-card-label-fg);
 }
 
@@ -206,12 +206,12 @@
   width: var(--space-20);
   height: var(--font-size-12);
   border-radius: var(--radius-sm);
-  background: var(--color-bg-muted);
+  background: var(--kpi-card-skeleton-bg);
 }
 
 .skeletonValue {
   width: var(--space-16);
   height: var(--font-size-24);
   border-radius: var(--radius-sm);
-  background: var(--color-bg-muted);
+  background: var(--kpi-card-skeleton-bg);
 }

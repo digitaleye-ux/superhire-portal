@@ -72,13 +72,13 @@
   padding: var(--space-0-5);
   border: var(--border-width-none);
   background: transparent;
-  color: var(--color-fg-tertiary);
+  color: var(--tag-remove-fg);
   cursor: pointer;
   border-radius: var(--tag-radius);
   transition:
-    color var(--duration-fast) var(--easing-standard),
-    background-color var(--duration-fast) var(--easing-standard),
-    transform var(--duration-fast) var(--easing-standard);
+    color var(--motion-hover-in) var(--motion-ease),
+    background-color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-hover-in) var(--motion-ease);
 }
 
 .removeBtn:hover:not(:disabled) {
@@ -96,6 +96,6 @@
 }
 
 .removeBtn:disabled {
-  color: var(--color-fg-disabled);
+  color: var(--tag-fg-disabled);
   cursor: not-allowed;
 }

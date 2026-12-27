@@ -112,11 +112,37 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/FileU
 ```
 
 ### Development — Basic Usage
-```tsx
-import { FileUpload } from "@/components/shared/FileUpload";
 
-// Example usage (supply required props per interface below)
-<FileUpload />
+```tsx
+import { useState } from "react";
+import { FileUpload } from "@/components/shared/FileUpload";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Interactive
+```tsx
+() => {
+    const [file, setFile] = useState<File | null>(null);
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", width: "420px" }}>
+        <FileUpload
+          label="Candidate resume"
+          value={file}
+          onChange={setFile}
+          accept=".pdf,.docx"
+          description="PDF or DOCX, up to 5 MB"
+        />
+        <FileUpload
+          label="Error state"
+          value={null}
+          onChange={() => {}}
+          error="Only PDF and DOCX files are supported."
+          compact
+        />
+      </div>
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`FileUpload.types.ts`)

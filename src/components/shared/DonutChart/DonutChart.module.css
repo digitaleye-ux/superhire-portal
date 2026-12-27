@@ -194,7 +194,7 @@
 
 .legendDetailSub {
   padding-left: calc(var(--space-2) + var(--space-2));
-  color: var(--color-fg-tertiary);
+  color: var(--donut-chart-legend-muted-fg);
 }
 
 .legendItemDetailRow:last-child {
@@ -227,7 +227,7 @@
 }
 
 .legendItemMeta {
-  color: var(--color-fg-tertiary);
+  color: var(--donut-chart-legend-muted-fg);
 }
 
 .legendItem:hover {

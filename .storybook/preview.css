@@ -1,0 +1,13 @@
+/* Override app-shell overflow lock so Storybook Docs and tall stories scroll normally */
+html,
+body,
+#storybook-root,
+#root {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+}
+
+body {
+  background: var(--color-bg-surface);
+}

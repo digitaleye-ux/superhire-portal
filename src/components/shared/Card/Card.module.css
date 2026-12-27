@@ -5,9 +5,9 @@
   border: var(--border-width-thin) solid var(--card-border);
   background: var(--card-bg);
   transition:
-    border-color var(--duration-fast) var(--easing-standard),
-    box-shadow var(--duration-fast) var(--easing-standard),
-    background-color var(--duration-fast) var(--easing-standard);
+    border-color var(--motion-hover-in) var(--motion-ease),
+    box-shadow var(--motion-hover-in) var(--motion-ease),
+    background-color var(--motion-hover-in) var(--motion-ease);
 }
 
 .subtle {

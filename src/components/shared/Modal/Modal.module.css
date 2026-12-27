@@ -1,0 +1,90 @@
+.backdrop {
+  position: fixed;
+  inset: var(--space-0);
+  z-index: var(--modal-z);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: var(--modal-backdrop-bg);
+  animation: modalFadeIn var(--motion-overlay-enter) var(--motion-ease);
+}
+
+.dialog {
+  width: 100%;
+  max-height: calc(var(--layout-viewport-height) - var(--space-8));
+  display: flex;
+  flex-direction: column;
+  background: var(--modal-bg);
+  border: var(--border-width-thin) solid var(--modal-border);
+  border-radius: var(--modal-radius);
+  box-shadow: var(--modal-shadow);
+  overflow: hidden;
+  animation: modalScaleIn var(--motion-overlay-enter) var(--motion-ease);
+}
+
+.sm {
+  max-width: var(--modal-max-width-sm);
+}
+
+.md {
+  max-width: var(--modal-max-width-md);
+}
+
+.lg {
+  max-width: var(--modal-max-width-lg);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--modal-header-padding-y) var(--modal-header-padding-x);
+  border-bottom: var(--border-width-thin) solid var(--modal-border);
+  flex-shrink: 0;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--modal-body-padding);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--modal-footer-padding-y) var(--modal-footer-padding-x);
+  border-top: var(--border-width-thin) solid var(--modal-border);
+  flex-shrink: 0;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(var(--motion-scale-large));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .dialog {
+    animation: none;
+  }
+}

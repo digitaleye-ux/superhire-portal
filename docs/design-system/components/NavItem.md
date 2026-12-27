@@ -110,11 +110,21 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/NavIt
 ```
 
 ### Development — Basic Usage
-```tsx
-import { NavItem } from "@/components/shared/NavItem";
 
-// Example usage (supply required props per interface below)
-<NavItem />
+```tsx
+import { BriefcaseBusinessIcon, LayoutGridIcon } from "@/components/shared/Icon";
+import { NavItem } from "@/components/shared/NavItem";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### States
+```tsx
+<div style={{ display: "flex", gap: "var(--space-2)" }}>
+  <NavItem label="Overview" icon={LayoutGridIcon} active />
+  <NavItem label="Jobs" icon={BriefcaseBusinessIcon} badge={4} />
+  <NavItem label="Disabled" icon={BriefcaseBusinessIcon} disabled />
+</div>
 ```
 
 ### Development — TypeScript Interface (`NavItem.tsx`)

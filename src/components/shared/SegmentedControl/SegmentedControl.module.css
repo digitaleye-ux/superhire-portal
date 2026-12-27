@@ -20,7 +20,7 @@
   background: var(--segmented-item-bg-active);
   box-shadow: var(--segmented-item-shadow-active);
   pointer-events: none;
-  z-index: 0;
+  z-index: var(--z-base);
 }
 
 .indicatorAnimate {
@@ -30,7 +30,7 @@
 }
 
 .indicatorDisabled {
-  background: var(--color-bg-disabled);
+  background: var(--segmented-track-bg-disabled);
   box-shadow: none;
 }
 
@@ -97,9 +97,9 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard),
-    box-shadow var(--duration-fast) var(--easing-standard);
+    background-color var(--motion-slide) var(--motion-ease),
+    color var(--motion-slide) var(--motion-ease),
+    box-shadow var(--motion-slide) var(--motion-ease);
 }
 
 .fullWidth .segment {
@@ -114,7 +114,7 @@
 }
 
 .segment:not(.active):not(:disabled):active {
-  background: var(--color-bg-muted);
+  background: var(--segmented-track-bg-muted);
 }
 
 .segment:focus-visible {
@@ -146,7 +146,7 @@
 }
 
 .active:disabled {
-  background: var(--color-bg-disabled);
+  background: var(--segmented-track-bg-disabled);
   box-shadow: none;
 }
 
@@ -163,23 +163,23 @@
   justify-content: center;
   padding: var(--space-0-5) var(--space-1);
   border-radius: var(--radius-full);
-  background: var(--color-bg-subtle);
+  background: var(--segmented-item-bg-subtle);
   color: var(--segmented-count-fg);
   font-size: var(--font-size-10);
   line-height: var(--line-height-12);
   font-weight: var(--font-weight-medium);
   min-width: var(--space-4);
   transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard);
+    background-color var(--motion-slide) var(--motion-ease),
+    color var(--motion-slide) var(--motion-ease);
 }
 
 .active .count {
-  background: var(--color-bg-brand-subtle);
+  background: var(--segmented-item-bg-brand-subtle);
   color: var(--segmented-count-fg-active);
 }
 
 .segment:disabled .count {
-  background: var(--color-bg-disabled);
+  background: var(--segmented-track-bg-disabled);
   color: var(--segmented-item-fg-disabled);
 }

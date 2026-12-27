@@ -1,0 +1,155 @@
+.figure {
+  margin: var(--space-0);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.plotGrid {
+  display: grid;
+  grid-template-columns: var(--space-12) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.yAxisCol {
+  position: relative;
+  height: calc(192px - var(--space-6));
+  margin-bottom: var(--space-6);
+  user-select: none;
+}
+
+.yAxisTick {
+  position: absolute;
+  right: var(--space-0);
+  transform: translateY(-50%);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  font-weight: var(--font-weight-medium);
+  color: var(--bar-chart-axis-fg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.barsArea {
+  position: relative;
+  height: 192px;
+  display: flex;
+  flex-direction: column;
+}
+
+.gridOverlay {
+  position: absolute;
+  inset: var(--space-0) var(--space-0) var(--space-6) var(--space-0);
+  pointer-events: none;
+}
+
+.gridLine {
+  position: absolute;
+  inset-inline: var(--space-0);
+  border-top: var(--border-width-thin) solid var(--bar-chart-grid-line);
+}
+
+.gridLineBase {
+  border-top-color: var(--bar-chart-grid-base);
+}
+
+.barsColumns {
+  position: relative;
+  z-index: var(--bar-chart-z-bars);
+  flex: 1;
+  display: grid;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+
+.barColumnBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-0);
+  border: var(--border-width-none);
+  border-radius: var(--bar-chart-bar-radius);
+  background: transparent;
+  cursor: pointer;
+}
+
+.barColumnBtn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--bar-chart-focus-ring);
+  outline-offset: var(--focus-ring-offset-tight);
+}
+
+.barColumnActive .barFill {
+  background: var(--bar-chart-bar-hover-bg);
+}
+
+.barTrack {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: var(--space-0);
+}
+
+.barTooltipWrap {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.barFill {
+  width: 100%;
+  max-width: var(--space-8);
+  height: 100%;
+  border-radius: var(--bar-chart-bar-radius) var(--bar-chart-bar-radius) var(--radius-none) var(--radius-none);
+  background: var(--bar-chart-bar-bg);
+  transition: background-color var(--motion-hover-in) var(--motion-ease);
+}
+
+.barZeroTick {
+  width: 100%;
+  max-width: var(--space-8);
+  height: var(--border-width-thick);
+  border-radius: var(--radius-full);
+  background: var(--bar-chart-zero-bg);
+}
+
+.xAxisLabel {
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  font-weight: var(--font-weight-medium);
+  color: var(--bar-chart-label-fg);
+  white-space: nowrap;
+}
+
+.tooltipContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  text-align: center;
+}
+
+.tooltipTitle {
+  color: var(--bar-chart-tooltip-title-fg);
+}
+
+.tooltipValue {
+  color: var(--bar-chart-tooltip-value-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: var(--border-width-thin);
+  height: var(--border-width-thin);
+  padding: var(--space-0);
+  margin: calc(-1 * var(--border-width-thin));
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: var(--border-width-none);
+}

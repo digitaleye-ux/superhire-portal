@@ -17,8 +17,8 @@
   user-select: none;
   touch-action: manipulation;
   transition:
-    color var(--duration-fast) var(--easing-standard),
-    background-color var(--duration-fast) var(--easing-standard);
+    color var(--motion-slide) var(--motion-ease),
+    background-color var(--motion-slide) var(--motion-ease);
 }
 
 .root::after {
@@ -34,9 +34,9 @@
   transform-origin: center;
   opacity: 0;
   transition:
-    transform var(--duration-fast) var(--easing-out),
-    opacity var(--duration-fast) var(--easing-out),
-    background-color var(--duration-fast) var(--easing-standard);
+    transform var(--motion-slide) var(--motion-ease),
+    opacity var(--motion-slide) var(--motion-ease),
+    background-color var(--motion-slide) var(--motion-ease);
 }
 
 .root:hover:not(:disabled) {
@@ -96,8 +96,8 @@
   background: var(--tab-count-bg);
   color: var(--tab-fg);
   transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard);
+    background-color var(--motion-slide) var(--motion-ease),
+    color var(--motion-slide) var(--motion-ease);
 }
 
 .active .count {
@@ -106,6 +106,6 @@
 }
 
 .root:disabled .count {
-  background: var(--color-bg-disabled);
+  background: var(--tab-count-bg-disabled);
   color: var(--tab-fg-disabled);
 }

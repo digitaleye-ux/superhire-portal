@@ -42,6 +42,10 @@
   gap: var(--space-4);
 }
 
+.gridSpaced {
+  margin-top: var(--space-4);
+}
+
 .full {
   grid-column: 1 / -1;
 }
@@ -50,6 +54,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+.switchListSpaced {
+  margin-top: var(--space-5);
 }
 
 .switchRow {
@@ -62,7 +70,7 @@
 .switchInfo {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-0-5);
 }
 
 .switchLabel {

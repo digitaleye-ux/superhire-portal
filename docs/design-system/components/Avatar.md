@@ -118,11 +118,23 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Avata
 ```
 
 ### Development — Basic Usage
+
 ```tsx
 import { Avatar } from "@/components/shared/Avatar";
+```
 
-// Example usage (supply required props per interface below)
-<Avatar />
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### All Variants
+```tsx
+<div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "center" }}>
+  <Avatar name="Asha Rao" variant="brand" tone="subtle" />
+  <Avatar name="Vikram Sen" variant="success" tone="solid" />
+  <Avatar name="Meera Nair" variant="warning" tone="solid" />
+  <Avatar name="Rohan Das" variant="danger" tone="solid" shape="rounded" />
+  <Avatar name="Priya Iyer" variant="info" tone="subtle" size="sm" />
+  <Avatar name="Kiran Joshi" variant="neutral" tone="solid" />
+</div>
 ```
 
 ### Development — TypeScript Interface (`Avatar.types.ts`)

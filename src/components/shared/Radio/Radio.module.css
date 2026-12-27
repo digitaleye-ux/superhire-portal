@@ -34,8 +34,8 @@
   border: var(--border-width-thin) solid var(--radio-border);
   background: var(--radio-bg);
   transition:
-    border-color var(--duration-fast) var(--easing-standard),
-    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--motion-hover-in) var(--motion-ease),
+    background-color var(--motion-hover-in) var(--motion-ease),
     transform var(--duration-fast) var(--easing-out);
 }
 
@@ -49,7 +49,7 @@
 }
 
 .root:hover .input:not(:disabled):checked + .control {
-  border-color: var(--color-action-primary-bg-hover);
+  border-color: var(--radio-border-checked-hover);
 }
 
 .root:active .input:not(:disabled) + .control {
@@ -57,7 +57,7 @@
 }
 
 .root:active .input:not(:disabled):checked + .control {
-  border-color: var(--color-action-primary-bg-active);
+  border-color: var(--radio-border-checked-active);
 }
 
 .input:checked + .control::after {
@@ -69,7 +69,7 @@
   height: var(--radio-dot-size);
   border-radius: var(--radio-radius);
   background: var(--radio-dot-bg);
-  animation: radioDotIn var(--duration-fast) var(--easing-out);
+  animation: radioDotIn var(--duration-normal) var(--motion-ease-pop);
 }
 
 @keyframes radioDotIn {
@@ -88,7 +88,7 @@
 }
 
 .root:hover .input:not(:disabled):checked + .control::after {
-  background: var(--color-action-primary-bg-hover);
+  background: var(--radio-dot-bg-hover);
 }
 
 .input[aria-invalid="true"]:not(:disabled):not(:checked) + .control {

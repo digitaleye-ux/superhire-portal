@@ -15,8 +15,8 @@ import {
   XIcon,
 } from "@/components/shared/Icon";
 import type { IconName } from "@/components/shared/Icon";
-import type { CandidateStatus } from "@/components/recruiter/CandidateCard";
-import { formatCandidateCtc } from "@/components/recruiter/CandidateCard";
+import type { CandidateStatus } from "@/components/shared/CandidateCard";
+import { formatCandidateCtc } from "@/components/shared/CandidateCard";
 import type {
   ActivityEntry,
   CandidateDetail,

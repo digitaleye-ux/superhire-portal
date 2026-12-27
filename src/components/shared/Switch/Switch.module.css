@@ -15,8 +15,8 @@
   background: var(--switch-track-bg);
   cursor: pointer;
   transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    transform var(--duration-fast) var(--easing-standard);
+    background-color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-hover-in) var(--motion-ease);
 }
 
 .sm {
@@ -33,7 +33,14 @@
   border-radius: var(--radius-full);
   background: var(--switch-thumb-bg);
   box-shadow: var(--switch-thumb-shadow);
-  transition: transform var(--duration-fast) var(--easing-out);
+  transition: transform var(--motion-slide) var(--motion-ease-pop);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .thumb {
+    transition-duration: var(--duration-instant);
+  }
 }
 
 .sm .thumb {

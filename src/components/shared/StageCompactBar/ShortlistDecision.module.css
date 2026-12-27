@@ -1,0 +1,386 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-bg-surface);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.compactBar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  /* Lift the footer action bar (and its upward-opening dropdown menus) above
+     the scrollable drawer body so the reject-reason / action dropdowns are not
+     occluded by the milestone timeline. */
+  position: relative;
+  z-index: var(--z-sticky);
+}
+
+.compactMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1 0 0;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.footerNote {
+  color: var(--color-fg-tertiary);
+  white-space: nowrap;
+}
+
+.footerNote strong {
+  font-weight: inherit;
+  color: var(--color-fg-primary);
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.title {
+  margin: var(--space-0);
+  color: var(--color-fg-primary);
+}
+
+.hint {
+  margin: var(--space-0);
+  color: var(--color-fg-tertiary);
+}
+
+.actionRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.actionRowBetween {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.secondaryGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.controlsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* Pipeline rail (Variant 2) */
+.rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-bg-subtle);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.railStep {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--space-8);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width-none);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-fg-secondary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-20);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--motion-ease),
+    color var(--duration-fast) var(--motion-ease);
+}
+
+.railStep:hover:not(:disabled) {
+  background: var(--color-bg-hover);
+  color: var(--color-fg-primary);
+}
+
+.railStepCurrent {
+  background: var(--color-bg-surface);
+  color: var(--color-fg-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.railStepSelected {
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-fg-brand);
+}
+
+.railStepDone {
+  color: var(--color-fg-success);
+}
+
+/* Quick note chips (Variant 3) */
+.chipsRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-secondary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-16);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--motion-ease),
+    border-color var(--duration-fast) var(--motion-ease),
+    color var(--duration-fast) var(--motion-ease);
+}
+
+.chip:hover {
+  background: var(--color-bg-hover);
+  border-color: var(--color-border-default);
+  color: var(--color-fg-primary);
+}
+
+.chipActive {
+  background: var(--color-bg-brand-subtle);
+  border-color: var(--color-border-brand);
+  color: var(--color-fg-brand);
+}
+
+/* Retention banner */
+.retentionBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-warning-subtle);
+  border: var(--border-width-thin) solid var(--color-border-warning-subtle);
+  flex-wrap: wrap;
+}
+
+.retentionText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0);
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.retentionTitle {
+  color: var(--color-fg-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.retentionSub {
+  color: var(--color-fg-secondary);
+}
+
+.retentionVerified {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-fg-success);
+}
+
+/* Inline transition note & round composer */
+.composerBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0);
+  padding: var(--space-1) var(--space-0);
+  animation: composerReveal var(--duration-normal) var(--motion-ease) both;
+}
+
+@keyframes composerReveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composerBox {
+    animation: none;
+  }
+}
+
+.composerHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  margin-bottom: var(--space-3);
+}
+
+.composerTitle {
+  margin: var(--space-0);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-primary);
+}
+
+.composerBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.composerChips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+}
+
+.composerSelectors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.composerField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.composerFieldLabel {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-medium);
+  color: var(--input-label-fg);
+}
+
+.composerChip {
+  padding: var(--space-1-5) var(--space-3);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-secondary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard);
+}
+
+.composerChip:hover {
+  border-color: var(--color-border-brand);
+  color: var(--color-fg-primary);
+}
+
+.composerChipActive {
+  border-color: var(--color-border-brand);
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-fg-brand);
+}
+
+.composerFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* Harness layout */
+.harnessPage {
+  min-height: 100vh;
+  background: var(--color-bg-canvas);
+  padding: var(--space-8) var(--space-6) var(--space-16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.harnessWrap {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.harnessHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.harnessControls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-bg-surface);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.controlGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.controlLabel {
+  min-width: 108px;
+  color: var(--color-fg-tertiary);
+}
+
+.previewShell {
+  max-width: 560px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}

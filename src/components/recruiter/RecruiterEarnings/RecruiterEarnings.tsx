@@ -2,16 +2,17 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { toast } from "@/components/shared/Toast";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { Badge, type BadgeSize, type BadgeVariant } from "@/components/shared/Badge";
+import { BarChart } from "@/components/shared/BarChart";
 import { Button } from "@/components/shared/Button";
 import { Dropdown } from "@/components/shared/Dropdown";
 import { IconButton } from "@/components/shared/IconButton";
+import { Input } from "@/components/shared/Input";
 import { KpiCard } from "@/components/shared/KpiCard";
 import { LinkButton } from "@/components/shared/LinkButton";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { Table } from "@/components/shared/Table";
 import { Tag, type TagVariant } from "@/components/shared/Tag";
-import { Tooltip } from "@/components/shared/Tooltip";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -386,7 +387,6 @@ export function RecruiterEarnings({
   const [chartModel, setChartModel] = useState<
     EarningsCommissionModel | "all"
   >("all");
-  const [hoveredBucketKey, setHoveredBucketKey] = useState<string | null>(null);
 
   // Ledger filter & search state (Commission Ledger displays Earned commissions only)
   const [ledgerPaymentFilter, setLedgerPaymentFilter] = useState<
@@ -832,36 +832,28 @@ export function RecruiterEarnings({
 
               {datePreset === "custom" && (
                 <div className={s.customDateBar}>
-                  <div className={s.dateFieldGroup}>
-                    <label htmlFor={customStartId} className={s.dateLabel}>
-                      From
-                    </label>
-                    <input
-                      id={customStartId}
-                      type="date"
-                      className={s.dateInput}
-                      value={customStart}
-                      onChange={(e) => {
-                        setCustomStart(e.target.value);
-                        setApplyDateToLedger(true);
-                      }}
-                    />
-                  </div>
-                  <div className={s.dateFieldGroup}>
-                    <label htmlFor={customEndId} className={s.dateLabel}>
-                      To
-                    </label>
-                    <input
-                      id={customEndId}
-                      type="date"
-                      className={s.dateInput}
-                      value={customEnd}
-                      onChange={(e) => {
-                        setCustomEnd(e.target.value);
-                        setApplyDateToLedger(true);
-                      }}
-                    />
-                  </div>
+                  <Input
+                    id={customStartId}
+                    type="date"
+                    size="sm"
+                    label="From"
+                    value={customStart}
+                    onChange={(e) => {
+                      setCustomStart(e.target.value);
+                      setApplyDateToLedger(true);
+                    }}
+                  />
+                  <Input
+                    id={customEndId}
+                    type="date"
+                    size="sm"
+                    label="To"
+                    value={customEnd}
+                    onChange={(e) => {
+                      setCustomEnd(e.target.value);
+                      setApplyDateToLedger(true);
+                    }}
+                  />
                 </div>
               )}
 
@@ -887,144 +879,22 @@ export function RecruiterEarnings({
                   </Button>
                 </div>
               ) : (
-                <figure className={s.chartFigure}>
-                  <div className={s.chartPlotGrid}>
-                    {/* Y-axis ticks */}
-                    <div className={s.yAxisCol} aria-hidden="true">
-                      {earningsYAxisTicks.map((tick) => {
-                        const topPct = ((niceMaxBucket - tick) / niceMaxBucket) * 100;
-                        return (
-                          <span
-                            key={tick}
-                            className={s.yAxisTick}
-                            style={{ top: `${topPct}%` }}
-                          >
-                            {formatCompactInrAxis(tick)}
-                          </span>
-                        );
-                      })}
-                    </div>
-
-                    {/* Discrete Bar Columns (Zero interpolation across ₹0 periods) */}
-                    <div className={s.barsArea}>
-                      <div className={s.gridOverlay} aria-hidden="true">
-                        {earningsYAxisTicks.map((tick) => {
-                          const topPct = ((niceMaxBucket - tick) / niceMaxBucket) * 100;
-                          return (
-                            <div
-                              key={tick}
-                              className={`${s.gridLine} ${tick === 0 ? s.gridLineBase : ""}`}
-                              style={{ top: `${topPct}%` }}
-                            />
-                          );
-                        })}
-                      </div>
-
-                      <div
-                        className={s.barsColumns}
-                        style={{
-                          gridTemplateColumns: `repeat(${chartBuckets.length}, minmax(0, 1fr))`,
-                        }}
-                      >
-                        {chartBuckets.map((bucket) => {
-                          const heightPct =
-                            bucket.earnedAmount > 0
-                              ? Math.max(
-                                4,
-                                Math.round(
-                                  (bucket.earnedAmount / niceMaxBucket) *
-                                  100
-                                )
-                              )
-                              : 0;
-                          const isHovered = hoveredBucketKey === bucket.key;
-
-                          return (
-                            <button
-                              key={bucket.key}
-                              type="button"
-                              className={`${s.barColumnBtn} ${isHovered ? s.barColumnActive : ""
-                                }`}
-                              onMouseEnter={() =>
-                                setHoveredBucketKey(bucket.key)
-                              }
-                              onMouseLeave={() => setHoveredBucketKey(null)}
-                              onFocus={() => setHoveredBucketKey(bucket.key)}
-                              onBlur={() => setHoveredBucketKey(null)}
-                              onClick={() => {
-                                scrollToSection("er-sec-ledger");
-                              }}
-                              aria-label={`${bucket.label}: ${formatInr(
-                                bucket.earnedAmount
-                              )} earned (${bucket.earnedCount} ${bucket.earnedCount === 1
-                                ? "commission"
-                                : "commissions"
-                                })`}
-                            >
-                              <div className={s.barTrack}>
-                                <Tooltip
-                                  open={isHovered}
-                                  className={s.barTooltipWrap}
-                                  style={{
-                                    height:
-                                      bucket.earnedAmount > 0
-                                        ? `${heightPct}%`
-                                        : "2px",
-                                  }}
-                                  content={
-                                    <div className={s.barTooltipContent}>
-                                      <span className={`${s.barTooltipTitle} text-style-label-3`}>
-                                        {bucket.label}
-                                      </span>
-                                      <span className={`${s.barTooltipValue} text-style-label-2`}>
-                                        {formatInr(bucket.earnedAmount)}
-                                      </span>
-                                    </div>
-                                  }
-                                >
-                                  {bucket.earnedAmount > 0 ? (
-                                    <div
-                                      className={s.barFill}
-                                      style={{ height: "100%" }}
-                                    />
-                                  ) : (
-                                    <div className={s.barZeroTick} />
-                                  )}
-                                </Tooltip>
-                              </div>
-                              <span className={s.xAxisLabel}>
-                                {bucket.shortLabel}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Screen-reader data table alternative (modern-web-guidance accessibility §6) */}
-                  <table className={s.visuallyHidden}>
-                    <caption>
-                      Earned commission by period in selected date range
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Period</th>
-                        <th scope="col">Earned amount</th>
-                        <th scope="col">Earned commissions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {chartBuckets.map((b) => (
-                        <tr key={b.key}>
-                          <th scope="row">{b.label}</th>
-                          <td>{formatInr(b.earnedAmount)}</td>
-                          <td>{b.earnedCount}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </figure>
+                <BarChart
+                  items={chartBuckets.map((bucket) => ({
+                    key: bucket.key,
+                    label: bucket.label,
+                    shortLabel: bucket.shortLabel,
+                    value: bucket.earnedAmount,
+                    count: bucket.earnedCount,
+                    ariaLabel: `${bucket.label}: ${formatInr(bucket.earnedAmount)} earned (${bucket.earnedCount} ${bucket.earnedCount === 1 ? "commission" : "commissions"})`,
+                  }))}
+                  yAxisTicks={earningsYAxisTicks}
+                  maxValue={niceMaxBucket}
+                  formatAxisTick={formatCompactInrAxis}
+                  formatTooltipValue={formatInr}
+                  onBarClick={() => scrollToSection("er-sec-ledger")}
+                  srCaption="Earned commission by period in selected date range"
+                />
               )}
             </div>
           </section>

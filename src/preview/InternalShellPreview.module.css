@@ -1,0 +1,72 @@
+.shell {
+  display: flex;
+  height: var(--layout-viewport-height);
+  overflow: hidden;
+  width: 100%;
+  background: var(--color-bg-surface);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  height: var(--layout-viewport-height);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-bg-surface);
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-8) var(--space-16);
+  scrollbar-width: none;
+}
+
+.content::-webkit-scrollbar {
+  display: none;
+}
+
+.splitBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  background: var(--color-bg-surface);
+}
+
+.leftCol {
+  flex: 1 1 50%;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-8) var(--space-16);
+  scrollbar-width: none;
+}
+
+.leftCol::-webkit-scrollbar {
+  display: none;
+}
+
+.detailCol {
+  flex: 1 1 50%;
+  min-width: 0;
+  height: 100%;
+  border-left: var(--border-width-thin) solid var(--color-border-strong);
+  overflow: hidden;
+  background: var(--color-bg-surface);
+}
+
+.detailCol > aside {
+  border-left: none;
+}
+
+@media (max-width: 768px) {
+  .content {
+    padding: var(--space-4) var(--space-4) var(--space-10);
+  }
+}

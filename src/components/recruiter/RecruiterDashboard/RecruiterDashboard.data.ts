@@ -1,4 +1,4 @@
-import type { CandidateStatus } from "@/components/recruiter/CandidateCard";
+import type { CandidateStatus } from "@/components/shared/CandidateCard";
 import {
   BASE_PAYOUT_RECORDS,
   buildCommissionRecords,

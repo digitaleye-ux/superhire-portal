@@ -18,6 +18,9 @@ const params = new URLSearchParams(location.search);
 const proto = params.get("proto");
 if (import.meta.env.DEV && params.get("walkthrough")) {
   import("./proto/walkthrough").then(({ default: Walkthrough }) => root.render(<Walkthrough />));
+} else if (import.meta.env.DEV && params.get("ereel")) {
+  // Employer cover-reel slide harness (filmed by employer-cover-reel/reel.mjs).
+  import("./proto/employer-cover-reel/EmployerReel").then(({ default: Reel }) => root.render(<Reel />));
 } else if (import.meta.env.DEV && params.get("reel")) {
   import("./proto/cover-reel/ReelSlides").then(({ default: Reel }) => root.render(<Reel />));
 } else if (import.meta.env.DEV && proto === "form") {
@@ -73,6 +76,8 @@ if (import.meta.env.DEV && params.get("walkthrough")) {
   (proto === "plan" || proto === "employer-plan")
 ) {
   import("./proto/employer-plan").then(({ default: Proto }) => root.render(<Proto />));
+} else if (import.meta.env.DEV && proto === "ds-cover") {
+  import("./proto/ds-cover/DsCover").then(({ default: DsCover }) => root.render(<DsCover />));
 } else {
   root.render(app);
 }

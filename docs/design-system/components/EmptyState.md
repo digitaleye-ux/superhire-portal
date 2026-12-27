@@ -104,11 +104,18 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Empty
 ```
 
 ### Development — Basic Usage
-```tsx
-import { EmptyState } from "@/components/shared/EmptyState";
 
-// Example usage (supply required props per interface below)
-<EmptyState />
+```tsx
+import { Button } from "@/components/shared/Button";
+import { BriefcaseBusinessIcon } from "@/components/shared/Icon";
+import { EmptyState } from "@/components/shared/EmptyState";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Default
+```tsx
+<EmptyState icon={<BriefcaseBusinessIcon size="md" />} title="No claimed roles yet" description="Claim roles from Explore to start submitting candidates." action={<Button size="sm">Explore open roles</Button>} />
 ```
 
 ### Development — TypeScript Interface (`EmptyState.types.ts`)

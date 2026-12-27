@@ -1,0 +1,36 @@
+.triggerWrap {
+  display: inline-flex;
+}
+
+.panel {
+  position: fixed;
+  z-index: var(--popover-z);
+  max-width: min(var(--popover-max-width), calc(100vw - var(--space-8)));
+  max-height: min(var(--popover-max-height), calc(100dvh - var(--space-8)));
+  overflow: auto;
+  padding: var(--popover-padding);
+  background: var(--popover-bg);
+  color: var(--popover-fg);
+  border: var(--border-width-thin) solid var(--popover-border);
+  border-radius: var(--popover-radius);
+  box-shadow: var(--popover-shadow);
+  outline: none;
+  animation: popoverEnter var(--motion-overlay-enter) var(--motion-ease);
+}
+
+@keyframes popoverEnter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance-enter)) scale(var(--motion-scale-medium));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

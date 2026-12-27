@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { SideNavbar } from "@/components/shared/SideNavbar";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { JobCard } from "@/components/recruiter/JobCard";
+import { JobCard } from "@/components/shared/JobCard";
 import type { JobDetailData } from "@/components/recruiter/JobDetail";
 import shell from "@/preview/RecruiterShellPreview.module.css";
 import logo from "@/components/shared/SideNavbar/assets/logo.svg";

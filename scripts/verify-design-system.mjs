@@ -67,6 +67,7 @@ for (const file of prodCssFiles) {
   }
 
   let inComment = false;
+  let inTransition = false;
   lines.forEach((raw, idx) => {
     const lineNo = idx + 1;
     let line = raw.replace(/\/\*.*?\*\//g, "");
@@ -107,6 +108,34 @@ for (const file of prodCssFiles) {
 
     if (/\btransition\s*:[^;]*\ball\b/.test(line)) {
       report(file, lineNo, "TRANSITION_ALL", "transition: all is banned");
+    }
+
+    if (/\bfont-size\s*:\s*[^;]*\b\d+(?:\.\d+)?(?:px|rem|em)\b/.test(line)) {
+      report(file, lineNo, "RAW_FONT_SIZE", line.trim());
+    }
+
+    if (/\bline-height\s*:\s*[^;]*\b\d+(?:\.\d+)?(?:px|rem|em)\b/.test(line)) {
+      report(file, lineNo, "RAW_LINE_HEIGHT", line.trim());
+    }
+
+    if (/\bfont-weight\s*:\s*[1-9]\d\d\b/.test(line)) {
+      report(file, lineNo, "RAW_FONT_WEIGHT", line.trim());
+    }
+
+    if (/\bz-index\s*:\s*-?\d+\b/.test(line)) {
+      report(file, lineNo, "RAW_Z_INDEX", line.trim());
+    }
+
+    if (/\btransition\s*:/.test(line)) {
+      inTransition = !line.includes(";");
+    }
+    if (inTransition || /\btransition(?:-duration)?\s*:/.test(line)) {
+      if (/\b\d+(?:\.\d+)?m?s\b/.test(line)) {
+        report(file, lineNo, "RAW_TRANSITION_DURATION", line.trim());
+      }
+      if (line.includes(";")) {
+        inTransition = false;
+      }
     }
   });
 }

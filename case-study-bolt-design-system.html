@@ -1,0 +1,2010 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One design system to keep three SuperHire portals in sync</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Bolt Design System Tokens */
+    :root {
+      --color-bg-canvas: #F8FAFC;
+      --color-bg-surface: #FFFFFF;
+      --color-bg-subtle: #F8FAFC;
+      --color-bg-muted: #F1F5F9;
+      --color-bg-brand: #6938EF;
+      --color-bg-brand-subtle: #FAFAFF;
+      --color-bg-brand-pill: #EBE9FE;
+      --color-bg-success-subtle: #ECFDF5;
+      --color-bg-danger-subtle: #FEF2F2;
+      --color-bg-warning-subtle: #FFFBEB;
+      --color-bg-info-subtle: #EFF6FF;
+
+      --color-fg-primary: #0F172A;
+      --color-fg-secondary: #334155;
+      --color-fg-tertiary: #64748B;
+      --color-fg-brand: #6938EF;
+      --color-fg-link: #5925DC;
+      --color-fg-success: #047857;
+      --color-fg-danger: #B91C1C;
+      --color-fg-warning: #B45309;
+      --color-fg-info: #1D4ED8;
+
+      --color-border-subtle: #F1F5F9;
+      --color-border-default: #E2E8F0;
+      --color-border-strong: #CBD5E1;
+      --color-border-brand-subtle: #D9D6FE;
+      --color-border-success-subtle: #A7F3D0;
+
+      --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --radius-full: 9999px;
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      background: var(--color-bg-canvas);
+      color: var(--color-fg-secondary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.62;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Reading Progress */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 60;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--color-bg-brand);
+      transition: width 80ms linear;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(248, 250, 252, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--color-border-default);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--color-fg-primary);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--radius-full);
+      background: var(--color-bg-brand);
+      box-shadow: 0 0 0 3px var(--color-bg-brand-pill);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-meta {
+      font-size: 12.5px;
+      color: var(--color-fg-tertiary);
+      font-weight: 500;
+    }
+
+    .plan-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border-brand-subtle);
+      background: var(--color-bg-brand-subtle);
+      color: var(--color-fg-link);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .plan-toggle-btn:hover {
+      background: var(--color-bg-brand-pill);
+    }
+
+    .plan-count {
+      padding: 1px 7px;
+      border-radius: var(--radius-full);
+      background: var(--color-bg-brand);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Capture Checklist Drawer */
+    .recording-drawer {
+      display: none;
+      background: var(--color-bg-surface);
+      border-bottom: 1px solid var(--color-border-default);
+      box-shadow: var(--shadow-md);
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .recording-drawer.is-open {
+      display: block;
+    }
+
+    .recording-drawer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 24px 22px;
+    }
+
+    .recording-drawer-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .recording-drawer-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--color-fg-primary);
+      margin: 0;
+    }
+
+    .recording-drawer-note {
+      font-size: 12.5px;
+      color: var(--color-fg-tertiary);
+      margin: 0;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .checklist-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border-default);
+      background: var(--color-bg-subtle);
+      cursor: pointer;
+    }
+
+    .checklist-card.is-done {
+      background: var(--color-bg-success-subtle);
+      border-color: var(--color-border-success-subtle);
+    }
+
+    .checklist-card input {
+      margin-top: 3px;
+      accent-color: var(--color-bg-brand);
+      flex-shrink: 0;
+    }
+
+    .checklist-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-fg-primary);
+      line-height: 1.3;
+    }
+
+    .checklist-meta {
+      font-size: 11px;
+      color: var(--color-fg-tertiary);
+      margin-top: 1px;
+    }
+
+    .checklist-file {
+      display: block;
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--color-fg-link);
+      word-break: break-all;
+    }
+
+    @media (max-width: 1024px) {
+      .checklist-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .checklist-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar-meta {
+        display: none;
+      }
+    }
+
+    /* Layout */
+    .page-layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 44px 24px 96px;
+      display: grid;
+      grid-template-columns: 196px minmax(0, 880px);
+      gap: 44px;
+      align-items: start;
+    }
+
+    .article-shell {
+      min-width: 0;
+    }
+
+    /* TOC */
+    .toc {
+      position: sticky;
+      top: 82px;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toc-link {
+      display: block;
+      padding: 2px 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: #94A3B8;
+      text-decoration: none;
+      transition: color 120ms ease;
+    }
+
+    .toc-link:hover {
+      color: var(--color-fg-secondary);
+    }
+
+    .toc-link.is-active {
+      color: var(--color-fg-primary);
+      font-weight: 600;
+    }
+
+    @media (max-width: 1020px) {
+      .page-layout {
+        grid-template-columns: 1fr;
+        max-width: 880px;
+        gap: 20px;
+      }
+
+      .toc {
+        display: none;
+      }
+    }
+
+    /* Sections & Typography */
+    .section-block {
+      margin-top: 56px;
+      scroll-margin-top: 84px;
+    }
+
+    .section-block:first-child {
+      margin-top: 0;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-fg-brand);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: clamp(30px, 4.4vw, 44px);
+      line-height: 1.13;
+      letter-spacing: -0.028em;
+      font-weight: 700;
+      color: var(--color-fg-primary);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(22px, 2.7vw, 28px);
+      line-height: 1.24;
+      letter-spacing: -0.022em;
+      font-weight: 700;
+      color: var(--color-fg-primary);
+    }
+
+    h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-fg-primary);
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 14px;
+      max-width: 720px;
+    }
+
+    strong {
+      color: var(--color-fg-primary);
+      font-weight: 600;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--color-bg-muted);
+      color: var(--color-fg-primary);
+      border: 1px solid var(--color-border-default);
+    }
+
+    /* Metadata Grid */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 20px;
+    }
+
+    .meta-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-fg-tertiary);
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--color-fg-primary);
+      line-height: 1.45;
+    }
+
+    .meta-sub {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--color-fg-tertiary);
+    }
+
+    @media (max-width: 720px) {
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Callouts */
+    .callout {
+      margin: 16px 0;
+      padding: 16px 20px;
+      background: var(--color-bg-brand-subtle);
+      border: 1px solid var(--color-border-brand-subtle);
+      border-left: 4px solid var(--color-bg-brand);
+      border-radius: var(--radius-lg);
+    }
+
+    .callout p {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 500;
+      line-height: 1.6;
+      color: var(--color-fg-primary);
+      max-width: none;
+    }
+
+    /* Cards */
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .info-card {
+      padding: 16px 18px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .info-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--color-fg-tertiary);
+    }
+
+    @media (max-width: 760px) {
+      .card-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .card-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Approach Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .step-card {
+      padding: 16px 18px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-full);
+      background: var(--color-bg-brand-pill);
+      color: var(--color-fg-link);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--color-fg-tertiary);
+    }
+
+    @media (max-width: 760px) {
+      .steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Visual Cards & Diagrams */
+    .visual-card {
+      margin: 18px 0;
+      padding: 20px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .visual-card svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .visual-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-fg-tertiary);
+      margin-bottom: 12px;
+    }
+
+    /* Token Naming Anatomy */
+    .anatomy-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 8px 0 4px;
+    }
+
+    .anatomy-dash {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: #94A3B8;
+      font-weight: 600;
+    }
+
+    .anatomy-part {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid;
+      min-width: 96px;
+    }
+
+    .anatomy-code {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .anatomy-role {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 4px;
+      opacity: 0.85;
+    }
+
+    .anatomy-part--comp {
+      background: var(--color-bg-brand-pill);
+      border-color: var(--color-border-brand-subtle);
+      color: var(--color-fg-link);
+    }
+
+    .anatomy-part--var {
+      background: var(--color-bg-info-subtle);
+      border-color: #BFDBFE;
+      color: var(--color-fg-info);
+    }
+
+    .anatomy-part--prop {
+      background: var(--color-bg-success-subtle);
+      border-color: var(--color-border-success-subtle);
+      color: var(--color-fg-success);
+    }
+
+    .anatomy-part--state {
+      background: var(--color-bg-warning-subtle);
+      border-color: #FDE68A;
+      color: var(--color-fg-warning);
+    }
+
+    /* Side-by-side media grid */
+    .media-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .media-grid-2 .video-figure {
+      margin: 0;
+    }
+
+    @media (max-width: 760px) {
+      .media-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Audit Bars */
+    .audit-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .audit-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 44px;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .audit-name {
+      font-weight: 600;
+      color: var(--color-fg-primary);
+    }
+
+    .audit-track {
+      height: 10px;
+      background: var(--color-bg-muted);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .audit-fill {
+      height: 100%;
+      background: var(--color-bg-brand);
+      border-radius: var(--radius-full);
+    }
+
+    .audit-pct {
+      font-weight: 700;
+      color: var(--color-fg-primary);
+      text-align: right;
+    }
+
+    /* Gap Chips */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--color-bg-subtle);
+      border: 1px solid var(--color-border-default);
+      color: var(--color-fg-primary);
+    }
+
+    /* Benchmark Table */
+    .table-wrap {
+      margin: 18px 0 10px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-xl);
+      overflow-x: auto;
+      box-shadow: var(--shadow-xs);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    th {
+      text-align: left;
+      padding: 11px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-fg-tertiary);
+      background: var(--color-bg-subtle);
+      border-bottom: 1px solid var(--color-border-default);
+    }
+
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--color-border-subtle);
+      vertical-align: top;
+      color: var(--color-fg-secondary);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Badge vs Tag Demo */
+    .split-demo {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    @media (max-width: 640px) {
+      .split-demo {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .demo-panel {
+      padding: 16px 18px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-lg);
+    }
+
+    .demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 8px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pill-badge--brand {
+      background: var(--color-bg-brand-pill);
+      color: var(--color-fg-link);
+    }
+
+    .pill-badge--success {
+      background: var(--color-bg-success-subtle);
+      color: var(--color-fg-success);
+    }
+
+    .pill-badge--warning {
+      background: var(--color-bg-warning-subtle);
+      color: var(--color-fg-warning);
+    }
+
+    .pill-badge--danger {
+      background: var(--color-bg-danger-subtle);
+      color: var(--color-fg-danger);
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border-strong);
+      background: transparent;
+      color: var(--color-fg-secondary);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .demo-note {
+      margin: 0;
+      font-size: 13px;
+      color: var(--color-fg-tertiary);
+      line-height: 1.4;
+    }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .kpi-card {
+      padding: 16px 18px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .kpi-val {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--color-fg-primary);
+      line-height: 1.15;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--color-fg-tertiary);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 760px) {
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Media Figures */
+    .video-figure {
+      margin: 18px 0;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .video-figure--hero {
+      border-color: var(--color-border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .video-stage {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: #0F172A;
+      overflow: hidden;
+    }
+
+    .video-stage video,
+    .video-stage img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .video-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.54) 0%, rgba(15, 23, 42, 0.84) 100%);
+      color: #FFFFFF;
+      transition: opacity 200ms ease;
+    }
+
+    .video-figure.is-ready .video-placeholder {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .record-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .record-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: var(--radius-full);
+      background: #EF4444;
+    }
+
+    .record-dot--shot {
+      background: #A78BFA;
+    }
+
+    .placeholder-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      max-width: 460px;
+    }
+
+    .video-figure--hero .placeholder-title {
+      font-size: clamp(18px, 2.4vw, 22px);
+    }
+
+    .placeholder-spec {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.82);
+      margin: 0 0 8px;
+    }
+
+    .placeholder-path {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #DDD6FE;
+      background: rgba(105, 56, 239, 0.32);
+      border: 1px solid rgba(217, 214, 254, 0.35);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      word-break: break-all;
+    }
+
+    .video-controls {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: none;
+    }
+
+    .video-figure.is-ready .video-controls {
+      display: flex;
+    }
+
+    .video-ctrl-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.75);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .video-caption-bar {
+      padding: 11px 15px;
+      background: var(--color-bg-subtle);
+      border-top: 1px solid var(--color-border-subtle);
+    }
+
+    .video-caption {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--color-fg-secondary);
+      max-width: none;
+    }
+
+    .note-muted {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--color-fg-tertiary);
+      font-style: italic;
+      max-width: 720px;
+      margin: 0;
+    }
+
+    /* Progressive Disclosure Toggle */
+    details.hood-toggle {
+      margin: 18px 0;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+
+    details.hood-toggle summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--color-fg-link);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+    }
+
+    details.hood-toggle summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.hood-toggle summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--color-fg-tertiary);
+      transition: transform 160ms ease;
+    }
+
+    details.hood-toggle[open] summary::after {
+      content: "−";
+      color: var(--color-fg-brand);
+    }
+
+    details.hood-toggle summary:hover {
+      background: var(--color-bg-brand-subtle);
+    }
+
+    .hood-body {
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--color-border-subtle);
+    }
+
+    .hood-body>p:first-child {
+      margin-top: 14px;
+    }
+
+    /* Interactive 6-state button preview */
+    .states-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 10px 0 4px;
+    }
+
+    .state-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .state-btn {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      line-height: 1.2;
+    }
+
+    .state-btn--default {
+      background: #6938EF;
+      color: #FFFFFF;
+    }
+
+    .state-btn--hover {
+      background: #5925DC;
+      color: #FFFFFF;
+    }
+
+    .state-btn--active {
+      background: #4A1FB8;
+      color: #FFFFFF;
+      transform: translateY(1px);
+    }
+
+    .state-btn--focus {
+      background: #6938EF;
+      color: #FFFFFF;
+      box-shadow: 0 0 0 3px #EBE9FE;
+    }
+
+    .state-btn--disabled {
+      background: #F1F5F9;
+      color: #94A3B8;
+      border-color: #E2E8F0;
+    }
+
+    .state-btn--error {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border-color: #FCA5A5;
+    }
+
+    .state-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--color-fg-tertiary);
+    }
+
+    /* Audit leak pill row */
+    .leak-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .leak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: var(--color-bg-warning-subtle);
+      color: var(--color-fg-warning);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Progression Flow Strip */
+    .flow-strip {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      margin: 16px 0;
+    }
+
+    .flow-node {
+      padding: 12px 14px;
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+      text-align: center;
+    }
+
+    .flow-node--brand {
+      background: var(--color-bg-brand-subtle);
+      border-color: var(--color-border-brand-subtle);
+    }
+
+    .flow-count {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-fg-brand);
+      margin-bottom: 2px;
+    }
+
+    .flow-title {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-fg-primary);
+      line-height: 1.3;
+    }
+
+    .flow-arrow {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--color-fg-tertiary);
+      text-align: center;
+    }
+
+    @media (max-width: 720px) {
+      .flow-strip {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .flow-arrow {
+        transform: rotate(90deg);
+        line-height: 1;
+      }
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--color-border-default);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--color-fg-tertiary);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressBar"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>SuperHire</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="topbar-meta">BOLT DESIGN SYSTEM</span>
+        <button type="button" class="plan-toggle-btn" id="planToggle" aria-expanded="false"
+          aria-controls="recordingDrawer">
+          <span>Capture Plan</span>
+          <span class="plan-count" id="planCount">0/6</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="recording-drawer" id="recordingDrawer">
+      <div class="recording-drawer-inner">
+        <div class="recording-drawer-head">
+          <h2 class="recording-drawer-title">6 Visual Captures · 16:10 · Figma + Zeroheight + Storybook</h2>
+          <p class="recording-drawer-note">
+            Save into <code>case-study-assets/</code> to auto-replace placeholders.
+          </p>
+        </div>
+        <div class="checklist-grid">
+          <label class="checklist-card" data-clip="b01"><input type="checkbox" />
+            <div>
+              <div class="checklist-title">01 · Hero Walkthrough (20-30s)</div>
+              <div class="checklist-meta">Autoplay video loop</div><span
+                class="checklist-file">videos/bolt-01-hero-walkthrough.mp4</span>
+            </div>
+          </label>
+          <label class="checklist-card" data-clip="b02"><input type="checkbox" />
+            <div>
+              <div class="checklist-title">02 · Priority Matrix</div>
+              <div class="checklist-meta">Screenshot (readable crop)</div><span
+                class="checklist-file">bolt-04-priority-matrix.png</span>
+            </div>
+          </label>
+          <label class="checklist-card" data-clip="b03"><input type="checkbox" />
+            <div>
+              <div class="checklist-title">03 · Figma Variables &amp; Bindings</div>
+              <div class="checklist-meta">Screenshot (light mode)</div><span
+                class="checklist-file">bolt-02-token-variables.png</span>
+            </div>
+          </label>
+          <label class="checklist-card" data-clip="b04"><input type="checkbox" />
+            <div>
+              <div class="checklist-title">04 · Zeroheight Color &amp; Token Docs</div>
+              <div class="checklist-meta">Screenshot (light mode)</div><span
+                class="checklist-file">bolt-03-zeroheight-color.png</span>
+            </div>
+          </label>
+          <label class="checklist-card" data-clip="b05"><input type="checkbox" />
+            <div>
+              <div class="checklist-title">05 · Badge vs Tag &amp; States (10-15s)</div>
+              <div class="checklist-meta">Autoplay video loop</div><span
+                class="checklist-file">videos/bolt-03-variants-states.mp4</span>
+            </div>
+          </label>
+          <label class="checklist-card" data-clip="b06"><input type="checkbox" />
+            <div>
+              <div class="checklist-title">06 · Storybook &amp; Docs (15-20s)</div>
+              <div class="checklist-meta">Autoplay video loop</div><span
+                class="checklist-file">videos/bolt-05-storybook-docs.mp4</span>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-layout">
+    <aside class="toc" aria-label="Sections">
+      <ul class="toc-list">
+        <li><a class="toc-link is-active" href="#context">Overview</a></li>
+        <li><a class="toc-link" href="#tldr">The Short Version</a></li>
+        <li><a class="toc-link" href="#act-1">Act 1 · Moving Fast</a></li>
+        <li><a class="toc-link" href="#act-2">Act 2 · Auditing Reality</a></li>
+        <li><a class="toc-link" href="#act-3">Act 3 · Three Small Rules</a></li>
+        <li><a class="toc-link" href="#act-4">Act 4 · Core + Domain</a></li>
+        <li><a class="toc-link" href="#act-5">Act 5 · Earning Trust</a></li>
+        <li><a class="toc-link" href="#outcome">Three Portals</a></li>
+      </ul>
+    </aside>
+
+    <main class="article-shell">
+      <!-- HERO -->
+      <section id="context" class="section-block" style="margin-top: 0">
+        <span class="eyebrow">SUPERHIRE • BOLT DESIGN SYSTEM</span>
+        <h1>One design system to keep three SuperHire portals in sync</h1>
+
+        <div class="meta-grid">
+          <div>
+            <span class="meta-label">Role</span>
+            <div class="meta-value">Founding Product Designer</div>
+          </div>
+          <div>
+            <span class="meta-label">Scope</span>
+            <div class="meta-value">3 Connected Portals</div>
+            <div class="meta-sub">Recruiter · Employer · Internal</div>
+          </div>
+          <div>
+            <span class="meta-label">System</span>
+            <div class="meta-value">1,035 Tokens · 55 Docs</div>
+            <div class="meta-sub">44 core components · Storybook · Zeroheight</div>
+          </div>
+        </div>
+
+        <p>
+          We were building one hiring platform with three different portals: one for
+          <strong>recruiters</strong>, one for <strong>employers</strong>, and one for our
+          <strong>internal team</strong>.
+        </p>
+        <p>
+          To get the first version of the Recruiter Portal out the door, we skipped the design
+          system and jumped straight into screens. It worked for shipping v1. Then we looked
+          around at what it actually cost to keep building that way.
+        </p>
+
+        <figure class="video-figure video-figure--hero" data-mode="autoplay">
+          <div class="video-stage">
+            <video src="case-study-assets/videos/bolt-01-hero-walkthrough.mp4"
+              poster="case-study-assets/bolt-01-overview.png" muted loop playsinline preload="metadata"></video>
+            <div class="video-placeholder">
+              <div class="record-pill"><span class="record-dot"></span>Clip 01 · Hero Walkthrough</div>
+              <p class="placeholder-title">Figma components → Variables → Live portals</p>
+              <p class="placeholder-spec">20–30s · 16:10 · 60fps · muted autoplay loop</p>
+              <span class="placeholder-path">case-study-assets/videos/bolt-01-hero-walkthrough.mp4</span>
+            </div>
+            <div class="video-controls"><button type="button" class="video-ctrl-btn js-play-toggle">Pause</button></div>
+          </div>
+          <figcaption class="video-caption-bar">
+            <p class="video-caption"><strong>Bolt in action:</strong> Shared Figma components and variables powering the
+              Recruiter, Employer, and Internal portals.</p>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- THE SHORT VERSION -->
+      <section id="tldr" class="section-block">
+        <span class="eyebrow">TL;DR</span>
+        <h2>The short version</h2>
+        <div class="callout">
+          <p>
+            Before repeating our v1 guesswork on the Employer and Internal portals, I paused and
+            built <strong>Bolt</strong> from scratch. I audited 27 real screens, separated raw
+            colors from their actual jobs, split status pills from tags, mapped every interactive
+            state upfront, and paired Figma 1-to-1 with Storybook and written docs. The library
+            started with 44 core components and grew to 55 documented pieces across all three
+            portals.
+          </p>
+        </div>
+      </section>
+
+      <!-- ACT 1: THE TAX OF MOVING FAST -->
+      <section id="act-1" class="section-block">
+        <span class="eyebrow">Act 1 · The Tax of Moving Fast</span>
+        <h2>When moving fast started costing us twice</h2>
+        <p>
+          Without a shared library, every new screen felt like starting from a blank page.
+          Engineers had to open static designs and hunt down colors, spacing, font sizes, and
+          button styles by hand. With the <strong>Employer Portal</strong> next in line and the
+          <strong>Internal Portal</strong> right behind it, repeating that habit meant
+          multiplying every small crack across three products.
+        </p>
+        <div class="card-grid-3">
+          <div class="info-card">
+            <h3>Visual drift</h3>
+            <p>Buttons, forms, and spacing shifted slightly from screen to screen. Under tight deadlines, hover, focus,
+              disabled, and error states were easy to forget.</p>
+          </div>
+          <div class="info-card">
+            <h3>Slack ping-pong</h3>
+            <p>Designers and developers lost focus checking the same small questions: <em>Which gray goes here? Is this
+                badge clickable? What happens on error?</em></p>
+          </div>
+          <div class="info-card">
+            <h3>Rebuilding the basics</h3>
+            <p>Engineers kept re-coding the same tables, filters, drawers, and modals instead of shipping features. One
+              tiny fix meant touching dozens of places.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <p>A design system stops a team from arguing about the basics every single sprint.</p>
+        </div>
+      </section>
+
+      <!-- ACT 2: AUDITING REALITY -->
+      <section id="act-2" class="section-block">
+        <span class="eyebrow">Act 2 · Auditing Reality, Not a Wish List</span>
+        <h2>Auditing 27 real screens instead of guessing</h2>
+        <p>
+          When you build a design system from scratch, it is tempting to spend weeks crafting
+          fancy components nobody has asked for yet. I took the opposite route and audited
+          <strong>27 real screens</strong> across the portals to see what actually carried the
+          product.
+        </p>
+
+        <div class="card-grid-2">
+          <div class="info-card">
+            <h3>Boring pieces did the heavy lifting</h3>
+            <div class="audit-bars">
+              <div class="audit-row"><span class="audit-name">Icons</span>
+                <div class="audit-track">
+                  <div class="audit-fill" style="width: 85%"></div>
+                </div><span class="audit-pct">85%</span>
+              </div>
+              <div class="audit-row"><span class="audit-name">Badges</span>
+                <div class="audit-track">
+                  <div class="audit-fill" style="width: 67%"></div>
+                </div><span class="audit-pct">67%</span>
+              </div>
+              <div class="audit-row"><span class="audit-name">Icon Buttons</span>
+                <div class="audit-track">
+                  <div class="audit-fill" style="width: 59%"></div>
+                </div><span class="audit-pct">59%</span>
+              </div>
+              <div class="audit-row"><span class="audit-name">Buttons</span>
+                <div class="audit-track">
+                  <div class="audit-fill" style="width: 56%"></div>
+                </div><span class="audit-pct">56%</span>
+              </div>
+            </div>
+            <div class="leak-row">
+              <span class="leak-pill">34 raw buttons found</span>
+              <span class="leak-pill">12 raw dividers</span>
+              <span class="leak-pill">5 raw inputs</span>
+            </div>
+          </div>
+          <div class="info-card">
+            <h3>8 missing gaps made the list early</h3>
+            <p>Specced before future screens had to invent one-off workarounds.</p>
+            <div class="chip-wrap">
+              <span class="chip-code">Alert</span>
+              <span class="chip-code">Skeleton</span>
+              <span class="chip-code">Spinner</span>
+              <span class="chip-code">ConfirmDialog</span>
+              <span class="chip-code">Popover</span>
+              <span class="chip-code">Pagination</span>
+              <span class="chip-code">Breadcrumb</span>
+              <span class="chip-code">ProgressBar</span>
+            </div>
+          </div>
+        </div>
+
+        <figure class="video-figure" data-mode="image">
+          <div class="video-stage">
+            <img src="case-study-assets/bolt-04-priority-matrix.png" alt="Bolt Design System 2x2 priority matrix" />
+            <div class="video-placeholder">
+              <div class="record-pill"><span class="record-dot record-dot--shot"></span>Shot 02 · Priority Matrix</div>
+              <p class="placeholder-title">2×2 Component Priority Matrix</p>
+              <p class="placeholder-spec">16:10 · readable crop · highlight P0 items</p>
+              <span class="placeholder-path">case-study-assets/bolt-04-priority-matrix.png</span>
+            </div>
+          </div>
+          <figcaption class="video-caption-bar">
+            <p class="video-caption"><strong>Focused roadmap:</strong> Everyday controls standardized first, rare
+              components saved for later.</p>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ACT 3: THREE SMALL RULES -->
+      <section id="act-3" class="section-block">
+        <span class="eyebrow">Act 3 · Three Small Rules That Did the Heavy Lifting</span>
+        <h2>Rules keep a product cohesive, not just pretty components</h2>
+        <p>
+          Drawing components is the easy part. Writing clear rules so everyone knows
+          <em>which</em> piece to pick, and <em>why</em>, is what actually stops drift from
+          creeping back in.
+        </p>
+
+        <h3>1. Give every color a job, not a hex code</h3>
+        <p>
+          Think of color like paint in a house. You might buy one bucket of violet paint
+          (<code>#6938EF</code>). If you slap that bucket directly onto buttons, links, and
+          keyboard focus rings, making links darker for readability later means accidentally
+          repainting your buttons too. Bolt splits every color into <strong>the paint bucket</strong>,
+          <strong>its job</strong>, and <strong>the room it goes in</strong>.
+        </p>
+
+        <!-- PLAIN-ENGLISH 1-TO-MANY DIAGRAM -->
+        <div class="visual-card">
+          <div class="visual-label">One bucket of paint, three separate jobs</div>
+          <svg viewBox="0 0 840 220" role="img"
+            aria-label="One violet paint bucket feeds three separate jobs: button fills, brand text and icons, and focus rings">
+            <defs>
+              <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                orient="auto-start-reverse">
+                <path d="M0 1L10 5L0 9z" fill="#6938EF" />
+              </marker>
+            </defs>
+
+            <text x="16" y="20" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#64748B">1 · THE
+              PAINT BUCKET</text>
+            <text x="282" y="20" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#6938EF">2 · ITS
+              JOB (MEANING)</text>
+            <text x="580" y="20" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#047857">3 ·
+              WHERE IT LIVES</text>
+
+            <rect x="16" y="72" width="212" height="86" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+            <rect x="30" y="90" width="46" height="50" rx="8" fill="#6938EF" />
+            <text x="88" y="112" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#0F172A">Brand
+              Violet</text>
+            <text x="88" y="131" font-family="ui-monospace, monospace" font-size="12" fill="#64748B">#6938EF</text>
+
+            <path d="M228 115 L254 115 L254 58 L276 58" fill="none" stroke="#6938EF" stroke-width="1.6"
+              marker-end="url(#arr-v)" />
+            <line x1="228" y1="115" x2="276" y2="115" stroke="#6938EF" stroke-width="1.6" marker-end="url(#arr-v)" />
+            <path d="M228 115 L254 115 L254 172 L276 172" fill="none" stroke="#6938EF" stroke-width="1.6"
+              marker-end="url(#arr-v)" />
+
+            <rect x="282" y="34" width="244" height="48" rx="10" fill="#FAFAFF" stroke="#D9D6FE" stroke-width="1.3" />
+            <text x="298" y="55" font-family="Inter, sans-serif" font-size="13.5" font-weight="600"
+              fill="#0F172A">Action fills</text>
+            <text x="298" y="72" font-family="Inter, sans-serif" font-size="11.5" fill="#64748B">Solid backgrounds
+              people click</text>
+
+            <rect x="282" y="91" width="244" height="48" rx="10" fill="#FAFAFF" stroke="#D9D6FE" stroke-width="1.3" />
+            <text x="298" y="112" font-family="Inter, sans-serif" font-size="13.5" font-weight="600"
+              fill="#0F172A">Brand text &amp; icons</text>
+            <text x="298" y="129" font-family="Inter, sans-serif" font-size="11.5" fill="#64748B">Can shift darker
+              without breaking fills</text>
+
+            <rect x="282" y="148" width="244" height="48" rx="10" fill="#FAFAFF" stroke="#D9D6FE" stroke-width="1.3" />
+            <text x="298" y="169" font-family="Inter, sans-serif" font-size="13.5" font-weight="600"
+              fill="#0F172A">Keyboard focus rings</text>
+            <text x="298" y="186" font-family="Inter, sans-serif" font-size="11.5" fill="#64748B">Clear outlines when
+              tabbing around</text>
+
+            <line x1="526" y1="58" x2="574" y2="58" stroke="#6938EF" stroke-width="1.6" marker-end="url(#arr-v)" />
+            <line x1="526" y1="115" x2="574" y2="115" stroke="#6938EF" stroke-width="1.6" marker-end="url(#arr-v)" />
+            <line x1="526" y1="172" x2="574" y2="172" stroke="#6938EF" stroke-width="1.6" marker-end="url(#arr-v)" />
+
+            <rect x="580" y="34" width="244" height="48" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.3" />
+            <text x="596" y="55" font-family="Inter, sans-serif" font-size="13.5" font-weight="600"
+              fill="#0F172A">Primary buttons</text>
+            <text x="596" y="72" font-family="Inter, sans-serif" font-size="11.5" fill="#047857">Across all 3
+              portals</text>
+
+            <rect x="580" y="91" width="244" height="48" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.3" />
+            <text x="596" y="112" font-family="Inter, sans-serif" font-size="13.5" font-weight="600"
+              fill="#0F172A">Active tab labels</text>
+            <text x="596" y="129" font-family="Inter, sans-serif" font-size="11.5" fill="#047857">Stay crisp and
+              readable</text>
+
+            <rect x="580" y="148" width="244" height="48" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.3" />
+            <text x="596" y="169" font-family="Inter, sans-serif" font-size="13.5" font-weight="600"
+              fill="#0F172A">Interactive controls</text>
+            <text x="596" y="186" font-family="Inter, sans-serif" font-size="11.5" fill="#047857">Consistent keyboard
+              navigation</text>
+          </svg>
+        </div>
+
+        <details class="hood-toggle">
+          <summary>Peek under the hood: how the 1,035 tokens are named</summary>
+          <div class="hood-body">
+            <p>
+              Every component token reads left to right like a short sentence.
+              <code>--button-primary-bg-hover</code> simply means
+              <em>"the background of a primary button when hovered."</em>
+            </p>
+            <div class="anatomy-row">
+              <span class="anatomy-dash">--</span>
+              <div class="anatomy-part anatomy-part--comp"><span class="anatomy-code">button</span><span
+                  class="anatomy-role">Component</span></div>
+              <span class="anatomy-dash">-</span>
+              <div class="anatomy-part anatomy-part--var"><span class="anatomy-code">primary</span><span
+                  class="anatomy-role">Variant</span></div>
+              <span class="anatomy-dash">-</span>
+              <div class="anatomy-part anatomy-part--prop"><span class="anatomy-code">bg</span><span
+                  class="anatomy-role">Property</span></div>
+              <span class="anatomy-dash">-</span>
+              <div class="anatomy-part anatomy-part--state"><span class="anatomy-code">hover</span><span
+                  class="anatomy-role">State</span></div>
+            </div>
+            <p style="margin: 12px 0 0; font-size: 13px; color: var(--color-fg-tertiary);">
+              Total: <strong>1,035 tokens</strong> across three tiers: <strong>162</strong> raw
+              primitives, <strong>230</strong> global semantic roles, and <strong>643</strong>
+              component-level tokens.
+            </p>
+          </div>
+        </details>
+
+        <div class="media-grid-2">
+          <figure class="video-figure" data-mode="image">
+            <div class="video-stage">
+              <img src="case-study-assets/bolt-02-token-variables.png"
+                alt="Figma Bolt variable collections and component bindings" />
+              <div class="video-placeholder">
+                <div class="record-pill"><span class="record-dot record-dot--shot"></span>Shot 03 · Figma Variables
+                </div>
+                <p class="placeholder-title">Primitives → Global → Component</p>
+                <p class="placeholder-spec">16:10 · light mode · variable bindings</p>
+                <span class="placeholder-path">case-study-assets/bolt-02-token-variables.png</span>
+              </div>
+            </div>
+            <figcaption class="video-caption-bar">
+              <p class="video-caption"><strong>Figma:</strong> Variables wired straight to component properties.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="video-figure" data-mode="image">
+            <div class="video-stage">
+              <img src="case-study-assets/bolt-03-zeroheight-color.png"
+                alt="Zeroheight documentation showing color swatches and semantic token mapping" />
+              <div class="video-placeholder">
+                <div class="record-pill"><span class="record-dot record-dot--shot"></span>Shot 04 · Zeroheight Docs
+                </div>
+                <p class="placeholder-title">Color &amp; token documentation</p>
+                <p class="placeholder-spec">16:10 · light mode · swatch to usage table</p>
+                <span class="placeholder-path">case-study-assets/bolt-03-zeroheight-color.png</span>
+              </div>
+            </div>
+            <figcaption class="video-caption-bar">
+              <p class="video-caption"><strong>Docs:</strong> Every token mapped with swatch, role, and usage rule.</p>
+            </figcaption>
+          </figure>
+        </div>
+
+        <h3 style="margin-top: 28px;">2. End the <code>Badge</code> vs. <code>Tag</code> identity crisis</h3>
+        <p>
+          On early screens, status labels and skill chips started looking nearly identical.
+          Drawing a hard line stopped people from guessing which pill to grab.
+        </p>
+
+        <div class="split-demo">
+          <div class="demo-panel">
+            <h3>Badge (status, priority, count)</h3>
+            <div class="demo-row">
+              <span class="pill-badge pill-badge--brand">Priority</span>
+              <span class="pill-badge pill-badge--success">Paid</span>
+              <span class="pill-badge pill-badge--warning">Pending</span>
+              <span class="pill-badge pill-badge--danger">Failed</span>
+            </div>
+            <p class="demo-note">Soft tinted fill · no border · never removable</p>
+          </div>
+          <div class="demo-panel">
+            <h3>Tag (skill, label, metadata)</h3>
+            <div class="demo-row">
+              <span class="pill-tag">React</span>
+              <span class="pill-tag">10% TDS</span>
+              <span class="pill-tag">Remote ×</span>
+              <span class="pill-tag">TypeScript</span>
+            </div>
+            <p class="demo-note">1px border · transparent fill · removable</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 28px;">3. Design the messy states, not just the happy path</h3>
+        <p>
+          Static mockups love the happy path. Real software lives in hovers, focus rings,
+          disabled buttons, and red validation messages. I baked all <strong>6 states</strong>
+          into every interactive control upfront, and enforced <strong>tabular numerals</strong>
+          globally so candidate counts, salaries, and payouts line up neatly without jumping.
+        </p>
+
+        <div class="visual-card">
+          <div class="visual-label">All 6 interactive states designed upfront</div>
+          <div class="states-strip">
+            <div class="state-chip"><span class="state-btn state-btn--default">Submit</span><span
+                class="state-label">Default</span></div>
+            <div class="state-chip"><span class="state-btn state-btn--hover">Submit</span><span
+                class="state-label">Hover</span></div>
+            <div class="state-chip"><span class="state-btn state-btn--active">Submit</span><span
+                class="state-label">Active</span></div>
+            <div class="state-chip"><span class="state-btn state-btn--focus">Submit</span><span
+                class="state-label">Focus</span></div>
+            <div class="state-chip"><span class="state-btn state-btn--disabled">Submit</span><span
+                class="state-label">Disabled</span></div>
+            <div class="state-chip"><span class="state-btn state-btn--error">Required</span><span
+                class="state-label">Error</span></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <p><strong>The trade-off:</strong> Slowing down briefly before starting the Employer Portal meant wiring every
+            variable upfront. The payoff was never having to rebuild the basics when portals two and three arrived.</p>
+        </div>
+
+        <figure class="video-figure" data-mode="autoplay">
+          <div class="video-stage">
+            <video src="case-study-assets/videos/bolt-03-variants-states.mp4"
+              poster="case-study-assets/bolt-03-badge-tag.png" muted loop playsinline preload="metadata"></video>
+            <div class="video-placeholder">
+              <div class="record-pill"><span class="record-dot"></span>Clip 05 · Variants &amp; States</div>
+              <p class="placeholder-title">Badge vs Tag &amp; interactive states</p>
+              <p class="placeholder-spec">10–15s · 16:10 · 60fps · muted autoplay loop</p>
+              <span class="placeholder-path">case-study-assets/videos/bolt-03-variants-states.mp4</span>
+            </div>
+            <div class="video-controls"><button type="button" class="video-ctrl-btn js-play-toggle">Pause</button></div>
+          </div>
+          <figcaption class="video-caption-bar">
+            <p class="video-caption"><strong>States in action:</strong> <code>Badge</code> vs. <code>Tag</code> split
+              plus button and input states.</p>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ACT 4: COMPOSABILITY (CORE + DOMAIN) -->
+      <section id="act-4" class="section-block">
+        <span class="eyebrow">Act 4 · How Small Pieces Snap Into Whole Screens</span>
+        <h2>Two simple buckets instead of chemistry labels</h2>
+        <p>
+          Bolt skips labels like <em>atoms</em> and <em>molecules</em>. Every component lives
+          in one of two plain-English buckets, keeping Storybook and Zeroheight flat and easy to
+          search without debating edge cases.
+        </p>
+
+        <div class="card-grid-2">
+          <div class="info-card">
+            <h3>Core Components (44)</h3>
+            <p>Reusable anywhere across SuperHire: <code>Button</code>, <code>Input</code>, <code>Badge</code>,
+              <code>Tag</code>, <code>Modal</code>, <code>Table</code>.
+            </p>
+          </div>
+          <div class="info-card">
+            <h3>Domain Patterns (11)</h3>
+            <p>Built by snapping core pieces together for hiring workflows: <code>JobCard</code>,
+              <code>CandidateCard</code>, <code>EmployerJobCard</code>, <code>HiringProgressTracker</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="flow-strip" aria-label="Progression from tokens to portal screens">
+          <div class="flow-node"><span class="flow-count">1,035</span><span class="flow-title">Tokens</span></div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node"><span class="flow-count">44</span><span class="flow-title">Core Components</span></div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node flow-node--brand"><span class="flow-count">11</span><span class="flow-title">Domain
+              Patterns</span></div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node"><span class="flow-count">3</span><span class="flow-title">Portal Screens</span></div>
+        </div>
+      </section>
+
+      <!-- ACT 5: EARNING TRUST -->
+      <section id="act-5" class="section-block">
+        <span class="eyebrow">Act 5 · A System Only Works If People Trust It</span>
+        <h2>Keeping Figma, code, and docs telling the same story</h2>
+        <p>
+          A gorgeous Figma file sitting in a forgotten tab is not a design system. For Bolt to
+          actually get used, it had to stay honest with the product and easy to check on a busy
+          week.
+        </p>
+        <div class="flow-strip" aria-label="Rollout flow from Figma to Storybook and Zeroheight">
+          <div class="flow-node"><span class="flow-count">Design</span><span class="flow-title">Figma Variables</span>
+          </div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node"><span class="flow-count">Export</span><span class="flow-title">Tokens JSON</span></div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node"><span class="flow-count">Version</span><span class="flow-title">GitHub</span></div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node flow-node--brand"><span class="flow-count">Reference</span><span
+              class="flow-title">Zeroheight &amp; Storybook</span></div>
+        </div>
+        <div class="card-grid-2">
+          <div class="info-card">
+            <h3>1-to-1 with real code</h3>
+            <p>I skipped invented "concept" variants in Figma. Every variant maps cleanly to what engineers actually
+              ship.</p>
+          </div>
+          <div class="info-card">
+            <h3>Live Storybook previews</h3>
+            <p>Engineers inspect real interactive states and spacing instead of squinting at static screenshots.</p>
+          </div>
+          <div class="info-card">
+            <h3>One home in Zeroheight</h3>
+            <p>Every component has a plain-language doc page so answers stay searchable instead of buried in Slack.</p>
+          </div>
+          <div class="info-card">
+            <h3>A quiet safety net</h3>
+            <p>An automated check (<code>npm run verify:ds</code>) catches stray hex codes and broken tokens before
+              anything merges.</p>
+          </div>
+        </div>
+
+        <figure class="video-figure" data-mode="autoplay">
+          <div class="video-stage">
+            <video src="case-study-assets/videos/bolt-05-storybook-docs.mp4" poster="case-study-assets/bolt-05-docs.png"
+              muted loop playsinline preload="metadata"></video>
+            <div class="video-placeholder">
+              <div class="record-pill"><span class="record-dot"></span>Clip 06 · Storybook &amp; Docs</div>
+              <p class="placeholder-title">Interactive previews &amp; component documentation</p>
+              <p class="placeholder-spec">15–20s · 16:10 · 60fps · muted autoplay loop</p>
+              <span class="placeholder-path">case-study-assets/videos/bolt-05-storybook-docs.mp4</span>
+            </div>
+            <div class="video-controls"><button type="button" class="video-ctrl-btn js-play-toggle">Pause</button></div>
+          </div>
+          <figcaption class="video-caption-bar">
+            <p class="video-caption"><strong>Single reference:</strong> Storybook previews paired with Zeroheight usage
+              rules.</p>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- THE PAYOFF -->
+      <section id="outcome" class="section-block">
+        <span class="eyebrow">The Payoff</span>
+        <h2>Three portals, one family</h2>
+        <p>
+          Once Bolt was in place, designing new Employer and Internal screens stopped feeling like
+          redrawing old modals from memory. All three portals finally felt like rooms in the same
+          house instead of three separate apps stitched together.
+        </p>
+
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-val">3</div>
+            <div class="kpi-label">Connected portals</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">55</div>
+            <div class="kpi-label">Documented components (44 core)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">1,035</div>
+            <div class="kpi-label">Design tokens across 3 tiers</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">27</div>
+            <div class="kpi-label">Real screens audited</div>
+          </div>
+        </div>
+
+        <details class="hood-toggle">
+          <summary>For context: external industry benchmarks (not internal SuperHire data)</summary>
+          <div class="hood-body">
+            <p>
+              SuperHire did not log sprint hours before and after Bolt. These external studies
+              help put the scale of a system this size in context:
+            </p>
+            <div class="table-wrap" style="margin-top: 10px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>What was measured</th>
+                    <th>Source</th>
+                    <th>Takeaway</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Building from scratch</strong></td>
+                    <td>Industry estimates</td>
+                    <td>~44 components, tokens, and docs usually take <strong>3 to 4 months (600 to 1,200 hrs)</strong>.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Developer build speed</strong></td>
+                    <td><strong>Sparkbox × IBM Carbon</strong></td>
+                    <td>Standard form built <strong>47% faster</strong> (<strong>4.2 hrs down to 2.0 hrs</strong>).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Designer speed</strong></td>
+                    <td><strong>Figma Efficiency Study (2019)</strong></td>
+                    <td>UI tasks finished <strong>34% faster</strong> with a maintained system.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Handoff time saved</strong></td>
+                    <td><strong>Forrester TEI (Figma Dev Mode)</strong></td>
+                    <td><strong>90+ min/week saved</strong> per developer; <strong>20% to 30%</strong> higher output.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <footer class="footer">
+        <span>Bolt Design System · Case Study</span>
+        <span>SuperHire</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const bar = document.getElementById("progressBar");
+    const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
+    const sections = tocLinks.map((l) => document.querySelector(l.getAttribute("href"))).filter(Boolean);
+
+    function onScroll() {
+      const doc = document.documentElement;
+      const pct = doc.scrollHeight - doc.clientHeight > 0 ? (doc.scrollTop / (doc.scrollHeight - doc.clientHeight)) * 100 : 0;
+      bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      let activeId = sections[0]?.id;
+      for (const s of sections) if (s.getBoundingClientRect().top <= 130) activeId = s.id;
+      tocLinks.forEach((l) => l.classList.toggle("is-active", l.getAttribute("href") === `#${activeId}`));
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    // Capture Plan drawer (0/6)
+    const planToggle = document.getElementById("planToggle");
+    const recordingDrawer = document.getElementById("recordingDrawer");
+    const planCount = document.getElementById("planCount");
+    const cards = Array.from(document.querySelectorAll(".checklist-card"));
+    const storageKey = "bolt-ds-capture-plan-v2";
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch { }
+
+    const syncCount = () => {
+      const done = cards.filter((c) => c.querySelector("input").checked).length;
+      planCount.textContent = `${done}/${cards.length}`;
+    };
+    cards.forEach((card) => {
+      const key = card.dataset.clip;
+      const cb = card.querySelector("input");
+      if (saved[key]) { cb.checked = true; card.classList.add("is-done"); }
+      cb.addEventListener("change", () => {
+        card.classList.toggle("is-done", cb.checked);
+        saved[key] = cb.checked;
+        try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch { }
+        syncCount();
+      });
+    });
+    syncCount();
+
+    planToggle.addEventListener("click", () => {
+      const open = recordingDrawer.classList.toggle("is-open");
+      planToggle.setAttribute("aria-expanded", String(open));
+    });
+
+    // Auto-swap real videos or images in when files exist
+    document.querySelectorAll(".video-figure").forEach((fig) => {
+      const mode = fig.dataset.mode;
+      if (mode === "image") {
+        const img = fig.querySelector("img");
+        if (img) {
+          if (img.complete && img.naturalWidth > 0) fig.classList.add("is-ready");
+          img.addEventListener("load", () => fig.classList.add("is-ready"));
+        }
+        return;
+      }
+      const video = fig.querySelector("video");
+      const playBtn = fig.querySelector(".js-play-toggle");
+      if (!video) return;
+      video.addEventListener("loadeddata", () => {
+        fig.classList.add("is-ready");
+        if (mode === "autoplay") video.play().catch(() => { });
+      });
+      if (playBtn) {
+        playBtn.addEventListener("click", () => {
+          if (video.paused) { video.play(); playBtn.textContent = "Pause"; }
+          else { video.pause(); playBtn.textContent = "Play"; }
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>

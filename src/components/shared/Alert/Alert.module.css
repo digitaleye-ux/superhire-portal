@@ -1,0 +1,114 @@
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--alert-gap);
+  padding: var(--alert-padding-y) var(--alert-padding-x);
+  border-radius: var(--alert-radius);
+  border: var(--alert-border-width) solid var(--alert-info-border);
+  background: var(--alert-info-bg);
+  color: var(--alert-info-fg);
+  transition:
+    opacity var(--motion-overlay-enter) var(--motion-ease),
+    transform var(--motion-overlay-enter) var(--motion-ease);
+}
+
+.sm {
+  padding: var(--alert-padding-y-sm) var(--alert-padding-x-sm);
+}
+
+.neutral {
+  background: var(--alert-neutral-bg);
+  border-color: var(--alert-neutral-border);
+  color: var(--alert-neutral-fg);
+}
+
+.neutral .icon {
+  color: var(--alert-neutral-icon);
+}
+
+.info {
+  background: var(--alert-info-bg);
+  border-color: var(--alert-info-border);
+  color: var(--alert-info-fg);
+}
+
+.info .icon {
+  color: var(--alert-info-icon);
+}
+
+.success {
+  background: var(--alert-success-bg);
+  border-color: var(--alert-success-border);
+  color: var(--alert-success-fg);
+}
+
+.success .icon {
+  color: var(--alert-success-icon);
+}
+
+.warning {
+  background: var(--alert-warning-bg);
+  border-color: var(--alert-warning-border);
+  color: var(--alert-warning-fg);
+}
+
+.warning .icon {
+  color: var(--alert-warning-icon);
+}
+
+.danger {
+  background: var(--alert-danger-bg);
+  border-color: var(--alert-danger-border);
+  color: var(--alert-danger-fg);
+}
+
+.danger .icon {
+  color: var(--alert-danger-icon);
+}
+
+.icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  margin-top: var(--space-0-5);
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--alert-content-gap);
+}
+
+.title {
+  margin: 0;
+}
+
+.description {
+  margin: 0;
+}
+
+.actions {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@media (max-width: 480px) {
+  .alert {
+    flex-wrap: wrap;
+  }
+
+  .actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alert {
+    transition: none;
+  }
+}

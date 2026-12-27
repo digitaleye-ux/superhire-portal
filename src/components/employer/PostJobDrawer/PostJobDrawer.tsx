@@ -8,6 +8,7 @@ import { Dropdown } from "@/components/shared/Dropdown";
 import { CheckCircle2Icon, InfoIcon, PlusIcon, XIcon } from "@/components/shared/Icon";
 import { IconButton } from "@/components/shared/IconButton";
 import { Input } from "@/components/shared/Input";
+import { Modal } from "@/components/shared/Modal";
 import { Radio } from "@/components/shared/Radio";
 import { Switch } from "@/components/shared/Switch";
 import { Tag } from "@/components/shared/Tag";
@@ -490,6 +491,16 @@ export function PostJobDrawer({
                 value={pkgMaxLpa}
                 onChange={(e) => setPkgMaxLpa(e.target.value)}
               />
+            </div>
+          </section>
+
+          <Divider tone="subtle" />
+
+          <section className={s.section}>
+            <h3 className={`${s.sectionTitle} text-style-heading-4`}>
+              Role ownership
+            </h3>
+            <div className={s.grid2}>
               {(teams.length > 0 || canShowCreateTeam) && (
                 <div className={s.field}>
                   <span className={s.fieldLabel}>Hiring team</span>
@@ -949,38 +960,31 @@ export function PostJobDrawer({
         </div>
       </Drawer.Footer>
 
-      {quickModal && (
-        <div
-          className={s.modalBackdrop}
-          onClick={closeQuickModal}
-          role="presentation"
-        >
-          <div
-            className={s.modalDialog}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="quick-assign-modal-title"
-            onClick={(e) => e.stopPropagation()}
+      <Modal
+        open={Boolean(quickModal)}
+        onClose={closeQuickModal}
+        size="sm"
+        ariaLabelledBy="quick-assign-modal-title"
+      >
+        <Modal.Header>
+          <h3
+            id="quick-assign-modal-title"
+            className={`${s.modalTitle} text-style-heading-4`}
           >
-            <div className={s.modalHeader}>
-              <h3
-                id="quick-assign-modal-title"
-                className={`${s.modalTitle} text-style-heading-4`}
-              >
-                {quickModal.kind === "team"
-                  ? "Create new team"
-                  : "Invite team admin"}
-              </h3>
-              <IconButton
-                ariaLabel="Close dialog"
-                size="sm"
-                onClick={closeQuickModal}
-              >
-                <XIcon size="sm" />
-              </IconButton>
-            </div>
+            {quickModal?.kind === "team"
+              ? "Create new team"
+              : "Invite team admin"}
+          </h3>
+          <IconButton
+            ariaLabel="Close dialog"
+            size="sm"
+            onClick={closeQuickModal}
+          >
+            <XIcon size="sm" />
+          </IconButton>
+        </Modal.Header>
 
-            {quickModal.kind === "team" ? (
+        {quickModal?.kind === "team" ? (
               <form className={s.modalForm} onSubmit={handleQuickCreateTeam}>
                 <div className={s.modalBody}>
                   <p className={`${s.modelHint} text-style-body-2`}>
@@ -1080,9 +1084,7 @@ export function PostJobDrawer({
                 </div>
               </form>
             )}
-          </div>
-        </div>
-      )}
+      </Modal>
     </Drawer>
   );
 }

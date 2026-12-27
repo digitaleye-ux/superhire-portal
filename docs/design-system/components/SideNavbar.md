@@ -115,11 +115,39 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/SideN
 ```
 
 ### Development — Basic Usage
-```tsx
-import { SideNavbar } from "@/components/shared/SideNavbar";
 
-// Example usage (supply required props per interface below)
-<SideNavbar />
+```tsx
+import { useState } from "react";
+import { BriefcaseBusinessIcon, LayoutGridIcon, UsersRoundIcon } from "@/components/shared/Icon";
+import { SideNavbar } from "@/components/shared/SideNavbar";
+import logoAsset from "./assets/logo.svg";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Default
+```tsx
+() => {
+    const [activeId, setActiveId] = useState("overview");
+    return (
+      <div style={{ height: "540px", display: "flex" }}>
+        <SideNavbar
+          logo={logoAsset}
+          logoLabel="SuperHire"
+          activeId={activeId}
+          onSelect={setActiveId}
+          items={[
+            { id: "overview", label: "Overview", icon: LayoutGridIcon },
+            { id: "jobs", label: "Jobs", icon: BriefcaseBusinessIcon },
+            { id: "team", label: "Team", icon: UsersRoundIcon },
+          ]}
+        />
+        <div style={{ flex: 1, padding: "var(--space-6)", color: "var(--color-fg-secondary)" }}>
+          Active section: <strong style={{ color: "var(--color-fg-primary)" }}>{activeId}</strong>
+        </div>
+      </div>
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`SideNavbar.types.ts`)

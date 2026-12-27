@@ -109,11 +109,33 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Tab/T
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Tab } from "@/components/shared/Tab";
 
-// Example usage (supply required props per interface below)
-<Tab />
+```tsx
+import { useState } from "react";
+import { Tab, TabList } from "@/components/shared/Tab";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Interactive
+```tsx
+() => {
+    const [tab, setTab] = useState("details");
+    return (
+      <TabList
+        ariaLabel="Job sections"
+        style={{
+          display: "flex",
+          gap: "var(--space-4)",
+          borderBottom: "var(--border-width-thin) solid var(--color-border-default)",
+        }}
+      >
+        <Tab label="Details" active={tab === "details"} onClick={() => setTab("details")} />
+        <Tab label="Candidates" count={18} active={tab === "candidates"} onClick={() => setTab("candidates")} />
+        <Tab label="Settings" disabled />
+      </TabList>
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`Tab.types.ts`)

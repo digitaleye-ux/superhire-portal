@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Toaster } from "sonner";
 import { SideNavbar } from "@/components/shared/SideNavbar";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { CandidateCard } from "@/components/recruiter/CandidateCard";
+import { CandidateCard } from "@/components/shared/CandidateCard";
 import {
   CandidateSortFilterBar,
   type CandidateFilterState,
-} from "@/components/recruiter/CandidateSortFilterBar";
+} from "@/components/shared/CandidateSortFilterBar";
 import shell from "@/preview/RecruiterShellPreview.module.css";
 import logo from "@/components/shared/SideNavbar/assets/logo.svg";
 import {

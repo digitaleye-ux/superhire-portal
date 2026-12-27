@@ -109,11 +109,31 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Bread
 ```
 
 ### Development — Basic Usage
+
 ```tsx
 import { Breadcrumb } from "@/components/shared/Breadcrumb";
+```
 
-// Example usage (supply required props per interface below)
-<Breadcrumb />
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Default
+```tsx
+<Breadcrumb items={[
+      { id: "jobs", label: "Jobs", href: "#jobs" },
+      { id: "fe", label: "Senior Frontend Engineer", href: "#fe" },
+      { id: "candidates", label: "Candidates" },
+    ]} />
+```
+
+#### Collapsed
+```tsx
+<Breadcrumb maxItems={4} items={[
+      { id: "1", label: "Home", href: "#" },
+      { id: "2", label: "Employer", href: "#" },
+      { id: "3", label: "Engineering", href: "#" },
+      { id: "4", label: "Frontend", href: "#" },
+      { id: "5", label: "Candidates" },
+    ]} />
 ```
 
 ### Development — TypeScript Interface (`Breadcrumb.types.ts`)

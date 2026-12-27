@@ -107,11 +107,27 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Popov
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Popover } from "@/components/shared/Popover";
 
-// Example usage (supply required props per interface below)
-<Popover />
+```tsx
+import { Button } from "@/components/shared/Button";
+import { Popover } from "@/components/shared/Popover";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Default
+```tsx
+<Popover
+  ariaLabel="Quick filters"
+  trigger={<Button variant="secondary">Open popover</Button>}
+>
+  <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)", minWidth: "220px" }}>
+    <div className="text-style-label-2">Quick note</div>
+    <p className="text-style-body-2" style={{ margin: 0, color: "var(--color-fg-secondary)" }}>
+      Rendered via portal with focus trap, Escape dismissal, and viewport collision flipping.
+    </p>
+  </div>
+</Popover>
 ```
 
 ### Development — TypeScript Interface (`Popover.types.ts`)

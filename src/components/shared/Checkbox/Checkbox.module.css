@@ -36,8 +36,8 @@
   border: var(--border-width-thin) solid var(--checkbox-border);
   background: var(--checkbox-bg);
   transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    border-color var(--duration-fast) var(--easing-standard),
+    background-color var(--motion-hover-in) var(--motion-ease),
+    border-color var(--motion-hover-in) var(--motion-ease),
     transform var(--duration-fast) var(--easing-out);
 }
 
@@ -46,8 +46,15 @@
   opacity: 0;
   transform: scale(0.75);
   transition:
-    opacity var(--duration-fast) var(--easing-out),
-    transform var(--duration-fast) var(--easing-out);
+    opacity var(--motion-list-enter) var(--motion-ease),
+    transform var(--motion-list-enter) var(--motion-ease-pop);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check,
+  .control {
+    transition-duration: var(--duration-instant);
+  }
 }
 
 .root:hover .input:not(:disabled):not(:checked) + .control {
@@ -61,8 +68,8 @@
 }
 
 .root:hover .input:not(:disabled):checked + .control {
-  background: var(--color-action-primary-bg-hover);
-  border-color: var(--color-action-primary-bg-hover);
+  background: var(--checkbox-bg-checked-hover);
+  border-color: var(--checkbox-bg-checked-hover);
 }
 
 .root:active .input:not(:disabled) + .control {
@@ -70,8 +77,8 @@
 }
 
 .root:active .input:not(:disabled):checked + .control {
-  background: var(--color-action-primary-bg-active);
-  border-color: var(--color-action-primary-bg-active);
+  background: var(--checkbox-bg-checked-active);
+  border-color: var(--checkbox-bg-checked-active);
 }
 
 .input:checked + .control .check {

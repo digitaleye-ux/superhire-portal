@@ -11,7 +11,7 @@ import {
   MapPinIcon,
   XIcon,
 } from "@/components/shared/Icon";
-import { formatCandidateCtc } from "@/components/recruiter/CandidateCard";
+import { formatCandidateCtc } from "@/components/shared/CandidateCard";
 import type { ClaimedRoleItem, SelectRoleForCandidateProps } from "./SelectRoleForCandidate.types";
 import styles from "./SelectRoleForCandidate.module.css";
 

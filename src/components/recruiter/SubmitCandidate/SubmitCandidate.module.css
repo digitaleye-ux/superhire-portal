@@ -63,8 +63,8 @@
   white-space: nowrap;
   flex-shrink: 0;
   transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard);
+    background-color var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease);
 }
 
 .backBtn:hover {
@@ -357,7 +357,7 @@
   font-weight: var(--font-weight-medium);
   font-size: var(--font-size-12);
   line-height: var(--line-height-16);
-  animation: fadeIn var(--duration-normal) var(--easing-out);
+  animation: fadeIn var(--motion-hover-out) var(--motion-ease);
 }
 
 .banner svg {
@@ -396,7 +396,7 @@
   width: var(--size-icon-xs);
   height: var(--size-icon-xs);
   flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: var(--space-0-5);
 }
 
 @keyframes fadeIn {
@@ -430,7 +430,7 @@
 .checkboxRow {
   display: flex;
   align-items: center;
-  padding: 2px 0;
+  padding: var(--space-0-5) 0;
 }
 
 .endDateWithCheckboxCol {
@@ -442,14 +442,14 @@
 .endRoleCheckWrap {
   display: flex;
   align-items: center;
-  padding: 2px 0;
+  padding: var(--space-0-5) 0;
 }
 
 .removeLinkBtn {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 2px var(--space-1);
+  padding: var(--space-0-5) var(--space-1);
   border: none;
   background: transparent;
   color: var(--color-fg-tertiary);
@@ -459,7 +459,7 @@
   font-weight: var(--font-weight-medium);
   cursor: pointer;
   border-radius: var(--radius-sm);
-  transition: color 120ms ease, background 120ms ease;
+  transition: color var(--motion-hover-in) var(--motion-ease), background var(--motion-hover-in) var(--motion-ease);
   flex-shrink: 0;
 }
 
@@ -476,7 +476,7 @@
   display: flex;
   gap: var(--space-2);
   flex-wrap: wrap;
-  padding-top: 2px;
+  padding-top: var(--space-0-5);
 }
 
 .addLinkBtn {
@@ -494,9 +494,9 @@
   line-height: var(--line-height-16);
   cursor: pointer;
   transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard),
-    border-color var(--duration-fast) var(--easing-standard);
+    background-color var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease),
+    border-color var(--motion-hover-in) var(--motion-ease);
 }
 
 .addLinkBtn:hover {
@@ -547,9 +547,9 @@
   color: var(--color-fg-secondary);
   border: var(--border-width-thin) solid var(--color-border-default);
   transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    color var(--duration-fast) var(--easing-standard),
-    border-color var(--duration-fast) var(--easing-standard);
+    background-color var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease),
+    border-color var(--motion-hover-in) var(--motion-ease);
 }
 
 .sectionMetaPill[data-all-verified] {
@@ -694,7 +694,7 @@
   line-height: var(--line-height-20);
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 120ms ease, scale 150ms ease-out;
+  transition: background-color var(--motion-hover-in) var(--motion-ease), scale var(--motion-hover-in) var(--motion-ease);
 }
 
 .btn:active {
@@ -871,9 +871,9 @@
   flex-shrink: 0;
   touch-action: manipulation;
   transition:
-    background-color 140ms ease-out,
-    color 140ms ease-out,
-    transform 120ms ease-out;
+    background-color var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-hover-in) var(--motion-ease);
 }
 
 .tocPill svg {
@@ -926,7 +926,7 @@
   cursor: pointer;
   white-space: nowrap;
   touch-action: manipulation;
-  transition: color 120ms ease, transform 120ms ease;
+  transition: color var(--motion-hover-in) var(--motion-ease), transform var(--motion-hover-in) var(--motion-ease);
 }
 
 .addSectionBtn:hover {
@@ -997,7 +997,7 @@
   cursor: pointer;
   flex-shrink: 0;
   touch-action: manipulation;
-  transition: color 120ms ease;
+  transition: color var(--motion-hover-in) var(--motion-ease);
 }
 
 .removeEntryBtn:hover {

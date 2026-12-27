@@ -8,7 +8,7 @@
   border-left: var(--border-width-thin) solid var(--drawer-border);
   overflow: hidden;
   will-change: transform, opacity;
-  animation: drawerEnter var(--duration-normal) var(--easing-out);
+  animation: drawerEnter var(--motion-sheet-enter) var(--motion-ease-drawer);
 }
 
 @keyframes drawerEnter {
@@ -61,4 +61,35 @@
   border-top: var(--border-width-thin) solid var(--drawer-border);
   background: var(--drawer-bg);
   flex-shrink: 0;
+}
+
+.overlayBackdrop {
+  position: fixed;
+  inset: var(--space-0);
+  z-index: var(--drawer-z);
+  display: flex;
+  justify-content: flex-end;
+  background: var(--drawer-backdrop-bg);
+  animation: drawerBackdropFade var(--motion-overlay-enter) var(--motion-ease);
+}
+
+.overlayPanel {
+  width: 100%;
+  max-width: var(--layout-drawer-width);
+  height: 100%;
+}
+
+@keyframes drawerBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlayBackdrop {
+    animation: none;
+  }
 }

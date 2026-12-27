@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
-import type { CandidateStatus } from "@/components/recruiter/CandidateCard";
-import { formatCandidateCtc } from "@/components/recruiter/CandidateCard";
+import type { CandidateStatus } from "@/components/shared/CandidateCard";
+import { formatCandidateCtc } from "@/components/shared/CandidateCard";
 import { ActionMenu } from "@/components/shared/ActionMenu";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { Badge } from "@/components/shared/Badge";
@@ -20,13 +20,13 @@ import {
   XIcon,
 } from "@/components/shared/Icon";
 import { IconButton } from "@/components/shared/IconButton";
-import { Tab } from "@/components/shared/Tab";
+import { Tab, TabList } from "@/components/shared/Tab";
 import type { CandidateDetail as CandidateDetailData } from "@/proto/candidate-panel/data";
-import { formatCandidateStatusLabel, STATUS_TAG_VARIANT } from "@/proto/candidate-panel/shared";
-import { ProfileHorizontalPills } from "@/proto/candidate-profile/ProfileHorizontalPills";
-import { HiringProgressTracker } from "@/proto/hiring-progress/HiringProgressTracker";
-import { NotesPrivateScratchpad } from "@/proto/recruiter-notes/NotesPrivateScratchpad";
-import { StageCompactBar } from "@/proto/shortlist-decision/StageCompactBar";
+import { formatCandidateStatusLabel, STATUS_TAG_VARIANT } from "@/components/shared/CandidateCard";
+import { ProfileHorizontalPills } from "@/components/shared/ProfileHorizontalPills";
+import { HiringProgressTracker } from "@/components/shared/HiringProgressTracker";
+import { NotesPrivateScratchpad } from "@/components/shared/NotesPrivateScratchpad";
+import { StageCompactBar } from "@/components/shared/StageCompactBar";
 import type { MarketplaceCandidate } from "@/store";
 import s from "./EmployerCandidateDetail.module.css";
 
@@ -34,6 +34,8 @@ export interface EmployerCandidateDetailProps {
   candidate: MarketplaceCandidate;
   canAdvancePostShortlist?: boolean;
   canViewFeeAmounts?: boolean;
+  /** Keep every milestone's description visible (used by the dev-only cover reel). */
+  alwaysShowMilestoneDescriptions?: boolean;
   initialRejectRequest?: { candidateId: number; key: number } | null;
   onClose: () => void;
   onTransitionStage: (
@@ -52,6 +54,7 @@ export function EmployerCandidateDetail({
   candidate,
   canAdvancePostShortlist = true,
   canViewFeeAmounts = true,
+  alwaysShowMilestoneDescriptions = false,
   initialRejectRequest,
   onClose,
   onTransitionStage,
@@ -403,10 +406,9 @@ export function EmployerCandidateDetail({
         </div>
 
         {hasReachedShortlist && (
-          <nav
+          <TabList
             className={s.tabs}
-            role="tablist"
-            aria-label="Candidate evaluation tabs"
+            ariaLabel="Candidate evaluation tabs"
           >
             <Tab
               label="Candidate status"
@@ -418,7 +420,7 @@ export function EmployerCandidateDetail({
               active={activeTab === "profile"}
               onClick={() => setActiveTab("profile")}
             />
-          </nav>
+          </TabList>
         )}
       </header>
 
@@ -428,6 +430,7 @@ export function EmployerCandidateDetail({
             <section className={s.section}>
               <HiringProgressTracker
                 detail={detailForSubcomponents}
+                alwaysExpanded={alwaysShowMilestoneDescriptions}
                 currentInterviewRound={effectiveInterviewRound}
                 onUpdateRound={
                   canAdvancePostShortlist && candidate.status === "interview"
@@ -493,6 +496,15 @@ export function EmployerCandidateDetail({
                     emptyText="No hiring team notes yet. Record panel feedback, compensation alignment, or follow-up items."
                     placeholder="Add feedback from hiring manager or interview panel…"
                     notes={candidate.employerPrivateNotes}
+                    onRequestAddNote={() => setNoteRequest({ mode: "add", key: Date.now() })}
+                    onRequestEditNote={(note) =>
+                      setNoteRequest({
+                        mode: "edit",
+                        noteId: note.id,
+                        initialText: note.text,
+                        key: Date.now(),
+                      })
+                    }
                     onAddNote={onAddNote}
                     onUpdateNote={onUpdateNote}
                     onDeleteNote={onDeleteNote}

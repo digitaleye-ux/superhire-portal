@@ -19,6 +19,8 @@ export type IconName =
   | "building-2"
   | "check"
   | "chevron-down"
+  | "chevron-left"
+  | "chevron-right"
   | "chevron-up"
   | "circle-check"
   | "circle-check-big"

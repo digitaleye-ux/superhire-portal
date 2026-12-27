@@ -118,11 +118,48 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Butto
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Button } from "@/components/shared/Button";
 
-// Example usage (supply required props per interface below)
-<Button />
+```tsx
+import { PlusIcon, ArrowRightIcon } from "@/components/shared/Icon";
+import { Button } from "@/components/shared/Button";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Primary
+```tsx
+<Button variant="primary" size="md">Post new job</Button>
+```
+
+#### All Variants
+```tsx
+<div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "center" }}>
+  <Button variant="primary">Primary</Button>
+  <Button variant="secondary">Secondary</Button>
+  <Button variant="tertiary">Tertiary</Button>
+  <Button variant="danger">Danger</Button>
+  <Button variant="danger-secondary">Danger Secondary</Button>
+</div>
+```
+
+#### All Sizes
+```tsx
+<div style={{ display: "flex", gap: "var(--space-3)", alignItems: "center" }}>
+  <Button size="xs">Extra Small</Button>
+  <Button size="sm">Small</Button>
+  <Button size="md">Medium</Button>
+  <Button size="lg">Large</Button>
+</div>
+```
+
+#### With Icons
+```tsx
+<div style={{ display: "flex", gap: "var(--space-3)" }}>
+  <Button leadingIcon={<PlusIcon size="sm" />}>Invite member</Button>
+  <Button variant="secondary" trailingIcon={<ArrowRightIcon size="sm" />}>Continue</Button>
+  <Button loading>Saving...</Button>
+  <Button disabled>Disabled</Button>
+</div>
 ```
 
 ### Development — TypeScript Interface (`Button.types.ts`)

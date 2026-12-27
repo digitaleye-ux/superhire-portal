@@ -162,7 +162,7 @@
   background: transparent;
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--easing-standard);
+  transition: background-color var(--motion-hover-in) var(--motion-ease);
 }
 
 .roleRow:not(:last-child) {
@@ -353,7 +353,7 @@
   color: var(--color-fg-tertiary);
   will-change: transform;
   transition:
-    color var(--duration-fast) var(--easing-standard),
+    color var(--motion-hover-in) var(--motion-ease),
     transform var(--duration-normal) var(--easing-out);
 }
 

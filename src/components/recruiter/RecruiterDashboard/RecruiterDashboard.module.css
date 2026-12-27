@@ -103,8 +103,8 @@
   white-space: nowrap;
   touch-action: manipulation;
   transition:
-    background-color 140ms ease-out,
-    transform 120ms ease-out;
+    background-color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-hover-in) var(--motion-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -141,10 +141,10 @@
   white-space: nowrap;
   touch-action: manipulation;
   transition:
-    background-color 140ms ease-out,
-    border-color 140ms ease-out,
-    color 140ms ease-out,
-    transform 120ms ease-out;
+    background-color var(--motion-hover-in) var(--motion-ease),
+    border-color var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-hover-in) var(--motion-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -182,8 +182,8 @@
   white-space: nowrap;
   touch-action: manipulation;
   transition:
-    color 140ms ease-out,
-    background-color 140ms ease-out;
+    color var(--motion-hover-in) var(--motion-ease),
+    background-color var(--motion-hover-in) var(--motion-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -265,10 +265,10 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    border-color 150ms ease-out,
-    background-color 150ms ease-out,
-    box-shadow 150ms ease-out,
-    transform 120ms ease-out;
+    border-color var(--motion-hover-in) var(--motion-ease),
+    background-color var(--motion-hover-in) var(--motion-ease),
+    box-shadow var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-hover-in) var(--motion-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -311,7 +311,7 @@
   height: var(--size-icon-sm);
   color: var(--color-fg-tertiary);
   flex-shrink: 0;
-  transition: transform 150ms ease-out, color 150ms ease-out;
+  transition: transform var(--motion-hover-in) var(--motion-ease), color var(--motion-hover-in) var(--motion-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -412,7 +412,7 @@
   line-height: var(--line-height-16);
   color: var(--color-fg-secondary);
   cursor: pointer;
-  transition: color 120ms ease-out;
+  transition: color var(--motion-hover-in) var(--motion-ease);
   touch-action: manipulation;
 }
 
@@ -435,8 +435,8 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    background-color 140ms ease-out,
-    color 140ms ease-out;
+    background-color var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease);
 }
 
 .pipelineStageBtn:last-child {
@@ -532,9 +532,9 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    border-color 140ms ease-out,
-    background-color 140ms ease-out,
-    color 140ms ease-out;
+    border-color var(--motion-hover-in) var(--motion-ease),
+    background-color var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -771,8 +771,8 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    border-color 140ms ease-out,
-    background-color 140ms ease-out;
+    border-color var(--motion-hover-in) var(--motion-ease),
+    background-color var(--motion-hover-in) var(--motion-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -937,7 +937,7 @@
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: color 140ms ease-out;
+  transition: color var(--motion-hover-in) var(--motion-ease);
 }
 
 .payoutMetaAction:hover {
@@ -964,7 +964,7 @@
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color 140ms ease-out;
+  transition: background-color var(--motion-hover-in) var(--motion-ease);
 }
 
 .progressRow:last-child {
@@ -1149,8 +1149,8 @@
   letter-spacing: var(--tracking-normal);
   white-space: nowrap;
   transition:
-    border-color var(--duration-fast) var(--easing-out),
-    background-color var(--duration-fast) var(--easing-out);
+    border-color var(--motion-hover-in) var(--motion-ease),
+    background-color var(--motion-hover-in) var(--motion-ease);
 }
 
 /* ---- Compact Table (My Active Roles) ---- */
@@ -1174,7 +1174,7 @@
 .rolesTable thead th {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: var(--z-sticky);
   background: var(--color-bg-subtle);
 }
 
@@ -1263,7 +1263,7 @@
 
 .tableRowInteractive {
   cursor: pointer;
-  transition: background-color 140ms ease-out;
+  transition: background-color var(--motion-hover-in) var(--motion-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1453,7 +1453,7 @@
   justify-content: center;
   padding: var(--space-6);
   opacity: 0;
-  transition: opacity var(--duration-normal) var(--easing-out);
+  transition: opacity var(--motion-hover-out) var(--motion-ease);
 }
 
 .modalBackdrop[data-open="true"] {
@@ -1475,8 +1475,8 @@
   opacity: 0;
   transform: scale(0.95) translateY(8px);
   transition:
-    opacity var(--duration-normal) var(--easing-out),
-    transform var(--duration-normal) var(--easing-out);
+    opacity var(--motion-hover-out) var(--motion-ease),
+    transform var(--motion-hover-out) var(--motion-ease);
 }
 
 .modalSheet[data-open="true"] {
@@ -1525,9 +1525,9 @@
   white-space: nowrap;
   touch-action: manipulation;
   transition:
-    background-color 140ms ease-out,
-    color 140ms ease-out,
-    box-shadow 140ms ease-out;
+    background-color var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease),
+    box-shadow var(--motion-hover-in) var(--motion-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {

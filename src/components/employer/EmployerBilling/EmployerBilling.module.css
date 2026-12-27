@@ -91,7 +91,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: var(--z-base);
   pointer-events: none;
   opacity: 0.14;
   mix-blend-mode: overlay;
@@ -101,7 +101,7 @@
 
 .planHeader > * {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-raised);
 }
 
 .planTitleGroup {
@@ -112,9 +112,9 @@
 
 .planOverline {
   font-family: var(--font-family-sans);
-  font-size: 10px;
-  line-height: 14px;
-  letter-spacing: 0.06em;
+  font-size: var(--font-size-10);
+  line-height: var(--line-height-12);
+  letter-spacing: var(--tracking-overline);
   text-transform: uppercase;
   font-weight: var(--font-weight-semibold);
   color: var(--color-fg-on-inverse-muted);
@@ -149,8 +149,8 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    background-color var(--duration-fast) var(--easing-out),
-    border-color var(--duration-fast) var(--easing-out);
+    background-color var(--motion-hover-in) var(--motion-ease),
+    border-color var(--motion-hover-in) var(--motion-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -250,7 +250,7 @@
 .cellStack {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-0-5);
   min-width: 0;
 }
 
@@ -298,7 +298,7 @@
 .invoiceChevron {
   color: var(--color-fg-tertiary);
   transform: rotate(-90deg);
-  transition: transform var(--duration-fast) var(--easing-out);
+  transition: transform var(--motion-hover-in) var(--motion-ease);
   flex-shrink: 0;
 }
 
@@ -424,8 +424,8 @@
   color: var(--color-fg-tertiary);
   flex-shrink: 0;
   transition:
-    color 150ms ease-out,
-    transform 150ms ease-out;
+    color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-hover-in) var(--motion-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -591,8 +591,8 @@
   position: absolute;
   right: 0;
   transform: translateY(-50%);
-  font-size: 11px;
-  line-height: 14px;
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
   font-weight: var(--font-weight-medium);
   color: var(--color-fg-tertiary);
   font-variant-numeric: tabular-nums;
@@ -624,7 +624,7 @@
 
 .barsColumns {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-raised);
   flex: 1;
   display: grid;
   gap: var(--space-2);
@@ -699,8 +699,8 @@
     inset 1px 0 0 color-mix(in srgb, white 14%, transparent),
     inset -1px 0 0 color-mix(in srgb, black 12%, transparent);
   transition:
-    filter 140ms ease-out,
-    box-shadow 140ms ease-out;
+    filter var(--motion-hover-in) var(--motion-ease),
+    box-shadow var(--motion-hover-in) var(--motion-ease);
 }
 
 .barColumnActive .barFill,
@@ -815,4 +815,8 @@
   display: flex;
   justify-content: flex-end;
   padding-top: var(--space-1);
+}
+
+.spacerTopSm {
+  margin-top: var(--space-2);
 }

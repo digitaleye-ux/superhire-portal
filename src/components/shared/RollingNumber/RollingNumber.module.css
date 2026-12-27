@@ -1,0 +1,71 @@
+.root {
+  --rolling-dir: 1;
+  --rolling-i: 0;
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.new {
+  display: inline-block;
+}
+
+.old {
+  position: absolute;
+  inset: var(--space-0);
+  text-align: center;
+  pointer-events: none;
+}
+
+.animating .new {
+  animation: rollingIn var(--rolling-number-duration) var(--rolling-number-ease) both;
+  animation-delay: calc(var(--rolling-i) * var(--rolling-number-stagger));
+}
+
+.animating .old {
+  animation: rollingOut var(--rolling-number-duration) var(--rolling-number-ease) both;
+  animation-delay: calc(var(--rolling-i) * var(--rolling-number-stagger));
+}
+
+@keyframes rollingIn {
+  from {
+    transform: translateY(calc(var(--rolling-number-distance) * var(--rolling-dir)));
+    opacity: 0;
+    filter: blur(var(--rolling-number-blur));
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes rollingOut {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    transform: translateY(calc(var(--rolling-number-distance) * var(--rolling-dir) * -1));
+    opacity: 0;
+    filter: blur(var(--rolling-number-blur));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root .new {
+    animation: none;
+  }
+
+  .root .old {
+    display: none;
+  }
+}

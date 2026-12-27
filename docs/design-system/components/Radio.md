@@ -116,11 +116,26 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Radio
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Radio } from "@/components/shared/Radio";
 
-// Example usage (supply required props per interface below)
-<Radio />
+```tsx
+import { useState } from "react";
+import { Radio } from "@/components/shared/Radio";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Group
+```tsx
+() => {
+    const [method, setMethod] = useState("bank");
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+        <Radio name="payout" label="Bank transfer" checked={method === "bank"} onChange={() => setMethod("bank")} />
+        <Radio name="payout" label="UPI" checked={method === "upi"} onChange={() => setMethod("upi")} />
+        <Radio name="payout" label="International wire (unavailable)" disabled />
+      </div>
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`Radio.types.ts`)

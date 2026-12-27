@@ -113,11 +113,35 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Pagin
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Pagination } from "@/components/shared/Pagination";
 
-// Example usage (supply required props per interface below)
-<Pagination />
+```tsx
+import { useState } from "react";
+import { Pagination } from "@/components/shared/Pagination";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Interactive
+```tsx
+() => {
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(20);
+    return (
+      <div style={{ width: "640px", maxWidth: "100%" }}>
+        <Pagination
+          page={page}
+          pageSize={pageSize}
+          totalItems={148}
+          pageSizeOptions={[10, 20, 50]}
+          onPageChange={setPage}
+          onPageSizeChange={(n) => {
+            setPageSize(n);
+            setPage(1);
+          }}
+        />
+      </div>
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`Pagination.types.ts`)

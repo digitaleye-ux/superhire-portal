@@ -11,9 +11,9 @@ import {
   UsersRoundIcon,
 } from "@/components/shared/Icon";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { SortFilterBar } from "@/components/recruiter/SortFilterBar";
-import type { FilterState } from "@/components/recruiter/SortFilterBar";
-import { JobCard } from "@/components/recruiter/JobCard";
+import { SortFilterBar } from "@/components/shared/SortFilterBar";
+import type { FilterState } from "@/components/shared/SortFilterBar";
+import { JobCard } from "@/components/shared/JobCard";
 import { logoUrl } from "@/store";
 import { formatPackage, formatLocations, locationsTitle } from "@/lib/format";
 import logo from "@/components/shared/SideNavbar/assets/logo.svg";

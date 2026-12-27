@@ -115,11 +115,31 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Segme
 ```
 
 ### Development — Basic Usage
-```tsx
-import { SegmentedControl } from "@/components/shared/SegmentedControl";
 
-// Example usage (supply required props per interface below)
-<SegmentedControl />
+```tsx
+import { useState } from "react";
+import { SegmentedControl } from "@/components/shared/SegmentedControl";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Interactive
+```tsx
+() => {
+    const [value, setValue] = useState("all");
+    return (
+      <SegmentedControl
+        ariaLabel="Filter status"
+        value={value}
+        onChange={setValue}
+        options={[
+          { value: "all", label: "All", count: 42 },
+          { value: "active", label: "Active", count: 18 },
+          { value: "earned", label: "Earned", count: 11 },
+        ]}
+      />
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`SegmentedControl.types.ts`)

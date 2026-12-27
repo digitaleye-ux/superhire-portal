@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { RollingNumber } from "@/components/shared/RollingNumber";
 import type { DonutChartProps } from "./DonutChart.types";
 import s from "./DonutChart.module.css";
 
@@ -166,9 +167,11 @@ export function DonutChart({
   const maskOffset = maskCirc * (1 - revealed);
 
   const readout = (
-    <div key={center.key} className={s.readout}>
+    <div className={s.readout}>
       {center.overline && (
-        <span className={s.readoutOverline}>{center.overline}</span>
+        <span key={`ov-${center.key}`} className={s.readoutOverline}>
+          {center.overline}
+        </span>
       )}
       <span
         className={[
@@ -178,15 +181,17 @@ export function DonutChart({
           .filter(Boolean)
           .join(" ")}
       >
-        {center.value}
+        <RollingNumber value={center.value} />
       </span>
       {center.label && (
-        <span className={`${s.readoutLabel} text-style-label-3`}>
+        <span key={`lb-${center.key}`} className={`${s.readoutLabel} text-style-label-3`}>
           {center.label}
         </span>
       )}
       {center.subtext && (
-        <span className={s.readoutSubtext}>{center.subtext}</span>
+        <span key={`sb-${center.key}`} className={s.readoutSubtext}>
+          {center.subtext}
+        </span>
       )}
     </div>
   );

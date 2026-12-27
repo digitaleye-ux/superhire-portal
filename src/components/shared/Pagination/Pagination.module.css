@@ -1,0 +1,101 @@
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--pagination-padding-top);
+  border-top: var(--border-width-thin) solid var(--pagination-border);
+  flex-wrap: wrap;
+}
+
+.summary {
+  color: var(--pagination-summary-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pagination-gap);
+}
+
+.pageList {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pagination-gap);
+}
+
+.button {
+  min-width: var(--pagination-height);
+  height: var(--pagination-height);
+  padding: 0 var(--space-2);
+  border-radius: var(--pagination-radius);
+  border: var(--border-width-thin) solid transparent;
+  background: transparent;
+  color: var(--pagination-item-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background var(--motion-hover-in) var(--motion-ease),
+    color var(--motion-hover-in) var(--motion-ease),
+    border-color var(--motion-hover-in) var(--motion-ease);
+}
+
+.compact .button {
+  min-width: var(--pagination-height-sm);
+  height: var(--pagination-height-sm);
+}
+
+.button:hover:not(:disabled):not(.active) {
+  background: var(--pagination-item-bg-hover);
+  color: var(--pagination-item-fg-hover);
+}
+
+.button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--pagination-focus-ring);
+  outline-offset: var(--focus-ring-offset-tight);
+}
+
+.active {
+  background: var(--pagination-item-bg-active);
+  color: var(--pagination-item-fg-active);
+  border-color: var(--pagination-item-border-active);
+}
+
+.button:disabled {
+  color: var(--pagination-item-fg-disabled);
+  cursor: not-allowed;
+}
+
+.ellipsis {
+  min-width: var(--pagination-height-sm);
+  text-align: center;
+  color: var(--pagination-summary-fg);
+  user-select: none;
+}
+
+.mobileLabel {
+  display: none;
+  color: var(--pagination-summary-fg);
+  font-variant-numeric: tabular-nums;
+  padding: 0 var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .pageList {
+    display: none;
+  }
+
+  .mobileLabel {
+    display: inline-block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

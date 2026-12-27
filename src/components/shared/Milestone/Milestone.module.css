@@ -57,9 +57,9 @@
   background: var(--milestone-node-bg);
   border: var(--border-width-thick) solid var(--milestone-node-border);
   transition:
-    background-color var(--duration-fast) var(--easing-standard),
-    border-color var(--duration-fast) var(--easing-standard),
-    box-shadow var(--duration-fast) var(--easing-standard);
+    background-color var(--motion-hover-in) var(--motion-ease),
+    border-color var(--motion-hover-in) var(--motion-ease),
+    box-shadow var(--motion-hover-in) var(--motion-ease);
   box-sizing: border-box;
 }
 
@@ -142,11 +142,11 @@
 }
 
 .titleWarning {
-  color: var(--color-fg-warning);
+  color: var(--milestone-warning-fg);
 }
 
 .titleDanger {
-  color: var(--color-fg-danger);
+  color: var(--milestone-danger-fg);
 }
 
 .rightArea {
@@ -173,7 +173,7 @@
   line-height: var(--line-height-20);
   font-weight: var(--font-weight-regular);
   letter-spacing: var(--tracking-normal);
-  color: var(--color-fg-secondary);
+  color: var(--milestone-detail-fg);
 }
 
 .body {
@@ -190,5 +190,5 @@
   line-height: var(--line-height-20);
   font-weight: var(--font-weight-regular);
   letter-spacing: var(--tracking-normal);
-  color: var(--color-fg-secondary);
+  color: var(--milestone-detail-fg);
 }

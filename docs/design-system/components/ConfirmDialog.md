@@ -112,11 +112,36 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Confi
 ```
 
 ### Development — Basic Usage
-```tsx
-import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 
-// Example usage (supply required props per interface below)
-<ConfirmDialog />
+```tsx
+import { useState } from "react";
+import { Button } from "@/components/shared/Button";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Danger Confirmation
+```tsx
+() => {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button variant="danger-secondary" onClick={() => setOpen(true)}>
+          Remove team member
+        </Button>
+        <ConfirmDialog
+          open={open}
+          variant="danger"
+          title="Remove team member?"
+          description="They will immediately lose access to all roles and candidates."
+          confirmLabel="Remove"
+          onConfirm={() => setOpen(false)}
+          onCancel={() => setOpen(false)}
+        />
+      </>
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`ConfirmDialog.types.ts`)

@@ -3,10 +3,10 @@ import type { ComponentType } from "react";
 import { ActionMenu } from "@/components/shared/ActionMenu";
 import type { ActionMenuItem } from "@/components/shared/ActionMenu";
 import { toast } from "@/components/shared/Toast";
-import { CommissionInfoIcon, JobStatusTag } from "@/components/recruiter/JobCard";
+import { CommissionInfoIcon, JobStatusTag } from "@/components/shared/JobCard";
 import { Button } from "@/components/shared/Button";
 import { IconButton } from "@/components/shared/IconButton";
-import { Tab as TabButton } from "@/components/shared/Tab";
+import { Tab as TabButton, TabList } from "@/components/shared/Tab";
 import { Tag } from "@/components/shared/Tag";
 import {
   BookmarkXIcon,
@@ -242,7 +242,7 @@ export function JobDetail({
             )}
           </div>
         </div>
-        <nav className={styles.tabs} role="tablist" aria-label="Job and company">
+        <TabList className={styles.tabs} ariaLabel="Job and company">
           <TabButton
             label="Job details"
             active={tab === "job"}
@@ -253,7 +253,7 @@ export function JobDetail({
             active={tab === "company"}
             onClick={() => setTab("company")}
           />
-        </nav>
+        </TabList>
       </header>
       <div className={styles.scroll} role="tabpanel">
         {tab === "job" ? (

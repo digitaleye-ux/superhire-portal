@@ -8,11 +8,12 @@ import {
   MailIcon,
 } from "@/components/shared/Icon";
 import { toast } from "@/components/shared/Toast";
-import { CommissionInfoIcon, JobStatusTag } from "@/components/recruiter/JobCard";
+import { CommissionInfoIcon, JobStatusTag } from "@/components/shared/JobCard";
 import { IconButton } from "@/components/shared/IconButton";
 import { Checkbox } from "@/components/shared/Checkbox";
 import { Button } from "@/components/shared/Button";
-import { Tab as TabButton } from "@/components/shared/Tab";
+import { Divider } from "@/components/shared/Divider";
+import { Tab as TabButton, TabList } from "@/components/shared/Tab";
 import { Tag } from "@/components/shared/Tag";
 import {
   BriefcaseBusinessIcon,
@@ -21,7 +22,7 @@ import {
   XIcon,
 } from "@/components/shared/Icon";
 import type { IconBaseProps } from "@/components/shared/Icon";
-import { TocSectionIcon } from "@/proto/candidate-profile/ProfileShared";
+import { TocSectionIcon } from "@/components/shared/ProfileHorizontalPills";
 import type { ProfileSectionId } from "@/proto/candidate-profile/profileData";
 import type { CandidateItem } from "@/proto/candidate-cards/data";
 import { CandidatePrefillSplit } from "@/components/recruiter/CandidatePrefillSplit";
@@ -616,7 +617,7 @@ export function SubmitCandidate({
         </div>
 
         {form.status !== "done" && (
-          <nav className={styles.tabs} role="tablist" aria-label="Submit candidate and job details">
+          <TabList className={styles.tabs} ariaLabel="Submit candidate and job details">
             <TabButton
               label={submitLabel}
               active={tab === "submit"}
@@ -627,7 +628,7 @@ export function SubmitCandidate({
               active={tab === "details"}
               onClick={() => setTab("details")}
             />
-          </nav>
+          </TabList>
         )}
       </header>
 
@@ -824,7 +825,7 @@ export function SubmitCandidate({
                 </div>
               </section>
 
-              <hr className={styles.divider} />
+              <Divider className={styles.divider} />
 
               <form id="submit-candidate-form" className={styles.form} noValidate onSubmit={handleSubmit}>
                 {/* 2. PERSONAL INFO (Matches Track Candidate Panel Personal info + Employment details) */}
@@ -932,7 +933,7 @@ export function SubmitCandidate({
                   </div>
                 </section>
 
-                <hr className={styles.divider} />
+                <Divider className={styles.divider} />
 
                 {/* 3. EDUCATION */}
                 <section
@@ -1040,7 +1041,7 @@ export function SubmitCandidate({
                   </div>
                 </section>
 
-                <hr className={styles.divider} />
+                <Divider className={styles.divider} />
 
                 {/* 4. WORK EXPERIENCE */}
                 <section
@@ -1158,7 +1159,7 @@ export function SubmitCandidate({
                   </div>
                 </section>
 
-                <hr className={styles.divider} />
+                <Divider className={styles.divider} />
 
                 {/* 5. PROJECTS */}
                 <section
@@ -1235,7 +1236,7 @@ export function SubmitCandidate({
                   </div>
                 </section>
 
-                <hr className={styles.divider} />
+                <Divider className={styles.divider} />
 
                 {/* 6. CERTIFICATIONS */}
                 <section
@@ -1317,7 +1318,7 @@ export function SubmitCandidate({
                   </div>
                 </section>
 
-                <hr className={styles.divider} />
+                <Divider className={styles.divider} />
 
                 {/* 7. LINKS */}
                 <section
@@ -1421,7 +1422,7 @@ export function SubmitCandidate({
                   </div>
                 </section>
 
-                <hr className={styles.divider} />
+                <Divider className={styles.divider} />
 
                 {/* 8. SKILLS */}
                 <section
@@ -1502,7 +1503,7 @@ export function SubmitCandidate({
                   </div>
                 </section>
 
-                <hr className={styles.divider} />
+                <Divider className={styles.divider} />
 
                 {/* 9. MUST-HAVE REQUIREMENTS (Recruiter verification checklist + Additional remarks) */}
                 <section

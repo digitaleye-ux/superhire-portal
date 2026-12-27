@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { CandidateStatus } from "@/components/recruiter/CandidateCard";
+import type { CandidateStatus } from "@/components/shared/CandidateCard";
 import type { JobDetailCompany } from "@/components/recruiter/JobDetail";
 import type { CandidateFormValues } from "@/components/recruiter/SubmitCandidate";
 import { formatLocations, formatPackage, locationsTitle } from "@/lib/format";
@@ -16,7 +16,10 @@ import {
   getSubscriptionPlanConfig,
 } from "./employerPermissions";
 import type {
+  AdminAuditEntry,
   CreateJobInput,
+  EmployerAccountRecord,
+  EmployerAccountStatus,
   EmployerBillingProfile,
   EmployerBillableRecord,
   EmployerJobStatus,
@@ -25,13 +28,31 @@ import type {
   EmployerRole,
   EmployerSubscriptionPlanId,
   EmployerTeam,
+  EscalationCategory,
+  EscalationSeverity,
+  EscalationStatus,
+  EscalationTicket,
+  InternalPortalSettings,
+  InternalTeamMember,
   MarketplaceCandidate,
   MarketplaceJob,
   MarketplaceState,
   PortalMode,
+  RecruiterAccount,
+  RecruiterKycStatus,
+  RecruiterPayoutRecord,
   RecruiterSettingsState,
   StageTransitionInput,
 } from "./marketplace.types";
+import {
+  buildSeedEmployerAccounts,
+  buildSeedEscalations,
+  INTERNAL_SEED_AUDIT_LOG,
+  INTERNAL_SEED_NOTIFICATIONS,
+  INTERNAL_SEED_RECRUITERS,
+  INTERNAL_SEED_TEAM,
+} from "./internalSeedData";
+import { INTERNAL_ROLE_LABEL, getInternalPermissions } from "./internalPermissions";
 import {
   createInitialMarketplaceState,
   formatInr,
@@ -42,8 +63,9 @@ import {
 
 const STORAGE_KEY = "superhire_marketplace_v1";
 const SESSION_MEMBER_KEY = "superhire_active_employer_member_v1";
+const SESSION_INTERNAL_MEMBER_KEY = "superhire_active_internal_member_v1";
 const CHANNEL_NAME = "superhire_marketplace_sync_v1";
-const STORE_VERSION = 18;
+const STORE_VERSION = 19;
 
 function parseRelativeMinutes(time: string): number {
   const lower = time.trim().toLowerCase();
@@ -96,6 +118,11 @@ function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
     parsed.version >= STORE_VERSION &&
     Array.isArray(parsed.employerTeams) &&
     Array.isArray(parsed.employerMembers) &&
+    Array.isArray(parsed.employerAccounts) &&
+    Array.isArray(parsed.recruiterAccounts) &&
+    Array.isArray(parsed.internalTeamMembers) &&
+    Array.isArray(parsed.escalations) &&
+    Array.isArray(parsed.auditLog) &&
     parsed.activeEmployerMemberId &&
     parsed.employerSubscription
   ) {
@@ -169,6 +196,33 @@ function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
     employerTeams: mergedTeams,
     employerMembers: mergedMembers,
     activeEmployerMemberId: parsed.activeEmployerMemberId || "emp-sa-arvind",
+    employerAccounts:
+      Array.isArray(parsed.employerAccounts) && parsed.employerAccounts.length > 0
+        ? parsed.employerAccounts
+        : buildSeedEmployerAccounts(),
+    recruiterAccounts:
+      Array.isArray(parsed.recruiterAccounts) && parsed.recruiterAccounts.length > 0
+        ? parsed.recruiterAccounts
+        : INTERNAL_SEED_RECRUITERS,
+    recruiterPayoutOverrides: parsed.recruiterPayoutOverrides ?? {},
+    internalTeamMembers:
+      Array.isArray(parsed.internalTeamMembers) && parsed.internalTeamMembers.length > 0
+        ? parsed.internalTeamMembers
+        : INTERNAL_SEED_TEAM,
+    activeInternalMemberId: parsed.activeInternalMemberId || "int-sa-ashik",
+    internalSettings: parsed.internalSettings ?? {
+      autoApproveVettingDemo: false,
+      vettingSlaHours: 24,
+      stalledReviewDays: 5,
+    },
+    escalations:
+      Array.isArray(parsed.escalations) && parsed.escalations.length > 0
+        ? parsed.escalations
+        : buildSeedEscalations(),
+    auditLog:
+      Array.isArray(parsed.auditLog) && parsed.auditLog.length > 0
+        ? parsed.auditLog
+        : INTERNAL_SEED_AUDIT_LOG,
     claimedJobIds: Array.from(
       new Set([...(parsed.claimedJobIds ?? []), ...seed.claimedJobIds])
     ),
@@ -184,6 +238,9 @@ function hydrateMarketplaceState(parsed: MarketplaceState): MarketplaceState {
     notifications: [
       ...(parsed.notifications ?? []),
       ...missingSeedNotifications,
+      ...((parsed.notifications ?? []).some((n) => n.portal === "internal")
+        ? []
+        : INTERNAL_SEED_NOTIFICATIONS),
     ].sort((a, b) => parseRelativeMinutes(a.time) - parseRelativeMinutes(b.time)),
     jobs: [
       ...parsed.jobs.map((j) => {
@@ -1047,6 +1104,8 @@ export function submitMarketplaceCandidate(
   const expFormatted = expClean.includes("yr") ? expClean : `${expClean} yrs`;
   const newId = Date.now();
 
+  const autoApprove = Boolean(state.internalSettings?.autoApproveVettingDemo);
+
   const stages: TimelineStage[] = [
     {
       step: 1,
@@ -1060,17 +1119,24 @@ export function submitMarketplaceCandidate(
       step: 2,
       key: "approved",
       label: "SuperHire review",
-      state: "done",
+      state: autoApprove ? "done" : "current",
       date: todayLabel(),
-      outcome: `Vetted and forwarded to ${targetJob.company}.`,
+      outcome: autoApprove
+        ? `Vetted and forwarded to ${targetJob.company}.`
+        : undefined,
+      updateText: autoApprove
+        ? undefined
+        : "Pending SuperHire double-vetting review before forwarding to employer.",
     },
     {
       step: 3,
       key: "shortlisted",
       label: "Employer review",
-      state: "current",
-      date: todayLabel(),
-      updateText: `Ready for ${targetJob.company} hiring team review.`,
+      state: autoApprove ? "current" : "upcoming",
+      date: autoApprove ? todayLabel() : undefined,
+      updateText: autoApprove
+        ? `Ready for ${targetJob.company} hiring team review.`
+        : undefined,
     },
     { step: 4, key: "interview", label: "Interviews", state: "upcoming" },
     { step: 5, key: "offer", label: "Offer", state: "upcoming" },
@@ -1109,9 +1175,12 @@ export function submitMarketplaceCandidate(
     expectedCtc: values.expectedCtc
       ? `₹${values.expectedCtc.trim()} LPA`
       : sourceCandidate?.expectedCtc || "₹42 LPA",
-    status: "employer-review",
-    stageName: "Employer Review",
-    stageSubtext: `Vetted by SuperHire · Awaiting ${targetJob.company} review`,
+    status: autoApprove ? "employer-review" : "superhire-review",
+    vettingDecision: autoApprove ? "approved" : "pending",
+    stageName: autoApprove ? "Employer Review" : "SuperHire Review",
+    stageSubtext: autoApprove
+      ? `Vetted by SuperHire · Awaiting ${targetJob.company} review`
+      : "Queued for SuperHire double-vetting before employer release",
     stageDuration: "Submitted just now",
     commission: targetJob.commission,
     commissionAmount: targetJob.commissionAmount,
@@ -1133,26 +1202,37 @@ export function submitMarketplaceCandidate(
         : `https://${values.github}`
       : sourceCandidate?.github,
     stages,
-    activities: [
-      {
-        id: `act-${newId}-vetted`,
-        date: todayLabel(),
-        time: nowTimeLabel(),
-        title: `Forwarded to ${targetJob.company} for review`,
-        detail: `SuperHire verified ${candidateName}'s profile (${matchScore}) and forwarded to ${targetJob.company} hiring team.`,
-      },
-      {
-        id: `act-${newId}`,
-        date: todayLabel(),
-        time: nowTimeLabel(),
-        title: "Profile submitted by recruiter",
-        detail: `Submitted ${candidateName} for ${targetJob.role} at ${targetJob.company}.`,
-      },
-    ],
+    activities: autoApprove
+      ? [
+          {
+            id: `act-${newId}-vetted`,
+            date: todayLabel(),
+            time: nowTimeLabel(),
+            title: `Forwarded to ${targetJob.company} for review`,
+            detail: `SuperHire verified ${candidateName}'s profile (${matchScore}) and forwarded to ${targetJob.company} hiring team.`,
+          },
+          {
+            id: `act-${newId}`,
+            date: todayLabel(),
+            time: nowTimeLabel(),
+            title: "Profile submitted by recruiter",
+            detail: `Submitted ${candidateName} for ${targetJob.role} at ${targetJob.company}.`,
+          },
+        ]
+      : [
+          {
+            id: `act-${newId}`,
+            date: todayLabel(),
+            time: nowTimeLabel(),
+            title: "Profile submitted for SuperHire vetting",
+            detail: `Submitted ${candidateName} for ${targetJob.role} at ${targetJob.company}. Entering double-vetting queue.`,
+          },
+        ],
     verifiedRequirements: values.verifiedRequirements ?? [],
     submissionRemarks: values.remarks ?? "",
     recruiterPrivateNotes: [],
     employerPrivateNotes: [],
+    internalPrivateNotes: [],
     profile: saveSubmittedCandidateProfile(newId, values),
   };
 
@@ -1163,18 +1243,31 @@ export function submitMarketplaceCandidate(
       j.id === targetJob.id ? { ...j, updatedAtIso: todayIso() } : j
     ),
     notifications: [
-      {
-        id: `emp-sub-${newId}`,
-        portal: "employer",
-        title: `${candidateName} submitted for review`,
-        description: `${targetJob.role} · ${matchScore} · Ready for review`,
-        time: "Just now",
-        unread: true,
-        candidateId: newId,
-        jobId: targetJob.id,
-        kind: "candidate",
-        avatarInitials: initials,
-      },
+      autoApprove
+        ? {
+            id: `emp-sub-${newId}`,
+            portal: "employer",
+            title: `${candidateName} submitted for review`,
+            description: `${targetJob.role} · ${matchScore} · Ready for review`,
+            time: "Just now",
+            unread: true,
+            candidateId: newId,
+            jobId: targetJob.id,
+            kind: "candidate",
+            avatarInitials: initials,
+          }
+        : {
+            id: `int-sub-${newId}`,
+            portal: "internal",
+            title: `New submission ready for vetting: ${candidateName}`,
+            description: `${targetJob.company} · ${targetJob.role}`,
+            time: "Just now",
+            unread: true,
+            candidateId: newId,
+            jobId: targetJob.id,
+            kind: "candidate",
+            avatarInitials: initials,
+          },
       ...prev.notifications,
     ],
   }));
@@ -1955,12 +2048,15 @@ export function addPrivateNote(
   const clean = text.trim();
   if (!clean) return;
   const actor = selectActiveEmployerMember(state);
+  const internalActor = selectActiveInternalMember(state);
   const note: CandidateNote = {
     id: `${portal}-note-${Date.now()}`,
     author:
       portal === "employer"
         ? `${actor.name} (${EMPLOYER_ROLE_LABEL[actor.role]})`
-        : "Added by you",
+        : portal === "internal"
+          ? `${internalActor.name} (${INTERNAL_ROLE_LABEL[internalActor.role]})`
+          : "Added by you",
     authorRole: portal,
     date: `${todayLabel()}, ${nowTimeLabel()}`,
     text: clean,
@@ -1974,6 +2070,12 @@ export function addPrivateNote(
       if (c.id !== candidateId) return c;
       if (portal === "employer") {
         return { ...c, employerPrivateNotes: [note, ...c.employerPrivateNotes] };
+      }
+      if (portal === "internal") {
+        return {
+          ...c,
+          internalPrivateNotes: [note, ...(c.internalPrivateNotes ?? [])],
+        };
       }
       return { ...c, recruiterPrivateNotes: [note, ...c.recruiterPrivateNotes] };
     }),
@@ -1994,10 +2096,15 @@ export function updatePrivateNote(
     candidates: prev.candidates.map((c) => {
       if (c.id !== candidateId) return c;
       const listKey =
-        portal === "employer" ? "employerPrivateNotes" : "recruiterPrivateNotes";
+        portal === "employer"
+          ? "employerPrivateNotes"
+          : portal === "internal"
+            ? "internalPrivateNotes"
+            : "recruiterPrivateNotes";
+      const existing = c[listKey] ?? [];
       return {
         ...c,
-        [listKey]: c[listKey].map((n) =>
+        [listKey]: existing.map((n) =>
           n.id === noteId
             ? {
                 ...n,
@@ -2024,10 +2131,14 @@ export function deletePrivateNote(
     candidates: prev.candidates.map((c) => {
       if (c.id !== candidateId) return c;
       const listKey =
-        portal === "employer" ? "employerPrivateNotes" : "recruiterPrivateNotes";
+        portal === "employer"
+          ? "employerPrivateNotes"
+          : portal === "internal"
+            ? "internalPrivateNotes"
+            : "recruiterPrivateNotes";
       return {
         ...c,
-        [listKey]: c[listKey].filter((n) => n.id !== noteId),
+        [listKey]: (c[listKey] ?? []).filter((n) => n.id !== noteId),
       };
     }),
   }));
@@ -2341,5 +2452,1333 @@ export function setJobTeamAdmins(jobId: number, teamAdminIds: string[]): void {
         ? { ...j, teamAdminIds: validAdminIds, updatedAtIso: todayIso() }
         : j
     ),
+  }));
+}
+
+/* -------------------------------------------------------------------------- */
+/* Internal Operations Portal (/internal) — Selectors & Admin Actions         */
+/* -------------------------------------------------------------------------- */
+
+function getTabActiveInternalMemberId(s: MarketplaceState): string {
+  if (typeof window !== "undefined") {
+    try {
+      const tabId = window.sessionStorage.getItem(SESSION_INTERNAL_MEMBER_KEY);
+      if (tabId && (s.internalTeamMembers ?? []).some((m) => m.id === tabId)) {
+        return tabId;
+      }
+    } catch {
+      // ignore sessionStorage errors
+    }
+  }
+  return s.activeInternalMemberId || "int-sa-ashik";
+}
+
+export function selectActiveInternalMember(
+  s: MarketplaceState = state
+): InternalTeamMember {
+  const roster =
+    s.internalTeamMembers && s.internalTeamMembers.length > 0
+      ? s.internalTeamMembers
+      : INTERNAL_SEED_TEAM;
+  const targetId = getTabActiveInternalMemberId(s);
+  return roster.find((m) => m.id === targetId) ?? roster[0];
+}
+
+export function useActiveInternalMember(): InternalTeamMember {
+  const store = useMarketplaceStore();
+  return selectActiveInternalMember(store);
+}
+
+export function switchActiveInternalMember(memberId: string): void {
+  const roster = state.internalTeamMembers ?? INTERNAL_SEED_TEAM;
+  if (!roster.some((m) => m.id === memberId)) return;
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.setItem(SESSION_INTERNAL_MEMBER_KEY, memberId);
+    } catch {
+      // ignore
+    }
+  }
+  listeners.forEach((l) => l());
+}
+
+function makeAuditEntry(
+  action: string,
+  targetType: AdminAuditEntry["targetType"],
+  targetLabel: string,
+  detail: string,
+  company?: string
+): AdminAuditEntry {
+  const admin = selectActiveInternalMember(state);
+  return {
+    id: `AUD-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    timestampIso: todayIso(),
+    timeLabel: `Today, ${nowTimeLabel()}`,
+    adminId: admin.id,
+    adminName: admin.name,
+    adminRole: admin.role,
+    action,
+    targetType,
+    targetLabel,
+    detail,
+    ...(company ? { company } : {}),
+  };
+}
+
+export function selectRecruiterAccounts(
+  s: MarketplaceState = state
+): RecruiterAccount[] {
+  return s.recruiterAccounts && s.recruiterAccounts.length > 0
+    ? s.recruiterAccounts
+    : INTERNAL_SEED_RECRUITERS;
+}
+
+export function selectEmployerAccounts(
+  s: MarketplaceState = state
+): EmployerAccountRecord[] {
+  const accounts =
+    s.employerAccounts && s.employerAccounts.length > 0
+      ? s.employerAccounts
+      : buildSeedEmployerAccounts();
+  return accounts.map((acc) =>
+    acc.company.toLowerCase() === s.activeEmployerCompany.toLowerCase()
+      ? {
+          ...acc,
+          subscription: {
+            ...acc.subscription,
+            ...s.employerSubscription,
+            bonusCredits: acc.subscription.bonusCredits ?? 0,
+            customMaxActiveJobs: acc.subscription.customMaxActiveJobs,
+            customPrioritySlots: acc.subscription.customPrioritySlots,
+          },
+          billingProfile: s.employerBillingProfile,
+          primaryContact: s.activeEmployerContact,
+        }
+      : acc
+  );
+}
+
+export function selectRecruiterPayouts(
+  s: MarketplaceState = state
+): RecruiterPayoutRecord[] {
+  const recruiters = selectRecruiterAccounts(s);
+  const recruiterById = new Map(recruiters.map((r) => [r.id, r]));
+  const overrides = s.recruiterPayoutOverrides ?? {};
+  const records: RecruiterPayoutRecord[] = [];
+
+  for (const c of s.candidates) {
+    const rec =
+      recruiterById.get(c.recruiterId ?? "rec-aisha-01") ?? recruiters[0];
+    if (c.earningModel === "shortlist") {
+      const triggered =
+        c.status === "shortlisted" ||
+        c.status === "interview" ||
+        c.status === "offered" ||
+        c.status === "joined" ||
+        Boolean(c.shortlistedDateIso);
+      if (!triggered) continue;
+      const id = `PAY-${c.id}`;
+      const ov = overrides[id];
+      records.push({
+        id,
+        recruiterId: rec.id,
+        recruiterName: rec.name,
+        candidateId: c.id,
+        candidateName: c.name,
+        company: c.company,
+        jobId: c.jobId,
+        roleTitle: c.role,
+        earningModel: "shortlist",
+        amount: c.commissionAmount,
+        status: ov?.status ?? "ready",
+        triggerLabel: "Shortlisted by employer",
+        triggeredDateIso: c.shortlistedDateIso ?? c.submittedDateIso,
+        utrReference: ov?.utrReference,
+        paidDateLabel: ov?.paidDateLabel,
+      });
+    } else if (c.status === "joined") {
+      const id = `PAY-${c.id}`;
+      const ov = overrides[id];
+      records.push({
+        id,
+        recruiterId: rec.id,
+        recruiterName: rec.name,
+        candidateId: c.id,
+        candidateName: c.name,
+        company: c.company,
+        jobId: c.jobId,
+        roleTitle: c.role,
+        earningModel: "closure",
+        amount: c.commissionAmount,
+        status: !c.retentionVerified ? "in-retention" : ov?.status ?? "ready",
+        triggerLabel: c.retentionVerified
+          ? "30-day retention verified"
+          : "Joined · Awaiting 30-day retention",
+        triggeredDateIso: c.retentionVerifiedDateIso ?? c.joinedDateIso ?? todayIso(),
+        utrReference: ov?.utrReference,
+        paidDateLabel: ov?.paidDateLabel,
+      });
+    }
+  }
+
+  return records.sort((a, b) => b.triggeredDateIso.localeCompare(a.triggeredDateIso));
+}
+
+export function completeInternalVetting(input: {
+  candidateId: number;
+  decision: "approve" | "request-changes" | "reject";
+  verifiedRequirements: string[];
+  missingRequirements: string[];
+  superhireFeedback: string;
+  matchScore?: string;
+}): boolean {
+  const admin = selectActiveInternalMember(state);
+  if (!getInternalPermissions(admin).canVetCandidates) return false;
+  const target = state.candidates.find((c) => c.id === input.candidateId);
+  if (!target) return false;
+
+  const feedback = input.superhireFeedback.trim();
+  const resolvedScore = input.matchScore?.trim() || target.matchScore;
+
+  commit((prev) => {
+    const nextNotifications = [...prev.notifications];
+    const nextCandidates = prev.candidates.map((c) => {
+      if (c.id !== input.candidateId) return c;
+
+      if (input.decision === "approve") {
+        nextNotifications.unshift(
+          {
+            id: `emp-vet-${c.id}-${Date.now()}`,
+            portal: "employer",
+            title: `${c.name} vetted by SuperHire`,
+            description: `${c.role} · ${resolvedScore} · Ready for review`,
+            time: "Just now",
+            unread: true,
+            candidateId: c.id,
+            jobId: c.jobId,
+            kind: "candidate",
+            avatarInitials: c.initials,
+          },
+          {
+            id: `rec-vet-${c.id}-${Date.now()}`,
+            portal: "recruiter",
+            title: `${c.name} passed SuperHire vetting`,
+            description: `Forwarded to ${c.company} for ${c.role}`,
+            time: "Just now",
+            unread: true,
+            candidateId: c.id,
+            jobId: c.jobId,
+            kind: "candidate",
+            avatarInitials: c.initials,
+          }
+        );
+
+        return {
+          ...c,
+          status: "employer-review" as CandidateStatus,
+          vettingDecision: "approved" as const,
+          vettedByAdminName: admin.name,
+          vettedDateIso: todayIso(),
+          matchScore: resolvedScore,
+          verifiedRequirements: input.verifiedRequirements,
+          missingRequirements: input.missingRequirements,
+          superhireFeedback: feedback || undefined,
+          stageName: "Employer Review",
+          stageSubtext: `Vetted by SuperHire · Awaiting ${c.company} review`,
+          stageDuration: "Vetted just now",
+          stages: c.stages.map((st) => {
+            if (st.step <= 2) {
+              return {
+                ...st,
+                state: "done" as const,
+                date: st.date || todayLabel(),
+                outcome:
+                  st.step === 2
+                    ? `Vetted by ${admin.name} (${resolvedScore}) and forwarded to ${c.company}.`
+                    : st.outcome,
+              };
+            }
+            if (st.step === 3) {
+              return {
+                ...st,
+                state: "current" as const,
+                date: todayLabel(),
+                updateText: `Ready for ${c.company} hiring team review.`,
+              };
+            }
+            return st;
+          }),
+          activities: [
+            {
+              id: `act-vet-${Date.now()}-${c.id}`,
+              date: todayLabel(),
+              time: nowTimeLabel(),
+              title: "Approved by SuperHire Vetting",
+              detail: `${admin.name} verified profile (${resolvedScore}) and forwarded to ${c.company}.${feedback ? ` Note: ${feedback}` : ""}`,
+            },
+            ...c.activities,
+          ],
+        };
+      }
+
+      if (input.decision === "request-changes") {
+        nextNotifications.unshift({
+          id: `rec-chg-${c.id}-${Date.now()}`,
+          portal: "recruiter",
+          title: `Action required: Update ${c.name}'s submission`,
+          description: feedback || "SuperHire vetting requested additional details",
+          time: "Just now",
+          unread: true,
+          candidateId: c.id,
+          jobId: c.jobId,
+          kind: "candidate",
+          avatarInitials: c.initials,
+        });
+
+        return {
+          ...c,
+          status: "superhire-review" as CandidateStatus,
+          vettingDecision: "changes-requested" as const,
+          vettedByAdminName: admin.name,
+          vettedDateIso: todayIso(),
+          matchScore: resolvedScore,
+          verifiedRequirements: input.verifiedRequirements,
+          missingRequirements: input.missingRequirements,
+          superhireFeedback: feedback || "Additional details requested by SuperHire vetting.",
+          stageName: "Changes requested",
+          stageSubtext: feedback || "SuperHire requested profile updates before forwarding",
+          stageDuration: "Updated just now",
+          activities: [
+            {
+              id: `act-chg-${Date.now()}-${c.id}`,
+              date: todayLabel(),
+              time: nowTimeLabel(),
+              title: "Changes requested · SuperHire vetting",
+              detail: `${admin.name} requested updates before forwarding to ${c.company}.${feedback ? ` Feedback: ${feedback}` : ""}`,
+            },
+            ...c.activities,
+          ],
+        };
+      }
+
+      // Reject at vetting
+      nextNotifications.unshift({
+        id: `rec-vrej-${c.id}-${Date.now()}`,
+        portal: "recruiter",
+        title: `${c.name} not approved at SuperHire vetting`,
+        description: feedback || `${c.role} · ${c.company}`,
+        time: "Just now",
+        unread: true,
+        candidateId: c.id,
+        jobId: c.jobId,
+        kind: "candidate",
+        avatarInitials: c.initials,
+      });
+
+      return {
+        ...c,
+        status: "rejected" as CandidateStatus,
+        rejectedAtStage: "superhire-review" as CandidateStatus,
+        vettingDecision: "rejected" as const,
+        vettedByAdminName: admin.name,
+        vettedDateIso: todayIso(),
+        matchScore: resolvedScore,
+        verifiedRequirements: input.verifiedRequirements,
+        missingRequirements: input.missingRequirements,
+        superhireFeedback: feedback || "Did not meet mandatory role criteria during vetting.",
+        stageName: "Not approved · SuperHire",
+        stageSubtext: feedback || "Rejected during SuperHire double-vetting review",
+        stageDuration: "Updated just now",
+        stages: c.stages.map((st) => {
+          if (st.step === 1) return { ...st, state: "done" as const };
+          if (st.step === 2) {
+            return {
+              ...st,
+              state: "not-approved" as const,
+              badgeLabel: "Not approved · SuperHire",
+              date: todayLabel(),
+              updateText: feedback || "Did not pass mandatory vetting checks.",
+            };
+          }
+          return { ...st, state: "upcoming" as const, updateText: undefined };
+        }),
+        activities: [
+          {
+            id: `act-vrej-${Date.now()}-${c.id}`,
+            date: todayLabel(),
+            time: nowTimeLabel(),
+            title: "Not approved · SuperHire",
+            detail: `${admin.name} rejected at vetting.${feedback ? ` Feedback: ${feedback}` : ""}`,
+          },
+          ...c.activities,
+        ],
+      };
+    });
+
+    const auditAction =
+      input.decision === "approve"
+        ? "Approved vetting"
+        : input.decision === "request-changes"
+          ? "Requested vetting changes"
+          : "Rejected at vetting";
+
+    return {
+      ...prev,
+      candidates: nextCandidates,
+      notifications: nextNotifications,
+      auditLog: [
+        makeAuditEntry(
+          auditAction,
+          "candidate",
+          target.name,
+          `${target.company} · ${target.role}${feedback ? ` — ${feedback}` : ""}`,
+          target.company
+        ),
+        ...(prev.auditLog ?? []),
+      ],
+    };
+  });
+
+  return true;
+}
+
+export function adminProxyTransitionCandidate(input: {
+  candidateId: number;
+  nextStatus: CandidateStatus;
+  note?: string;
+  interviewRound?: number;
+  finalCtcLpa?: number;
+  waiveOrRefundCredit?: "refund" | "consume";
+}): boolean {
+  const admin = selectActiveInternalMember(state);
+  if (!getInternalPermissions(admin).canProxyCandidates) return false;
+  const target = state.candidates.find((c) => c.id === input.candidateId);
+  if (!target) return false;
+
+  const cleanNote = input.note?.trim();
+  const targetStep = STAGE_STEP_MAP[input.nextStatus];
+  const resolvedRound =
+    input.nextStatus === "interview"
+      ? input.interviewRound ??
+        (target.status === "interview" ? (target.interviewRound ?? 1) + 1 : 1)
+      : target.interviewRound;
+
+  const stageLabelMap: Record<CandidateStatus, string> = {
+    submitted: "Submitted",
+    "superhire-review": "SuperHire Review",
+    "employer-review": "Employer Review",
+    "under-review": "Employer Review",
+    shortlisted: "Shortlisted",
+    interview: `Interview · Round ${resolvedRound ?? 1}`,
+    offered: "Offer Extended",
+    joined: "Joined",
+    "on-hold": "On Hold",
+    dropped: "Dropped",
+    rejected: "Rejected",
+  };
+  const stageName = stageLabelMap[input.nextStatus];
+  const stageSubtext =
+    cleanNote || `Updated by SuperHire Admin (${admin.name}) on behalf of ${target.company}`;
+
+  commit((prev) => {
+    const isShortlistedNow =
+      input.nextStatus === "shortlisted" ||
+      input.nextStatus === "interview" ||
+      input.nextStatus === "offered" ||
+      input.nextStatus === "joined";
+
+    const nextCandidates = prev.candidates.map((c) => {
+      if (c.id !== input.candidateId) return c;
+      const hasFinalCtc =
+        (input.nextStatus === "offered" || input.nextStatus === "joined") &&
+        c.earningModel === "closure" &&
+        typeof input.finalCtcLpa === "number" &&
+        input.finalCtcLpa > 0;
+      const nextCommAmt = hasFinalCtc
+        ? Math.round(input.finalCtcLpa! * 100000 * CLOSURE_FEE_RATE)
+        : undefined;
+
+      return {
+        ...c,
+        status: input.nextStatus,
+        interviewRound: resolvedRound,
+        stageName,
+        stageSubtext,
+        stageDuration: "Updated just now",
+        creditConsumed:
+          input.waiveOrRefundCredit === "refund"
+            ? false
+            : input.waiveOrRefundCredit === "consume"
+              ? true
+              : c.creditConsumed,
+        ...(hasFinalCtc && nextCommAmt
+          ? {
+              finalCtcLpa: input.finalCtcLpa,
+              commissionAmount: nextCommAmt,
+              commission: formatInr(nextCommAmt),
+            }
+          : {}),
+        shortlistedDateIso:
+          isShortlistedNow && !c.shortlistedDateIso
+            ? todayIso()
+            : c.shortlistedDateIso,
+        shortlistedByName:
+          isShortlistedNow && !c.shortlistedByName
+            ? `${admin.name} (SuperHire Admin)`
+            : c.shortlistedByName,
+        joinedDateIso:
+          input.nextStatus === "joined" && !c.joinedDateIso
+            ? todayIso()
+            : c.joinedDateIso,
+        rejectedAtStage:
+          input.nextStatus === "rejected" ? c.status : c.rejectedAtStage,
+        droppedAtStage:
+          input.nextStatus === "dropped" ? c.status : c.droppedAtStage,
+        stages: c.stages.map((st) => {
+          if (input.nextStatus === "joined") {
+            return { ...st, state: "done" as const, date: st.date || todayLabel() };
+          }
+          if (st.step < targetStep) {
+            return { ...st, state: "done" as const, date: st.date || todayLabel() };
+          }
+          if (st.step === targetStep) {
+            return {
+              ...st,
+              state:
+                input.nextStatus === "on-hold"
+                  ? ("on-hold" as const)
+                  : input.nextStatus === "dropped"
+                    ? ("withdrawn" as const)
+                    : input.nextStatus === "rejected"
+                      ? ("not-shortlisted" as const)
+                      : ("current" as const),
+              date: todayLabel(),
+              badgeLabel: stageName,
+              updateText: stageSubtext,
+            };
+          }
+          return { ...st, state: "upcoming" as const, updateText: undefined };
+        }),
+        activities: [
+          {
+            id: `act-adm-${Date.now()}`,
+            date: todayLabel(),
+            time: nowTimeLabel(),
+            title: `${stageName} (SuperHire Admin)`,
+            detail: stageSubtext,
+          },
+          ...c.activities,
+        ],
+      };
+    });
+
+    const isActiveCo =
+      target.company.toLowerCase() === prev.activeEmployerCompany.toLowerCase();
+    const creditDelta =
+      input.waiveOrRefundCredit === "refund"
+        ? -1
+        : input.waiveOrRefundCredit === "consume"
+          ? 1
+          : 0;
+
+    const nextSub =
+      isActiveCo && creditDelta !== 0
+        ? {
+            ...prev.employerSubscription,
+            usedCredits: Math.max(
+              0,
+              Math.min(
+                prev.employerSubscription.totalCredits,
+                prev.employerSubscription.usedCredits + creditDelta
+              )
+            ),
+          }
+        : prev.employerSubscription;
+
+    const nextAccounts = (prev.employerAccounts ?? []).map((acc) => {
+      if (acc.company.toLowerCase() !== target.company.toLowerCase() || creditDelta === 0) {
+        return acc;
+      }
+      return {
+        ...acc,
+        subscription: {
+          ...acc.subscription,
+          usedCredits: Math.max(0, acc.subscription.usedCredits + creditDelta),
+        },
+      };
+    });
+
+    return {
+      ...prev,
+      candidates: nextCandidates,
+      employerSubscription: nextSub,
+      employerAccounts: nextAccounts,
+      notifications: [
+        {
+          id: `rec-adm-${Date.now()}`,
+          portal: "recruiter",
+          title: `${target.name} moved to ${stageName}`,
+          description: `${target.company} · Updated by SuperHire Admin`,
+          time: "Just now",
+          unread: true,
+          candidateId: target.id,
+          jobId: target.jobId,
+          kind: "candidate",
+          avatarInitials: target.initials,
+        },
+        ...prev.notifications,
+      ],
+      auditLog: [
+        makeAuditEntry(
+          `Proxy stage → ${stageName}`,
+          "candidate",
+          target.name,
+          `${target.company}${creditDelta === -1 ? " · Refunded 1 credit" : creditDelta === 1 ? " · Consumed 1 credit" : ""}${cleanNote ? ` — ${cleanNote}` : ""}`,
+          target.company
+        ),
+        ...(prev.auditLog ?? []),
+      ],
+    };
+  });
+
+  return true;
+}
+
+export function adminProxyConfirmRetention(candidateId: number): boolean {
+  const admin = selectActiveInternalMember(state);
+  if (!getInternalPermissions(admin).canManageFinance && !getInternalPermissions(admin).canProxyCandidates) {
+    return false;
+  }
+  const target = state.candidates.find((c) => c.id === candidateId);
+  if (!target) return false;
+
+  commit((prev) => ({
+    ...prev,
+    candidates: prev.candidates.map((c) =>
+      c.id === candidateId
+        ? {
+            ...c,
+            retentionVerified: true,
+            retentionVerifiedDateIso: todayIso(),
+            stageSubtext: "30-day retention verified by SuperHire Admin · Closure payout unlocked",
+            stageDuration: "Verified just now",
+            activities: [
+              {
+                id: `act-ret-adm-${Date.now()}`,
+                date: todayLabel(),
+                time: nowTimeLabel(),
+                title: "30-day retention verified (SuperHire Admin)",
+                detail: `${admin.name} verified retention on behalf of ${c.company}. Closure commission (${c.commission}) unlocked.`,
+              },
+              ...c.activities,
+            ],
+          }
+        : c
+    ),
+    notifications: [
+      {
+        id: `rec-ret-adm-${Date.now()}`,
+        portal: "recruiter",
+        title: `Closure commission unlocked (${target.commission})`,
+        description: `${target.name} completed 30-day retention at ${target.company}`,
+        time: "Just now",
+        unread: true,
+        candidateId: target.id,
+        kind: "billing",
+        avatarInitials: target.initials,
+      },
+      ...prev.notifications,
+    ],
+    auditLog: [
+      makeAuditEntry(
+        "Verified 30-day retention",
+        "candidate",
+        target.name,
+        `Unlocked ${target.commission} closure payout for ${target.company}.`,
+        target.company
+      ),
+      ...(prev.auditLog ?? []),
+    ],
+  }));
+  return true;
+}
+
+export function adminUpdateEmployerPlanAndCredits(input: {
+  company: string;
+  planId?: EmployerSubscriptionPlanId;
+  bonusCreditsDelta?: number;
+  refundCredits?: number;
+  customMaxActiveJobs?: number | null;
+  customPrioritySlots?: number;
+  status?: EmployerAccountStatus;
+  reason?: string;
+}): boolean {
+  const admin = selectActiveInternalMember(state);
+  if (!getInternalPermissions(admin).canManagePlansAndCredits) return false;
+
+  commit((prev) => {
+    const accounts = prev.employerAccounts ?? buildSeedEmployerAccounts();
+    const targetAcc = accounts.find(
+      (a) => a.company.toLowerCase() === input.company.toLowerCase()
+    );
+    if (!targetAcc) return prev;
+
+    const nextPlanId = input.planId ?? targetAcc.subscription.planId;
+    const planCfg = getSubscriptionPlanConfig({ planId: nextPlanId });
+    const nextBonus =
+      (targetAcc.subscription.bonusCredits ?? 0) + (input.bonusCreditsDelta ?? 0);
+    const nextTotal = Math.max(0, planCfg.totalCredits + nextBonus);
+    const nextUsed = Math.max(
+      0,
+      Math.min(
+        nextTotal,
+        targetAcc.subscription.usedCredits - (input.refundCredits ?? 0)
+      )
+    );
+
+    const nextSub = {
+      ...targetAcc.subscription,
+      planId: nextPlanId,
+      status: "active" as const,
+      totalCredits: nextTotal,
+      usedCredits: nextUsed,
+      bonusCredits: nextBonus,
+      customMaxActiveJobs:
+        input.customMaxActiveJobs !== undefined
+          ? input.customMaxActiveJobs
+          : targetAcc.subscription.customMaxActiveJobs,
+      customPrioritySlots:
+        input.customPrioritySlots !== undefined
+          ? input.customPrioritySlots
+          : targetAcc.subscription.customPrioritySlots,
+    };
+
+    const isActiveCo =
+      input.company.toLowerCase() === prev.activeEmployerCompany.toLowerCase();
+
+    return {
+      ...prev,
+      employerSubscription: isActiveCo
+        ? {
+            planId: nextSub.planId,
+            status: nextSub.status,
+            totalCredits: nextSub.totalCredits,
+            usedCredits: nextSub.usedCredits,
+            startDateIso: nextSub.startDateIso,
+            expiresDateIso: nextSub.expiresDateIso,
+          }
+        : prev.employerSubscription,
+      employerAccounts: accounts.map((a) =>
+        a.company.toLowerCase() === input.company.toLowerCase()
+          ? {
+              ...a,
+              status: input.status ?? a.status,
+              subscription: nextSub,
+            }
+          : a
+      ),
+      auditLog: [
+        makeAuditEntry(
+          "Updated employer plan/credits",
+          "employer",
+          input.company,
+          [
+            `Plan: ${planCfg.shortLabel}`,
+            input.bonusCreditsDelta ? `Bonus credits: ${input.bonusCreditsDelta > 0 ? "+" : ""}${input.bonusCreditsDelta}` : "",
+            input.refundCredits ? `Refunded: +${input.refundCredits} credit(s)` : "",
+            input.reason ? `Reason: ${input.reason}` : "",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+          input.company
+        ),
+        ...(prev.auditLog ?? []),
+      ],
+    };
+  });
+  return true;
+}
+
+export function adminOnboardEmployer(input: {
+  company: string;
+  domain: string;
+  contactName: string;
+  contactEmail: string;
+  planId: EmployerSubscriptionPlanId;
+  gstin?: string;
+}): EmployerAccountRecord | null {
+  const admin = selectActiveInternalMember(state);
+  if (!getInternalPermissions(admin).canManageEmployers) return null;
+  const cleanCo = input.company.trim();
+  if (!cleanCo) return null;
+  const planCfg = getSubscriptionPlanConfig({ planId: input.planId });
+
+  const newAccount: EmployerAccountRecord = {
+    company: cleanCo,
+    status: "active",
+    subscription: {
+      planId: input.planId,
+      status: "active",
+      totalCredits: planCfg.totalCredits,
+      usedCredits: 0,
+      bonusCredits: 0,
+      startDateIso: todayIso(),
+      expiresDateIso: "2027-06-08",
+    },
+    billingProfile: {
+      legalEntityName: `${cleanCo} India Private Limited`,
+      gstin: input.gstin?.trim() || "PENDING-GSTIN",
+      billingAddress: "Bengaluru, India",
+      billingEmail: input.contactEmail.trim(),
+      paymentTerms: planCfg.consolidatedGstInvoicing ? "Net 15 days" : "Prepaid",
+      defaultPaymentMethod: "NEFT / Corporate Wire",
+    },
+    notificationSettings: {
+      notifyNewVetted: true,
+      notifyRetentionDue: true,
+      notifyInvoiceIssued: true,
+      notifyRolePaused: false,
+    },
+    primaryContact: {
+      name: input.contactName.trim(),
+      role: "Super Admin",
+      email: input.contactEmail.trim(),
+    },
+    accountManagerId: admin.id,
+    createdAtIso: todayIso(),
+  };
+
+  const saMember: EmployerMember = {
+    id: `emp-sa-${Date.now()}`,
+    company: cleanCo,
+    name: input.contactName.trim(),
+    initials: initialsForName(input.contactName),
+    email: input.contactEmail.trim().toLowerCase(),
+    title: "Super Admin",
+    role: "super-admin",
+    teamIds: [],
+    status: "active",
+    createdAtIso: todayIso(),
+  };
+
+  commit((prev) => ({
+    ...prev,
+    employerAccounts: [newAccount, ...(prev.employerAccounts ?? [])],
+    employerMembers: [...prev.employerMembers, saMember],
+    companyProfiles: {
+      ...prev.companyProfiles,
+      [cleanCo]: {
+        openJobs: "1",
+        domain: "Technology",
+        businessModel: "B2B SaaS",
+        employees: "200–1,000",
+        valuation: "Private",
+        established: "2020",
+        headquarters: "Bengaluru, India",
+        website: input.domain.trim() || `${cleanCo.toLowerCase().replace(/\s+/g, "")}.com`,
+        about: `${cleanCo} is hiring verified talent through SuperHire.`,
+        culture: ["High-ownership engineering", "Fast product iteration"],
+        perks: ["Competitive base + equity", "Flexible hybrid work"],
+      },
+    },
+    auditLog: [
+      makeAuditEntry(
+        "Onboarded employer",
+        "employer",
+        cleanCo,
+        `Plan: ${planCfg.shortLabel} · Primary contact: ${input.contactName}`,
+        cleanCo
+      ),
+      ...(prev.auditLog ?? []),
+    ],
+  }));
+
+  return newAccount;
+}
+
+export function adminCreateEmployerTeam(
+  company: string,
+  name: string,
+  description: string
+): EmployerTeam | null {
+  const admin = selectActiveInternalMember(state);
+  if (!getInternalPermissions(admin).canManageEmployers) return null;
+  const cleanName = name.trim();
+  if (!cleanName) return null;
+  const newTeam: EmployerTeam = {
+    id: `team-${Date.now()}`,
+    company,
+    name: cleanName,
+    description: description.trim() || `${cleanName} hiring team.`,
+    createdAtIso: todayIso(),
+  };
+  commit((prev) => ({
+    ...prev,
+    employerTeams: [...prev.employerTeams, newTeam],
+    auditLog: [
+      makeAuditEntry("Created employer team", "team", cleanName, `Added to ${company}.`, company),
+      ...(prev.auditLog ?? []),
+    ],
+  }));
+  return newTeam;
+}
+
+export function adminInviteEmployerMember(input: {
+  company: string;
+  name: string;
+  email: string;
+  title: string;
+  role: EmployerRole;
+  teamIds: string[];
+}): EmployerMember | null {
+  const admin = selectActiveInternalMember(state);
+  if (!getInternalPermissions(admin).canManageEmployers) return null;
+  const cleanName = input.name.trim();
+  const cleanEmail = input.email.trim().toLowerCase();
+  if (!cleanName || !cleanEmail) return null;
+
+  const member: EmployerMember = {
+    id: `emp-adm-${Date.now()}`,
+    company: input.company,
+    name: cleanName,
+    initials: initialsForName(cleanName),
+    email: cleanEmail,
+    title: input.title.trim() || EMPLOYER_ROLE_LABEL[input.role],
+    role: input.role,
+    teamIds: input.teamIds,
+    status: "active",
+    createdAtIso: todayIso(),
+  };
+
+  commit((prev) => ({
+    ...prev,
+    employerMembers: [...prev.employerMembers, member],
+    auditLog: [
+      makeAuditEntry(
+        "Added employer member",
+        "employer",
+        cleanName,
+        `Role: ${EMPLOYER_ROLE_LABEL[input.role]} at ${input.company}`,
+        input.company
+      ),
+      ...(prev.auditLog ?? []),
+    ],
+  }));
+  return member;
+}
+
+export function adminSetJobStatus(
+  jobId: number,
+  status: EmployerJobStatus
+): boolean {
+  const admin = selectActiveInternalMember(state);
+  if (!getInternalPermissions(admin).canManageRoles) return false;
+  const target = state.jobs.find((j) => j.id === jobId);
+  if (!target) return false;
+
+  commit((prev) => ({
+    ...prev,
+    jobs: prev.jobs.map((j) =>
+      j.id === jobId
+        ? {
+            ...j,
+            status,
+            badge:
+              status === "paused"
+                ? "paused"
+                : status === "closed"
+                  ? "closed"
+                  : j.badge === "paused" || j.badge === "closed"
+                    ? undefined
+                    : j.badge,
+            updatedAtIso: todayIso(),
+          }
+        : j
+    ),
+    auditLog: [
+      makeAuditEntry(
+        `Set role ${status}`,
+        "job",
+        `${target.company} · ${target.role}`,
+        `Admin updated role status to ${status}.`,
+        target.company
+      ),
+      ...(prev.auditLog ?? []),
+    ],
+  }));
+  return true;
+}
+
+export function adminToggleJobPriority(jobId: number): boolean {
+  const admin = selectActiveInternalMember(state);
+  if (!getInternalPermissions(admin).canManageRoles) return false;
+  const target = state.jobs.find((j) => j.id === jobId);
+  if (!target) return false;
+  const nextPriority = target.badge !== "priority";
+
+  commit((prev) => ({
+    ...prev,
+    jobs: prev.jobs.map((j) =>
+      j.id === jobId
+        ? {
+            ...j,
+            badge: nextPriority
+              ? "priority"
+              : j.badge === "priority"
+                ? undefined
+                : j.badge,
+            updatedAtIso: todayIso(),
+          }
+        : j
+    ),
+    auditLog: [
+      makeAuditEntry(
+        nextPriority ? "Enabled Priority badge" : "Removed Priority badge",
+        "job",
+        `${target.company} · ${target.role}`,
+        `Admin override applied for ${target.company}.`,
+        target.company
+      ),
+      ...(prev.auditLog ?? []),
+    ],
+  }));
+  return true;
+}
+
+export function adminCreateJobForEmployer(
+  company: string,
+  input: CreateJobInput
+): MarketplaceJob | null {
+  const admin = selectActiveInternalMember(state);
+  if (!getInternalPermissions(admin).canManageRoles) return null;
+  const newId = Date.now();
+  const companyProfile = state.companyProfiles[company];
+  const domain = companyProfile?.website || `${company.toLowerCase()}.com`;
+  const pkg = { min: input.pkgMin, max: input.pkgMax };
+  const closureRange = getEstimatedClosureFeeRange(pkg.min, pkg.max);
+  const commission =
+    input.earningModel === "closure"
+      ? formatInr(closureRange.max)
+      : formatInr(input.commissionAmount);
+
+  const newJob: MarketplaceJob = {
+    id: newId,
+    company,
+    domain,
+    companyLogoUrl: logoUrl(domain),
+    role: input.role.trim(),
+    pkg,
+    packageLabel: formatPackage(pkg),
+    commission,
+    commissionAmount: input.commissionAmount,
+    earningModel: input.earningModel,
+    status: "active",
+    badge: input.priority ? "priority" : "just-in",
+    jobType: input.jobType,
+    mode: input.mode,
+    locations: input.locations,
+    location: formatLocations(input.locations),
+    locationFull: locationsTitle(input.locations),
+    experience: input.experience,
+    noticePeriod: input.noticePeriod,
+    openings: input.openings,
+    filledCount: 0,
+    sourcingRecruitersCount: 1,
+    teamId: input.teamId,
+    teamAdminIds: input.teamAdminIds ?? [],
+    reviewerIds: input.reviewerIds ?? [],
+    skills: input.skills,
+    aboutRole: input.aboutRole,
+    responsibilities: input.responsibilities,
+    mustHaves: input.mustHaves,
+    requirements: input.requirements,
+    niceToHave: input.niceToHave,
+    compensationAndBenefits: input.compensationAndBenefits,
+    companyInfo: companyProfile,
+    createdAtIso: todayIso(),
+    updatedAtIso: todayIso(),
+  };
+
+  commit((prev) => ({
+    ...prev,
+    jobs: [newJob, ...prev.jobs],
+    auditLog: [
+      makeAuditEntry(
+        "Posted role for employer",
+        "job",
+        `${company} · ${newJob.role}`,
+        `${newJob.packageLabel} · ${newJob.commission} ${newJob.earningModel}`,
+        company
+      ),
+      ...(prev.auditLog ?? []),
+    ],
+  }));
+  return newJob;
+}
+
+export function switchActiveEmployerCompany(
+  company: string,
+  memberId?: string
+): void {
+  const account = selectEmployerAccounts(state).find(
+    (a) => a.company.toLowerCase() === company.toLowerCase()
+  );
+  const nextMember =
+    (memberId && state.employerMembers.find((m) => m.id === memberId)) ||
+    state.employerMembers.find(
+      (m) => m.company.toLowerCase() === company.toLowerCase()
+    );
+
+  if (nextMember && typeof window !== "undefined") {
+    try {
+      window.sessionStorage.setItem(SESSION_MEMBER_KEY, nextMember.id);
+    } catch {
+      // ignore
+    }
+  }
+
+  commit((prev) => ({
+    ...prev,
+    activeEmployerCompany: company,
+    ...(account
+      ? {
+          employerSubscription: {
+            planId: account.subscription.planId,
+            status: account.subscription.status,
+            totalCredits: account.subscription.totalCredits,
+            usedCredits: account.subscription.usedCredits,
+            startDateIso: account.subscription.startDateIso,
+            expiresDateIso: account.subscription.expiresDateIso,
+          },
+          employerBillingProfile: account.billingProfile,
+          activeEmployerContact: account.primaryContact,
+        }
+      : {}),
+    ...(nextMember ? { activeEmployerMemberId: nextMember.id } : {}),
+  }));
+}
+
+export function adminUpdateRecruiterKyc(
+  recruiterId: string,
+  kycStatus: RecruiterKycStatus
+): boolean {
+  const admin = selectActiveInternalMember(state);
+  if (!getInternalPermissions(admin).canManageRecruiters) return false;
+  const target = selectRecruiterAccounts(state).find((r) => r.id === recruiterId);
+  if (!target) return false;
+
+  commit((prev) => ({
+    ...prev,
+    recruiterAccounts: selectRecruiterAccounts(prev).map((r) =>
+      r.id === recruiterId ? { ...r, kycStatus } : r
+    ),
+    auditLog: [
+      makeAuditEntry(
+        `Updated recruiter KYC → ${kycStatus}`,
+        "recruiter",
+        target.name,
+        `Status changed from ${target.kycStatus} to ${kycStatus}.`
+      ),
+      ...(prev.auditLog ?? []),
+    ],
+  }));
+  return true;
+}
+
+export function adminSettleRecruiterPayout(
+  payoutId: string,
+  utrReference: string
+): boolean {
+  const admin = selectActiveInternalMember(state);
+  if (!getInternalPermissions(admin).canManageFinance) return false;
+  const payout = selectRecruiterPayouts(state).find((p) => p.id === payoutId);
+  if (!payout) return false;
+
+  commit((prev) => ({
+    ...prev,
+    recruiterPayoutOverrides: {
+      ...(prev.recruiterPayoutOverrides ?? {}),
+      [payoutId]: {
+        status: "paid",
+        utrReference: utrReference.trim() || `UTR${Date.now().toString().slice(-8)}`,
+        paidDateLabel: formatIsoDateLabel(todayIso()),
+      },
+    },
+    notifications: [
+      {
+        id: `rec-pay-${Date.now()}`,
+        portal: "recruiter",
+        title: `Payout disbursed (${formatInr(payout.amount)})`,
+        description: `${payout.candidateName} · ${payout.company} · UTR ${utrReference.trim() || "Recorded"}`,
+        time: "Just now",
+        unread: true,
+        candidateId: payout.candidateId,
+        kind: "billing",
+      },
+      ...prev.notifications,
+    ],
+    auditLog: [
+      makeAuditEntry(
+        "Disbursed recruiter payout",
+        "finance",
+        `${payout.recruiterName} · ${formatInr(payout.amount)}`,
+        `${payout.candidateName} (${payout.company}) · UTR: ${utrReference.trim() || "Auto"}`,
+        payout.company
+      ),
+      ...(prev.auditLog ?? []),
+    ],
+  }));
+  return true;
+}
+
+export function adminMarkInvoicePaid(invoiceId: string): boolean {
+  const admin = selectActiveInternalMember(state);
+  if (!getInternalPermissions(admin).canManageFinance) return false;
+  const inv = state.invoices.find((i) => i.id === invoiceId);
+  if (!inv) return false;
+
+  commit((prev) => ({
+    ...prev,
+    invoices: prev.invoices.map((i) =>
+      i.id === invoiceId
+        ? {
+            ...i,
+            status: "paid",
+            paidDateLabel: formatIsoDateLabel(todayIso()),
+            paymentMethod: "NEFT · Verified by Admin",
+          }
+        : i
+    ),
+    auditLog: [
+      makeAuditEntry(
+        "Marked invoice paid",
+        "finance",
+        inv.reference,
+        `Total ${formatInr(inv.totalAmount)} incl. GST.`,
+        prev.activeEmployerCompany
+      ),
+      ...(prev.auditLog ?? []),
+    ],
+  }));
+  return true;
+}
+
+export function createEscalationTicket(input: {
+  category: EscalationCategory;
+  severity: EscalationSeverity;
+  title: string;
+  description: string;
+  company?: string;
+  candidateId?: number;
+  jobId?: number;
+  recruiterId?: string;
+  reportedBy: "employer" | "recruiter" | "system";
+}): EscalationTicket {
+  const admin = selectActiveInternalMember(state);
+  const ticket: EscalationTicket = {
+    id: `ESC-${Math.floor(1042 + Math.random() * 900)}`,
+    category: input.category,
+    severity: input.severity,
+    status: "open",
+    title: input.title.trim(),
+    description: input.description.trim(),
+    company: input.company,
+    candidateId: input.candidateId,
+    jobId: input.jobId,
+    recruiterId: input.recruiterId,
+    reportedBy: input.reportedBy,
+    assignedToAdminId: admin.id,
+    createdAtLabel: "Just now",
+    createdAtIso: todayIso(),
+  };
+
+  commit((prev) => ({
+    ...prev,
+    escalations: [ticket, ...(prev.escalations ?? [])],
+    auditLog: [
+      makeAuditEntry(
+        "Logged escalation",
+        "escalation",
+        `${ticket.id} · ${ticket.title}`,
+        ticket.description,
+        ticket.company
+      ),
+      ...(prev.auditLog ?? []),
+    ],
+  }));
+  return ticket;
+}
+
+export function updateEscalationStatus(
+  ticketId: string,
+  status: EscalationStatus
+): void {
+  commit((prev) => ({
+    ...prev,
+    escalations: (prev.escalations ?? []).map((t) =>
+      t.id === ticketId ? { ...t, status } : t
+    ),
+  }));
+}
+
+export function resolveEscalationTicket(
+  ticketId: string,
+  resolutionNote: string
+): boolean {
+  const admin = selectActiveInternalMember(state);
+  if (!getInternalPermissions(admin).canResolveEscalations) return false;
+  const ticket = (state.escalations ?? []).find((t) => t.id === ticketId);
+  if (!ticket) return false;
+
+  commit((prev) => ({
+    ...prev,
+    escalations: (prev.escalations ?? []).map((t) =>
+      t.id === ticketId
+        ? {
+            ...t,
+            status: "resolved",
+            resolutionNote: resolutionNote.trim() || "Resolved by SuperHire Admin.",
+            resolvedByAdminName: admin.name,
+            resolvedAtLabel: formatIsoDateLabel(todayIso()),
+          }
+        : t
+    ),
+    auditLog: [
+      makeAuditEntry(
+        "Resolved escalation",
+        "escalation",
+        `${ticket.id} · ${ticket.title}`,
+        resolutionNote.trim() || "Marked resolved.",
+        ticket.company
+      ),
+      ...(prev.auditLog ?? []),
+    ],
+  }));
+  return true;
+}
+
+export function updateInternalSettings(
+  updates: Partial<InternalPortalSettings>
+): void {
+  const admin = selectActiveInternalMember(state);
+  commit((prev) => ({
+    ...prev,
+    internalSettings: {
+      ...(prev.internalSettings ?? {
+        autoApproveVettingDemo: false,
+        vettingSlaHours: 24,
+        stalledReviewDays: 5,
+      }),
+      ...updates,
+    },
+    auditLog: [
+      makeAuditEntry(
+        "Updated internal settings",
+        "team",
+        "Portal configuration",
+        `${admin.name} updated internal operations settings.`
+      ),
+      ...(prev.auditLog ?? []),
+    ],
   }));
 }

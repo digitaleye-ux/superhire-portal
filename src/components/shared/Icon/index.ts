@@ -21,6 +21,8 @@ export {
   CheckIcon,
   CheckCircle2Icon,
   ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   ChevronUpIcon,
   CircleCheckBigIcon,
   CircleCheckIcon,

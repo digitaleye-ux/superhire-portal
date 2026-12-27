@@ -7,7 +7,7 @@ import { CheckCircle2Icon } from "@/components/shared/Icon";
 import { Input } from "@/components/shared/Input";
 import { SegmentedControl } from "@/components/shared/SegmentedControl";
 import { Switch } from "@/components/shared/Switch";
-import { Tab } from "@/components/shared/Tab";
+import { Tab, TabList } from "@/components/shared/Tab";
 import { Tag } from "@/components/shared/Tag";
 import { toast } from "@/components/shared/Toast";
 import type { RecruiterSettingsState } from "@/store";
@@ -112,11 +112,11 @@ export function RecruiterSettings({
         </Badge>
       </header>
 
-      <div className={s.tabs} role="tablist" aria-label="Settings sections">
+      <TabList className={s.tabs} ariaLabel="Settings sections">
         <Tab label="Payout & Tax" active={tab === "payout"} onClick={() => setTab("payout")} />
         <Tab label="Profile" active={tab === "profile"} onClick={() => setTab("profile")} />
         <Tab label="Notifications" active={tab === "notifications"} onClick={() => setTab("notifications")} />
-      </div>
+      </TabList>
 
       {tab === "payout" && (
         <>

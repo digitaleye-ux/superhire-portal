@@ -7,7 +7,7 @@ import { CheckCircle2Icon } from "@/components/shared/Icon";
 import { Input } from "@/components/shared/Input";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Switch } from "@/components/shared/Switch";
-import { Tab } from "@/components/shared/Tab";
+import { Tab, TabList } from "@/components/shared/Tab";
 import { Textarea } from "@/components/shared/Textarea";
 import { toast } from "@/components/shared/Toast";
 import {
@@ -137,7 +137,7 @@ export function EmployerSettings({
 
       <div className={s.body}>
 
-      <div className={s.tabs} role="tablist" aria-label="Employer settings sections">
+      <TabList className={s.tabs} ariaLabel="Employer settings sections">
         {permissions.canManageCompanySettings && (
           <>
             <Tab
@@ -157,7 +157,7 @@ export function EmployerSettings({
           active={tab === "notifications"}
           onClick={() => setTab("notifications")}
         />
-      </div>
+      </TabList>
 
       {tab === "company" && permissions.canManageCompanySettings && (
         <Card padding="lg">
@@ -169,7 +169,7 @@ export function EmployerSettings({
               Shown on the Company tab for every {companyName} role.
             </p>
           </div>
-          <div className={s.grid} style={{ marginTop: "var(--space-4)" }}>
+          <div className={`${s.grid} ${s.gridSpaced}`}>
             <Input
               id="emp-set-domain"
               label="Industry / Domain"
@@ -245,7 +245,7 @@ export function EmployerSettings({
               Used for monthly consolidated SuperHire tax invoices.
             </p>
           </div>
-          <div className={s.grid} style={{ marginTop: "var(--space-4)" }}>
+          <div className={`${s.grid} ${s.gridSpaced}`}>
             <Input
               id="emp-bill-entity"
               label="Legal entity name"
@@ -288,7 +288,7 @@ export function EmployerSettings({
               Configure who receives SuperHire-vetted candidate and invoice alerts.
             </p>
           </div>
-          <div className={s.grid} style={{ marginTop: "var(--space-4)" }}>
+          <div className={`${s.grid} ${s.gridSpaced}`}>
             <Input
               id="emp-team-name"
               label="Primary contact name"
@@ -302,7 +302,7 @@ export function EmployerSettings({
               onChange={(e) => setContactRole(e.target.value)}
             />
           </div>
-          <div className={s.switchList} style={{ marginTop: "var(--space-5)" }}>
+          <div className={`${s.switchList} ${s.switchListSpaced}`}>
             <div className={s.switchRow}>
               <div className={s.switchInfo}>
                 <span className={`${s.switchLabel} text-style-body-2`}>

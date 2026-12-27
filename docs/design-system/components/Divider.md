@@ -102,11 +102,20 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Divid
 ```
 
 ### Development — Basic Usage
+
 ```tsx
 import { Divider } from "@/components/shared/Divider";
+```
 
-// Example usage (supply required props per interface below)
-<Divider />
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Variants
+```tsx
+<div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)", width: "360px" }}>
+  <Divider tone="subtle" />
+  <Divider tone="default" />
+  <Divider tone="strong" label="OR" />
+</div>
 ```
 
 ### Development — TypeScript Interface (`Divider.types.ts`)

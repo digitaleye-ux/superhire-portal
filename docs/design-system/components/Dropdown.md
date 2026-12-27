@@ -118,11 +118,35 @@ Refer to the exact TypeScript unions extracted from `src/components/shared/Dropd
 ```
 
 ### Development — Basic Usage
-```tsx
-import { Dropdown } from "@/components/shared/Dropdown";
 
-// Example usage (supply required props per interface below)
-<Dropdown />
+```tsx
+import { useState } from "react";
+import { Dropdown } from "@/components/shared/Dropdown";
+```
+
+Examples below are extracted verbatim from the component's Storybook stories.
+
+#### Filter And Form
+```tsx
+() => {
+    const [multi, setMulti] = useState<string[]>(["eng"]);
+    const [single, setSingle] = useState<string[]>(["design"]);
+    return (
+      <div style={{ display: "flex", gap: "var(--space-6)", minHeight: "220px", alignItems: "flex-start" }}>
+        <Dropdown label="Department" variant="filter" options={OPTIONS} selected={multi} onChange={setMulti} />
+        <Dropdown
+          label="Primary function"
+          variant="form"
+          size="md"
+          multiple={false}
+          singleShowsValue
+          options={OPTIONS}
+          selected={single}
+          onChange={setSingle}
+        />
+      </div>
+    );
+  }
 ```
 
 ### Development — TypeScript Interface (`Dropdown.types.ts`)

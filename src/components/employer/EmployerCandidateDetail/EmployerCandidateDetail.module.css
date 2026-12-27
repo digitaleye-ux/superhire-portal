@@ -167,7 +167,7 @@
 }
 
 .tabPanelFade {
-  animation: candidateTabFade var(--duration-fast) var(--easing-out);
+  animation: candidateTabFade var(--motion-hover-in) var(--motion-ease);
 }
 
 @keyframes candidateTabFade {
@@ -304,7 +304,7 @@
 .retentionText {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-0-5);
 }
 
 .retentionTitle {

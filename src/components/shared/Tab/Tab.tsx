@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import styles from "./Tab.module.css";
 
 export interface TabProps
@@ -17,6 +17,27 @@ export interface TabProps
  * Tab — Figma node 486:3426.
  * States: Default | Hover | Active (pressed) | Selected | Focus-visible | Disabled.
  */
+export interface TabListProps extends HTMLAttributes<HTMLDivElement> {
+  ariaLabel?: string;
+}
+
+export const TabList = forwardRef<HTMLDivElement, TabListProps>(function TabList(
+  { ariaLabel, className, children, ...rest },
+  ref
+) {
+  return (
+    <div
+      ref={ref}
+      role="tablist"
+      aria-label={ariaLabel}
+      className={className}
+      {...rest}
+    >
+      {children}
+    </div>
+  );
+});
+
 export const Tab = forwardRef<HTMLButtonElement, TabProps>(function Tab(
   {
     label,

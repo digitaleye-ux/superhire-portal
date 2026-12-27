@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from "react";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { Badge, type BadgeVariant } from "@/components/shared/Badge";
+import { BarChart } from "@/components/shared/BarChart";
 import { Button } from "@/components/shared/Button";
 import { Drawer } from "@/components/shared/Drawer";
 import { Dropdown } from "@/components/shared/Dropdown";
@@ -14,13 +15,13 @@ import {
   XIcon,
 } from "@/components/shared/Icon";
 import { IconButton } from "@/components/shared/IconButton";
+import { Input } from "@/components/shared/Input";
 import { KpiCard } from "@/components/shared/KpiCard";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { Table } from "@/components/shared/Table";
 import { Tag } from "@/components/shared/Tag";
 import { toast } from "@/components/shared/Toast";
-import { Tooltip } from "@/components/shared/Tooltip";
 import {
   EMPLOYER_SUBSCRIPTION_PLANS,
   formatInr,
@@ -145,7 +146,7 @@ export function EmployerBilling({
   paidSpend,
   unbilledAccruals,
   inRetentionAmount: _inRetentionAmount,
-  inRetentionCount,
+  inRetentionCount: _inRetentionCount,
   shortlistSpend,
   closureSpend,
   onSelectCandidate,
@@ -163,7 +164,6 @@ export function EmployerBilling({
   const [customEnd, setCustomEnd] = useState<string>("2026-12-31");
   const customStartId = useId();
   const customEndId = useId();
-  const [hoveredBucketKey, setHoveredBucketKey] = useState<string | null>(null);
   const [expandedInvoiceId, setExpandedInvoiceId] = useState<string | null>(
     null
   );
@@ -289,8 +289,6 @@ export function EmployerBilling({
     [maxSpendBucket]
   );
 
-  const unbilledCount = billables.filter((b) => b.status === "unbilled").length;
-  const invoicedCount = billables.filter((b) => b.status === "invoiced").length;
   const dueInvoices = invoices.filter((inv) => inv.status === "due");
   const nextPayoutAmount =
     dueInvoices.length > 0
@@ -339,17 +337,27 @@ export function EmployerBilling({
   }, [invoices]);
 
   const filteredBillables = useMemo(() => {
-    return billables.filter((b) => {
-      if (statusFilter !== "all" && b.status !== statusFilter) return false;
-      if (search.trim()) {
-        const q = search.toLowerCase();
-        return (
-          b.candidateName.toLowerCase().includes(q) ||
-          b.roleTitle.toLowerCase().includes(q)
-        );
-      }
-      return true;
-    });
+    return billables
+      .filter((b) => {
+        if (statusFilter !== "all" && b.status !== statusFilter) return false;
+        if (search.trim()) {
+          const q = search.toLowerCase();
+          return (
+            b.candidateName.toLowerCase().includes(q) ||
+            b.roleTitle.toLowerCase().includes(q)
+          );
+        }
+        return true;
+      })
+      // Most recent event first; stable tiebreak on id so the order is
+      // deterministic rather than following raw source-array order.
+      .sort((a, b) => {
+        const dateDiff =
+          new Date(b.triggeredDateIso).getTime() -
+          new Date(a.triggeredDateIso).getTime();
+        if (dateDiff !== 0) return dateDiff;
+        return a.id.localeCompare(b.id);
+      });
   }, [billables, statusFilter, search]);
 
   const exportCsv = () => {
@@ -590,136 +598,40 @@ export function EmployerBilling({
 
             {datePreset === "custom" && (
               <div className={s.customDateBar}>
-                <div className={s.dateFieldGroup}>
-                  <label htmlFor={customStartId} className={s.dateLabel}>
-                    From
-                  </label>
-                  <input
-                    id={customStartId}
-                    type="date"
-                    className={s.dateInput}
-                    value={customStart}
-                    onChange={(e) => setCustomStart(e.target.value)}
-                  />
-                </div>
-                <div className={s.dateFieldGroup}>
-                  <label htmlFor={customEndId} className={s.dateLabel}>
-                    To
-                  </label>
-                  <input
-                    id={customEndId}
-                    type="date"
-                    className={s.dateInput}
-                    value={customEnd}
-                    onChange={(e) => setCustomEnd(e.target.value)}
-                  />
-                </div>
+                <Input
+                  id={customStartId}
+                  type="date"
+                  size="sm"
+                  label="From"
+                  value={customStart}
+                  onChange={(e) => setCustomStart(e.target.value)}
+                />
+                <Input
+                  id={customEndId}
+                  type="date"
+                  size="sm"
+                  label="To"
+                  value={customEnd}
+                  onChange={(e) => setCustomEnd(e.target.value)}
+                />
               </div>
             )}
 
-            <figure className={s.chartFigure}>
-              <div className={s.chartPlotGrid}>
-                <div className={s.yAxisCol} aria-hidden="true">
-                  {spendYAxisTicks.map((tick) => {
-                    const topPct = ((niceMaxSpend - tick) / niceMaxSpend) * 100;
-                    return (
-                      <span
-                        key={tick}
-                        className={s.yAxisTick}
-                        style={{ top: `${topPct}%` }}
-                      >
-                        {formatCompactInrAxis(tick)}
-                      </span>
-                    );
-                  })}
-                </div>
-
-                <div className={s.barsArea}>
-                  <div className={s.gridOverlay} aria-hidden="true">
-                    {spendYAxisTicks.map((tick) => {
-                      const topPct = ((niceMaxSpend - tick) / niceMaxSpend) * 100;
-                      return (
-                        <div
-                          key={tick}
-                          className={`${s.gridLine} ${tick === 0 ? s.gridLineBase : ""}`}
-                          style={{ top: `${topPct}%` }}
-                        />
-                      );
-                    })}
-                  </div>
-
-                  <div
-                    className={s.barsColumns}
-                    style={{
-                      gridTemplateColumns: `repeat(${spendChartBuckets.length}, minmax(0, 1fr))`,
-                    }}
-                  >
-                    {spendChartBuckets.map((bucket) => {
-                      const heightPct =
-                        bucket.amount > 0
-                          ? Math.max(
-                            4,
-                            Math.round((bucket.amount / niceMaxSpend) * 100)
-                          )
-                          : 0;
-                      const isHovered = hoveredBucketKey === bucket.key;
-
-                      return (
-                        <button
-                          key={bucket.key}
-                          type="button"
-                          className={`${s.barColumnBtn} ${isHovered ? s.barColumnActive : ""
-                            }`}
-                          onMouseEnter={() => setHoveredBucketKey(bucket.key)}
-                          onMouseLeave={() => setHoveredBucketKey(null)}
-                          onFocus={() => setHoveredBucketKey(bucket.key)}
-                          onBlur={() => setHoveredBucketKey(null)}
-                          aria-label={`${bucket.label}: ${formatInr(bucket.amount)} (${bucket.count} ${bucket.count === 1 ? "event" : "events"
-                            })`}
-                        >
-                          <div className={s.barTrack}>
-                            <Tooltip
-                              open={isHovered}
-                              className={s.barTooltipWrap}
-                              style={{
-                                height:
-                                  bucket.amount > 0 ? `${heightPct}%` : "2px",
-                              }}
-                              content={
-                                <div className={s.barTooltipContent}>
-                                  <span
-                                    className={`${s.barTooltipTitle} text-style-label-3`}
-                                  >
-                                    {bucket.label}
-                                  </span>
-                                  <span
-                                    className={`${s.barTooltipValue} text-style-label-2`}
-                                  >
-                                    {formatInr(bucket.amount)}
-                                  </span>
-                                </div>
-                              }
-                            >
-                              {bucket.amount > 0 ? (
-                                <div
-                                  className={s.barFill}
-                                  style={{ height: "100%" }}
-                                />
-                              ) : (
-                                <div className={s.barZeroTick} />
-                              )}
-                            </Tooltip>
-                          </div>
-                          <span className={s.xAxisLabel}>
-                            {bucket.shortLabel}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </figure>
+            <BarChart
+              items={spendChartBuckets.map((bucket) => ({
+                key: bucket.key,
+                label: bucket.label,
+                shortLabel: bucket.shortLabel,
+                value: bucket.amount,
+                count: bucket.count,
+                ariaLabel: `${bucket.label}: ${formatInr(bucket.amount)} (${bucket.count} ${bucket.count === 1 ? "event" : "events"})`,
+              }))}
+              yAxisTicks={spendYAxisTicks}
+              maxValue={niceMaxSpend}
+              formatAxisTick={formatCompactInrAxis}
+              formatTooltipValue={formatInr}
+              srCaption="Hiring spend by period in selected date range"
+            />
           </div>
         </section>
 
@@ -787,7 +699,7 @@ export function EmployerBilling({
                             {inv.paymentMethod}
                           </span>
                         </div>
-                        <div style={{ marginTop: "var(--space-2)" }}>
+                        <div className={s.spacerTopSm}>
                           <Button
                             variant="secondary"
                             size="sm"
@@ -965,27 +877,9 @@ export function EmployerBilling({
                 label="All statuses"
                 options={[
                   { value: "all", label: "All statuses" },
-                  {
-                    value: "unbilled",
-                    label:
-                      unbilledCount > 0
-                        ? `Next invoice (${unbilledCount})`
-                        : "Next invoice",
-                  },
-                  {
-                    value: "invoiced",
-                    label:
-                      invoicedCount > 0
-                        ? `Invoice due (${invoicedCount})`
-                        : "Invoice due",
-                  },
-                  {
-                    value: "in-retention",
-                    label:
-                      inRetentionCount > 0
-                        ? `Retention pending (${inRetentionCount})`
-                        : "Retention pending",
-                  },
+                  { value: "unbilled", label: "Next invoice" },
+                  { value: "invoiced", label: "Invoice due" },
+                  { value: "in-retention", label: "Retention pending" },
                   { value: "paid", label: "Paid" },
                 ]}
                 selected={[statusFilter]}
@@ -1098,15 +992,13 @@ export function EmployerBilling({
         </section>
       </div>
 
-      {planDrawerOpen && subscription && onChangePlan && (
-        <div
-          className={s.invoiceBackdrop}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Manage subscription plan"
-          onClick={() => setPlanDrawerOpen(false)}
+      {subscription && onChangePlan && (
+        <Drawer.Overlay
+          open={planDrawerOpen}
+          onClose={() => setPlanDrawerOpen(false)}
+          ariaLabel="Manage subscription plan"
+          className={s.planDrawerWrap}
         >
-          <div className={s.planDrawerWrap} onClick={(e) => e.stopPropagation()}>
             <Drawer aria-label="Manage subscription plan" elevated>
               <Drawer.Header className={s.planDrawerHeader}>
                 <div className={s.planDrawerTitleRow}>
@@ -1190,8 +1082,7 @@ export function EmployerBilling({
                 </div>
               </Drawer.Body>
             </Drawer>
-          </div>
-        </div>
+        </Drawer.Overlay>
       )}
     </div>
   );
