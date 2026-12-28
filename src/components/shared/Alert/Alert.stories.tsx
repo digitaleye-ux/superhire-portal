@@ -3,15 +3,17 @@ import { Button } from "@/components/shared/Button";
 import { Alert } from "./Alert";
 
 const meta: Meta<typeof Alert> = {
-  title: "Feedback/Alert",
+  title: "Components/Feedback/Alert",
   component: Alert,
+  tags: ["!autodocs"],
   parameters: { layout: "padded" },
 };
 
 export default meta;
 type Story = StoryObj<typeof Alert>;
 
-export const AllVariants: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", maxWidth: "560px" }}>
       <Alert variant="neutral" title="Note" description="Payout cycles close on the 25th of every month." />

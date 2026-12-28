@@ -1,7 +1,62 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import {
+  Icon,
+  AlertCircleIcon,
+  AlertTriangleIcon,
+  ArrowLeftIcon,
+  ArrowLeftRightIcon,
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  BanIcon,
+  BookmarkXIcon,
+  BriefcaseBusinessIcon,
+  CheckCircle2Icon,
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronUpIcon,
+  CircleCheckBigIcon,
+  CopyIcon,
+  DownloadIcon,
+  EditIcon,
+  ExternalLinkIcon,
+  EyeIcon,
+  FileIcon,
+  FileTextIcon,
+  FolderGit2Icon,
+  GraduationCapIcon,
+  HandCoinsIcon,
+  IndianRupeeIcon,
+  InfoIcon,
+  Link2Icon,
+  LinkIcon,
+  LinkedinIcon,
+  LogOutIcon,
+  MailIcon,
+  MapPinIcon,
+  MoreVerticalIcon,
+  PauseIcon,
+  PlayIcon,
+  PlusIcon,
+  ReceiptTextIcon,
+  RotateCcwIcon,
+  SearchIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+  SquarePenIcon,
+  UploadIcon,
+  UserIcon,
+  UsersIcon,
+  UsersRoundIcon,
+  XCircleIcon,
+} from "@/components/shared/Icon";
+import type { IconBaseProps } from "@/components/shared/Icon";
+import type { ComponentType } from "react";
 
 const meta: Meta = {
   title: "Foundations/Tokens",
+  tags: ["!autodocs"],
   parameters: {
     layout: "padded",
   },
@@ -219,6 +274,292 @@ export const Spacing: StoryObj = {
           />
         </div>
       ))}
+    </div>
+  ),
+};
+
+// Semantic corner-radius tokens (--radius-*) with their resolved primitive values.
+const RADII: { token: string; value: string }[] = [
+  { token: "--radius-none", value: "0px" },
+  { token: "--radius-xs", value: "2px" },
+  { token: "--radius-sm", value: "4px" },
+  { token: "--radius-md", value: "8px" },
+  { token: "--radius-lg", value: "12px" },
+  { token: "--radius-xl", value: "16px" },
+  { token: "--radius-full", value: "9999px" },
+];
+
+export const Radius: StoryObj = {
+  name: "Border Radius",
+  render: () => (
+    <div>
+      <h2 className="text-style-heading-2" style={{ color: "var(--color-fg-primary)", marginBottom: "var(--space-1)" }}>
+        Border Radius
+      </h2>
+      <p className="text-style-body-2" style={{ color: "var(--color-fg-secondary)", marginTop: 0 }}>
+        Seven corner-radius tokens. Component tokens (e.g. <code>--button-radius</code>, <code>--input-radius</code>)
+        alias these. Use <code>--radius-full</code> for pills and circular controls.
+      </p>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
+          gap: "var(--space-4)",
+          marginTop: "var(--space-4)",
+        }}
+      >
+        {RADII.map(({ token, value }) => (
+          <div key={token} style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+            <div
+              style={{
+                height: "var(--space-16)",
+                background: "var(--color-bg-brand-subtle)",
+                border: "var(--border-width-thin) solid var(--color-border-brand)",
+                borderRadius: `var(${token})`,
+              }}
+            />
+            <div>
+              <div className="text-style-mono" style={{ color: "var(--color-fg-primary)" }}>
+                {token}
+              </div>
+              <div className="text-style-mono" style={{ color: "var(--color-fg-tertiary)" }}>
+                {value}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  ),
+};
+
+// Layered elevation (shadow) tokens. Focus halos are listed separately.
+const ELEVATIONS: { token: string; label: string }[] = [
+  { token: "--shadow-xs", label: "Hairline / resting cards" },
+  { token: "--shadow-sm", label: "Raised surface" },
+  { token: "--shadow-md", label: "Menus, popovers, dropdowns" },
+  { token: "--shadow-lg", label: "Modals, floating panels" },
+  { token: "--shadow-drawer", label: "Side drawer (offset left)" },
+];
+
+const FOCUS_HALOS: { token: string; label: string }[] = [
+  { token: "--shadow-focus-brand", label: "Brand focus ring" },
+  { token: "--shadow-focus-danger", label: "Danger focus ring" },
+];
+
+export const Elevation: StoryObj = {
+  name: "Elevation",
+  render: () => (
+    <div>
+      <h2 className="text-style-heading-2" style={{ color: "var(--color-fg-primary)", marginBottom: "var(--space-1)" }}>
+        Elevation
+      </h2>
+      <p className="text-style-body-2" style={{ color: "var(--color-fg-secondary)", marginTop: 0 }}>
+        Layered shadow tokens, from a hairline resting state up to floating overlays. Pick elevation by stacking
+        context, not by size alone.
+      </p>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+          gap: "var(--space-8)",
+          margin: "var(--space-8) 0 var(--space-10)",
+        }}
+      >
+        {ELEVATIONS.map(({ token, label }) => (
+          <div key={token} style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+            <div
+              style={{
+                height: "var(--space-20, 80px)",
+                minHeight: "80px",
+                background: "var(--color-bg-surface)",
+                borderRadius: "var(--radius-md)",
+                boxShadow: `var(${token})`,
+              }}
+            />
+            <div>
+              <div className="text-style-label-3" style={{ color: "var(--color-fg-primary)" }}>
+                {label}
+              </div>
+              <div className="text-style-mono" style={{ color: "var(--color-fg-tertiary)" }}>
+                {token}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <SectionTitle>Focus Halos</SectionTitle>
+      <p className="text-style-body-2" style={{ color: "var(--color-fg-secondary)", marginTop: 0 }}>
+        Not elevations. These <code>box-shadow</code> rings signal <code>:focus-visible</code> and validation state on
+        interactive controls.
+      </p>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+          gap: "var(--space-8)",
+          marginTop: "var(--space-4)",
+        }}
+      >
+        {FOCUS_HALOS.map(({ token, label }) => (
+          <div key={token} style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+            <div
+              style={{
+                height: "var(--space-16)",
+                minHeight: "56px",
+                margin: "var(--space-1)",
+                background: "var(--color-bg-surface)",
+                border: "var(--border-width-thin) solid var(--color-border-default)",
+                borderRadius: "var(--radius-md)",
+                boxShadow: `var(${token})`,
+              }}
+            />
+            <div>
+              <div className="text-style-label-3" style={{ color: "var(--color-fg-primary)" }}>
+                {label}
+              </div>
+              <div className="text-style-mono" style={{ color: "var(--color-fg-tertiary)" }}>
+                {token}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  ),
+};
+
+// Icons currently used across the SuperHire app (named exports referenced in
+// src/, intersected with the real Icon exports). Keep this list in sync with
+// actual usage rather than the full registry.
+const USED_ICONS: { label: string; Component: ComponentType<IconBaseProps> }[] = [
+  { label: "AlertCircleIcon", Component: AlertCircleIcon },
+  { label: "AlertTriangleIcon", Component: AlertTriangleIcon },
+  { label: "ArrowLeftIcon", Component: ArrowLeftIcon },
+  { label: "ArrowLeftRightIcon", Component: ArrowLeftRightIcon },
+  { label: "ArrowRightIcon", Component: ArrowRightIcon },
+  { label: "ArrowUpRightIcon", Component: ArrowUpRightIcon },
+  { label: "BanIcon", Component: BanIcon },
+  { label: "BookmarkXIcon", Component: BookmarkXIcon },
+  { label: "BriefcaseBusinessIcon", Component: BriefcaseBusinessIcon },
+  { label: "CheckCircle2Icon", Component: CheckCircle2Icon },
+  { label: "CheckIcon", Component: CheckIcon },
+  { label: "ChevronDownIcon", Component: ChevronDownIcon },
+  { label: "ChevronLeftIcon", Component: ChevronLeftIcon },
+  { label: "ChevronRightIcon", Component: ChevronRightIcon },
+  { label: "ChevronUpIcon", Component: ChevronUpIcon },
+  { label: "CircleCheckBigIcon", Component: CircleCheckBigIcon },
+  { label: "CopyIcon", Component: CopyIcon },
+  { label: "DownloadIcon", Component: DownloadIcon },
+  { label: "EditIcon", Component: EditIcon },
+  { label: "ExternalLinkIcon", Component: ExternalLinkIcon },
+  { label: "EyeIcon", Component: EyeIcon },
+  { label: "FileIcon", Component: FileIcon },
+  { label: "FileTextIcon", Component: FileTextIcon },
+  { label: "FolderGit2Icon", Component: FolderGit2Icon },
+  { label: "GraduationCapIcon", Component: GraduationCapIcon },
+  { label: "HandCoinsIcon", Component: HandCoinsIcon },
+  { label: "IndianRupeeIcon", Component: IndianRupeeIcon },
+  { label: "InfoIcon", Component: InfoIcon },
+  { label: "Link2Icon", Component: Link2Icon },
+  { label: "LinkIcon", Component: LinkIcon },
+  { label: "LinkedinIcon", Component: LinkedinIcon },
+  { label: "LogOutIcon", Component: LogOutIcon },
+  { label: "MailIcon", Component: MailIcon },
+  { label: "MapPinIcon", Component: MapPinIcon },
+  { label: "MoreVerticalIcon", Component: MoreVerticalIcon },
+  { label: "PauseIcon", Component: PauseIcon },
+  { label: "PlayIcon", Component: PlayIcon },
+  { label: "PlusIcon", Component: PlusIcon },
+  { label: "ReceiptTextIcon", Component: ReceiptTextIcon },
+  { label: "RotateCcwIcon", Component: RotateCcwIcon },
+  { label: "SearchIcon", Component: SearchIcon },
+  { label: "ShieldCheckIcon", Component: ShieldCheckIcon },
+  { label: "SparklesIcon", Component: SparklesIcon },
+  { label: "SquarePenIcon", Component: SquarePenIcon },
+  { label: "UploadIcon", Component: UploadIcon },
+  { label: "UserIcon", Component: UserIcon },
+  { label: "UsersIcon", Component: UsersIcon },
+  { label: "UsersRoundIcon", Component: UsersRoundIcon },
+  { label: "XCircleIcon", Component: XCircleIcon },
+];
+
+// --icon-size-* tokens mapped to their resolved pixel values.
+const ICON_SIZES: { token: "xs" | "sm" | "md" | "lg"; cssVar: string; px: string }[] = [
+  { token: "xs", cssVar: "--icon-size-xs", px: "12px" },
+  { token: "sm", cssVar: "--icon-size-sm", px: "16px" },
+  { token: "md", cssVar: "--icon-size-md", px: "20px" },
+  { token: "lg", cssVar: "--icon-size-lg", px: "24px" },
+];
+
+export const Icons: StoryObj = {
+  name: "Icons",
+  render: () => (
+    <div>
+      <h2 className="text-style-heading-2" style={{ color: "var(--color-fg-primary)", marginBottom: "var(--space-1)" }}>
+        Icons
+      </h2>
+      <p className="text-style-body-2" style={{ color: "var(--color-fg-secondary)", marginTop: 0 }}>
+        The shared <code>Icon</code> component. The gallery below shows the icons currently used in the SuperHire app,
+        each rendered via its named export (e.g. <code>&lt;SearchIcon /&gt;</code>). Icons inherit color from{" "}
+        <code>currentColor</code> and size from the four <code>--icon-size-*</code> tokens.
+      </p>
+
+      <SectionTitle>Sizes</SectionTitle>
+      <p className="text-style-body-2" style={{ color: "var(--color-fg-secondary)", marginTop: 0 }}>
+        Four size tokens. Pass the token (<code>size="sm"</code>) rather than a raw pixel number so icons stay aligned
+        with text and controls.
+      </p>
+      <div style={{ display: "flex", gap: "var(--space-8)", alignItems: "flex-end", marginTop: "var(--space-4)", color: "var(--color-fg-primary)" }}>
+        {ICON_SIZES.map(({ token, cssVar, px }) => (
+          <div key={token} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "var(--space-3)" }}>
+            <Icon name="search" size={token} />
+            <div style={{ textAlign: "center" }}>
+              <div className="text-style-label-3" style={{ color: "var(--color-fg-primary)" }}>
+                {token}
+              </div>
+              <div className="text-style-mono" style={{ color: "var(--color-fg-tertiary)" }}>
+                {cssVar}
+              </div>
+              <div className="text-style-mono" style={{ color: "var(--color-fg-tertiary)" }}>
+                {px}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <SectionTitle>Registry</SectionTitle>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))",
+          gap: "var(--space-3)",
+          marginTop: "var(--space-2)",
+          color: "var(--color-fg-primary)",
+        }}
+      >
+        {USED_ICONS.map(({ label, Component }) => (
+          <div
+            key={label}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "var(--space-2)",
+              padding: "var(--space-3)",
+              border: "var(--border-width-thin) solid var(--color-border-subtle)",
+              borderRadius: "var(--radius-md)",
+            }}
+          >
+            <Component size="md" />
+            <code className="text-style-mono" style={{ color: "var(--color-fg-tertiary)", textAlign: "center", wordBreak: "break-word" }}>
+              {label}
+            </code>
+          </div>
+        ))}
+      </div>
     </div>
   ),
 };

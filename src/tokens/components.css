@@ -404,7 +404,7 @@
   --avatar-warning-solid-bg: var(--color-fg-warning);
   --avatar-warning-solid-fg: var(--color-fg-inverse);
   --avatar-danger-subtle-bg: var(--color-bg-danger-subtle);
-  --avatar-danger-subtle-fg: var(--color-fg-danger);
+  --avatar-danger-subtle-fg: var(--color-fg-danger-hover);
   --avatar-danger-solid-bg: var(--color-bg-danger);
   --avatar-danger-solid-fg: var(--color-fg-inverse);
   --avatar-info-subtle-bg: var(--color-bg-info-subtle);
@@ -439,7 +439,7 @@
   --kpi-card-value-fg: var(--color-fg-primary);
   --kpi-card-subtext-fg: var(--color-fg-secondary);
   --kpi-card-trend-up-fg: var(--color-fg-success);
-  --kpi-card-trend-down-fg: var(--color-fg-danger);
+  --kpi-card-trend-down-fg: var(--color-fg-danger-hover);
   --kpi-card-trend-up-bg: var(--color-bg-success-subtle);
   --kpi-card-trend-down-bg: var(--color-bg-danger-subtle);
   --kpi-card-trend-neutral-bg: var(--color-bg-subtle);

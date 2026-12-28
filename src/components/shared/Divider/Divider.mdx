@@ -1,0 +1,109 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Divider.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Divider
+
+## Introduction
+
+`Divider` is a thin rule that separates content within a layout. Use it between
+stacked sections, list rows, or grouped controls where a visible boundary helps
+scanning. It can run `horizontal` or `vertical`, and a horizontal divider can
+carry a short centered `label` such as `OR`.
+
+Reach for a different approach when a line is not what you need:
+
+- Grouping surfaces with their own border and padding → `Card`
+- Pure spacing between elements → `--space-*` tokens, not a divider
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Divider } from "@/components/shared/Divider";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Divider` consumes its own `--divider-*` namespace, which aliases the Tier 2
+`--color-border-*` and `--color-fg-*` tokens.
+
+```css
+--divider-subtle: var(--color-border-subtle);
+--divider-default: var(--color-border-default);
+--divider-strong: var(--color-border-strong);
+--divider-label-fg: var(--color-fg-tertiary);
+```
+
+The line thickness is `var(--border-width-thin)` in both orientations. A
+vertical divider stretches to its parent height with a `var(--space-4)` minimum.
+
+---
+
+## Variants
+
+### Variants
+
+Two closed unions: orientation (`horizontal`, `vertical`) and tone (`subtle`,
+`default`, `strong`). A `label` is only rendered for a horizontal divider.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Use `tone` to match the surrounding density: `subtle` inside quiet groupings,
+  `strong` for a harder break.
+- Use a `label` to separate alternatives, such as `OR` between two sign-in
+  methods.
+- Give a `vertical` divider a parent with a defined height so it has something
+  to stretch against.
+
+**Don't**
+
+- Don't use a divider purely for spacing; use `--space-*` tokens between
+  elements instead.
+- Don't pass a `label` to a `vertical` divider; the label only renders when the
+  orientation is `horizontal`.
+- Don't set raw hex or border colors; use the `tone` prop.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a `<div>` with `role="separator"` and
+  `aria-orientation`. The labeled form wraps two lines and a `<span>` label.
+- **Responsive:** A horizontal divider fills the width of its parent; a vertical
+  divider stretches to the parent height. It sits in flex and grid layouts
+  without causing horizontal overflow.
+- **Theming:** Colors are token-driven through `--divider-*`, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1 for the optional label.
+- The element uses `role="separator"` with `aria-orientation` set to the current
+  orientation.
+- The decorative line segments on a labeled divider are marked `aria-hidden`.
+- `Divider` is non-interactive, so it is not in the tab order and needs no focus
+  handling.
+- Verify the story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+`Divider` has no motion. It is a static rule with no transitions or animation.

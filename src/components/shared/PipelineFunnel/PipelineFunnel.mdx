@@ -1,0 +1,133 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./PipelineFunnel.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# PipelineFunnel
+
+## Introduction
+
+`PipelineFunnel` is a card that shows the stages of a hiring pipeline with a
+count per stage and an optional summary footer. Each stage can be selected to
+act as a filter. It renders either a grid of stat cells or a horizontal tapered
+funnel chart.
+
+Reach for something else when the shape differs:
+
+- A single metric with a label → `KpiCard`
+- A generic bar chart of arbitrary categories → `BarChart`
+- A step-by-step status of one candidate → `HiringProgressTracker`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { PipelineFunnel } from "@/components/shared/PipelineFunnel";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`PipelineFunnel` consumes its own Tier 3 `--pipeline-funnel-*` namespace, which
+aliases Tier 2 `--color-*` and `--radius-*` tokens. Never set raw hex, `rgba()`,
+`--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--pipeline-funnel-bg: var(--color-bg-surface);
+--pipeline-funnel-bg-subtle: var(--color-bg-subtle);
+--pipeline-funnel-border: var(--color-border-default);
+--pipeline-funnel-radius: var(--radius-lg);
+--pipeline-funnel-bar-bg: var(--color-bg-muted);
+--pipeline-funnel-bar-fill: var(--color-bg-brand);
+--pipeline-funnel-stage-fg: var(--color-fg-secondary);
+--pipeline-funnel-count-fg: var(--color-fg-primary);
+--pipeline-funnel-fg-muted: var(--color-fg-tertiary);
+--pipeline-funnel-fg-accent: var(--color-fg-link);
+--pipeline-funnel-fg-disabled: var(--color-fg-disabled);
+--pipeline-funnel-bg-active: var(--color-bg-brand-subtle);
+--pipeline-funnel-bg-hover: var(--color-bg-hover);
+--pipeline-funnel-bg-disabled: var(--color-bg-disabled);
+--pipeline-funnel-border-focus: var(--color-border-brand);
+--pipeline-funnel-connector-fg: var(--color-border-default);
+```
+
+The `size` prop (`sm`, `md`, `lg`, default `md`) sets stage-cell padding and the
+count font size.
+
+---
+
+## Variants
+
+### Grid layout
+
+One story rendering the `grid` layout with four stages and a two-item footer.
+Three closed unions govern appearance: `variant` is `default` or `subtle`,
+`layout` is `grid` or `chart`, and `size` is `sm`, `md`, or `lg`.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Use `PipelineFunnel` to show counts across the ordered stages of a pipeline.
+- Give each stage a stable `id` and keep `selectedStageId` in sync with the
+  current filter.
+- Use `footerItems` for a short summary row (active, on hold, rejected).
+- Use `loading` to show the skeleton while counts are fetched.
+
+**Don't**
+
+- Don't use it for a single metric; use `KpiCard`.
+- Don't pass raw hex/rgba, `--primitive-*`, or CSS fallbacks for stage styling.
+- Don't make stages clickable without providing `onStageSelect` or a stage
+  `href`/`onClick`.
+- Don't remove the `:focus-visible` outline on stage cells.
+
+---
+
+## Platform
+
+- **Web (current target):** Stages render as native `<button>` or `<a>` elements
+  depending on whether a `href` is supplied, so each gets native semantics.
+- **Responsive:** The grid reflows from a single row to four columns below
+  1100px and to two columns below 560px; the chart grid reflows to two columns
+  below 900px. Cells use `min-width: 0` and ellipsis labels to avoid horizontal
+  overflow. `touch-action: manipulation` keeps taps responsive.
+- **Theming:** All visual values are token-driven, so a future
+  `[data-theme="dark"]` override applies without a component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- Pass `ariaLabel` for the region, and per-stage `ariaLabel` where the visible
+  label needs more context.
+- Keyboard: interactive stages and footer buttons are reachable with `Tab` and
+  activate with `Enter` and `Space`. The `:focus-visible` ring must stay visible.
+- Disabled stages set `pointer-events: none` and a disabled foreground, and are
+  not interactive.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- Stage cells transition `background-color` and `color`, and the hover arrow
+  transitions `transform` and `color`, all using `var(--motion-hover-in)` with
+  `var(--motion-ease)`. The chart segments transition `opacity`, `transform`,
+  and `filter` with `var(--duration-fast)`. Never `transition: all`.
+- The `loading` skeleton pulses with `var(--duration-pulse)`; it reserves space
+  for labels and counts to avoid layout shift.
+- Hover affordances apply only under `(hover: hover) and (pointer: fine)`, and
+  the skeleton animation is disabled under
+  `@media (prefers-reduced-motion: reduce)`.

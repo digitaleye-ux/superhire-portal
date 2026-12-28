@@ -1,0 +1,135 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Dropdown.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Dropdown
+
+## Introduction
+
+`Dropdown` is a button-triggered menu for selecting one or more options from a
+closed list. Use it for toolbar filters, dense table-header selectors, and
+standard form fields. Selection is always an array: single-select holds 0 or 1
+value, multi-select holds many. The trigger shows the current label, a counter,
+or the chosen value depending on variant and `singleShowsValue`.
+
+Reach for a different control when a menu is the wrong fit:
+
+- Free-text entry or search → `Input` / `SearchInput`
+- A list of actions rather than a selection → `ActionMenu`
+- A small fixed set shown inline → `SegmentedControl` or `Radio`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Dropdown } from "@/components/shared/Dropdown";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Dropdown` consumes its own `--dropdown-*` namespace, which aliases the Tier 2
+`--color-*`, `--size-*`, `--radius-*`, `--shadow-*`, and `--z-*` tokens.
+
+```css
+--dropdown-height-sm: var(--size-control-sm);
+--dropdown-height-md: var(--size-control-md);
+--dropdown-height-lg: var(--size-control-lg);
+--dropdown-radius: var(--radius-md);
+--dropdown-bg: var(--color-bg-surface);
+--dropdown-bg-hover: var(--color-bg-subtle);
+--dropdown-bg-open: var(--color-bg-brand-subtle);
+--dropdown-border: var(--color-border-strong);
+--dropdown-border-open: var(--color-border-brand);
+--dropdown-border-error: var(--color-border-danger);
+--dropdown-fg: var(--color-fg-primary);
+--dropdown-count-bg: var(--color-bg-brand);
+--dropdown-menu-bg: var(--color-bg-surface);
+--dropdown-menu-shadow: var(--shadow-md);
+--dropdown-menu-max-height: var(--layout-menu-max-height);
+--dropdown-item-bg-selected: var(--color-bg-brand-subtle);
+--dropdown-focus-ring: var(--focus-ring-color);
+--dropdown-z: var(--z-dropdown);
+```
+
+Sizes map to fixed trigger heights: `sm` (default), `md`, and `lg`.
+
+---
+
+## Variants
+
+### Filter and form
+
+Three closed `variant` values: `filter` (toolbar button with brand tint,
+counter pill, and clear), `form` (bordered field with placeholder and chevron),
+and `plain` (borderless, compact). Sizes are the `sm` / `md` / `lg` union.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Use `variant="filter"` in toolbars, `variant="form"` for form fields, and
+  `variant="plain"` in dense table headers.
+- Set `multiple={false}` with `singleShowsValue` when the trigger should show
+  the chosen option rather than a counter.
+- Pass `error` and `invalid` together for form validation feedback.
+- Use `menuFooter` for a sticky action such as "+ Create new"; the render-function
+  form can `close()` the menu.
+
+**Don't**
+
+- Don't use a `Dropdown` for free-text entry; use `Input` or `SearchInput`.
+- Don't use it for a list of commands; use `ActionMenu`.
+- Don't set raw colors, heights, or z-index; use the `--dropdown-*` tokens.
+
+---
+
+## Platform
+
+- **Web (current target):** The trigger renders a `role="button"` element and
+  the menu a `role="listbox"` with `option` items. The trigger exposes
+  `aria-haspopup`, `aria-expanded`, and `aria-controls`.
+- **Responsive:** `fullWidth` expands the dropdown to the parent width. The menu
+  placement is `auto` by default, flipping upward and constraining its
+  max-height near the bottom of the viewport or a scroll container. `align`
+  anchors the menu to the left or right edge.
+- **Theming:** All visual state is token-driven through `--dropdown-*`, so a
+  future `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The trigger carries `aria-haspopup`, `aria-expanded`, `aria-controls`,
+  `aria-disabled`, and `aria-invalid`; the menu is a `role="listbox"` and the
+  clear control has an `aria-label`.
+- Keyboard: the trigger opens with `Enter`, and `Escape` closes the menu. The
+  focus ring uses the `--dropdown-focus-ring` token and must not be suppressed.
+- Multi-select options use checkbox semantics; single-select uses radio or
+  checkmark semantics.
+- Verify the story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The menu opens with `dropdownIn` (or `dropdownInTop` when flipped upward): a
+  small `translateY` and scale using `var(--motion-overlay-enter)` with
+  `var(--motion-ease)`.
+- Hover, border, color, and shadow transitions on the trigger and items use
+  `var(--motion-hover-in)` with `var(--motion-ease)`, never `transition: all`.
+  The `filter` variant nudges to 0.99 scale on active press.
+- The menu open animation is disabled under
+  `@media (prefers-reduced-motion: reduce)`.

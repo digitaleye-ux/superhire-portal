@@ -1,16 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { Button } from "@/components/shared/Button";
 import { Popover } from "./Popover";
 
 const meta: Meta<typeof Popover> = {
-  title: "Feedback/Popover",
+  title: "Components/Overlays/Popover",
   component: Popover,
+  tags: ["!autodocs"],
 };
 
 export default meta;
 type Story = StoryObj<typeof Popover>;
 
 export const Default: Story = {
+  name: "Default",
   render: () => (
     <Popover
       ariaLabel="Quick filters"
@@ -24,4 +27,13 @@ export const Default: Story = {
       </div>
     </Popover>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Open popover" }));
+    const dialog = body.getByRole("dialog", { name: "Quick filters" });
+    await expect(dialog).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await expect(body.queryByRole("dialog", { name: "Quick filters" })).toBeNull();
+  },
 };

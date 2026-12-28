@@ -1,0 +1,123 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./BarChart.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# BarChart
+
+## Introduction
+
+`BarChart` is a vertical bar chart for a small set of labelled values, such as
+monthly submissions. It draws a y-axis, grid lines, one bar per item, and a
+tooltip on hover or focus. Each bar can be clickable.
+
+Use it for comparing a handful of discrete values over a category or time axis.
+For other chart shapes, use the matching chart component (`DonutChart`,
+`PipelineFunnel`).
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { BarChart } from "@/components/shared/BarChart";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+`items` is an array of `BarChartItem` (`key`, `label`, `shortLabel`, `value`,
+optional `count` and `ariaLabel`). `yAxisTicks` and `maxValue` define the scale.
+`formatAxisTick` and `formatTooltipValue` format numbers, `onBarClick` handles
+selection, and `srCaption` supplies a screen-reader table caption.
+
+**Design tokens**
+
+`BarChart` consumes its own Tier 3 `--bar-chart-*` namespace, which aliases Tier
+2 `--color-*`, `--radius-*`, `--focus-ring-*`, and `--z-*` tokens. Never set raw
+hex, `rgba()`, `--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--bar-chart-grid-line: var(--color-border-subtle);
+--bar-chart-grid-base: var(--color-border-default);
+--bar-chart-axis-fg: var(--color-fg-tertiary);
+--bar-chart-label-fg: var(--color-fg-secondary);
+--bar-chart-bar-bg: var(--color-bg-brand);
+--bar-chart-bar-hover-bg: var(--color-action-primary-bg-hover);
+--bar-chart-bar-radius: var(--radius-sm);
+--bar-chart-zero-bg: var(--color-border-default);
+--bar-chart-tooltip-title-fg: var(--color-fg-on-inverse-muted);
+--bar-chart-tooltip-value-fg: var(--color-fg-inverse);
+--bar-chart-focus-ring: var(--focus-ring-color);
+--bar-chart-z-bars: var(--z-raised);
+```
+
+The plot area is a fixed 192px tall. A zero-value item renders a thin baseline
+tick instead of a bar.
+
+---
+
+## Variants
+
+### Default
+
+`BarChart` has no variant union. The configuration comes from props: the item
+set, the axis ticks, and the scale.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Keep the item set small so bars stay readable.
+- Set `maxValue` and `yAxisTicks` so the scale fits the data.
+- Provide a `srCaption` so screen-reader users get the data as a table.
+- Use `shortLabel` for the x-axis and `label` for the full name in the tooltip.
+
+**Don't**
+
+- Don't use it for a single value or a non-categorical series.
+- Don't omit `srCaption`; the visual bars are hidden from assistive technology.
+- Don't hand-roll a bar chart with local CSS when `BarChart` exists.
+
+---
+
+## Platform
+
+- **Web (current target):** Each bar is a native `<button>`, so bars are
+  keyboard-focusable and clickable. The axis, grid, and overlay are marked
+  `aria-hidden`, and a visually hidden `<table>` carries the data for assistive
+  technology.
+- **Responsive:** The plot sits in a grid and fills available width without
+  horizontal overflow. Axis and tooltip numbers use `tabular-nums`.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies automatically with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** focus-ring contrast ≥ 3:1.
+- Each bar button has an `aria-label` from the item's `ariaLabel`, or a fallback
+  built from its label and formatted value.
+- The decorative axis, grid lines, and overlay are `aria-hidden`; the data is
+  also exposed as a visually hidden table captioned by `srCaption`.
+- Keyboard: bars are reachable with `Tab`, show their tooltip on focus, and
+  activate with `Enter` and `Space`. The `:focus-visible` ring must not be
+  suppressed.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- A bar's fill transitions `background-color` on hover and focus using
+  `var(--motion-hover-in)` with `var(--motion-ease)`; it never uses
+  `transition: all`.
+- The CSS defines no bar-grow animation, so there is no entrance layout shift.

@@ -2,6 +2,7 @@ import { Fragment, useState } from "react";
 import type { ComponentType } from "react";
 import { ActionMenu } from "@/components/shared/ActionMenu";
 import type { ActionMenuItem } from "@/components/shared/ActionMenu";
+import { Card } from "@/components/shared/Card";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { Badge } from "@/components/shared/Badge";
 import type { BadgeVariant } from "@/components/shared/Badge";
@@ -194,12 +195,7 @@ export function CandidateCard({
   ];
 
   const cardClassName = [
-    styles.card,
     isInteractive ? styles.interactive : "",
-    isClickable ? styles.clickable : "",
-    isSelected ? styles.selected : "",
-    disabled ? styles.disabled : "",
-    menuOpen ? styles.cardMenuOpen : "",
     className,
   ]
     .filter(Boolean)
@@ -216,10 +212,18 @@ export function CandidateCard({
   ].filter(Boolean) as { key: string; icon?: ComponentType<IconBaseProps>; text: string }[];
 
   return (
-    <div
+    <Card
+      as="div"
+      variant="compact"
+      padding="none"
+      interactive={isInteractive}
+      selected={isSelected}
+      disabled={disabled}
+      menuOpen={menuOpen}
+      overflow="clip"
       className={cardClassName}
       tabIndex={isInteractive ? 0 : undefined}
-      role={isClickable ? "button" : isInteractive ? "group" : undefined}
+      role={isInteractive ? "group" : undefined}
       aria-label={isInteractive ? `${candidateName}, applied for ${roleTitle} at ${company}` : undefined}
       onClick={isClickable ? () => onClick?.() : undefined}
       onKeyDown={
@@ -359,7 +363,7 @@ export function CandidateCard({
           )}
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
 

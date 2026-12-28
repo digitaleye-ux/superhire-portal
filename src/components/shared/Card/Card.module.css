@@ -1,4 +1,5 @@
 .card {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   border-radius: var(--card-radius);
@@ -7,11 +8,32 @@
   transition:
     border-color var(--motion-hover-in) var(--motion-ease),
     box-shadow var(--motion-hover-in) var(--motion-ease),
-    background-color var(--motion-hover-in) var(--motion-ease);
+    background-color var(--motion-hover-in) var(--motion-ease),
+    transform var(--motion-hover-in) var(--motion-ease);
 }
 
 .subtle {
   background: var(--card-bg-subtle);
+}
+
+.compact {
+  width: 100%;
+  height: calc(
+    var(--space-3) + var(--icon-button-size-sm) + var(--space-2) +
+    var(--space-2) + (2 * var(--line-height-24)) + var(--space-2) + var(--line-height-20) + var(--space-6) + var(--border-width-thin) + var(--space-3) + var(--line-height-20) + var(--space-3) +
+    (2 * var(--border-width-thin))
+  );
+  align-items: flex-start;
+  border-radius: var(--card-radius-compact);
+  user-select: none;
+}
+
+.overflowClip {
+  overflow: clip;
+}
+
+.overflowVisible {
+  overflow: visible;
 }
 
 .interactive {
@@ -29,9 +51,45 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+.compact.interactive:hover {
+  background: var(--card-bg);
+  border-color: var(--color-border-focus);
+  box-shadow: none;
+}
+
+.compact.interactive:active {
+  background-color: var(--color-bg-subtle);
+  transform: scale(0.99);
+}
+
+.compact.interactive:focus-visible {
+  border-color: var(--color-border-focus);
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset-tight);
+}
+
 .selected {
   background: var(--card-bg-selected);
   border-color: var(--card-border-selected);
+}
+
+.compact.selected {
+  background: var(--card-bg);
+  border-color: var(--card-border-selected);
+  box-shadow: 0 0 0 var(--border-width-thin) var(--card-border-selected);
+}
+
+.disabled {
+  background: var(--color-bg-disabled);
+  color: var(--color-fg-disabled);
+  cursor: not-allowed;
+  pointer-events: none;
+  user-select: none;
+}
+
+.menuOpen {
+  overflow: visible;
+  z-index: var(--z-sticky);
 }
 
 .padNone {

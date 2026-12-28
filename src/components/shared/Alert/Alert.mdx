@@ -1,0 +1,143 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Alert.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Alert
+
+## Introduction
+
+`Alert` is an inline, persistent message block. It stays in the layout to explain
+status, give context, or prompt a follow-up action (verify an account, update a
+card). Use it for information tied to a region of the page rather than a
+transient, system-level notice.
+
+Reach for a different control when the message is not an inline block:
+
+- A brief, auto-dismissing confirmation → `Toast`
+- A blocking confirmation that needs a decision → `ConfirmDialog`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Alert } from "@/components/shared/Alert";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+`title`, `description`, `icon`, and `action` take nodes. Pass `icon={false}` to
+hide the icon. Set `dismissible` with `onDismiss` to show a close control, and
+label it with `dismissLabel`.
+
+**Design tokens**
+
+`Alert` consumes its own Tier 3 `--alert-*` namespace, which aliases Tier 2
+`--color-*`, `--space-*`, `--radius-*`, and `--border-width-*` tokens. Never set
+raw hex, `rgba()`, `--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--alert-radius: var(--radius-md);
+--alert-border-width: var(--border-width-thin);
+--alert-padding-y: var(--space-3);
+--alert-padding-x: var(--space-4);
+--alert-padding-y-sm: var(--space-2);
+--alert-padding-x-sm: var(--space-3);
+--alert-gap: var(--space-3);
+--alert-content-gap: var(--space-1);
+--alert-neutral-bg: var(--color-bg-subtle);
+--alert-neutral-border: var(--color-border-default);
+--alert-neutral-fg: var(--color-fg-primary);
+--alert-neutral-icon: var(--color-fg-tertiary);
+--alert-info-bg: var(--color-bg-info-subtle);
+--alert-info-border: var(--color-border-info-subtle);
+--alert-info-fg: var(--color-fg-info);
+--alert-info-icon: var(--color-fg-info);
+--alert-success-bg: var(--color-bg-success-subtle);
+--alert-success-border: var(--color-border-success-subtle);
+--alert-success-fg: var(--color-fg-success);
+--alert-success-icon: var(--color-fg-success);
+--alert-warning-bg: var(--color-bg-warning-subtle);
+--alert-warning-border: var(--color-border-warning-subtle);
+--alert-warning-fg: var(--color-fg-warning);
+--alert-warning-icon: var(--color-fg-warning);
+--alert-danger-bg: var(--color-bg-danger-subtle);
+--alert-danger-border: var(--color-border-danger-subtle);
+--alert-danger-fg: var(--color-fg-danger-hover);
+--alert-danger-icon: var(--color-fg-danger-hover);
+```
+
+Two sizes drive padding: `md` (default) and `sm`.
+
+---
+
+## Variants
+
+### All variants
+
+Five closed variants: `neutral`, `info`, `success`, `warning`, and `danger`. Each
+maps to its own background, border, and foreground token group. The example also
+shows a dismissible alert and one with a trailing action.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Match the variant to the message: `danger` for failures, `warning` for risks,
+  `success` for confirmations, `info` for context, `neutral` for plain notes.
+- Keep the title short and the description a full sentence with end punctuation.
+- Use `action` for a single, clear follow-up control.
+- Set `dismissible` with `onDismiss` when the message can be acknowledged and
+  cleared.
+
+**Don't**
+
+- Don't use `Alert` for transient confirmations; use `Toast`.
+- Don't stack many alerts in one region; consolidate the message.
+- Don't hand-roll a colored message box with local CSS when `Alert` exists.
+- Don't rely on color alone to carry meaning; keep the title text explicit.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a `<div>`. The title, description, and
+  actions sit in a flex row with the icon leading.
+- **Responsive:** Below 480px the layout wraps and the actions move to a
+  full-width, right-aligned row. Content stays within the parent without
+  horizontal overflow.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies automatically with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- Keep the title and description explicit so meaning does not depend on the
+  variant color alone.
+- The dismiss control is a native button labeled with `dismissLabel`; keep that
+  label meaningful.
+- Keyboard: the dismiss control and any `action` are reachable with `Tab` and
+  activate with `Enter` and `Space`. Visible focus rings must not be suppressed.
+- Decorative icons are not announced.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The alert transitions `opacity` and `transform` using
+  `var(--motion-overlay-enter)` with `var(--motion-ease)`; it never uses
+  `transition: all`.
+- All motion honors `@media (prefers-reduced-motion: reduce)`, which disables the
+  transition.

@@ -1,0 +1,129 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./ConfirmDialog.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# ConfirmDialog
+
+## Introduction
+
+`ConfirmDialog` is a confirmation preset built on `Modal`. Use it to make the
+user confirm a single action before it runs, especially a destructive or
+irreversible one such as removing a member, deleting a record, or revoking
+access. It renders a title, a description, an optional extra slot, a cancel
+button, and a confirm button.
+
+Reach for a different component when the interaction is not a confirm/cancel
+decision:
+
+- A multi-field form or richer content → `Modal`
+- A wide side panel for editing → `Drawer`
+- A lightweight, undoable action → `Toast` with an undo action
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`ConfirmDialog` composes `Modal` at `size="sm"` and has no dedicated
+`--confirm-dialog-*` namespace. Its surface, border, radius, shadow, padding,
+and z-index come from the `--modal-*` tokens. The `danger` icon badge uses the
+`--alert-danger-*` tokens.
+
+```css
+--modal-backdrop-bg: var(--color-bg-overlay);
+--modal-bg: var(--color-bg-surface);
+--modal-border: var(--color-border-default);
+--modal-radius: var(--radius-lg);
+--modal-shadow: var(--shadow-lg);
+--modal-header-padding-x: var(--space-6);
+--modal-header-padding-y: var(--space-5);
+--modal-body-padding: var(--space-6);
+--modal-footer-padding-x: var(--space-6);
+--modal-footer-padding-y: var(--space-4);
+--modal-max-width-sm: var(--layout-drawer-width);
+--modal-z: var(--z-modal);
+```
+
+The confirm button maps to a `Button`: `primary` for the `default` variant and
+`danger` for the `danger` variant. The cancel button is always a `secondary`
+`Button`.
+
+---
+
+## Variants
+
+### Danger confirmation
+
+Two closed variants: `default` and `danger`. The `danger` variant adds the
+alert icon badge and renders the confirm button as `danger`; `default` omits
+the badge and uses a `primary` confirm button.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Phrase the title as a direct question (`Remove team member?`) and explain the
+  consequence in the description.
+- Label the confirm button with the specific verb (`Remove`), not `OK`.
+- Use `variant="danger"` for destructive actions.
+- Set `loading` while the confirm callback runs so the dialog stays open and
+  cannot be dismissed mid-action.
+
+**Don't**
+
+- Don't use `ConfirmDialog` for multi-field forms; use `Modal` or `Drawer`.
+- Don't hand-roll a confirmation modal with local markup and CSS.
+- Don't import the alert icon directly from `lucide-react`; it comes through
+  `@/components/shared/Icon`.
+- Don't put a trailing period on the button labels.
+
+---
+
+## Platform
+
+- **Web (current target):** Built on `Modal`, so it inherits the modal's
+  backdrop, surface, and overlay semantics. The title renders as an `<h2>` and
+  the description as a `<p>`.
+- **Responsive:** The footer actions sit right-aligned on wide viewports. At
+  420px and below they stack with `flex-direction: column-reverse` and each
+  button becomes full width.
+- **Theming:** All visual state is token-driven through `--modal-*` and
+  `--alert-danger-*`, so a future `[data-theme="dark"]` override applies with no
+  component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The dialog is labelled by its title through `ariaLabelledBy` and described by
+  its description through `aria-describedby`, both wired to generated `useId`
+  values.
+- The danger icon badge is decorative and marked `aria-hidden`.
+- While `loading`, backdrop click and `Escape` are disabled and the cancel
+  button is disabled, so the action cannot be interrupted.
+- Verify the story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+`ConfirmDialog` adds no motion of its own. Any enter/exit animation comes from
+`Modal`, and all motion honors `@media (prefers-reduced-motion: reduce)` through
+the global token override.

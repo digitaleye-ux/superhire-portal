@@ -1,0 +1,134 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Badge.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Badge
+
+## Introduction
+
+`Badge` is a borderless, dotless status and count indicator. It labels an entity
+with a short semantic state (verified, pending, rejected) or shows a numeric
+count. It is a static display element, not an interactive control.
+
+Use `Tag` instead for skills, taxonomies, and removable metadata.
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Badge } from "@/components/shared/Badge";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+`variant` sets the semantic color directly. `type` is a domain status preset
+that maps to a variant and supplies a default label (for example `error` maps to
+the `danger` variant). When both are omitted the badge defaults to `neutral`.
+`count` renders an inline counter pill alongside children, or a standalone number
+when children is omitted.
+
+**Design tokens**
+
+`Badge` consumes its own Tier 3 `--badge-*` namespace, which aliases Tier 2
+`--color-*` and `--radius-*` tokens. Never set raw hex, `rgba()`,
+`--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--badge-radius: var(--radius-full);
+--badge-neutral-bg: var(--color-bg-muted);
+--badge-neutral-fg: var(--color-fg-secondary);
+--badge-brand-bg: var(--color-bg-brand-subtle);
+--badge-brand-fg: var(--color-fg-link);
+--badge-info-bg: var(--color-bg-info-subtle);
+--badge-info-fg: var(--color-fg-info);
+--badge-success-bg: var(--color-bg-success-subtle);
+--badge-success-fg: var(--color-fg-success);
+--badge-warning-bg: var(--color-bg-warning-subtle);
+--badge-warning-fg: var(--color-fg-warning);
+--badge-danger-bg: var(--color-bg-danger-subtle);
+--badge-danger-fg: var(--color-fg-danger-hover);
+--badge-counter-fg: var(--color-fg-inverse);
+--badge-priority-surface: var(--color-bg-surface);
+--badge-priority-accent: var(--color-fg-brand);
+--badge-priority-border-accent: var(--color-border-brand);
+--badge-priority-border-subtle: var(--color-border-subtle);
+```
+
+Two sizes map to fixed heights: `sm` 20px and `md` 24px (default).
+
+---
+
+## Variants
+
+The single story below groups every Badge form:
+
+- **Semantic variants** — the closed `variant` union: `neutral`, `brand`, `info`,
+  `success`, `warning`, and `danger`.
+- **With counter** — pass `count` with children to append a solid counter pill
+  (for example "Employer review 3"), or without children for a standalone count.
+- **Priority badge** — `PriorityBadge`, a dedicated preset exported from the same
+  module, rendering the SuperHire mark, the "Priority" label, and an info icon
+  when a `tooltip` is set. Use it (not `Badge type="priority"`) to flag urgently
+  hiring roles:
+
+  ```tsx
+  import { PriorityBadge } from "@/components/shared/Badge";
+
+  <PriorityBadge tooltip="Employer is hiring urgently for this role." />
+  ```
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Match the variant to the state: `success` for confirmed, `warning` for
+  pending, `danger` for rejected or failed.
+- Keep labels to 1–3 words, sentence case, no trailing period.
+- Use `count` for a numeric indicator, alone or alongside a label.
+- Use `type` presets when a domain status already has a standard label.
+
+**Don't**
+
+- Don't use `Badge` for skills or removable metadata; use `Tag`.
+- Don't make it interactive; it is a static indicator.
+- Don't rely on color alone to carry meaning; keep the label text explicit.
+- Don't hand-roll a status pill with local CSS when `Badge` exists.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders an inline `<span>`, so it flows inline with
+  surrounding text and labels. Content stays on one line (`white-space: nowrap`).
+- **Responsive:** Fixed-height by size, so it keeps its footprint across
+  viewports. Counts use `tabular-nums` for stable numeric widths.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies automatically with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1.
+- Keep the label text explicit so the state does not depend on color alone.
+- The badge is not interactive and takes no focus; it exposes no ARIA roles in
+  the source.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+`Badge` has no motion in its default variants. The `priority` preset runs a
+`priorityShimmer` keyframe on a decorative overlay, which is disabled under
+`@media (prefers-reduced-motion: reduce)`.

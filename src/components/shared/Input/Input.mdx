@@ -1,0 +1,147 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Input.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Input
+
+## Introduction
+
+`Input` is the single-line field for text, number, email, tel, URL, and
+monospace entry. It wraps a native `<input>` with an optional label, hint, error
+message, prefix addon, suffix text, and leading or trailing icons. Use it for any
+single-line user entry in a form.
+
+Reach for a different control when the entry is not a single-line field:
+
+- A search or filter bar → `SearchInput`
+- Multi-line notes → `Textarea`
+- A fixed set of options → `Dropdown`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Input } from "@/components/shared/Input";
+import { MailIcon } from "@/components/shared/Icon";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Input` consumes its own Tier 3 `--input-*` namespace, which aliases Tier 2
+`--color-*`, `--radius-*`, `--size-*`, `--shadow-*`, and `--space-*` tokens.
+
+```css
+--input-bg: var(--color-bg-surface);
+--input-bg-hover: var(--color-bg-subtle);
+--input-bg-disabled: var(--color-bg-disabled);
+--input-fg: var(--color-fg-primary);
+--input-fg-placeholder: var(--color-fg-placeholder);
+--input-fg-disabled: var(--color-fg-disabled);
+--input-border: var(--color-border-strong);
+--input-border-hover: var(--color-border-hover);
+--input-border-focus: var(--color-border-focus);
+--input-border-error: var(--color-border-danger);
+--input-border-disabled: var(--color-border-disabled);
+--input-shadow-focus: var(--shadow-focus-brand);
+--input-shadow-error: var(--shadow-focus-danger);
+--input-radius: var(--radius-md);
+--input-height-sm: var(--size-control-sm);
+--input-height-md: var(--size-control-md);
+--input-height-lg: var(--size-control-lg);
+--input-padding-x: var(--space-3);
+--input-label-fg: var(--color-fg-secondary);
+--input-hint-fg: var(--color-fg-tertiary);
+--input-error-fg: var(--color-fg-danger);
+--input-addon-fg: var(--color-fg-tertiary);
+--input-addon-bg: var(--color-bg-subtle);
+--input-addon-border: var(--color-border-default);
+```
+
+Sizes map to fixed heights: `sm` 32px, `md` 36px, `lg` 40px (default).
+
+---
+
+## Variants
+
+### States
+
+Three closed sizes: `sm`, `md`, `lg`. This story shows the common composition
+options together: a leading icon with a hint, a joined `prefix` addon with the
+`optional` marker, `mono` typography for codes, a text `suffix` with an `error`
+message, and the disabled state.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Give every field a `label`. Use `optional` to mark fields that are not
+  required.
+- Write sentence-case labels and realistic placeholders that are not just a
+  repeat of the label.
+- Use `error` for a specific, actionable message; it overrides `hint` and
+  triggers the error styling.
+- Use `mono` for codes such as IFSC, PAN, or account numbers, and `prefix` /
+  `suffix` for units and dialing codes.
+
+**Don't**
+
+- Don't pass icons directly from `lucide-react`; route them through
+  `@/components/shared/Icon`.
+- Don't use `Input` for multi-line entry (`Textarea`) or search bars
+  (`SearchInput`).
+- Don't rely on placeholder text as the only label.
+- Don't remove the `:focus-visible` outline without an equivalent indicator.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a native `<input>` and forwards its ref, so
+  it works with forms, validation, and autofill. It spreads native
+  `InputHTMLAttributes` (with `prefix` and `size` omitted, since the component
+  redefines them).
+- **Responsive:** The root is `width: 100%` and sits in flex and grid parents
+  without overflow. The input uses `min-width: 0` so it shrinks correctly, and
+  the `prefix` addon stays fixed with `flex-shrink: 0`.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The label is associated with the input; pass a `label` rather than relying on
+  the placeholder.
+- The source sets `aria-invalid` on error, `aria-describedby` to tie the input
+  to its hint or error, and `aria-live` so the error is announced.
+- Keyboard: the field is reachable with `Tab` and shows a `:focus-visible` ring
+  plus a focus shadow (`--input-shadow-focus`, or `--input-shadow-error` when
+  invalid).
+- Disabled uses the native `disabled` attribute, which removes the field from
+  interaction and applies disabled styling to the label and addons.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The input transitions only `background-color` using `var(--motion-hover-out)`
+  with `var(--motion-ease)`. Border and shadow changes on hover, focus, and
+  error apply through tokens without a `transition: all`.
+- There is no entrance or exit animation, so focus and error states change in
+  place with no layout shift.
+- Motion honors `@media (prefers-reduced-motion: reduce)` through the global
+  token override.

@@ -1,0 +1,128 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./FileUpload.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# FileUpload
+
+## Introduction
+
+`FileUpload` is a single-file picker with a dropzone. The user can click to
+browse or drag a file onto the zone; once a file is chosen it shows a file row
+with name and size. Use it for one document at a time, such as a candidate
+resume. It is controlled: pass `value` and `onChange`.
+
+Reach for a different control when a file picker is the wrong fit:
+
+- Plain text or short values → `Input`
+- Choosing from a fixed set of options → `Dropdown`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { FileUpload } from "@/components/shared/FileUpload";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`FileUpload` consumes its own `--file-upload-*` namespace, which aliases the
+Tier 2 `--color-*` and `--radius-*` tokens. Label and error text reuse the
+`--input-*` tokens.
+
+```css
+--file-upload-bg: var(--color-bg-subtle);
+--file-upload-bg-hover: var(--color-bg-brand-subtle);
+--file-upload-bg-drag: var(--color-bg-brand-subtle-hover);
+--file-upload-bg-filled: var(--color-bg-surface);
+--file-upload-bg-disabled: var(--color-bg-disabled);
+--file-upload-border: var(--color-border-strong);
+--file-upload-border-hover: var(--color-border-brand);
+--file-upload-border-error: var(--color-border-danger);
+--file-upload-card-border: var(--color-border-default);
+--file-upload-radius: var(--radius-md);
+--file-upload-icon-bg: var(--color-bg-brand-subtle);
+--file-upload-icon-fg: var(--color-fg-brand);
+--file-upload-title-fg: var(--color-fg-primary);
+--file-upload-help-fg: var(--color-fg-tertiary);
+```
+
+The dropzone border is dashed; `compact` reduces its padding.
+
+---
+
+## Variants
+
+### Interactive
+
+There is no visual variant union. The dropzone changes by state: default,
+hover, drag-over, filled (file row), `error`, `busy`, and `disabled`. The story
+shows the empty dropzone alongside the `error`, `compact` form.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Pass `accept` to limit file types and state the allowed types in
+  `description` (for example `PDF or DOCX, up to 5 MB`).
+- Set `error` when validation fails; it renders the message and the error
+  border.
+- Use `busy` with `busyLabel` while an upload is processing.
+- Use `compact` in tight layouts where the taller dropzone is too much.
+
+**Don't**
+
+- Don't use `FileUpload` for multiple files; it is controlled around a single
+  `File | null`.
+- Don't hide the label entirely without providing one; a hidden label still
+  needs `label` text for assistive tech.
+- Don't set raw colors or borders; use the `--file-upload-*` tokens.
+
+---
+
+## Platform
+
+- **Web (current target):** Wraps a native `<input type="file">`, which keeps
+  native file-dialog and form semantics. The input is visually hidden and the
+  dropzone is the visible target.
+- **Responsive:** The root fills the parent width; the file name truncates with
+  an ellipsis so a long name does not overflow. Hit areas stay comfortable for
+  pointer and touch.
+- **Theming:** All visual state is token-driven through `--file-upload-*` and
+  `--input-*`, so a future `[data-theme="dark"]` override applies with no
+  component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The input exposes `aria-invalid` when `error` is set and `aria-describedby`
+  pointing at the help or error text; the dropzone icon is `aria-hidden`.
+- Status updates use an `aria-live` region so screen readers hear the busy and
+  error states.
+- Keyboard: the native input is focusable; the dropzone shows the focus ring via
+  `:has(input:focus-visible)` using the `--focus-ring-*` tokens.
+- Verify the story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The dropzone transitions `background-color` and `border-color` on hover and
+  drag-over using `var(--motion-hover-in)` with `var(--motion-ease)`, never
+  `transition: all`.
+- There is no enter/exit animation; state changes swap styles directly.
+- All motion honors `@media (prefers-reduced-motion: reduce)` through the global
+  token override.

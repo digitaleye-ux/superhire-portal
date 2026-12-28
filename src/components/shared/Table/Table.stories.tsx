@@ -17,8 +17,9 @@ const ROWS: Row[] = [
 ];
 
 const meta: Meta<typeof Table> = {
-  title: "Display/Table",
+  title: "Components/Data Display/Table",
   component: Table,
+  tags: ["!autodocs"],
   parameters: { layout: "padded" },
 };
 
@@ -26,6 +27,7 @@ export default meta;
 type Story = StoryObj<typeof Table<Row>>;
 
 export const Default: Story = {
+  name: "Default",
   render: () => (
     <div style={{ width: "680px", maxWidth: "100%" }}>
       <Table

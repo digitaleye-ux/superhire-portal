@@ -1,0 +1,130 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Milestone.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Milestone
+
+## Introduction
+
+`Milestone` is one step in a vertical timeline. Each step has a status node, a
+title, and optional date, description, outcome, and badge content. Wrap a set of
+`Milestone` items in `MilestoneTimeline` to render the connected spine. Use it for
+application stages, hiring pipelines, and other ordered progress views.
+
+Reach for a different component when the content is not an ordered timeline:
+
+- A funnel of pipeline stages → `PipelineFunnel`
+- A single metric → `KpiCard`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Milestone, MilestoneTimeline } from "@/components/shared/Milestone";
+```
+
+`MilestoneTimeline` renders an `<ol>`; each `Milestone` renders an `<li>`.
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Milestone` consumes its own Tier 3 `--milestone-*` namespace, which aliases
+Tier 2 `--color-*` and `--shadow-*` tokens.
+
+```css
+--milestone-line-bg: var(--color-border-default);
+--milestone-line-completed-bg: var(--color-bg-brand);
+--milestone-node-bg: var(--color-bg-surface);
+--milestone-node-border: var(--color-border-default);
+--milestone-completed-bg: var(--color-bg-brand);
+--milestone-completed-fg: var(--color-fg-on-brand);
+--milestone-current-border: var(--color-border-brand);
+--milestone-current-halo: var(--shadow-focus-brand);
+--milestone-warning-border: var(--color-border-warning);
+--milestone-warning-bg: var(--color-bg-warning-subtle);
+--milestone-danger-border: var(--color-border-danger);
+--milestone-danger-bg: var(--color-bg-danger-subtle);
+--milestone-title-fg: var(--color-fg-primary);
+--milestone-title-muted-fg: var(--color-fg-tertiary);
+--milestone-meta-fg: var(--color-fg-tertiary);
+--milestone-detail-fg: var(--color-fg-secondary);
+--milestone-warning-fg: var(--color-fg-warning);
+--milestone-danger-fg: var(--color-fg-danger);
+```
+
+---
+
+## Variants
+
+### Timeline
+
+Five closed status variants: `completed` (brand circle with a checkmark),
+`current` (brand ring with a dot and a soft halo), `upcoming` (neutral muted
+ring), `warning` (amber ring), and `danger` (red ring). `connectorDone` fills the
+spine below a step, and `isLast` hides the trailing track on the final item.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Wrap items in `MilestoneTimeline` so they share the connecting spine.
+- Set `connectorDone` on steps whose following segment is complete, and `isLast`
+  on the final step.
+- Use `outcome` for completed-step result text and `description` for the active
+  step's update.
+- Match the `variant` to real status: `warning` for paused or on-hold, `danger`
+  for closed or rejected.
+
+**Don't**
+
+- Don't use a `Milestone` outside a `MilestoneTimeline` where the spine is
+  expected.
+- Don't pick a variant for its color alone; it carries status meaning.
+- Don't hand-roll a timeline with local CSS when `Milestone` exists.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders semantic list markup — `MilestoneTimeline` is
+  an `<ol>` and each `Milestone` is an `<li>` — so order is conveyed to assistive
+  tech. Both spread native HTML attributes (with `title` omitted on the item).
+- **Responsive:** The timeline is `width: 100%` and the content column uses
+  `min-width: 0` so long titles and descriptions wrap without overflow. The node
+  column stays fixed with `flex-shrink: 0`.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1.
+- Order and grouping come from the native `<ol>` / `<li>` structure rather than
+  ARIA. The `MilestoneNode` type accepts an `ariaLabel` for its status.
+- Status is signaled by node shape and icon in addition to color, so it does not
+  depend on color alone.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The status node transitions only `background-color`, `border-color`, and
+  `box-shadow` using `var(--motion-hover-in)` with `var(--motion-ease)`. Never
+  `transition: all`.
+- There is no entrance animation; variant changes update the node in place with
+  no layout shift.
+- Motion honors `@media (prefers-reduced-motion: reduce)` through the global
+  token override.

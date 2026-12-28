@@ -26,10 +26,12 @@ export const FILTER_OPTIONS: {
   id: keyof FilterState;
   label: string;
   options: DropdownOption[];
+  multiple?: boolean;
 }[] = [
   {
     id: "commission",
     label: "Commission",
+    multiple: false,
     options: [
       { value: "shortlist", label: "Earn per shortlist" },
       { value: "closure", label: "Earn per closure" },

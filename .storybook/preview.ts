@@ -13,11 +13,25 @@ const preview: Preview = {
       },
     },
     a11y: {
-      test: "todo",
+      test: "error",
     },
     options: {
       storySort: {
-        order: ["Welcome", "Foundations", "Actions", "Forms", "Navigation", "Feedback", "Display", "*"],
+        order: [
+          "Welcome",
+          "Foundations",
+          "Components",
+          [
+            "Actions",
+            "Forms",
+            "Data Display",
+            "Navigation",
+            "Layout",
+            "Feedback",
+            "Overlays",
+          ],
+        ],
+        method: "alphabetical",
       },
     },
   },

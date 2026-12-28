@@ -320,7 +320,7 @@ export function StageCompactBar({
   };
 
   return (
-    <section className={s.compactBar} aria-label="Stage advancement">
+    <div className={s.compactBar} role="group" aria-label="Stage advancement">
       {pending ? (
         <div className={s.composerBox} role="region" aria-label={pending.title}>
           <div className={s.composerHeader}>
@@ -650,6 +650,6 @@ export function StageCompactBar({
           Stage: {STAGE_LABEL_MAP[status]} · Post-shortlist progression is managed by your Team Admin.
         </p>
       )}
-    </section>
+    </div>
   );
 }

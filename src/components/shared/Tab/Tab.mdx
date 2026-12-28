@@ -1,0 +1,120 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Tab.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Tab
+
+## Introduction
+
+`Tab` is a single tab trigger inside a `TabList`. Together they switch between
+structural panes of a view, where each pane holds a distinct section of content.
+Use tabs for in-page navigation across a small set of sections.
+
+Reach for a different control when the shape is different:
+
+- Two to four short mode toggles in a toolbar → `SegmentedControl`
+- A row of filter pills → `PillNav`
+- Portal-level navigation → `SideNavbar`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Tab, TabList } from "@/components/shared/Tab";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Tab` consumes its own Tier 3 `--tab-*` namespace, which aliases the Tier 2
+`--color-*` tokens. Never set raw hex, `rgba()`, `--primitive-*`, or
+`var(--x, fallback)` values.
+
+```css
+--tab-fg: var(--color-fg-tertiary);
+--tab-fg-hover: var(--color-fg-primary);
+--tab-fg-active: var(--color-fg-link);
+--tab-fg-disabled: var(--color-fg-disabled);
+--tab-bg-active-press: var(--color-bg-hover);
+--tab-indicator-hover: var(--color-border-strong);
+--tab-indicator-active: var(--color-border-brand);
+--tab-count-bg: var(--color-bg-muted);
+--tab-count-bg-disabled: var(--color-bg-disabled);
+--tab-count-bg-active: var(--color-bg-brand-subtle);
+--tab-count-fg-active: var(--color-fg-link);
+```
+
+The active indicator is a bottom underline drawn with
+`--tab-indicator-active`; the optional `count` renders in a pill.
+
+---
+
+## Variants
+
+### Interactive
+
+`Tab` has no visual variant union. Its shape comes from props: `label`,
+optional `count`, `active`, and `disabled`. `TabList` groups tabs and takes an
+`ariaLabel`.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Wrap tabs in a `TabList` and give it an `ariaLabel`.
+- Mark exactly one tab `active` at a time.
+- Keep labels short and parallel; use `count` for section totals.
+- Use tabs for structural sections of a single view.
+
+**Don't**
+
+- Don't use tabs for toolbar mode toggles; use `SegmentedControl`.
+- Don't use tabs for portal-level navigation; use `SideNavbar`.
+- Don't pass raw hex, `rgba()`, or `--primitive-*` values.
+- Don't remove the `:focus-visible` outline without an equivalent high-contrast
+  indicator.
+
+---
+
+## Platform
+
+- **Web (current target):** `TabList` renders `role="tablist"` and each `Tab` a
+  native `<button>` with `role="tab"`, so keyboard and screen-reader semantics
+  come from native elements.
+- **Responsive:** Labels use `white-space: nowrap` and never wrap. Tabs sit in a
+  flex row; the consumer controls overflow of the `TabList` container.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- `TabList` sets `aria-label` from `ariaLabel`; the active tab exposes
+  `aria-selected`.
+- Keyboard: tabs are reachable with `Tab` and activate with `Enter` and `Space`
+  (native button). The visible `:focus-visible` ring must never be suppressed.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- Foreground color transitions with `var(--motion-slide)` and
+  `var(--motion-ease)`. The underline indicator animates `transform: scaleX` and
+  `opacity` with the same tokens, so it grows from the center without shifting
+  layout. The count pill transitions `background-color` and `color`. Never
+  `transition: all`.
+- Under `@media (prefers-reduced-motion: reduce)` these transitions are removed.

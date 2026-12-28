@@ -2,6 +2,7 @@ import { Fragment, useState } from "react";
 import type { ComponentType } from "react";
 import { formatCandidateCtc, formatCandidateStatusLabel, STATUS_TAG_VARIANT } from "@/components/shared/CandidateCard";
 import { CommissionInfoIcon } from "@/components/shared/JobCard";
+import { Card } from "@/components/shared/Card";
 import { ActionMenu } from "@/components/shared/ActionMenu";
 import { Avatar, getAvatarVariant } from "@/components/shared/Avatar";
 import { Badge } from "@/components/shared/Badge";
@@ -81,17 +82,17 @@ export function EmployerCandidateCard({
   }[];
 
   return (
-    <div
-      className={[
-        s.card,
-        isSelected ? s.selected : "",
-        menuOpen ? s.cardMenuOpen : "",
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
+    <Card
+      as="div"
+      variant="compact"
+      padding="none"
+      interactive
+      selected={isSelected}
+      menuOpen={menuOpen}
+      overflow="clip"
+      className={[s.card, className].filter(Boolean).join(" ")}
       tabIndex={0}
-      role="button"
+      role="group"
       aria-label={`${candidate.name} for ${candidate.role}`}
       onClick={onSelect}
       onKeyDown={(e) => {
@@ -239,7 +240,7 @@ export function EmployerCandidateCard({
           </LinkButton>
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
 

@@ -1,0 +1,116 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Spinner.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Spinner
+
+## Introduction
+
+`Spinner` is an indeterminate loading indicator: a rotating ring shown while an
+action or fetch is in flight with no known duration. Use it for short waits
+inside buttons, inputs, and small regions.
+
+Reach for a different control when the wait has shape or progress:
+
+- A placeholder that mirrors incoming layout → `Skeleton`
+- A determinate progress track → `ProgressBar`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Spinner } from "@/components/shared/Spinner";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Spinner` consumes its own Tier 3 `--spinner-*` namespace, which aliases the
+Tier 2 `--size-*`, `--color-*`, `--border-width-*`, and motion tokens. Never set
+raw hex, `rgba()`, `--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--spinner-size-xs: var(--size-icon-xs);
+--spinner-size-sm: var(--size-icon-sm);
+--spinner-size-md: var(--size-icon-md);
+--spinner-size-lg: var(--size-icon-lg);
+--spinner-border-width: var(--border-width-thick);
+--spinner-duration: var(--duration-spin);
+--spinner-ease: var(--easing-linear);
+--spinner-track: var(--color-border-default);
+--spinner-track-inverse: var(--color-fg-on-brand-muted);
+--spinner-brand-fg: var(--color-fg-brand);
+--spinner-neutral-fg: var(--color-fg-tertiary);
+--spinner-inverse-fg: var(--color-fg-inverse);
+```
+
+Sizes map to icon tokens: `xs`, `sm`, `md`, and `lg` draw from
+`--spinner-size-xs/sm/md/lg`.
+
+---
+
+## Variants
+
+### All sizes
+
+`size` is a closed union of `xs`, `sm`, `md`, and `lg`. `variant` is a closed
+union of `brand`, `neutral`, `inverse`, and `current`; `current` takes its
+leading color from the parent's `currentColor`.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Use `inverse` on dark or brand surfaces and `current` inside colored controls.
+- Pair the spinner with text or `aria-busy` when the whole region is loading.
+- Keep it to short, indeterminate waits.
+- Set `decorative` when another element already announces the loading state.
+
+**Don't**
+
+- Don't use a spinner when you can mirror the final layout with `Skeleton`.
+- Don't use it for determinate progress; use `ProgressBar`.
+- Don't pass raw hex, `rgba()`, or `--primitive-*` values.
+- Don't leave a spinner running after the action resolves.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a `<span>`. When not `decorative` it exposes
+  `role="status"` with an `aria-label` so screen readers announce it; set
+  `decorative` to drop both.
+- **Responsive:** `inline-block` with `flex-shrink: 0`, so it keeps its size in
+  flex and grid parents without overflow.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- Non-decorative spinners use `role="status"` with an `aria-label` (from the
+  `label` prop). A `decorative` spinner is `aria-hidden` and announces nothing.
+- Keyboard: nothing to focus; the spinner takes no tab stop.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The ring rotates 360° continuously using `var(--spinner-duration)` and
+  `var(--spinner-ease)`. Only `transform` animates, so there is no layout shift.
+- Under `@media (prefers-reduced-motion: reduce)` the rotation stops and the
+  ring is shown at reduced opacity.

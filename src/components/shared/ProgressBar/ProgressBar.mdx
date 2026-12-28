@@ -1,0 +1,128 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./ProgressBar.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# ProgressBar
+
+## Introduction
+
+`ProgressBar` is a horizontal track with a fill that shows determinate or
+indeterminate progress. Use it for completion toward a known total (profile
+completion, quota used) or for ongoing work with no known end
+(`indeterminate`).
+
+Reach for something else when the shape differs:
+
+- A short, spinning busy indicator with no measured value → `Spinner`
+- Loading placeholders for content blocks → `Skeleton`
+- Ordered steps of a workflow → `HiringProgressTracker`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { ProgressBar } from "@/components/shared/ProgressBar";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`ProgressBar` consumes its own Tier 3 `--progress-*` namespace, which aliases
+Tier 2 `--color-*`, `--space-*`, and `--radius-*` tokens. Never set raw hex,
+`rgba()`, `--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--progress-track-bg: var(--color-bg-muted);
+--progress-radius: var(--radius-full);
+--progress-height-sm: var(--space-1);
+--progress-height-md: var(--space-2);
+--progress-height-lg: var(--space-3);
+--progress-header-gap: var(--space-1-5);
+--progress-label-fg: var(--color-fg-secondary);
+--progress-value-fg: var(--color-fg-secondary);
+--progress-disabled-fg: var(--color-fg-disabled);
+--progress-disabled-fill: var(--color-border-strong);
+--progress-brand-fill: var(--color-bg-brand);
+--progress-success-fill: var(--color-bg-success);
+--progress-warning-fill: var(--color-bg-warning);
+--progress-danger-fill: var(--color-bg-danger);
+--progress-info-fill: var(--color-bg-info);
+```
+
+Track height follows the `size` prop: `sm`, `md`, or `lg` map to the matching
+`--progress-height-*` tokens (default `md`).
+
+---
+
+## Variants
+
+### Variants
+
+One story showing all five fill colors and the indeterminate state. `variant` is
+a closed union of `brand`, `success`, `warning`, `danger`, and `info`; `size` is
+a closed union of `sm`, `md`, and `lg`.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Use a determinate `value` with `min`/`max` when the total is known.
+- Use `indeterminate` only when the end is unknown.
+- Match `variant` to meaning: `success` for complete, `warning`/`danger` for
+  thresholds exceeded, `info` for neutral activity.
+- Add a `label` and `showValue` so the bar's meaning is clear.
+
+**Don't**
+
+- Don't use `ProgressBar` as a spinner; use `Spinner`.
+- Don't pass raw hex/rgba, `--primitive-*`, or CSS fallbacks.
+- Don't set `value` while `indeterminate` is on; the two are mutually exclusive.
+- Don't rely on color alone to carry meaning; keep the label present.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a `<div>` track and fill. Pair it with
+  `label`/`showValue` text so progress is conveyed to assistive tech.
+- **Responsive:** The root is full width and sits in flex and grid parents
+  without horizontal overflow. The value text uses `tabular-nums` for a stable
+  width as the number changes.
+- **Theming:** All visual values are token-driven, so a future
+  `[data-theme="dark"]` override applies without a component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1.
+- Provide a `label` so the bar has an accessible name, and `showValue` so the
+  current value is readable.
+- Variant meaning is reinforced by the label text, not color alone.
+- Pass through standard `div` ARIA attributes (for example
+  `aria-label`/`aria-valuenow`) via the spread `HTMLAttributes` props when a
+  determinate value needs to be announced.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The determinate fill transitions `width` using `var(--motion-slide)` with
+  `var(--motion-ease)`, so a changing value animates smoothly. Never
+  `transition: all`.
+- The indeterminate fill slides across the track with the `progressSlide`
+  keyframes at `var(--duration-spin)` and `var(--easing-standard)`.
+- Under `@media (prefers-reduced-motion: reduce)` the width transition is removed
+  and the indeterminate fill stops animating, showing a static dimmed track.

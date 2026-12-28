@@ -13,7 +13,11 @@ const CardRoot = forwardRef<HTMLElement, CardProps>(function Card(
   {
     variant = "default",
     padding = "md",
+    interactive = false,
     selected = false,
+    disabled = false,
+    menuOpen = false,
+    overflow,
     as: Component = "section",
     className,
     children,
@@ -21,6 +25,8 @@ const CardRoot = forwardRef<HTMLElement, CardProps>(function Card(
   },
   ref
 ) {
+  const isInteractive = interactive || variant === "interactive";
+
   return (
     <Component
       ref={ref as never}
@@ -28,7 +34,12 @@ const CardRoot = forwardRef<HTMLElement, CardProps>(function Card(
         styles.card,
         styles[variant],
         PADDING_CLASS[padding],
+        isInteractive ? styles.interactive : "",
         selected ? styles.selected : "",
+        disabled ? styles.disabled : "",
+        menuOpen ? styles.menuOpen : "",
+        overflow === "clip" ? styles.overflowClip : "",
+        overflow === "visible" ? styles.overflowVisible : "",
         className,
       ]
         .filter(Boolean)

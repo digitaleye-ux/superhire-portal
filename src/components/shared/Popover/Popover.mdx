@@ -1,0 +1,125 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Popover.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Popover
+
+## Introduction
+
+`Popover` is a floating panel anchored to a trigger element. Use it for
+lightweight, dismissible content next to its trigger: quick filters, a short
+note, or a small form. It renders through a portal and positions itself relative
+to the trigger with collision handling.
+
+Reach for something else when the surface differs:
+
+- A short text hint on hover or focus → `Tooltip`
+- A list of actions behind a trigger → `ActionMenu`
+- A large, focus-trapping overlay for a full task → `Modal` or `Drawer`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Popover } from "@/components/shared/Popover";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Popover` consumes its own Tier 3 `--popover-*` namespace, which aliases Tier 2
+`--color-*`, `--radius-*`, `--shadow-*`, `--space-*`, `--layout-*`, and `--z-*`
+tokens. Never set raw hex, `rgba()`, `--primitive-*`, or `var(--x, fallback)`
+values.
+
+```css
+--popover-bg: var(--color-bg-surface);
+--popover-border: var(--color-border-strong);
+--popover-fg: var(--color-fg-primary);
+--popover-radius: var(--radius-lg);
+--popover-shadow: var(--shadow-md);
+--popover-padding: var(--space-4);
+--popover-max-width: var(--layout-popover-width);
+--popover-max-height: var(--layout-popover-max-height);
+--popover-z: var(--z-popover);
+```
+
+The panel caps its size at the token max width and height, clamped to the
+viewport, and scrolls internally when content overflows.
+
+---
+
+## Variants
+
+### Default
+
+One story anchored to a secondary `Button` trigger. There is no visual variant
+union; placement is a closed union of `bottom-start`, `bottom-end`, `top-start`,
+and `top-end`, and dismissal is controlled by the `closeOnEscape` and
+`closeOnOutsideClick` booleans.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Use `Popover` for small, dismissible content tied to a trigger.
+- Pass a single focusable element as `trigger`.
+- Provide `ariaLabel` so the panel has an accessible name.
+- Let it manage open state, or control it with `open` and `onOpenChange`.
+
+**Don't**
+
+- Don't use `Popover` for a large, multi-step task; use `Modal` or `Drawer`.
+- Don't use it for a plain hover hint; use `Tooltip`.
+- Don't pass raw hex/rgba, `--primitive-*`, or CSS fallbacks.
+- Don't disable both `closeOnEscape` and `closeOnOutsideClick` without another
+  clear way to dismiss the panel.
+
+---
+
+## Platform
+
+- **Web (current target):** The panel renders through a portal with
+  `position: fixed`, traps focus while open, and returns focus to the trigger on
+  close.
+- **Responsive:** Max width and height are clamped to the viewport
+  (`calc(100vw - var(--space-8))` / `calc(100dvh - var(--space-8))`), and the
+  panel scrolls internally rather than overflowing the screen. Placement flips to
+  stay on screen.
+- **Theming:** All visual values are token-driven, so a future
+  `[data-theme="dark"]` override applies without a component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- Pass `ariaLabel` to name the panel for screen readers.
+- Keyboard: focus moves into the panel when it opens and is trapped there;
+  `Escape` dismisses it when `closeOnEscape` is on, and focus returns to the
+  trigger.
+- A click outside the panel dismisses it when `closeOnOutsideClick` is on.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The panel plays a `popoverEnter` animation on open, fading in and sliding with
+  `var(--motion-overlay-enter)` and `var(--motion-ease)`, using
+  `var(--motion-distance-enter)` and `var(--motion-scale-medium)`.
+- The animation runs only on enter, so there is no layout shift once the panel is
+  placed.
+- The entrance animation is disabled under
+  `@media (prefers-reduced-motion: reduce)`.

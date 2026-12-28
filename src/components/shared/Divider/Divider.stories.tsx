@@ -2,15 +2,17 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Divider } from "./Divider";
 
 const meta: Meta<typeof Divider> = {
-  title: "Layout/Divider",
+  title: "Components/Data Display/Divider",
   component: Divider,
+  tags: ["!autodocs"],
   parameters: { layout: "padded" },
 };
 
 export default meta;
 type Story = StoryObj<typeof Divider>;
 
-export const Variants: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)", width: "360px" }}>
       <Divider tone="subtle" />

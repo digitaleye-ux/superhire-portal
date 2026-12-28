@@ -73,7 +73,9 @@ export function BarChart({
                   onClick={onBarClick ? () => onBarClick(item) : undefined}
                   aria-label={
                     item.ariaLabel ??
-                    `${item.label}: ${formatTooltipValue(item.value)}`
+                    (item.shortLabel && item.shortLabel !== item.label
+                      ? `${item.shortLabel} (${item.label}): ${formatTooltipValue(item.value)}`
+                      : `${item.label}: ${formatTooltipValue(item.value)}`)
                   }
                 >
                   <div className={s.barTrack}>

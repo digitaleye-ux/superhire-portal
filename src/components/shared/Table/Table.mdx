@@ -1,0 +1,128 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Table.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Table
+
+## Introduction
+
+`Table` renders structured, columnar data with headers, optional sorting, row
+selection, expandable rows, loading skeletons, and an empty state. Use it when
+rows share the same fields and users scan or compare across columns.
+
+Reach for a different control when the data is not tabular:
+
+- A single record laid out as fields → `Card`
+- A list of rich entities → a card list such as `CandidateCard`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Table } from "@/components/shared/Table";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Table` consumes its own Tier 3 `--table-*` namespace, which aliases the Tier 2
+`--color-*` and `--radius-*` tokens. Never set raw hex, `rgba()`,
+`--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--table-bg: var(--color-bg-surface);
+--table-bg-subtle: var(--color-bg-subtle);
+--table-border: var(--color-border-default);
+--table-row-border: var(--color-border-subtle);
+--table-row-bg-hover: var(--color-bg-subtle);
+--table-row-bg-active: var(--color-bg-muted);
+--table-row-bg-selected: var(--color-bg-brand-subtle);
+--table-header-bg: var(--color-bg-subtle);
+--table-header-fg: var(--color-fg-tertiary);
+--table-header-fg-hover: var(--color-fg-primary);
+--table-header-fg-active: var(--color-fg-link);
+--table-skeleton-bg: var(--color-bg-muted);
+--table-cell-fg: var(--color-fg-secondary);
+--table-cell-fg-strong: var(--color-fg-primary);
+--table-radius: var(--radius-lg);
+```
+
+Row padding follows `density`: `compact`, `default`, and `comfortable`.
+
+---
+
+## Variants
+
+### Default
+
+`variant` is a closed union of `default`, `subtle`, and `bordered`; `density` is
+`compact`, `default`, or `comfortable`. Columns opt into `sortable` and
+`numeric`; rows support selection and expansion through the controlled
+`selectedRowKey` and `expandedRowKey` props.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Give every row a stable key through `getRowKey`.
+- Set `numeric` on number columns so they right-align and use `tabular-nums`.
+- Provide an `emptyState` and use `loading` with `loadingRows` for fetches.
+- Pass `ariaLabel` so the table is announced.
+
+**Don't**
+
+- Don't use a table for a single record; use `Card`.
+- Don't make rows clickable without `onRowClick`, which also wires keyboard
+  access.
+- Don't pass raw hex, `rgba()`, or `--primitive-*` values.
+- Don't remove the `:focus-visible` outline without an equivalent high-contrast
+  indicator.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a native `<table>` with `<th>`/`<td>`
+  semantics, so screen readers read headers and cells correctly. Sortable
+  headers are native `<button>` elements.
+- **Responsive:** The table wrapper scrolls horizontally (`overflow-x: auto`)
+  past `minWidth`; `table-layout: fixed` keeps columns stable. `stickyHeader`
+  pins the header on vertical scroll.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- Sortable columns set `aria-sort`; selected rows expose `aria-selected` and
+  expandable rows `aria-expanded`. `ariaLabel` labels the table; decorative sort
+  icons are `aria-hidden`.
+- Keyboard: interactive rows and sort buttons are reachable with `Tab` and
+  activate with `Enter` and `Space`. The visible `:focus-visible` ring must
+  never be suppressed.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- Interactive-row background and sort-button color transition with
+  `var(--motion-hover-in)` and `var(--motion-ease)`. Never `transition: all`.
+- The expanded row reveals by animating `grid-template-rows` and `opacity` with
+  `var(--duration-normal)` and `var(--easing-out)`; loading skeleton bars pulse
+  opacity with `var(--duration-pulse)`.
+- Under `@media (prefers-reduced-motion: reduce)` these transitions and
+  animations are removed.

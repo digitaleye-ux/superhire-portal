@@ -1,0 +1,128 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Drawer.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Drawer
+
+## Introduction
+
+`Drawer` is a side panel for secondary content and flows, such as viewing job
+details, editing a record, or stepping through a short task beside the main
+view. It is a compound component: `Drawer` is the panel shell, with
+`Drawer.Header`, `Drawer.Body`, and `Drawer.Footer` sections, and
+`Drawer.Overlay` for a portal-rendered, modal slide-over.
+
+Reach for a different component when a side panel is the wrong shape:
+
+- A short confirm/cancel decision → `ConfirmDialog`
+- A centered dialog for a small form → `Modal`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Drawer } from "@/components/shared/Drawer";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+`Drawer` takes an optional `elevated` flag; `Drawer.Header`, `Drawer.Body`, and
+`Drawer.Footer` are plain section wrappers. `Drawer.Overlay` takes `open`,
+`onClose`, and one of `ariaLabel` / `ariaLabelledBy`.
+
+**Design tokens**
+
+`Drawer` consumes its own `--drawer-*` namespace, which aliases the Tier 2
+`--color-*`, `--space-*`, `--shadow-*`, and `--z-*` tokens.
+
+```css
+--drawer-backdrop-bg: var(--color-bg-overlay);
+--drawer-bg: var(--color-bg-surface);
+--drawer-border: var(--color-border-default);
+--drawer-shadow: var(--shadow-drawer);
+--drawer-header-padding-x: var(--space-6);
+--drawer-header-padding-y: var(--space-5);
+--drawer-body-padding: var(--space-6);
+--drawer-footer-padding-x: var(--space-6);
+--drawer-footer-padding-y: var(--space-4);
+--drawer-z: var(--z-drawer);
+```
+
+The overlay panel is capped at `var(--layout-drawer-width)` and pinned to the
+right edge.
+
+---
+
+## Variants
+
+### Overlay drawer
+
+`Drawer.Overlay` is the modal slide-over: it renders through a portal, traps
+focus, and closes on backdrop click or `Escape`. The non-overlay `Drawer` shell
+plus its sections can also be placed inline within a layout. `elevated` adds the
+drawer shadow and raises the z-index.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Compose `Drawer.Header`, `Drawer.Body`, and `Drawer.Footer` so padding and
+  dividers stay consistent.
+- Give `Drawer.Overlay` an accessible name through `ariaLabel`, or point
+  `ariaLabelledBy` at the header heading.
+- Keep the body scrollable; it already handles overflow with a scroll region.
+
+**Don't**
+
+- Don't use a drawer for a short yes/no decision; use `ConfirmDialog`.
+- Don't nest a `Drawer.Overlay` inside another scroll container; it portals to
+  `document.body` by design.
+- Don't set raw colors, shadows, or z-index; use the `--drawer-*` tokens.
+
+---
+
+## Platform
+
+- **Web (current target):** The shell renders an `<aside>` with `<header>`,
+  body `<div>`, and `<footer>`. `Drawer.Overlay` renders a `role="dialog"`
+  panel with `aria-modal="true"` inside a portal to `document.body`.
+- **Responsive:** The overlay panel is full width up to
+  `var(--layout-drawer-width)`, so it fills narrow viewports and caps on wide
+  ones. The body scrolls independently while the header and footer stay fixed.
+- **Theming:** Surface, border, shadow, and backdrop are token-driven through
+  `--drawer-*`, so a future `[data-theme="dark"]` override applies with no
+  component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- `Drawer.Overlay` is a labelled modal dialog (`role="dialog"`,
+  `aria-modal="true"`) and requires `ariaLabel` or `ariaLabelledBy`.
+- Focus is trapped within the open panel through `useFocusTrap`, and the panel
+  takes initial focus via `tabIndex={-1}`.
+- Keyboard: `Escape` closes the overlay; a backdrop click also closes it, while
+  clicks inside the panel do not.
+- Verify the story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The panel slides in with `drawerEnter` (opacity and a small `translateX`)
+  using `var(--motion-sheet-enter)` and `var(--motion-ease-drawer)`.
+- The overlay backdrop fades in with `var(--motion-overlay-enter)` and
+  `var(--motion-ease)`.
+- Both the panel animation and the backdrop fade are disabled under
+  `@media (prefers-reduced-motion: reduce)`.

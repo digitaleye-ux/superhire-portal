@@ -1,17 +1,20 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { Pagination } from "./Pagination";
 
 const meta: Meta<typeof Pagination> = {
-  title: "Navigation/Pagination",
+  title: "Components/Navigation/Pagination",
   component: Pagination,
+  tags: ["!autodocs"],
   parameters: { layout: "padded" },
 };
 
 export default meta;
 type Story = StoryObj<typeof Pagination>;
 
-export const Interactive: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => {
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(20);
@@ -30,5 +33,15 @@ export const Interactive: Story = {
         />
       </div>
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nextBtn = canvas.getByRole("button", { name: /next/i });
+    await userEvent.click(nextBtn);
+    const page2 = canvas.getByRole("button", { name: "2" });
+    await expect(page2).toHaveAttribute("aria-current", "page");
+    const prevBtn = canvas.getByRole("button", { name: /prev/i });
+    await userEvent.click(prevBtn);
+    await expect(canvas.getByRole("button", { name: "1" })).toHaveAttribute("aria-current", "page");
   },
 };

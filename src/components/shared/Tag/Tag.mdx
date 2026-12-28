@@ -1,0 +1,127 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Tag.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Tag
+
+## Introduction
+
+`Tag` is a small, bordered label for attributes, categories, or keywords, with
+an optional leading icon and an optional remove button. Use it to mark a piece
+of content with a short, static descriptor.
+
+Reach for a different control when the intent is different:
+
+- A status indicator tied to a value (new, active, count) → `Badge`
+- A clickable action → `Button`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Tag } from "@/components/shared/Tag";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Tag` consumes its own Tier 3 `--tag-*` namespace, which aliases the Tier 2
+`--color-*` and `--radius-*` tokens. Never set raw hex, `rgba()`,
+`--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--tag-radius: var(--radius-sm);
+--tag-bg: transparent;
+--tag-neutral-border: var(--color-border-default);
+--tag-neutral-fg: var(--color-fg-secondary);
+--tag-brand-border: var(--color-border-brand-subtle);
+--tag-brand-fg: var(--color-fg-brand);
+--tag-info-border: var(--color-border-info-subtle);
+--tag-info-fg: var(--color-fg-info);
+--tag-success-border: var(--color-border-success-subtle);
+--tag-success-fg: var(--color-fg-success);
+--tag-warning-border: var(--color-border-warning-subtle);
+--tag-warning-fg: var(--color-fg-warning);
+--tag-danger-border: var(--color-border-danger-subtle);
+--tag-danger-fg: var(--color-fg-danger-hover);
+--tag-remove-fg: var(--color-fg-tertiary);
+--tag-remove-bg-hover: var(--color-bg-hover);
+--tag-remove-fg-hover: var(--color-fg-primary);
+--tag-fg-disabled: var(--color-fg-disabled);
+```
+
+Two sizes map to fixed heights: `sm` 20px and `md` 24px (default).
+
+---
+
+## Variants
+
+The single story below groups every Tag form:
+
+- **Default** — a plain `neutral` tag with a short label.
+- **Semantic variants** — the closed `variant` union: `neutral`, `brand`,
+  `info`, `success`, `warning`, and `danger`. Any variant outside this union is a
+  bug. The `danger` example passes `onRemove` to render a dismiss button.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Keep labels short (one or two words), sentence case, no trailing period.
+- Pick the `variant` that matches the content's meaning.
+- Provide `removeAriaLabel` whenever `onRemove` is set.
+- Pass icons through the `icon` prop from `@/components/shared/Icon`.
+
+**Don't**
+
+- Don't use a tag for a clickable action; use `Button`.
+- Don't use a tag for value-driven status; use `Badge`.
+- Don't pass raw hex, `rgba()`, or `--primitive-*` values.
+- Don't remove the `:focus-visible` outline on the remove button without an
+  equivalent high-contrast indicator.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a `<span>`. The optional remove control is a
+  native `<button>`, so it inherits keyboard and screen-reader semantics.
+- **Responsive:** `inline-flex` with `white-space: nowrap`, so the tag keeps its
+  shape in flex and grid parents; labels never wrap. Hit areas on the remove
+  button stay comfortable for pointer and touch.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The remove button carries an `aria-label` from `removeAriaLabel`; its icon is
+  `aria-hidden`.
+- Keyboard: the remove button is reachable with `Tab` and activates with
+  `Enter` and `Space` (native button). The visible `:focus-visible` ring must
+  never be suppressed.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The only motion is on the remove button: `color`, `background-color`, and a
+  short active `transform` scale transition with `var(--motion-hover-in)` and
+  `var(--motion-ease)`. Never `transition: all`. The tag body itself has no
+  motion.
+- Reduced motion is handled through the global `--motion-*` token override, so
+  there is no component-level `prefers-reduced-motion` block.

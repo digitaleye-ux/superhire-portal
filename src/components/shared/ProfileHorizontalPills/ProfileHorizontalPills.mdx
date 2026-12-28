@@ -1,0 +1,113 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./ProfileHorizontalPills.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# ProfileHorizontalPills
+
+## Introduction
+
+`ProfileHorizontalPills` is a candidate dossier view with a sticky horizontal
+pill table-of-contents. It pairs a `PillNav` bar with scroll-spy navigation over
+the structured profile sections, so a recruiter can jump between sections while
+keeping full panel width.
+
+Use it on the candidate profile tab inside `CandidateDetail` and
+`EmployerCandidateDetail`. For plain single-row navigation without scroll-spy,
+use `PillNav` directly.
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { ProfileHorizontalPills } from "@/components/shared/ProfileHorizontalPills";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+`detail` is the only required prop. The optional `beforeSections`,
+`beforeSectionNav`, and `afterSections` slots let a parent inject a leading
+section (for example hiring progress) while keeping scroll-spy synchronized.
+
+```ts
+export interface ProfileSectionNavItem {
+  id: string;
+  label: string;
+  icon: ReactNode;
+}
+```
+
+**Design tokens**
+
+`ProfileHorizontalPills` has no dedicated `--profile-*` namespace. Its CSS reads
+shared tokens: spacing (`--space-*`), border width (`--border-width-thin`), a
+divider alias (`--divider-subtle`), a success border
+(`--color-border-success-subtle`), surface (`--color-bg-surface`), and
+typography (`--font-size-16`, `--line-height-24`).
+
+---
+
+## Variants
+
+There is no variant prop. The component renders one layout: a sticky `PillNav`
+over a scrollable dossier.
+
+### Default
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Import `ProfileHorizontalPills`, `ProfileSectionNavItem`, and `TocSectionIcon`
+  from `@/components/shared/ProfileHorizontalPills` or `@/components/shared`.
+- Pass `beforeSectionNav` when inserting a custom leading section so scroll-spy
+  stays in sync.
+- Keep pill labels to one or two words.
+
+**Don't**
+
+- Don't import `TocSectionIcon` directly from `src/proto/`.
+- Don't add a custom leading section through `beforeSections` without the
+  matching `beforeSectionNav`.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a `PillNav` bar and a scrollable section
+  container. Section visibility is tracked with `useProfileScrollSpy`.
+- **Responsive:** The horizontal pill bar adapts inside narrow drawers while the
+  dossier keeps full content width below with no horizontal overflow.
+- **Theming:** Surface, divider, and border colors are token-driven; a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- Navigation roles are delegated to `PillNav`, which receives
+  `ariaLabel="Candidate profile sections"`.
+- `:focus-visible` styles are present. Ref forwarding, portals, and focus traps
+  are not used.
+- Selecting a pill scrolls to its section and updates the active pill state.
+- Verify the story in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- Pill and section hover states transition only the properties that change
+  (color, background, border, transform) using `var(--motion-hover-in)` and
+  `var(--motion-release)` with `var(--motion-ease)`. No `transition: all`.
+- All motion honors `@media (prefers-reduced-motion: reduce)` through the global
+  token override.

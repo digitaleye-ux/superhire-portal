@@ -1,0 +1,148 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Card.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Card
+
+## Introduction
+
+`Card` is the shared surface container across the design system. It provides the
+base card shell (`default`, `subtle`, `interactive`, and `compact`) along with
+`Card.Header`, `Card.Body`, and `Card.Footer` layout primitives.
+
+All record cards compose `<Card variant="compact">` as their shell so borders,
+radius, fixed height, hover/active/focus rings, selected state, and open-menu
+elevation live in one place:
+
+- **Job (`JobCard`)** — recruiter-facing job listing (`explore`, `claimed`, `closed`)
+- **Candidate (`CandidateCard`)** — recruiter-facing candidate card (pipeline statuses, `shortlist` / `closure` earning)
+- **Employer Job (`EmployerJobCard`)** — employer-managed role card (`active`, `paused`, `closed`)
+- **Employer Candidate (`EmployerCandidateCard`)** — employer review card (`needs review`, `selected`)
+
+For standalone metric tiles (`--kpi-card-*`), see `KpiCard`. Use `Divider` for a
+non-framed hairline separator between sections.
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+// Base shell
+import { Card } from "@/components/shared/Card";
+
+// Domain cards composing Card (variant="compact")
+import { JobCard } from "@/components/shared/JobCard";
+import { CandidateCard } from "@/components/shared/CandidateCard";
+import { EmployerJobCard } from "@/components/shared/EmployerJobCard";
+import { EmployerCandidateCard } from "@/components/shared/EmployerCandidateCard";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+`variant` sets the surface style (`default`, `subtle`, `interactive`, or
+`compact`), `padding` sets internal spacing, `interactive` enables hover/active/focus
+states on any variant, `selected` applies the selected border, `disabled` disables
+interaction, `menuOpen` lifts the card stacking context while a kebab menu is open,
+and `as` picks the rendered element (`div`, `section`, or `article`).
+
+**Design tokens**
+
+`Card` consumes the Tier 3 `--card-*` namespace:
+
+```css
+--card-bg: var(--color-bg-surface);
+--card-bg-subtle: var(--color-bg-subtle);
+--card-bg-hover: var(--color-bg-surface);
+--card-bg-selected: var(--color-bg-brand-subtle);
+--card-border: var(--color-border-default);
+--card-border-hover: var(--color-border-strong);
+--card-border-selected: var(--color-border-brand);
+--card-radius: var(--radius-lg);
+--card-radius-compact: var(--radius-md);
+--card-shadow-hover: var(--shadow-sm);
+--card-padding-sm: var(--space-3);
+--card-padding-md: var(--space-4);
+--card-padding-lg: var(--space-6);
+```
+
+---
+
+## Variants
+
+### Base
+
+Base surface variants: `default`, `subtle`, `interactive` (shown selected), and
+`compact` (the shared shell used by all four domain cards).
+
+<Canvas of={Stories.Base} />
+
+### Job
+
+Recruiter-facing job card variants: `explore` (reveals "Claim role" on hover),
+`claimed` (kebab menu + "Submit candidate"), and `closed`.
+
+<Canvas of={Stories.Job} />
+
+### Candidate
+
+Recruiter-facing candidate card variants: default active status, rejected, and
+closure earning model.
+
+<Canvas of={Stories.Candidate} />
+
+### Employer Job
+
+Employer-managed job card variants: active and paused.
+
+<Canvas of={Stories.EmployerJob} />
+
+### Employer Candidate
+
+Employer candidate review card variants: needs review and selected.
+
+<Canvas of={Stories.EmployerCandidate} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Compose `<Card variant="compact">` when building a new record card rather than
+  duplicating border, radius, selected, hover, or focus CSS.
+- Use `Card.Header`, `Card.Body`, and `Card.Footer` for generic card layouts.
+- Pick `as="section"` or `as="article"` when the content has standalone meaning.
+- Use `KpiCard` for headline dashboard metrics instead of a record card.
+
+**Don't**
+
+- Don't hand-roll a bordered card shell with local CSS when `Card` exists.
+- Don't strip the `:focus-visible` outline on interactive cards.
+- Don't merge unrelated domain prop shapes into a single mega-component; keep
+  domain cards typed separately while sharing `Card` as their shell.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- Interactive record cards expose `role="button"` (or `role="group"` when only
+  nested actions exist), `tabIndex={0}`, `aria-label`, and `Enter`/`Space` handling.
+- `:focus-visible` draws a `--focus-ring-*` outline; never suppress it.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- Transitions cover `border-color`, `box-shadow`, `background-color`, and
+  `transform` using `var(--motion-hover-in)` with `var(--motion-ease)` (never
+  `transition: all`).
+- Compact interactive cards apply `transform: scale(0.99)` on `:active`.
+- All motion honors `@media (prefers-reduced-motion: reduce)` through the global
+  token override.

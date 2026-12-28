@@ -5,8 +5,9 @@ import { SideNavbar } from "./SideNavbar";
 import logoAsset from "./assets/logo.svg";
 
 const meta: Meta<typeof SideNavbar> = {
-  title: "Navigation/SideNavbar",
+  title: "Components/Layout/SideNavbar",
   component: SideNavbar,
+  tags: ["!autodocs"],
   parameters: { layout: "fullscreen" },
 };
 
@@ -14,6 +15,7 @@ export default meta;
 type Story = StoryObj<typeof SideNavbar>;
 
 export const Default: Story = {
+  name: "Default",
   render: () => {
     const [activeId, setActiveId] = useState("overview");
     return (

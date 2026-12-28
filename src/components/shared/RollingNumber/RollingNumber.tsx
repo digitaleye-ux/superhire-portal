@@ -70,8 +70,8 @@ export function RollingNumber({
         .filter(Boolean)
         .join(" ")}
       style={rootStyle}
-      aria-label={nextText}
     >
+      <span className={s.srOnly}>{nextText}</span>
       {Array.from(next).map((ch, i) => {
         const isDigit = /\d/.test(ch);
         const isUnchanged =

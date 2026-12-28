@@ -1,0 +1,115 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./PageHeader.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# PageHeader
+
+## Introduction
+
+`PageHeader` is the title row at the top of a page: a heading on the left and,
+optionally, a search field and trailing actions on the right. Use it as the
+consistent header across portal pages. It composes a `SearchInput` for the
+search slot and leaves the `actions` slot open for buttons or filters.
+
+Reach for a different component for adjacent needs:
+
+- The sidebar rail and its tiles → `SideNavbar` and `NavItem`
+- A standalone search field → `SearchInput`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { PageHeader } from "@/components/shared/PageHeader";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+The `search` prop is a `PageHeaderSearch` object (`placeholder`, `value`,
+`onChange`, `size`). The search field defaults to size `md` (36px).
+
+**Design tokens**
+
+`PageHeader` consumes its own Tier 3 `--page-header-*` namespace, which aliases
+Tier 2 `--space-*` and `--color-*` tokens.
+
+```css
+--page-header-padding-x: var(--space-8);
+--page-header-padding-y: var(--space-6);
+--page-header-bg: var(--color-bg-surface);
+--page-header-border: var(--color-border-default);
+--page-header-title-fg: var(--color-fg-primary);
+--page-header-subtitle-fg: var(--color-fg-tertiary);
+```
+
+The title renders at 24px (`--font-size-24`) with semibold weight.
+
+---
+
+## Variants
+
+### Default
+
+`PageHeader` has no variant union. Composition is driven by props: `title` is
+required, while `search` and `actions` are optional and render on the right only
+when provided. This story shows the title with both a search field and an action
+button.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Keep the `title` short; it uses `white-space: nowrap` and takes the remaining
+  row width.
+- Pass `search` only on pages where filtering the page content makes sense.
+- Put page-level buttons and filters in `actions`; they render after the search
+  field.
+- Control the search value through `search.value` and `search.onChange` when the
+  page owns the query state.
+
+**Don't**
+
+- Don't place unrelated controls in `actions`; keep it to page-level actions.
+- Don't hand-roll a title row with local CSS when `PageHeader` exists.
+- Don't rely on `PageHeader` for navigation tiles; use `NavItem`.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a semantic `<header>` with an `<h1>` title,
+  so the page has a clear top-level heading. The search slot delegates to
+  `SearchInput`.
+- **Responsive:** The header is `width: 100%`. The title flexes to fill the row
+  (`flex: 1 0 0`, `min-width: 0`) while the right group stays fixed
+  (`flex-shrink: 0`). The search field caps at `--search-input-width` and shrinks
+  with `max-width: 100%`.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1.
+- The header uses a native `<header>` landmark and a single `<h1>`, giving the
+  page a clear heading in the accessibility tree.
+- The search field inherits `SearchInput`'s keyboard and labeling behavior,
+  including its clear control.
+- Verify the story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+`PageHeader` has no motion. Its stylesheet defines no transitions or animations.

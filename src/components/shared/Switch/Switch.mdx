@@ -1,0 +1,129 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Switch.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Switch
+
+## Introduction
+
+`Switch` is a toggle for a single on/off setting that takes effect immediately,
+such as a preference or feature flag. Use it when the change is binary and
+applies without a separate submit.
+
+Reach for a different control when the shape is different:
+
+- A choice that only takes effect on form submit → `Checkbox`
+- One option from a small set → `Radio`
+- Two to four visible modes → `SegmentedControl`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Switch } from "@/components/shared/Switch";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Switch` consumes its own Tier 3 `--switch-*` namespace, which aliases the Tier
+2 `--space-*`, `--color-*`, `--shadow-*`, and focus-ring tokens. Never set raw
+hex, `rgba()`, `--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--switch-width-sm: var(--space-8);
+--switch-height-sm: var(--space-4);
+--switch-thumb-sm: var(--space-3);
+--switch-width-md: var(--space-10);
+--switch-height-md: var(--space-5);
+--switch-thumb-md: var(--space-4);
+--switch-track-bg: var(--color-bg-strong);
+--switch-track-bg-hover: var(--color-border-hover);
+--switch-track-bg-checked: var(--color-bg-brand);
+--switch-track-bg-checked-hover: var(--color-action-primary-bg-hover);
+--switch-track-bg-disabled: var(--color-bg-disabled);
+--switch-thumb-bg: var(--color-bg-surface);
+--switch-thumb-shadow: var(--shadow-xs);
+--switch-label-fg: var(--color-fg-primary);
+--switch-desc-fg: var(--color-fg-tertiary);
+--switch-fg-disabled: var(--color-fg-disabled);
+--switch-focus-ring: var(--focus-ring-color);
+```
+
+Two sizes map to track dimensions: `sm` and `md` (default), each driven by the
+matching `--switch-width-*`, `--switch-height-*`, and `--switch-thumb-*` tokens.
+
+---
+
+## Variants
+
+### States
+
+`size` is a closed union of `sm` and `md`. The control is fully controlled
+through `checked` and `onCheckedChange`; `label`, `description`, and `disabled`
+shape the surrounding text and interaction.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Use a switch only when the change applies immediately.
+- Give it a clear `label`, and a `description` when the effect needs context.
+- Write labels for the "on" state (what turning it on does).
+- Drive state through `checked` and `onCheckedChange`.
+
+**Don't**
+
+- Don't use a switch for choices that only apply on submit; use `Checkbox`.
+- Don't use it to pick one option from a set; use `Radio` or
+  `SegmentedControl`.
+- Don't pass raw hex, `rgba()`, or `--primitive-*` values.
+- Don't remove the `:focus-visible` outline without an equivalent high-contrast
+  indicator.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a native `<button>` with `role="switch"`, so
+  keyboard and screen-reader semantics come from the native element. The label
+  and description render alongside the track.
+- **Responsive:** `inline-flex` layout keeps the track and text aligned in flex
+  and grid parents without overflow. Hit areas stay comfortable for both pointer
+  and touch.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The control uses `role="switch"` with `aria-checked` reflecting state; the
+  decorative thumb is `aria-hidden`.
+- Keyboard: reachable with `Tab`, toggles with `Enter` and `Space` (native
+  button). The visible `:focus-visible` ring must never be suppressed.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The thumb slides with `transform` using `var(--motion-slide)` and
+  `var(--motion-ease-pop)`; the track color transitions with
+  `var(--motion-hover-in)` and `var(--motion-ease)`. A short active `scale`
+  gives press feedback. Never `transition: all`.
+- Motion is scoped to `transform` and `background-color`, avoiding layout shift.
+- Under `@media (prefers-reduced-motion: reduce)` transitions collapse to
+  `var(--duration-instant)`.

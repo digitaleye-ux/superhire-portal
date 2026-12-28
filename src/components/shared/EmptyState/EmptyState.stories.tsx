@@ -4,14 +4,16 @@ import { BriefcaseBusinessIcon } from "@/components/shared/Icon";
 import { EmptyState } from "./EmptyState";
 
 const meta: Meta<typeof EmptyState> = {
-  title: "Feedback/EmptyState",
+  title: "Components/Data Display/EmptyState",
   component: EmptyState,
+  tags: ["!autodocs"],
 };
 
 export default meta;
 type Story = StoryObj<typeof EmptyState>;
 
 export const Default: Story = {
+  name: "Default",
   args: {
     icon: <BriefcaseBusinessIcon size="md" />,
     title: "No claimed roles yet",

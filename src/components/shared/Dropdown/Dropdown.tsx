@@ -322,30 +322,28 @@ export const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
           className={wrapperClass}
           data-empty={!hasSelection ? "" : undefined}
           data-invalid={isInvalid ? "" : undefined}
-          role="button"
-          tabIndex={disabled ? -1 : 0}
-          aria-disabled={disabled || undefined}
-          aria-invalid={isInvalid || undefined}
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          aria-controls={menuId}
           onClick={() => {
             if (!disabled) setOpen((o) => !o);
           }}
-          onKeyDown={(e) => {
-            if (disabled) return;
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              setOpen((o) => !o);
-            }
-          }}
         >
-          <div className={styles.triggerBody}>
+          <button
+            type="button"
+            className={styles.triggerBody}
+            disabled={disabled}
+            aria-invalid={isInvalid || undefined}
+            aria-haspopup="listbox"
+            aria-expanded={open}
+            aria-controls={menuId}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!disabled) setOpen((o) => !o);
+            }}
+          >
             {leadingIcon && (
               <span className={styles.leadingIcon}>{leadingIcon}</span>
             )}
             <span className={styles.label}>{triggerText}</span>
-          </div>
+          </button>
 
           <div className={styles.trailingControls}>
             {variant === "filter" && selectedState && selected.length >= 2 && (

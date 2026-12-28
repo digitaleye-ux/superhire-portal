@@ -1,50 +1,5 @@
 .card {
-  box-sizing: border-box;
-  width: 100%;
-  height: calc(
-    var(--space-3) + var(--icon-button-size-sm) + var(--space-2) +
-    var(--space-2) + (2 * var(--line-height-24)) + var(--space-2) + var(--line-height-20) + var(--space-6) + var(--border-width-thin) + var(--space-3) + var(--line-height-20) + var(--space-3) +
-    (2 * var(--border-width-thin))
-  );
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  overflow: visible;
-  background: var(--card-bg);
-  border: var(--border-width-thin) solid var(--card-border);
-  border-radius: var(--card-radius-compact);
-  cursor: pointer;
-  transition:
-    border-color var(--motion-hover-in) var(--motion-ease),
-    box-shadow var(--motion-hover-in) var(--motion-ease),
-    background-color var(--motion-hover-in) var(--motion-ease),
-    transform var(--duration-fast) var(--easing-out);
-  user-select: none;
-}
-
-.card:hover {
-  border-color: var(--color-border-focus);
-}
-
-.card:active {
-  background-color: var(--color-bg-subtle);
-  transform: scale(0.99);
-}
-
-.card:focus-visible {
-  border-color: var(--color-border-focus);
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-offset-tight);
-}
-
-.selected {
-  border-color: var(--card-border-selected);
-  box-shadow: 0 0 0 var(--border-width-thin) var(--card-border-selected);
-}
-
-.cardMenuOpen {
-  overflow: visible;
-  z-index: var(--z-sticky);
+  /* Shell styles (size, border, radius, hover/active/focus, selected, menuOpen) live in Card (variant="compact"). */
 }
 
 .header {

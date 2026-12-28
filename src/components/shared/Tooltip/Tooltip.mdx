@@ -1,0 +1,117 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Tooltip.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Tooltip
+
+## Introduction
+
+`Tooltip` is a small floating label that explains or names its trigger on hover
+and focus. Use it for brief, supplementary text, such as the meaning of an icon
+button or a truncated value.
+
+Reach for a different control when the content is richer or essential:
+
+- Interactive content in a floating panel → `Popover`
+- Status or guidance that must stay visible → `Alert`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Tooltip } from "@/components/shared/Tooltip";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Tooltip` consumes its own Tier 3 `--tooltip-*` namespace, which aliases the
+Tier 2 `--color-*`, `--radius-*`, `--shadow-*`, `--layout-*`, and `--z-*`
+tokens. Never set raw hex, `rgba()`, `--primitive-*`, or `var(--x, fallback)`
+values.
+
+```css
+--tooltip-dark-bg: var(--color-bg-inverse);
+--tooltip-dark-fg: var(--color-fg-inverse);
+--tooltip-dark-muted: var(--color-fg-on-inverse-muted);
+--tooltip-light-bg: var(--color-bg-surface);
+--tooltip-light-fg: var(--color-fg-primary);
+--tooltip-light-border: var(--color-border-default);
+--tooltip-radius: var(--radius-md);
+--tooltip-shadow: var(--shadow-md);
+--tooltip-max-width: var(--layout-tooltip-max-width);
+--tooltip-z: var(--z-tooltip);
+```
+
+Width is capped at `--tooltip-max-width`; text wraps beyond it.
+
+---
+
+## Variants
+
+### Variants
+
+`variant` is a closed union of `dark` (default) and `light`; `placement` is
+`top` (default) or `bottom`. Each placement draws the arrow on the matching
+edge.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Keep content short; a word or a brief phrase.
+- Use `light` on dark surfaces and `dark` on light surfaces for contrast.
+- Attach the tooltip to a focusable trigger so keyboard users can reach it.
+- Use it for supplementary detail, not essential instructions.
+
+**Don't**
+
+- Don't put interactive content in a tooltip; use `Popover`.
+- Don't hide information the user must have to proceed.
+- Don't pass raw hex, `rgba()`, or `--primitive-*` values.
+- Don't attach a tooltip to a non-focusable element.
+
+---
+
+## Platform
+
+- **Web (current target):** The floating tooltip renders through a portal with
+  `role="tooltip"` and is linked to its trigger via `aria-describedby`. It opens
+  on hover and focus, or you can control it with the `open` prop.
+- **Responsive:** `position: fixed` with `width: max-content` capped by
+  `--tooltip-max-width`; text wraps rather than overflowing. The bubble is
+  `pointer-events: none` so it never blocks the pointer.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The bubble uses `role="tooltip"` and is associated with the trigger through
+  `aria-describedby`; the arrow is decorative and `aria-hidden`.
+- Keyboard: the tooltip appears on trigger focus and dismisses on blur, so
+  keyboard users get the same text as pointer users.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- On open the bubble transitions `opacity`, `transform` (a small translate and
+  scale from 0.96 to 1), and `visibility` with `var(--motion-hover-in)` and
+  `var(--motion-ease)`. The transform origin matches the placement. Never
+  `transition: all`.
+- Under `@media (prefers-reduced-motion: reduce)` the transition is removed.

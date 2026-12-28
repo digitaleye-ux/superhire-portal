@@ -1,0 +1,117 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Skeleton.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Skeleton
+
+## Introduction
+
+`Skeleton` is a placeholder block that reserves layout space while content
+loads. Use it to mirror the shape of incoming text, media, or cards so the page
+does not jump when data arrives.
+
+Reach for a different control when the wait is indeterminate and has no layout
+to mirror:
+
+- A spinning progress indicator → `Spinner`
+- A determinate progress track → `ProgressBar`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Skeleton } from "@/components/shared/Skeleton";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Skeleton` consumes its own Tier 3 `--skeleton-*` namespace, which aliases the
+Tier 2 `--color-*`, `--radius-*`, `--space-*`, and motion tokens. Never set raw
+hex, `rgba()`, `--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--skeleton-bg: var(--color-bg-muted);
+--skeleton-highlight: var(--color-bg-strong);
+--skeleton-radius-text: var(--radius-sm);
+--skeleton-radius-rect: var(--radius-md);
+--skeleton-radius-circle: var(--radius-full);
+--skeleton-height-text: var(--space-4);
+--skeleton-height-rect: var(--space-12);
+--skeleton-duration: var(--duration-pulse);
+--skeleton-ease: var(--easing-standard);
+```
+
+Default heights come from the tokens: `text` uses `--skeleton-height-text` and
+`rect` uses `--skeleton-height-rect`. `width` and `height` props override them.
+
+---
+
+## Variants
+
+### Card placeholder
+
+`variant` is a closed union of `text`, `rect`, and `circle`. `text` with a
+`lines` count renders a stacked group whose last line is shortened; `width` and
+`height` size any variant; `animated` toggles the shimmer.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Match the skeleton's shape and size to the content it replaces.
+- Use `variant="text"` with `lines` for multi-line text blocks.
+- Mark the loading region with `aria-busy` on a containing element.
+- Swap the skeleton for real content as soon as data is ready.
+
+**Don't**
+
+- Don't use a skeleton for an indeterminate spinner-style wait; use `Spinner`.
+- Don't pass raw hex, `rgba()`, or `--primitive-*` values.
+- Don't leave skeletons on screen after content loads.
+- Don't animate a skeleton that mismatches the final layout, which causes a
+  jump.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a presentational `<span>` marked
+  `aria-hidden`, so assistive tech skips it; convey loading state on the parent
+  region instead.
+- **Responsive:** Defaults to `width: 100%` and sits cleanly in flex and grid
+  parents without horizontal overflow. Numeric `width`/`height` become pixels;
+  string values pass through as given.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The skeleton itself is `aria-hidden` and non-interactive. Announce loading on
+  the surrounding region, for example with `aria-busy="true"`.
+- Keyboard: nothing to focus; the placeholder takes no tab stop.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The `animated` shimmer moves a linear-gradient `background-position` using
+  `var(--skeleton-duration)` and `var(--skeleton-ease)`. Only the background
+  animates, so there is no layout shift.
+- Under `@media (prefers-reduced-motion: reduce)` the shimmer is removed and the
+  block falls back to the flat `--skeleton-bg`.

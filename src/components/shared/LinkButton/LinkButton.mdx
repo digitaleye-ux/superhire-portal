@@ -1,0 +1,128 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./LinkButton.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# LinkButton
+
+## Introduction
+
+`LinkButton` is an unframed, text-first action. Use it for inline prose actions,
+footer links, and navigation that reads as a link rather than a framed control.
+It renders as a `<button>` by default, or as an `<a>` when you pass `as="a"` with
+an `href`.
+
+Reach for a different control when the action needs a frame or an icon only:
+
+- A framed primary or secondary action → `Button`
+- An icon-only, circular trigger → `IconButton`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { LinkButton } from "@/components/shared/LinkButton";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`LinkButton` consumes its own Tier 3 `--link-button-*` namespace, which aliases
+Tier 2 `--color-fg-*`, `--space-*`, `--radius-*`, and `--focus-ring-*` tokens.
+
+```css
+--link-button-gap: var(--space-1);
+--link-button-radius: var(--radius-xs);
+--link-button-focus-ring: var(--focus-ring-color);
+--link-button-brand-fg: var(--color-fg-link);
+--link-button-brand-fg-hover: var(--color-fg-link-hover);
+--link-button-brand-fg-active: var(--color-fg-link-active);
+--link-button-neutral-fg: var(--color-fg-secondary);
+--link-button-neutral-fg-hover: var(--color-fg-primary);
+--link-button-danger-fg: var(--color-fg-danger);
+--link-button-danger-fg-hover: var(--color-fg-danger-hover);
+--link-button-danger-fg-active: var(--color-fg-danger-active);
+--link-button-fg-disabled: var(--color-fg-disabled);
+```
+
+Sizes set font size: `sm` 12px, `md` 14px (default), `lg` 16px. There is no fixed
+height; the control sits inline with surrounding text.
+
+---
+
+## Variants
+
+The single story below groups every LinkButton form:
+
+- **Default** — a `brand` link at `md` size with the `arrow` shortcut.
+- **Variants** — the three closed color variants `brand`, `neutral`, and
+  `danger`, with the `underline` union (`none` default, `hover`, `always`), the
+  `arrow` trailing `ArrowRightIcon` that glides right on hover, an `as="a"`
+  anchor, and a disabled example.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Use `as="a"` with an `href` for navigation that changes the URL; keep the
+  default `<button>` for in-page actions.
+- Write short, action-oriented labels in sentence case.
+- Use `danger` only for destructive text actions such as remove or revoke.
+- Use `arrow` for a forward or continue affordance; pass a custom `trailingIcon`
+  when you need a different glyph (it overrides `arrow`).
+
+**Don't**
+
+- Don't use `LinkButton` where a framed call to action is expected; use
+  `Button`.
+- Don't pass an `href` without `as="a"`; the type pairs them.
+- Don't rely on color alone to signal a link; use `underline="hover"` or
+  `"always"` where the context has no other cue.
+- Don't remove the `:focus-visible` outline without an equivalent indicator.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a native `<button>` or `<a>` through a
+  discriminated union on `as`, so each gets the correct native semantics. It
+  spreads the matching `ButtonHTMLAttributes` or `AnchorHTMLAttributes`.
+- **Responsive:** Sits inline with text and aligns to the vertical rhythm
+  (`vertical-align: middle`, `line-height: inherit`). The label uses
+  `white-space: nowrap`, so keep it short.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- Keyboard: reachable with `Tab`; the button activates with `Enter` and `Space`,
+  the anchor with `Enter` (native behavior).
+- The source shows a `:focus-visible` outline using `--link-button-focus-ring`.
+- Disabled is handled through `disabled` / `aria-disabled="true"`, which sets
+  `pointer-events: none` and the disabled foreground token.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The control transitions `color` and `transform` using
+  `var(--motion-hover-in)` with `var(--motion-ease)`. Never `transition: all`.
+- With `arrow` or a `trailingIcon`, the icon glides right
+  (`translate3d(var(--space-0-5), 0, 0)`) on hover using `var(--duration-normal)`
+  with `var(--easing-out)`.
+- Motion honors `@media (prefers-reduced-motion: reduce)` through the global
+  token override.

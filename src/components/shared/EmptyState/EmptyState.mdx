@@ -1,0 +1,112 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./EmptyState.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# EmptyState
+
+## Introduction
+
+`EmptyState` fills a region that has no content yet, such as an empty list,
+table, or search result. It centers an optional icon, a required title, an
+optional description, and an optional action so the user knows what happened and
+what to do next.
+
+Reach for a different pattern when the region is not simply empty:
+
+- Content is loading → `Skeleton` or `Spinner`
+- An error or warning needs attention → `Alert`
+- A transient confirmation of an action → `Toast`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { EmptyState } from "@/components/shared/EmptyState";
+import { Button } from "@/components/shared/Button";
+import { BriefcaseBusinessIcon } from "@/components/shared/Icon";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`EmptyState` consumes its own `--empty-state-*` namespace, which aliases the
+Tier 2 `--color-*` and `--space-*` tokens.
+
+```css
+--empty-state-icon-bg: var(--color-bg-muted);
+--empty-state-icon-fg: var(--color-fg-tertiary);
+--empty-state-title-fg: var(--color-fg-primary);
+--empty-state-desc-fg: var(--color-fg-tertiary);
+--empty-state-padding-sm: var(--space-6);
+--empty-state-padding-md: var(--space-12);
+```
+
+The `size` prop controls vertical padding: `sm` uses
+`--empty-state-padding-sm`, `md` (default) uses `--empty-state-padding-md`.
+
+---
+
+## Variants
+
+### Default
+
+One closed `size` union: `sm` and `md`. The icon, description, and action are
+optional; only the title is required.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Write a short title that names what is missing (`No claimed roles yet`).
+- Use the description to tell the user the one next step to take.
+- Pass a single `action` button for that next step.
+- Use `size="sm"` inside compact containers and `size="md"` for full-page empty
+  regions.
+
+**Don't**
+
+- Don't use `EmptyState` for a loading placeholder; use `Skeleton` or `Spinner`.
+- Don't use it to report an error; use `Alert`.
+- Don't pass more than one primary action.
+- Don't set raw colors or padding; use the `--empty-state-*` tokens and `size`.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a `<div>` with the title and description as
+  `<p>` elements; the icon sits in a circular wrap.
+- **Responsive:** The layout is centered and fills the parent width; the copy is
+  capped at `var(--layout-prose-max-width)` so lines stay readable. It sits in
+  flex and grid parents without horizontal overflow.
+- **Theming:** Colors are token-driven through `--empty-state-*`, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The icon wrap is decorative and marked `aria-hidden`; meaning comes from the
+  title and description text.
+- Any `action` is a real interactive control (for example `Button`) and carries
+  its own label, keyboard behavior, and focus ring.
+- Verify the story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+`EmptyState` has no motion. It is a static layout with no transitions or
+animation; any motion comes from the `action` control it renders.

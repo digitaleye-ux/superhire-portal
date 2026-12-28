@@ -1,0 +1,119 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./StageCompactBar.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# StageCompactBar
+
+## Introduction
+
+`StageCompactBar` is a compact employer decision and stage-transition bar. It
+shows the current stage, a primary next-stage CTA, a `Dropdown` stage switcher,
+quick-note chips, and inline composers for round updates, rejection, and
+on-hold feedback.
+
+Use it as a sticky footer inside `EmployerCandidateDetail` to advance or pause a
+candidate. For a plain pair of buttons use `Button`; for a read-only status use
+`Badge`.
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { StageCompactBar } from "@/components/shared/StageCompactBar";
+import type { StagePrototypeProps } from "@/components/shared/StageCompactBar";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+`status` drives the whole bar. `onTransitionStage`, `onConfirmRetention`,
+`earningModel`, `commissionLabel`, `candidateName`, `canAdvancePostShortlist`,
+`canViewFeeAmounts`, and `retentionVerified` are required; the full shape is
+`StagePrototypeProps` in `src/components/shared/StageCompactBar/types.ts`.
+
+**Design tokens**
+
+`StageCompactBar` has no dedicated `--stage-compact-*` namespace. Its CSS reads
+shared tokens: surface and borders (`--color-bg-surface`,
+`--color-border-subtle`), brand (`--color-bg-brand-subtle`,
+`--color-fg-brand`), warning (`--color-bg-warning-subtle`,
+`--color-border-warning-subtle`), success (`--color-fg-success`), spacing
+(`--space-*`), border width (`--border-width-thin`), radius (`--radius-lg`),
+typography (`--font-size-14`, `--line-height-20`), motion durations
+(`--duration-fast`, `--duration-normal`), and easing (`--motion-ease`).
+
+---
+
+## Variants
+
+There is no variant prop. Layout adapts to the `CandidateStatus` value, with the
+next stage resolved from `NEXT_PRIMARY_STAGE` and suggested chips from
+`QUICK_NOTES_BY_STAGE`. The single story below groups representative statuses:
+
+- **Shortlisted** — primary CTA advances to Interview.
+- **Interview** — interview stage at round 2; primary CTA extends an offer.
+- **On hold** — paused from a prior interview stage; primary CTA resumes to
+  Shortlisted.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Import `StageCompactBar` and `StagePrototypeProps` from
+  `@/components/shared/StageCompactBar` or `@/components/shared`.
+- Gate post-shortlist transitions with `canAdvancePostShortlist` and fee
+  displays with `canViewFeeAmounts`.
+- Capture concise feedback on rejections and keep reversible paths available
+  (`Reopen candidate`).
+
+**Don't**
+
+- Don't reintroduce undefined legacy token aliases (`--border-subtle`,
+  `--color-brand-*`, `--ease-out`).
+- Don't add trailing periods to stage labels or buttons.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a `<section>` labeled `Stage advancement`.
+  The inline composer is a `role="region"` labeled by the pending action. CTA,
+  stage switcher, and fields reuse `Button`, `Dropdown`, `Input`, and `Textarea`.
+- **Responsive:** Built as a sticky drawer footer that collapses onto multiple
+  lines on narrower widths.
+- **Theming:** Surface, border, brand, warning, and success colors are
+  token-driven; a future `[data-theme="dark"]` override applies with no
+  component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The outer `<section>` carries `aria-label="Stage advancement"`; the composer
+  carries `role="region"` with an `aria-label`. Input fields carry explicit
+  `aria-label`s (hiring team note, custom round name, stage update note).
+- Focus styles are inherited from `Button`, `Dropdown`, `Input`, and `Textarea`.
+  Ref forwarding, portals, and focus traps are not used by this component.
+- Verify each story in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- Stage option and chip hover states transition `background-color`,
+  `border-color`, and `color` using `var(--duration-fast)` with
+  `var(--motion-ease)`. No `transition: all`.
+- The inline composer reveals with a `composerReveal` keyframe (opacity and a
+  small `translateY`) over `var(--duration-normal)` with `var(--motion-ease)`.
+- Both the hover transitions and the composer animation are disabled under
+  `@media (prefers-reduced-motion: reduce)`.

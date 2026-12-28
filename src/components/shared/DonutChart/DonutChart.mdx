@@ -1,0 +1,128 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./DonutChart.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# DonutChart
+
+## Introduction
+
+`DonutChart` shows parts of one whole as an annular (donut) or solid (pie) ring
+with a legend. Use it for a small breakdown of a single total, such as
+submissions by status or spend by category. Keep it to five or fewer slices so
+each stays readable. The center readout shows the total and switches to the
+active slice on hover or keyboard focus.
+
+Reach for a different chart when the data is not a single whole:
+
+- Comparing values across categories over time → `BarChart`
+- Stage-to-stage drop-off in a pipeline → `PipelineFunnel`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { DonutChart } from "@/components/shared/DonutChart";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`DonutChart` consumes its own `--donut-chart-*` namespace, which aliases the
+Tier 2 `--color-*` and `--radius-*` tokens.
+
+```css
+--donut-chart-track: var(--color-bg-muted);
+--donut-chart-center-title-fg: var(--color-fg-tertiary);
+--donut-chart-center-value-fg: var(--color-fg-primary);
+--donut-chart-legend-fg: var(--color-fg-secondary);
+--donut-chart-legend-muted-fg: var(--color-fg-tertiary);
+--donut-chart-legend-bg-hover: var(--color-bg-subtle);
+--donut-chart-legend-radius: var(--radius-md);
+```
+
+Slice fills come from a fixed series order of Tier 2 color tokens
+(`--color-bg-brand`, `--color-border-brand-muted`, `--color-border-success`,
+`--color-fg-link`, `--color-fg-warning`) unless a slice sets its own `color`.
+Diameter defaults to 160px and donut thickness to 32% of the radius.
+
+---
+
+## Variants
+
+### Default
+
+Two closed `variant` values: `donut` (default, with a center readout) and `pie`
+(solid, readout below the chart). The `layout` prop (`stacked` or `inline`) and
+`legendDetail` control how the legend renders.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Keep to five or fewer slices; the fixed series palette covers five colors.
+- Pass a `title`; it names the chart for assistive tech and the accessible
+  table.
+- Use `formatValue` for currency or locale-specific number formatting.
+- Use `hero` for larger center typography when the chart is a focal element.
+
+**Don't**
+
+- Don't use a donut for many categories or for trends over time; use `BarChart`.
+- Don't set `sweep`, `ringRotation`, or `totalValueOverride` in production;
+  those props exist for the dev-only cover reel and override the normal
+  in-view reveal.
+- Don't rely on color alone to convey a slice; the legend and accessible table
+  carry the labels and shares.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders an inline `<svg>` plus an HTML legend. A
+  visually hidden `<table>` mirrors the data (slice, value, share) for assistive
+  tech and is captioned by `title`.
+- **Responsive:** The `stacked` layout centers the chart over a wrapping legend;
+  `inline` places the legend beside the chart and fills the available width. It
+  sits in flex and grid parents without horizontal overflow.
+- **Theming:** Colors are token-driven through `--donut-chart-*` and the Tier 2
+  series tokens, so a future `[data-theme="dark"]` override applies with no
+  component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The chart is a focusable `role="group"` labelled for arrow-key reading; the
+  `<svg>` itself is `aria-hidden` and the data is exposed through the hidden
+  table.
+- Keyboard: `Tab` focuses the chart group; arrow keys step through slices,
+  `Escape` returns to the total. The focus ring uses `--focus-ring-*` tokens.
+- Each slice has a matching legend row and table row, so meaning never depends
+  on color alone.
+- Verify the story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- On entering the viewport the ring reveals with a clockwise mask sweep
+  (`stroke-dashoffset`, `var(--duration-chart)` with `var(--easing-out)`),
+  driven by an `IntersectionObserver`.
+- Hovering or focusing a slice grows it to 1.06 scale and dims the others; the
+  transition animates only `transform` and `opacity`, never `transition: all`.
+- The center readout fades and slides in on change; the total value animates
+  through `RollingNumber`.
+- The mask sweep, slice transitions, and readout animation are disabled under
+  `@media (prefers-reduced-motion: reduce)`.

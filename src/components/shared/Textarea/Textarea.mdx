@@ -1,0 +1,111 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Textarea.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Textarea
+
+## Introduction
+
+`Textarea` is a multi-line text field with an optional label, hint, error, and
+character counter. Use it for free-form input that can span several lines, such
+as notes, summaries, or messages.
+
+Reach for a different control when the input is single-line:
+
+- A one-line value → `Input`
+- A short search field → `SearchInput`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Textarea } from "@/components/shared/Textarea";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Textarea` defines a small Tier 3 `--textarea-*` group and otherwise reuses the
+shared `--input-*` tokens for its field surface. All alias Tier 2 `--layout-*`,
+`--space-*`, and `--color-*` tokens. Never set raw hex, `rgba()`,
+`--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--textarea-min-height: var(--layout-textarea-min-height);
+--textarea-padding-y: var(--space-2);
+--textarea-padding-x: var(--space-3);
+--textarea-counter-fg: var(--color-fg-tertiary);
+```
+
+The field starts at `--textarea-min-height` and resizes vertically.
+
+---
+
+## Variants
+
+### Default
+
+`Textarea` has no visual variant union. Its states come from props and native
+attributes: `label`, `optional`, `hint`, `error`, `showCount` (with
+`maxLength`), and `disabled`.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Give every field a `label`; mark non-required fields with `optional`.
+- Use `hint` for guidance and `error` for a specific, actionable message.
+- Set `maxLength` with `showCount` when there is a hard limit.
+- Use `Textarea` only for genuinely multi-line input.
+
+**Don't**
+
+- Don't use a textarea for single-line values; use `Input`.
+- Don't rely on placeholder text as the label.
+- Don't pass raw hex, `rgba()`, or `--primitive-*` values.
+- Don't remove the focus styling without an equivalent high-contrast indicator.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a native `<textarea>`, so it inherits native
+  keyboard, selection, and screen-reader semantics. `resize: vertical` lets
+  users grow the field; a disabled field disables resize.
+- **Responsive:** Defaults to `width: 100%` and sits cleanly in flex and grid
+  parents without horizontal overflow.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The field sets `aria-invalid` when `error` is present and links hint and error
+  text through `aria-describedby`; the error region uses `aria-live` so it is
+  announced.
+- Keyboard: reachable with `Tab`; standard native text editing applies. The
+  focus ring must never be suppressed without an equivalent indicator.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- On hover and focus the field transitions only `border-color`, `box-shadow`,
+  and `background-color` with `var(--motion-hover-in)` and `var(--motion-ease)`.
+  Never `transition: all`. There is no entrance or layout animation.
+- Reduced motion is handled through the global `--motion-*` token override, so
+  there is no component-level `prefers-reduced-motion` block.

@@ -13,7 +13,9 @@
     "docs:colors": "node scripts/gen-color-palette.mjs",
     "docs:colors:check": "node scripts/gen-color-palette.mjs --check",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "test-storybook": "vitest --project=storybook",
+    "test-storybook:run": "vitest run --project=storybook"
   },
   "dependencies": {
     "lucide-react": "^1.77.0",
@@ -26,16 +28,22 @@
     "not dead"
   ],
   "devDependencies": {
+    "@chromatic-com/storybook": "^5.6.2",
     "@storybook/addon-a11y": "^11.1.0",
     "@storybook/addon-docs": "^11.1.0",
+    "@storybook/addon-vitest": "^11.1.2",
     "@storybook/react-vite": "^11.1.0",
     "@types/node": "^22.9.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.3.4",
+    "@vitejs/plugin-react": "^4.7.0",
+    "@vitest/browser": "^4.1.12",
+    "@vitest/browser-playwright": "^4.1.12",
+    "@vitest/coverage-v8": "^4.1.12",
     "playwright": "^1.65.2",
     "storybook": "^11.1.0",
     "typescript": "^5.6.3",
-    "vite": "^8.3.8"
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
   }
 }

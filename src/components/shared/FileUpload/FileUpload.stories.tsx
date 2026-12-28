@@ -3,15 +3,17 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FileUpload } from "./FileUpload";
 
 const meta: Meta<typeof FileUpload> = {
-  title: "Forms/FileUpload",
+  title: "Components/Forms/FileUpload",
   component: FileUpload,
+  tags: ["!autodocs"],
   parameters: { layout: "padded" },
 };
 
 export default meta;
 type Story = StoryObj<typeof FileUpload>;
 
-export const Interactive: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => {
     const [file, setFile] = useState<File | null>(null);
     return (

@@ -2,15 +2,17 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PipelineFunnel } from "./PipelineFunnel";
 
 const meta: Meta<typeof PipelineFunnel> = {
-  title: "Display/PipelineFunnel",
+  title: "Components/Data Display/PipelineFunnel",
   component: PipelineFunnel,
+  tags: ["!autodocs"],
   parameters: { layout: "padded" },
 };
 
 export default meta;
 type Story = StoryObj<typeof PipelineFunnel>;
 
-export const GridLayout: Story = {
+export const Default: Story = {
+  name: "Default",
   args: {
     layout: "grid",
     stages: [

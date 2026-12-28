@@ -1,0 +1,131 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Avatar.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Avatar
+
+## Introduction
+
+`Avatar` is a compact initials badge that stands in for a person or entity. It
+shows one or two uppercase initials on a semantic color surface. Pass `initials`
+directly, or pass `name` to derive them.
+
+This component renders initials only. For a photo-based identity element or a
+larger profile header, use the relevant feature component instead.
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Avatar } from "@/components/shared/Avatar";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+Pass explicit `initials` (1–2 characters) or a `name` to derive them. `variant`
+sets the semantic color, `size` sets the dimensions. `tone` and `shape` exist in
+the type but the app uses only their defaults (`subtle`, `circle`); see Variants.
+
+**Design tokens**
+
+`Avatar` consumes its own Tier 3 `--avatar-*` namespace, which aliases Tier 2
+`--color-*`, `--space-*`, and `--radius-*` tokens. Never set raw hex, `rgba()`,
+`--primitive-*`, or `var(--x, fallback)` values. The tokens below are the ones
+the app uses (the `subtle` tone and `circle` shape):
+
+```css
+--avatar-size-sm: var(--space-7); /* 28px */
+--avatar-size-md: var(--space-8); /* 32px, default */
+--avatar-radius-circle: var(--radius-full);
+--avatar-brand-subtle-bg: var(--color-bg-brand-subtle-hover);
+--avatar-brand-subtle-fg: var(--color-fg-link);
+--avatar-neutral-subtle-bg: var(--color-bg-muted);
+--avatar-neutral-subtle-fg: var(--color-fg-secondary);
+--avatar-success-subtle-bg: var(--color-bg-success-subtle);
+--avatar-success-subtle-fg: var(--color-fg-success);
+--avatar-warning-subtle-bg: var(--color-bg-warning-subtle);
+--avatar-warning-subtle-fg: var(--color-fg-warning);
+--avatar-danger-subtle-bg: var(--color-bg-danger-subtle);
+--avatar-danger-subtle-fg: var(--color-fg-danger);
+--avatar-info-subtle-bg: var(--color-bg-info-subtle);
+--avatar-info-subtle-fg: var(--color-fg-info);
+```
+
+The `--avatar-*-solid-*` and `--avatar-radius-rounded` tokens also exist for the
+`solid` tone and `rounded` shape, but no screen uses them today. Sizes map to
+fixed dimensions: `sm` 28px, `md` 32px (default). The CSS defines only `sm` and
+`md`; the `--avatar-size-lg` token exists but is not applied by a size class.
+
+---
+
+## Variants
+
+The single story below groups every Avatar form:
+
+- **Colors** — the semantic `variant` closed union of six colors: `brand`,
+  `info`, `neutral`, `success`, `warning`, and `danger`. The app assigns color
+  per person with `getAvatarVariant(name)`, which hashes a name across all six,
+  so a list of people shows a mix. Every avatar uses the default `subtle` tone
+  and `circle` shape, matching how the app renders them.
+- **Sizes** — the two sizes `sm` (28px) and `md` (32px, default). Both appear in
+  the app.
+
+The type also allows `tone="solid"` and `shape="rounded"`, but no screen uses
+them today, so they are not shown here.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Pass a `name` and let the component derive initials, or pass 1–2 characters via
+  `initials`.
+- Assign color with `getAvatarVariant(name)` so each person gets a stable color,
+  rather than hardcoding one `variant`.
+- Keep the default `subtle` tone and `circle` shape, matching the rest of the app.
+- Keep initials to one or two characters so they stay legible at `sm` and `md`.
+
+**Don't**
+
+- Don't pass more than two characters of initials; they overflow the badge.
+- Don't rely on color variant alone to convey identity; pair it with a nearby
+  name.
+- Don't hand-roll an initials badge with local CSS when `Avatar` exists.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders an inline `<span>`, so it flows inline with
+  surrounding text and controls. It does not shrink inside flex parents
+  (`flex-shrink: 0`).
+- **Responsive:** Fixed-size by design, so it keeps its footprint across
+  viewports and does not cause horizontal overflow.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies automatically with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1.
+- The avatar is a decorative initials surface; keep the person's full name
+  visible nearby so identity is not conveyed by the badge alone.
+- It is not an interactive element and takes no focus; it exposes no ARIA roles
+  in the source.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+`Avatar` has no motion. Its CSS defines no transitions or animations.

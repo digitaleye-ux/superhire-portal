@@ -3,14 +3,16 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Checkbox } from "./Checkbox";
 
 const meta: Meta<typeof Checkbox> = {
-  title: "Forms/Checkbox",
+  title: "Components/Forms/Checkbox",
   component: Checkbox,
+  tags: ["!autodocs"],
 };
 
 export default meta;
 type Story = StoryObj<typeof Checkbox>;
 
-export const States: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => {
     const [checked, setChecked] = useState(true);
     return (

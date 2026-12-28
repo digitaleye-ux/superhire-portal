@@ -1,0 +1,130 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./NavItem.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# NavItem
+
+## Introduction
+
+`NavItem` is a single tile in the sidebar rail: a centered icon above a short
+label, sized to the rail width. Use it for top-level navigation destinations. It
+renders an `<a>` when you pass `href`, otherwise a `<button>`, and supports an
+active state, an unread dot or count badge, and a popover trigger role.
+
+Reach for a different component for other navigation shapes:
+
+- Horizontal in-page tabs → `Tab`
+- The full rail container → `SideNavbar`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { NavItem } from "@/components/shared/NavItem";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`NavItem` consumes its own Tier 3 `--nav-item-*` namespace, which aliases Tier 2
+`--color-*` and `--layout-*` tokens.
+
+```css
+--nav-item-size: var(--layout-rail-width);
+--nav-item-fg: var(--color-fg-tertiary);
+--nav-item-bg-hover: var(--color-bg-subtle);
+--nav-item-fg-hover: var(--color-fg-primary);
+--nav-item-bg-active: var(--color-bg-brand-subtle);
+--nav-item-fg-active: var(--color-fg-link);
+--nav-item-indicator: var(--color-border-brand);
+--nav-item-fg-disabled: var(--color-fg-disabled);
+--nav-item-dot-bg: var(--color-bg-danger);
+--nav-item-bg-active-press: var(--color-bg-muted);
+--nav-item-badge-bg: var(--color-bg-brand);
+--nav-item-badge-fg: var(--color-fg-on-brand);
+```
+
+The tile is a square sized to `--nav-item-size` (the rail width). An active item
+shows a right-edge indicator bar built with `--nav-item-indicator`.
+
+---
+
+## Variants
+
+### States
+
+`NavItem` has no closed variant union. State is driven by props: `active` marks
+the selected destination, `badge` shows an unread dot (`true`) or a count
+(number), `open` reflects an attached popover, and `disabled` removes
+interaction. This story shows active, badge-count, and disabled tiles together.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Pass a short `label`; it uses `white-space: nowrap`, so keep it to one word
+  where possible.
+- Set `active` on the current destination so the indicator and active colors
+  apply.
+- Pass `href` for real navigation; use the default button form with `onClick`
+  for popover triggers.
+- Pair `hasPopup` with `open` when the tile opens a menu or dialog.
+
+**Don't**
+
+- Don't pass a large `badge` number; counts above 9 render as `9+`.
+- Don't use `NavItem` for in-page tabs; use `Tab`.
+- Don't hand-roll a rail tile with local CSS when `NavItem` exists.
+- Don't remove the `:focus-visible` outline.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a native `<a>` when `href` is set (and not
+  disabled), otherwise a native `<button type="button">`. The icon prop accepts
+  an SVG URL, a `lucide-react`-style component, a ReactNode, or an icon name, all
+  routed through `@/components/shared/Icon`.
+- **Responsive:** The tile is `width: 100%` and a fixed square height, with
+  `touch-action: manipulation` for a stable touch target. The badge is
+  positioned over the icon and marked `aria-hidden`.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The active item sets `aria-current="page"`.
+- As a popover trigger it sets `aria-haspopup` (`dialog` or `menu`) and
+  `aria-expanded` from `open`.
+- Keyboard: reachable with `Tab`; the button activates with `Enter` and `Space`,
+  the anchor with `Enter`. The `:focus-visible` outline is inset by the focus
+  ring width.
+- The badge is decorative (`aria-hidden="true"`); convey unread meaning in the
+  surrounding context where it matters.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The tile transitions `background-color` and `color` with
+  `var(--duration-normal)` / `var(--easing-standard)`, and `transform` with
+  `var(--motion-hover-in)` / `var(--motion-ease)`. Never `transition: all`.
+- The active indicator bar scales in on the right edge (`transform: scaleY`,
+  with opacity) using `var(--duration-normal)` and `var(--easing-out)`.
+- The CSS includes an explicit `@media (prefers-reduced-motion: reduce)` block
+  that disables the tile and indicator transitions.

@@ -1,0 +1,123 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./CandidateOverviewHeader.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# CandidateOverviewHeader
+
+## Introduction
+
+`CandidateOverviewHeader` is the header for the candidate detail drawer. It shows
+the avatar, candidate name, a qualified status badge, an options kebab menu, a
+close button, the role/company subtitle, a metadata row, and an optional
+"Candidate status" / "Candidate profile" tab switcher. Use it at the top of
+`CandidateDetail` and candidate panel drawers.
+
+Reach for a different component in adjacent cases:
+
+- Top-level page headers → `PageHeader`
+- Generic drawer headers → `Drawer.Header`
+
+It reuses `formatCandidateCtc`, `formatCandidateStatusLabel`, and
+`STATUS_TAG_VARIANT` from `@/components/shared/CandidateCard`.
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { CandidateOverviewHeader } from "@/components/shared/CandidateOverviewHeader";
+import type { CandidatePanelTab } from "@/components/shared/CandidateOverviewHeader";
+```
+
+The `detail` prop is a `CandidateDetail` from
+`@/proto/candidate-panel/data`; the stories build one with `buildDetail`.
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`CandidateOverviewHeader` has no `--candidate-overview-header-*` namespace. It
+consumes semantic tokens directly: `--color-bg-surface`,
+`--color-border-default`, `--space-*`, `--line-height-*`, `--z-dropdown`,
+`--duration-fast`, `--easing-standard`, and `--motion-release` with
+`--motion-ease`.
+
+---
+
+## Variants
+
+`CandidateOverviewHeader` has no variant prop. Two boolean-driven options change
+the layout:
+
+- `showJobInline` (default `true`) shows or hides the role/company subtitle.
+- Passing both `activeTab` and `onTabChange` renders the tab bar. `activeTab` is
+  a `CandidatePanelTab`, the closed union `"status" | "profile"`.
+
+The single story below groups both layouts:
+
+- **Default** — header without tabs, showing the status badge, subtitle, and
+  metadata row.
+- **With tabs** — with `activeTab` and `onTabChange` set, the "Candidate status"
+  and "Candidate profile" tabs render below the header.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Reuse `formatCandidateCtc`, `formatCandidateStatusLabel`, and
+  `STATUS_TAG_VARIANT` from `@/components/shared/CandidateCard`.
+- Keep the header sticky while the drawer body scrolls beneath it.
+- Keep candidate and company names in title case; tabs and menu items in
+  sentence case.
+
+**Don't**
+
+- Don't hand-roll a duplicate candidate drawer header in feature folders.
+- Don't add a trailing period to menu items or tab labels.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a `<header>`. The kebab menu is a plain
+  `role="menu"` with `role="menuitem"` buttons; it is not portaled. The tab bar
+  is a `<nav role="tablist">`.
+- **Responsive:** Designed for full-width placement at the top of a side drawer.
+  The candidate name and subtitle truncate rather than overflow.
+- **Theming:** Surface, border, and foreground are token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The kebab trigger exposes `aria-expanded`; the menu uses `role="menu"` /
+  `role="menuitem"` with `aria-orientation="vertical"`; the tab bar uses
+  `role="tablist"` with an `aria-label`. Icon buttons carry `aria-label`
+  (`"Options for {name}"`, "Close candidate panel"); the metadata separator is
+  `aria-hidden`.
+- The menu closes on outside `mousedown` and on `Escape`.
+- `:focus-visible` styles are present on interactive controls.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The kebab dropdown animates in with the `dropdownIn` keyframe using
+  `var(--duration-fast)` and `var(--easing-standard)`.
+- Dropdown items transition `background-color` and `color` with
+  `var(--duration-fast)` / `var(--motion-release)` and `var(--easing-standard)` /
+  `var(--motion-ease)`.
+- Motion honors `@media (prefers-reduced-motion: reduce)` through the global
+  token override.

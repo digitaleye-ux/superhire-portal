@@ -1,0 +1,133 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./SideNavbar.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# SideNavbar
+
+## Introduction
+
+`SideNavbar` is the fixed left portal rail. It holds the brand logo, a primary
+group of navigation items, an optional footer group, an optional updates
+popover, and an optional user menu. Use it once per portal shell layout.
+
+Reach for a different control when the navigation lives inside the page:
+
+- Content panes that swap the main view → `Tab`
+- A row of filter pills → `PillNav` or `SegmentedControl`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { SideNavbar } from "@/components/shared/SideNavbar";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`SideNavbar` consumes its own Tier 3 `--side-navbar-*` namespace, which aliases
+the Tier 2 `--color-*`, `--layout-*`, and `--z-*` tokens. Never set raw hex,
+`rgba()`, `--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--side-navbar-width: var(--layout-rail-width);
+--side-navbar-bg: var(--color-bg-surface);
+--side-navbar-border: var(--color-border-default);
+--side-navbar-z: var(--z-dropdown);
+--side-navbar-drawer-width: var(--layout-drawer-width);
+--side-navbar-drawer-z: var(--z-popover);
+--side-navbar-bg-muted: var(--color-bg-muted);
+--side-navbar-bg-subtle: var(--color-bg-subtle);
+--side-navbar-border-strong: var(--color-border-strong);
+--side-navbar-fg-primary: var(--color-fg-primary);
+--side-navbar-fg-secondary: var(--color-fg-secondary);
+--side-navbar-fg-tertiary: var(--color-fg-tertiary);
+--side-navbar-badge-brand-bg: var(--color-bg-brand-subtle);
+--side-navbar-badge-brand-fg: var(--color-fg-link);
+--side-navbar-badge-success-bg: var(--color-bg-success-subtle);
+--side-navbar-badge-success-fg: var(--color-fg-success);
+--side-navbar-accent-bg: var(--color-bg-brand);
+```
+
+The rail width comes from `--side-navbar-width` and the updates popover width
+from `--side-navbar-drawer-width`.
+
+---
+
+## Variants
+
+### Default
+
+The rail has no visual variant union. Its shape is composed from props: required
+`logo` and `items`, with optional `footerItems`, `updates`, and `user`. Each
+`NavEntry` carries an `id`, `label`, and `icon`.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Render one `SideNavbar` per portal shell.
+- Keep rail labels to a single word (about 10 characters or fewer).
+- Pass `activeId` and handle `onSelect` to track the current section.
+- Pass icons through `@/components/shared/Icon`, never directly from
+  `lucide-react`.
+
+**Don't**
+
+- Don't hand-roll a custom rail when `SideNavbar` already exists.
+- Don't use it for in-page navigation; use `Tab`, `PillNav`, or
+  `SegmentedControl`.
+- Don't pass raw hex, `rgba()`, or `--primitive-*` values.
+- Don't remove the `:focus-visible` outline without an equivalent high-contrast
+  indicator.
+
+---
+
+## Platform
+
+- **Web (current target):** Nav items render as native `<button>` or `<a>`
+  elements (`<a>` when `href` is set), so keyboard and screen-reader semantics
+  come from native elements. The updates popover uses `role="dialog"` and the
+  user menu uses `role="menu"` with `role="menuitem"` entries.
+- **Responsive:** Rail width is fixed via `--side-navbar-width`. The updates
+  popover caps its width and height against the viewport so it never overflows.
+  Hit areas stay comfortable for both pointer and touch.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The logo exposes `aria-label` (defaulting to "Home"); the active nav item sets
+  `aria-current="page"`. Popover triggers use `aria-haspopup` and
+  `aria-expanded`; decorative icons are `aria-hidden`.
+- Keyboard: tiles and menu items are reachable with `Tab` and activate with
+  `Enter` and `Space`. Focus is shown with a visible `:focus-visible` ring or
+  inset box-shadow that must never be suppressed.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The user menu and updates popover animate in with a short opacity and
+  translate/scale keyframe using `var(--motion-hover-in)` or
+  `var(--duration-normal)` with `var(--motion-ease)` / `var(--easing-out)`.
+- Tile and row hover transitions animate only `background-color` (and menu-item
+  `color`) with `var(--motion-hover-in)` and `var(--motion-ease)`. Never
+  `transition: all`.
+- The popover and menu entrance animations are disabled under
+  `@media (prefers-reduced-motion: reduce)`.

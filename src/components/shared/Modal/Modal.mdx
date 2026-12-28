@@ -1,0 +1,128 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Modal.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Modal
+
+## Introduction
+
+`Modal` is a centered dialog rendered in a portal over a backdrop. Use it for
+focused tasks that interrupt the current view: confirmations, short forms, and
+decisions that must be resolved before returning. It composes with
+`Modal.Header`, `Modal.Body`, and `Modal.Footer` for structure.
+
+Reach for a different surface when the pattern differs:
+
+- A panel that slides in from an edge → `Drawer`
+- A transient, non-blocking message → `Toast`
+- An inline status message → `Alert`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Modal } from "@/components/shared/Modal";
+```
+
+Compose with `Modal.Header`, `Modal.Body`, and `Modal.Footer`.
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Modal` consumes its own Tier 3 `--modal-*` namespace, which aliases Tier 2
+`--color-*`, `--radius-*`, `--shadow-*`, `--space-*`, `--layout-*`, and `--z-*`
+tokens.
+
+```css
+--modal-backdrop-bg: var(--color-bg-overlay);
+--modal-bg: var(--color-bg-surface);
+--modal-border: var(--color-border-default);
+--modal-radius: var(--radius-lg);
+--modal-shadow: var(--shadow-lg);
+--modal-header-padding-x: var(--space-6);
+--modal-header-padding-y: var(--space-5);
+--modal-body-padding: var(--space-6);
+--modal-footer-padding-x: var(--space-6);
+--modal-footer-padding-y: var(--space-4);
+--modal-max-width-sm: var(--layout-drawer-width);
+--modal-max-width-md: var(--layout-settings-max-width);
+--modal-max-width-lg: var(--layout-page-max-width);
+--modal-z: var(--z-modal);
+```
+
+Sizes map to a max width: `sm`, `md`, `lg`. The dialog caps its height at the
+viewport minus `--space-8` and scrolls the body when content overflows.
+
+---
+
+## Variants
+
+### Default
+
+The size is a closed union: `sm` (default), `md`, `lg`. This story shows a `sm`
+modal opened from a trigger, with a header, body, and a two-button footer.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Provide an accessible name with `ariaLabel`, or `ariaLabelledBy` pointing at
+  the header heading.
+- Compose content with `Modal.Header`, `Modal.Body`, and `Modal.Footer`.
+- Keep modal content short and focused; move long flows to a page or `Drawer`.
+- Control visibility with `open` and handle dismissal in `onClose`.
+
+**Don't**
+
+- Don't nest a `Modal` inside another; resolve one dialog before opening the
+  next.
+- Don't disable `closeOnEscape` without providing an obvious close control.
+- Don't use a `Modal` for a transient confirmation that could be a `Toast`.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders through `createPortal` into `document.body`,
+  so it escapes parent overflow and stacking contexts and sits at `--z-modal`.
+  The dialog has `role="dialog"` and `aria-modal="true"`.
+- **Responsive:** The backdrop centers the dialog with `--space-4` padding on all
+  sides. The dialog is `width: 100%` up to its size max width, and the body
+  scrolls (`overflow-y: auto`) when content exceeds the capped height.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1.
+- The dialog uses `role="dialog"`, `aria-modal="true"`, and an accessible name
+  from `aria-label` (`ariaLabel`) or `aria-labelledby` (`ariaLabelledBy`).
+- Focus is trapped inside the dialog via `useFocusTrap` while it is open, and the
+  component forwards its ref.
+- Keyboard: `Escape` closes the dialog when `closeOnEscape` is true (default);
+  clicking the backdrop closes it when `closeOnBackdropClick` is true (default).
+- Verify the story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- On open, the backdrop fades in (`modalFadeIn`) and the dialog scales in from
+  `var(--motion-scale-large)` to 1 (`modalScaleIn`), both using
+  `var(--motion-overlay-enter)` with `var(--motion-ease)`.
+- The animations run on open only; there is no scripted exit animation.
+- The CSS includes an explicit `@media (prefers-reduced-motion: reduce)` block
+  that disables both animations.

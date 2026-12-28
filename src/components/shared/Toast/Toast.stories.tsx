@@ -1,16 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { Button } from "@/components/shared/Button";
 import { Toaster, toast } from "./Toast";
 
 const meta: Meta<typeof Toaster> = {
-  title: "Feedback/Toast",
+  title: "Components/Feedback/Toast",
   component: Toaster,
+  tags: ["!autodocs"],
 };
 
 export default meta;
 type Story = StoryObj<typeof Toaster>;
 
-export const Triggers: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => (
     <>
       <Toaster />
@@ -22,4 +25,10 @@ export const Triggers: Story = {
       </div>
     </>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Success" }));
+    await expect(await body.findByText("Candidate saved")).toBeInTheDocument();
+  },
 };

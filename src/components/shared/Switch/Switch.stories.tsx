@@ -3,14 +3,16 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Switch } from "./Switch";
 
 const meta: Meta<typeof Switch> = {
-  title: "Forms/Switch",
+  title: "Components/Forms/Switch",
   component: Switch,
+  tags: ["!autodocs"],
 };
 
 export default meta;
 type Story = StoryObj<typeof Switch>;
 
-export const States: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => {
     const [on, setOn] = useState(true);
     return (

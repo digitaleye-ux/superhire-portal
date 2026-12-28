@@ -2,15 +2,17 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ProgressBar } from "./ProgressBar";
 
 const meta: Meta<typeof ProgressBar> = {
-  title: "Feedback/ProgressBar",
+  title: "Components/Feedback/ProgressBar",
   component: ProgressBar,
+  tags: ["!autodocs"],
   parameters: { layout: "padded" },
 };
 
 export default meta;
 type Story = StoryObj<typeof ProgressBar>;
 
-export const Variants: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", width: "360px" }}>
       <ProgressBar label="Profile completion" value={72} showValue variant="brand" />

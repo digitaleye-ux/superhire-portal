@@ -42,6 +42,7 @@ export const MilestoneNode = forwardRef<HTMLDivElement, MilestoneNodeProps>(
     return (
       <div
         ref={ref}
+        role="img"
         className={nodeClass}
         aria-label={ariaLabel ?? variant}
         {...rest}

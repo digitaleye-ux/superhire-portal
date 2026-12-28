@@ -1,0 +1,120 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Breadcrumb.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Breadcrumb
+
+## Introduction
+
+`Breadcrumb` shows the path to the current page as a trail of links ending in the
+current item. It helps users understand where they are in a hierarchy and jump
+back to an ancestor.
+
+Use it for hierarchical location within a page, not for primary navigation
+between top-level areas.
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+`items` is an array of `BreadcrumbItem` (`id`, `label`, and optional `href`,
+`onClick`, `disabled`, `icon`). The last item renders as the current page. Set
+`maxItems` to collapse the middle into an ellipsis, `separator` to change the
+divider node, and `ariaLabel` to name the nav region (default `"Breadcrumb"`).
+
+**Design tokens**
+
+`Breadcrumb` consumes its own Tier 3 `--breadcrumb-*` namespace, which aliases
+Tier 2 `--color-*`, `--space-*`, `--radius-*`, and `--focus-ring-*` tokens. Never
+set raw hex, `rgba()`, `--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--breadcrumb-gap: var(--space-1-5);
+--breadcrumb-item-padding-y: var(--space-0-5);
+--breadcrumb-item-padding-x: var(--space-1);
+--breadcrumb-item-radius: var(--radius-sm);
+--breadcrumb-fg: var(--color-fg-tertiary);
+--breadcrumb-fg-hover: var(--color-fg-primary);
+--breadcrumb-fg-active: var(--color-fg-link);
+--breadcrumb-fg-current: var(--color-fg-primary);
+--breadcrumb-fg-disabled: var(--color-fg-disabled);
+--breadcrumb-separator-fg: var(--color-fg-placeholder);
+--breadcrumb-focus-ring: var(--focus-ring-color);
+```
+
+---
+
+## Variants
+
+The single story below groups every Breadcrumb form:
+
+- **Default** — a trail of links ending in the current page. An item with an
+  `href` renders as a link; one without renders as a button when it has
+  `onClick`.
+- **Collapsed** — with `maxItems` set, the middle of a long trail collapses into
+  an ellipsis while the first and last items stay visible.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Keep labels short and put the current page last.
+- Use `maxItems` to collapse long trails so they fit on one line.
+- Give each item a stable `id`.
+- Use `href` for navigation links and `onClick` for in-app handlers.
+
+**Don't**
+
+- Don't use `Breadcrumb` as primary navigation between top-level areas.
+- Don't make the current (last) item a link; it represents the current page.
+- Don't hand-roll a path trail with local CSS when `Breadcrumb` exists.
+- Don't strip the `:focus-visible` outline on links without an equivalent
+  indicator.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a `<nav>` wrapping an ordered trail. Links
+  are native `<a>` elements and handler items are native `<button>` elements, so
+  they inherit native keyboard and screen-reader semantics.
+- **Responsive:** The trail wraps across lines when needed, and each item
+  truncates with an ellipsis past its max width, avoiding horizontal overflow.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies automatically with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The `<nav>` is labeled by `ariaLabel` (default `"Breadcrumb"`). The current
+  item uses `aria-current="page"`, disabled items use `aria-disabled="true"`,
+  and separators and the ellipsis are `aria-hidden`.
+- Keyboard: links and handler items are reachable with `Tab` and activate with
+  native behavior. The `:focus-visible` ring must not be suppressed.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- Links transition `color` on hover using `var(--motion-hover-in)` with
+  `var(--motion-ease)`; the component never uses `transition: all`.
+- The transition honors `@media (prefers-reduced-motion: reduce)`, which disables
+  it.

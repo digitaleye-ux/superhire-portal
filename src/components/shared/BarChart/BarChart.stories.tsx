@@ -2,8 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BarChart } from "./BarChart";
 
 const meta: Meta<typeof BarChart> = {
-  title: "Display/BarChart",
+  title: "Components/Data Display/BarChart",
   component: BarChart,
+  tags: ["!autodocs"],
   parameters: { layout: "padded" },
 };
 
@@ -11,6 +12,7 @@ export default meta;
 type Story = StoryObj<typeof BarChart>;
 
 export const Default: Story = {
+  name: "Default",
   args: {
     maxValue: 100,
     yAxisTicks: [0, 25, 50, 75, 100],

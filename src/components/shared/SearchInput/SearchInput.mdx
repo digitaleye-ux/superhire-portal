@@ -1,0 +1,124 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./SearchInput.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# SearchInput
+
+## Introduction
+
+`SearchInput` is a text input preset for search. It wraps `Input`, adds a leading
+search icon, and shows a clear button when there is text. Use it to filter or
+search a list, table, or collection.
+
+Reach for something else when the field is not a search:
+
+- A general labeled text field → `Input`
+- Multi-line free text → `Textarea`
+- Choosing from a fixed set of options → `Dropdown`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { SearchInput } from "@/components/shared/SearchInput";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+`SearchInput` extends `InputProps` but omits `leadingIcon`, `trailingIcon`,
+`label`, and `showLabel` (the search icon and clear button are managed
+internally). It adds `placeholder`, `ariaLabel` (defaults to "Search"),
+`className`, and an `onClear` callback fired when the clear button is clicked.
+
+**Design tokens**
+
+`SearchInput` consumes its own Tier 3 `--search-input-*` namespace, which aliases
+Tier 2 `--color-*`, `--layout-*`, and `--radius-*` tokens. The text field itself
+inherits `Input`'s tokens. Never set raw hex, `rgba()`, `--primitive-*`, or
+`var(--x, fallback)` values.
+
+```css
+--search-input-width: var(--layout-search-width);
+--search-input-icon-fg: var(--color-fg-placeholder);
+--search-input-clear-fg: var(--color-fg-tertiary);
+--search-input-clear-fg-hover: var(--color-fg-primary);
+--search-input-clear-bg-hover: var(--color-bg-muted);
+--search-input-clear-radius: var(--radius-full);
+```
+
+The clear button uses `--size-icon-md`; the disabled clear color falls back to
+`--input-fg-disabled`.
+
+---
+
+## Variants
+
+### Interactive
+
+One story with live state. It searches with an initial query, and the clear
+button resets it through `onClear`. `SearchInput` has no variant union; it
+inherits sizing and states from `Input`.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Use `SearchInput` to filter or search a list, table, or collection.
+- Keep the value controlled and clear it in the `onClear` handler.
+- Write a specific `placeholder` that names what is searched.
+- Set `ariaLabel` when there is no visible label; it defaults to "Search".
+
+**Don't**
+
+- Don't pass `leadingIcon`, `trailingIcon`, `label`, or `showLabel`; they are
+  omitted by design.
+- Don't use `SearchInput` for general labeled fields; use `Input`.
+- Don't pass raw hex/rgba, `--primitive-*`, or CSS fallbacks.
+- Don't remove the `:focus-visible` outline on the clear button.
+
+---
+
+## Platform
+
+- **Web (current target):** Wraps a native text `Input`, so it keeps native
+  form, keyboard, and screen-reader behavior; the clear control is a native
+  `<button>`.
+- **Responsive:** Defaults to `--search-input-width` with `max-width: 100%`, so
+  it shrinks to its container without horizontal overflow. The clear button is a
+  comfortable `--size-icon-md` target for pointer and touch.
+- **Theming:** All visual values are token-driven, so a future
+  `[data-theme="dark"]` override applies without a component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The field gets its accessible name from `ariaLabel` (default "Search"); the
+  leading icon is decorative and non-interactive (`pointer-events: none`).
+- Keyboard: the field and the clear button are reachable with `Tab`; the clear
+  button activates with `Enter` and `Space`. The `:focus-visible` ring must stay
+  visible.
+- The disabled state applies the disabled foreground and `not-allowed` cursor.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The clear button transitions `color`, `background-color`, and `transform` on
+  hover using `var(--motion-hover-in)` with `var(--motion-ease)`, plus a small
+  `scale(0.96)` on press. Never `transition: all`.
+- Hover styles apply only under `(hover: hover) and (pointer: fine)`, so touch
+  devices do not keep a hover state.
+- The field's own motion is inherited from `Input`.

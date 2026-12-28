@@ -1,5 +1,6 @@
 import { Fragment, useState } from "react";
 import type { ComponentType } from "react";
+import { Card } from "@/components/shared/Card";
 import { ActionMenu } from "@/components/shared/ActionMenu";
 import { Badge, PriorityBadge } from "@/components/shared/Badge";
 import { Divider } from "@/components/shared/Divider";
@@ -82,17 +83,17 @@ export function EmployerJobCard({
   ].filter((e) => e.text.length > 0);
 
   return (
-    <div
-      className={[
-        s.card,
-        isSelected ? s.selected : "",
-        menuOpen ? s.cardMenuOpen : "",
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
+    <Card
+      as="div"
+      variant="compact"
+      padding="none"
+      interactive
+      selected={isSelected}
+      menuOpen={menuOpen}
+      overflow="visible"
+      className={[s.card, className].filter(Boolean).join(" ")}
       tabIndex={0}
-      role="button"
+      role="group"
       aria-label={`${job.role} at ${job.company}`}
       onClick={onSelect}
       onKeyDown={(e) => {
@@ -241,7 +242,7 @@ export function EmployerJobCard({
           </LinkButton>
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
 

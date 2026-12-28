@@ -1,0 +1,136 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./ActionMenu.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# ActionMenu
+
+## Introduction
+
+`ActionMenu` is an anchored floating menu of executable commands. It opens from a
+trigger button or kebab icon and holds a short list of row or header commands
+(edit, copy, pause, and similar). Use it for 2–10 commands that run an action
+rather than select a value.
+
+Reach for a different control when the pattern is not a command menu:
+
+- Single or multi-value selection → `Dropdown`
+- A rich interactive form or custom content in a floating surface → `Popover`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { ActionMenu } from "@/components/shared/ActionMenu";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+Each entry in `items` is an `ActionMenuItem` with an `id`, `label`, required
+`onSelect`, and optional `subtitle`, `icon`, `variant`, `disabled`, and
+`dividerBefore`.
+
+**Design tokens**
+
+`ActionMenu` consumes its own Tier 3 `--action-menu-*` namespace, which aliases
+Tier 2 `--color-*`, `--space-*`, `--radius-*`, `--shadow-*`, and `--z-*` tokens.
+Never set raw hex, `rgba()`, `--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--action-menu-bg: var(--color-bg-surface);
+--action-menu-border: var(--color-border-strong);
+--action-menu-radius: var(--radius-md);
+--action-menu-shadow: var(--shadow-md);
+--action-menu-min-width: var(--layout-menu-min-width);
+--action-menu-padding: var(--space-1-5);
+--action-menu-item-radius: var(--radius-sm);
+--action-menu-item-padding-y: var(--space-2);
+--action-menu-item-padding-x: var(--space-2);
+--action-menu-item-gap: var(--space-2);
+--action-menu-item-fg: var(--color-fg-primary);
+--action-menu-item-subtitle-fg: var(--color-fg-tertiary);
+--action-menu-item-bg-hover: var(--color-bg-subtle);
+--action-menu-item-bg-active: var(--color-bg-strong);
+--action-menu-item-danger-fg: var(--color-fg-danger);
+--action-menu-item-danger-bg-hover: var(--color-bg-danger-subtle);
+--action-menu-item-fg-disabled: var(--color-fg-disabled);
+--action-menu-divider-color: var(--color-border-subtle);
+--action-menu-z: var(--z-dropdown);
+```
+
+---
+
+## Variants
+
+### Interactive
+
+The menu aligns with `align`, a closed union of `left` and `right`. Each item
+takes an item `variant`, a closed union of `default` and `danger`; `danger`
+items use the danger foreground and hover background. The `dividerBefore` flag
+draws a separator above an item.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Use `ActionMenu` for 2–10 commands that run an action.
+- Write verb-first labels, 1–3 words, sentence case, no trailing period.
+- Pass icons through `@/components/shared/Icon`, never directly from
+  `lucide-react`.
+- Use the `danger` item variant only for destructive commands (pause, delete,
+  revoke).
+- Pair with `dividerBefore` to separate a destructive command from the rest.
+
+**Don't**
+
+- Don't use it for single or multi-value selection; use `Dropdown`.
+- Don't put a form or custom interactive content inside it; use `Popover`.
+- Don't hand-roll a floating menu with local CSS when `ActionMenu` exists.
+- Don't strip the `:focus-visible` outline without an equivalent indicator.
+
+---
+
+## Platform
+
+- **Web (current target):** The menu renders as a `<div>` with `role="menu"` and
+  each item as a native `<button>` with `role="menuitem"`, inheriting native
+  keyboard and screen-reader semantics. It positions absolutely relative to its
+  anchor; the parent must be positioned.
+- **Responsive:** Sits inside flex and grid parents without horizontal overflow.
+  Labels stay on one line and subtitles truncate with an ellipsis.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies automatically with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The menu takes an `ariaLabel`; set it so the menu announces its purpose. Each
+  item's label is its accessible name, and item icons are decorative.
+- Keyboard: items are reachable with `Tab` and activate with `Enter` and `Space`
+  (native button behavior). The `:focus-visible` ring must never be suppressed.
+- Disabled items set the native `disabled` attribute and are not focusable.
+- The divider uses `role="separator"`.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- On open, the menu runs an `actionMenuIn` keyframe that animates `opacity` and
+  `transform` (translate and scale) using `var(--motion-overlay-enter)` with
+  `var(--motion-ease)`.
+- Item hover and active states change `background` only; the component never uses
+  `transition: all`.
+- The entrance animation honors `@media (prefers-reduced-motion: reduce)`, which
+  disables it.

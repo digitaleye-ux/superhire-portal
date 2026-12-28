@@ -1,0 +1,144 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Toast.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Toast
+
+## Introduction
+
+`Toast` is a transient, non-blocking notification shown after an action, such as
+a save confirmation or an error. It wraps [Sonner](https://sonner.emilkowal.ski/)
+with design-system tokens, semantic icons, and a unified surface. Mount one
+`Toaster` near the app root, then call the `toast` API to show messages.
+
+Reach for a different control when the message must block or persist:
+
+- An inline, persistent status message → `Alert`
+- A decision the user must resolve before continuing → `ConfirmDialog`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Toaster, toast } from "@/components/shared/Toast";
+```
+
+Render `<Toaster />` once, then trigger toasts imperatively:
+
+```tsx
+toast.success("Candidate saved");
+toast.error("Failed to save");
+```
+
+**Props**
+
+These are the `Toaster` container props (Sonner's `ToasterProps`). Message
+content is passed through the `toast` API, not as component props.
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Toast` consumes its own Tier 3 `--toast-*` namespace, which aliases the Tier 2
+`--color-*`, `--radius-*`, `--shadow-*`, and `--size-*` tokens. Never set raw
+hex, `rgba()`, `--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--toast-bg: var(--color-bg-surface);
+--toast-border: var(--color-border-default);
+--toast-radius: var(--radius-lg);
+--toast-shadow: var(--shadow-md);
+--toast-icon-size: var(--size-icon-md);
+--toast-duration: var(--duration-toast);
+--toast-bar-default: var(--color-fg-placeholder);
+--toast-bar-success: var(--color-fg-success-accent);
+--toast-bar-error: var(--color-fg-danger-accent);
+--toast-bar-warning: var(--color-fg-warning-accent);
+--toast-bar-info: var(--color-fg-info-accent);
+--toast-fg-primary: var(--color-fg-primary);
+--toast-fg-secondary: var(--color-fg-secondary);
+--toast-fg-tertiary: var(--color-fg-tertiary);
+--toast-icon-success: var(--color-fg-success);
+--toast-icon-danger: var(--color-fg-danger);
+--toast-icon-warning: var(--color-fg-warning);
+--toast-icon-info: var(--color-fg-info);
+--toast-icon-loading: var(--color-fg-link);
+--toast-action-bg-hover: var(--color-bg-subtle);
+--toast-action-border-hover: var(--color-border-strong);
+--toast-z: var(--z-toast);
+```
+
+---
+
+## Variants
+
+### Triggers
+
+Toasts come in semantic kinds driven by the `toast` API and matching CSS
+classes: default, `success`, `error`, `warning`, `info`, and `loading`. Each
+sets its own accent bar and icon color.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Mount a single `Toaster` near the app root.
+- Use the semantic method that matches intent (`toast.success`, `toast.error`,
+  and so on).
+- Keep messages short and specific; add a description only when it helps.
+- Let toasts auto-dismiss; reserve `action`/`cancel` buttons for a quick follow
+  up such as undo.
+
+**Don't**
+
+- Don't use a toast for a message the user must act on before continuing; use
+  `ConfirmDialog`.
+- Don't use a toast for persistent inline status; use `Alert`.
+- Don't pass raw hex, `rgba()`, or `--primitive-*` values.
+- Don't stack many toasts at once; `visibleToasts` caps the queue.
+
+---
+
+## Platform
+
+- **Web (current target):** `Toaster` renders Sonner's region, which manages
+  live-region announcements and the dismiss affordances. The close, action, and
+  cancel controls are native `<button>` elements.
+- **Responsive:** Each toast caps its width against the viewport
+  (`calc(var(--layout-viewport-width) - var(--space-8))`) so it never overflows
+  on small screens. `position` controls the corner it anchors to.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- Sonner renders the toast region as a live region so messages are announced;
+  decorative icons and the border-trace SVG are `aria-hidden`.
+- Keyboard: close, action, and cancel buttons are reachable with `Tab` and
+  activate with `Enter` and `Space`. The visible `:focus-visible` ring must
+  never be suppressed.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- A border-trace SVG animates `stroke-dashoffset` over `var(--toast-duration)`
+  to signal time remaining; the loading spinner rotates and animates its arc
+  with `var(--duration-spin)`. Action, cancel, and close buttons transition only
+  `background-color`, `border-color`, and `color` with `var(--motion-hover-in)`
+  and `var(--motion-ease)`. Never `transition: all`.
+- Enter and exit sliding is handled by Sonner.
+- Under `@media (prefers-reduced-motion: reduce)` the timer and spinner
+  animations are disabled.

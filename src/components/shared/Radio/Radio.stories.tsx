@@ -3,14 +3,16 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Radio } from "./Radio";
 
 const meta: Meta<typeof Radio> = {
-  title: "Forms/Radio",
+  title: "Components/Forms/Radio",
   component: Radio,
+  tags: ["!autodocs"],
 };
 
 export default meta;
 type Story = StoryObj<typeof Radio>;
 
-export const Group: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => {
     const [method, setMethod] = useState("bank");
     return (

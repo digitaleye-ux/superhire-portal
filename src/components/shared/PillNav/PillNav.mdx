@@ -1,0 +1,123 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./PillNav.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# PillNav
+
+## Introduction
+
+`PillNav` is a horizontal rail of pill-shaped navigation items with a single
+active item. Use it to switch between sections of one view, such as the tabs of
+a candidate profile. Each item can carry an optional icon and a count badge.
+
+Reach for something else when the pattern differs:
+
+- A boolean on/off choice → `Switch`
+- A small set of mutually exclusive options styled as a joined control →
+  `SegmentedControl`
+- Page-level routing between distinct pages → the app's route navigation
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { PillNav } from "@/components/shared/PillNav";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`PillNav` consumes its own Tier 3 `--pill-nav-*` namespace, which aliases Tier 2
+`--color-*` and `--radius-*` tokens. Never set raw hex, `rgba()`,
+`--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--pill-nav-bg: var(--color-bg-surface);
+--pill-nav-border: var(--color-border-default);
+--pill-nav-radius: var(--radius-md);
+--pill-nav-fg: var(--color-fg-secondary);
+--pill-nav-bg-hover: var(--color-bg-muted);
+--pill-nav-fg-hover: var(--color-fg-primary);
+--pill-nav-bg-active: var(--color-bg-brand-subtle);
+--pill-nav-fg-active: var(--color-fg-link);
+--pill-nav-border-active: transparent;
+--pill-nav-fg-disabled: var(--color-fg-disabled);
+--pill-nav-count-bg: var(--color-bg-muted);
+--pill-nav-count-bg-hover: var(--color-bg-strong);
+--pill-nav-count-fg: var(--color-fg-tertiary);
+```
+
+Pill heights follow the `size` prop: `sm` uses `--size-control-sm`, `md` uses
+`--size-control-md` (default `md`).
+
+---
+
+## Variants
+
+### Interactive
+
+One story with live state. It renders four sections with a count badge on one
+item and tracks the active pill. The `size` prop is a closed union of `sm` and
+`md`; `bordered` and `autoScrollActive` are booleans that default to true.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Use `PillNav` to switch between sections within a single view.
+- Keep one `activeId` that matches an item `id` at all times.
+- Pass icons through `@/components/shared/Icon`.
+- Use `badge` for a short count on an item.
+
+**Don't**
+
+- Don't use `PillNav` for page-level routing between separate pages.
+- Don't pass raw hex/rgba, `--primitive-*`, or CSS fallbacks.
+- Don't remove the `:focus-visible` outline on pills.
+- Don't rely on `PillNav` for a single boolean choice; use `Switch`.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a `<nav>` with native `<button>` pills, so
+  keyboard and screen-reader semantics are native.
+- **Responsive:** The rail scrolls horizontally when items overflow, with the
+  scrollbar hidden. With `autoScrollActive`, the active pill scrolls into view
+  when `activeId` changes. Pills never wrap. `touch-action: manipulation` keeps
+  taps responsive.
+- **Theming:** All visual values are token-driven, so a future
+  `[data-theme="dark"]` override applies without a component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- Pass `ariaLabel` so the `<nav>` has an accessible name.
+- Keyboard: pills are reachable with `Tab` and activate with `Enter` and `Space`
+  (native button behavior). The `:focus-visible` ring must stay visible.
+- Disabled items set the native `disabled` state and are skipped by the tab
+  order.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- Pills transition `background-color`, `color`, and `transform` on hover using
+  `var(--motion-hover-in)` with `var(--motion-ease)`. Never `transition: all`.
+- The active press applies a small `scale(0.98)` for tactile feedback.
+- Hover styles apply only under `(hover: hover) and (pointer: fine)`, so touch
+  devices do not trigger sticky hover states.

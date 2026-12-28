@@ -104,7 +104,7 @@ export function CandidateOverviewHeader({
       .join("");
 
   return (
-    <header className={`${s.header} ${hasTabs ? s.headerWithTabs : ""}`}>
+    <div className={`${s.header} ${hasTabs ? s.headerWithTabs : ""}`}>
       <div className={s.headMain}>
         <div className={s.topRow}>
           <div className={s.candidateRow}>
@@ -290,7 +290,7 @@ export function CandidateOverviewHeader({
           />
         </nav>
       )}
-    </header>
+    </div>
   );
 }
 

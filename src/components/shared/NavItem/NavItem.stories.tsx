@@ -3,14 +3,16 @@ import { BriefcaseBusinessIcon, LayoutGridIcon } from "@/components/shared/Icon"
 import { NavItem } from "./NavItem";
 
 const meta: Meta<typeof NavItem> = {
-  title: "Navigation/NavItem",
+  title: "Components/Navigation/NavItem",
   component: NavItem,
+  tags: ["!autodocs"],
 };
 
 export default meta;
 type Story = StoryObj<typeof NavItem>;
 
-export const States: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => (
     <div style={{ display: "flex", gap: "var(--space-2)" }}>
       <NavItem label="Overview" icon={LayoutGridIcon} active />

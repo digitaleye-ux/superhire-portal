@@ -1,0 +1,129 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./SegmentedControl.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# SegmentedControl
+
+## Introduction
+
+`SegmentedControl` is a mutually exclusive pill switcher for 2 to 4 short,
+single-select options. Use it for modes, granularities, or toolbar slices where
+all choices stay visible at once and exactly one is selected.
+
+Reach for a different control when the shape is different:
+
+- Five or more options, or multi-select → `Dropdown`
+- Structural page panes that swap main content → `Tab`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { SegmentedControl } from "@/components/shared/SegmentedControl";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`SegmentedControl` consumes its own Tier 3 `--segmented-*` namespace, which
+aliases the Tier 2 `--color-*`, `--radius-*`, and `--shadow-*` tokens. Never set
+raw hex, `rgba()`, `--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--segmented-track-bg: var(--color-bg-subtle);
+--segmented-track-border: var(--color-border-default);
+--segmented-track-radius: var(--radius-md);
+--segmented-item-radius: var(--radius-sm);
+--segmented-item-fg: var(--color-fg-secondary);
+--segmented-item-fg-hover: var(--color-fg-primary);
+--segmented-item-bg-hover: var(--color-bg-hover);
+--segmented-item-bg-active: var(--color-bg-surface);
+--segmented-item-fg-active: var(--color-fg-primary);
+--segmented-item-shadow-active: var(--shadow-xs);
+--segmented-item-fg-disabled: var(--color-fg-disabled);
+--segmented-count-fg: var(--color-fg-tertiary);
+--segmented-count-fg-active: var(--color-fg-link);
+--segmented-track-bg-disabled: var(--color-bg-disabled);
+--segmented-track-bg-muted: var(--color-bg-muted);
+--segmented-item-bg-brand-subtle: var(--color-bg-brand-subtle);
+--segmented-item-bg-subtle: var(--color-bg-subtle);
+```
+
+Three sizes map to control heights: `sm` (default), `md`, and `lg`, each driven
+by `--size-control-sm/md/lg`.
+
+---
+
+## Variants
+
+### Interactive
+
+`size` is a closed union of `sm`, `md`, and `lg`. Each option can carry an
+optional leading `icon` and a `count` badge; `fullWidth` stretches the track to
+its parent.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Keep the option set to 2 to 4 short, parallel labels (1 to 2 words, about 16
+  characters or fewer).
+- Provide `ariaLabel` so the control group is announced.
+- Use the documented `size` union only.
+- Pass icons through `@/components/shared/Icon`, never directly from
+  `lucide-react`.
+
+**Don't**
+
+- Don't hand-roll a custom switcher when `SegmentedControl` already exists.
+- Don't use it for 5+ options or multi-select; use `Dropdown`.
+- Don't use it to swap whole page panes; use `Tab`.
+- Don't remove the `:focus-visible` outline without an equivalent high-contrast
+  indicator.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a `radiogroup` of native `<button>` options,
+  so keyboard and screen-reader semantics come from native elements.
+- **Responsive:** Sits cleanly in flex and grid parents without horizontal
+  overflow. Counts use `tabular-nums` for stable numeric widths; labels never
+  wrap. `fullWidth` divides the track evenly across its options.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The track uses `role="radiogroup"` and each option `role="radio"` with
+  `aria-checked`; `ariaLabel` sets the group's `aria-label`.
+- Disabled options expose `aria-disabled`; decorative icons are `aria-hidden`.
+- Keyboard: each option is reachable with `Tab` and activates with `Enter` and
+  `Space`. The visible `:focus-visible` ring must never be suppressed.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The active indicator slides between options, transitioning only `transform`
+  and `width` with `var(--duration-normal)` and `var(--easing-out)`. Option
+  color, background, and box-shadow transition with `var(--motion-slide)` and
+  `var(--motion-ease)`. Never `transition: all`.
+- Motion is scoped to properties that change, avoiding layout shift.
+- The indicator animation is disabled under
+  `@media (prefers-reduced-motion: reduce)`.

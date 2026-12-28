@@ -1,0 +1,119 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./HiringProgressTracker.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# HiringProgressTracker
+
+## Introduction
+
+`HiringProgressTracker` is a vertical timeline of a candidate's hiring journey.
+It renders the six lifecycle stages (Submitted, SuperHire review, Employer
+review, Interviews, Offer, Joined) on top of `Milestone` and
+`MilestoneTimeline`, and shows per-round interview updates where they exist.
+
+Use it inside candidate detail drawers (`CandidateDetail`,
+`EmployerCandidateDetail`) to show where a candidate stands. For a single status
+marker use `Milestone` directly; for aggregate pipeline counts use
+`PipelineFunnel`.
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { HiringProgressTracker } from "@/components/shared/HiringProgressTracker";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+The component takes a `CandidateDetail` object from
+`@/proto/candidate-panel/data`, which supplies the `stages` array it renders.
+
+**Design tokens**
+
+`HiringProgressTracker` has no dedicated `--hiring-progress-*` namespace. Its own
+CSS reads shared spacing and typography tokens (`--space-*`, `--font-size-16`,
+`--font-size-14`, `--font-size-12`, `--line-height-24`, `--line-height-20`,
+`--line-height-16`, `--font-weight-*`, `--color-fg-primary`,
+`--color-fg-secondary`, `--tracking-heading`) plus one milestone alias for the
+round date:
+
+```css
+--milestone-meta-fg: var(--color-fg-tertiary);
+```
+
+Stage colors come from the `Milestone` component, not from this file.
+
+---
+
+## Variants
+
+There is no variant prop. The visible states come from each stage's `state`
+field, which `resolveMilestoneVariant` maps to a closed `MilestoneVariant` set:
+`completed`, `current`, `warning`, `danger`, and `upcoming`. The single story
+below groups the three views:
+
+- **Recruiter view** — default rendering. With `onUpdateRound` omitted,
+  employer-only free text after an `—` in a round update is stripped.
+- **Employer view** — passing `onUpdateRound` adds an `Update Round N` action
+  link on the current interview stage. `currentInterviewRound` defaults to `1`.
+- **Always expanded** — `alwaysExpanded` renders every stage's description and
+  keeps row heights fixed. Used by the dev-only cover reel.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Import `HiringProgressTracker` from `@/components/shared/HiringProgressTracker`
+  or `@/components/shared`.
+- Omit `onUpdateRound` in recruiter-facing views so private employer notes stay
+  hidden.
+- Keep the `stages` array ordered chronologically so connectors reflect real
+  progress.
+
+**Don't**
+
+- Don't build bespoke timeline markup with inline borders or dots; reuse
+  `Milestone`.
+- Don't pass `onUpdateRound` in a recruiter view where round actions should not
+  appear.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a `<div>` wrapper, a semantic `<h3>` title,
+  and the `MilestoneTimeline` list. Multi-round updates render as a `<ul>`.
+- **Responsive:** Stacks vertically inside side drawers and scrollable panels
+  with no horizontal overflow. Round text wraps; dates stay on one line.
+- **Theming:** All color is token-driven, so a future `[data-theme="dark"]`
+  override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The root `<div>` carries `aria-label="Candidate hiring journey progress"`; the
+  rounds list carries `aria-label="Interview rounds"`.
+- The heading is a real `<h3>`, so it participates in the document outline.
+- Keyboard and focus behavior for the `Update Round N` link is inherited from
+  `LinkButton`.
+- Verify each story in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+`HiringProgressTracker`'s own stylesheet declares no transitions or animations.
+Any motion comes from the nested `Milestone` and `LinkButton` components, which
+honor the global `prefers-reduced-motion` token override.

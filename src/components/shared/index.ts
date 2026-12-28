@@ -8,6 +8,7 @@ export * from "./Button";
 export * from "./CandidateCard";
 export * from "./CandidateOverviewHeader";
 export * from "./CandidateSortFilterBar";
+export * from "./FilterSortBar";
 export * from "./Card";
 export * from "./Checkbox";
 export * from "./ConfirmDialog";

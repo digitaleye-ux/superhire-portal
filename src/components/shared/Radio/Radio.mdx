@@ -1,0 +1,134 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Radio.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Radio
+
+## Introduction
+
+`Radio` is a single radio button with an optional label. Use it in a group where
+the user picks exactly one option from a short, mutually exclusive set. Group
+members share a `name` so the browser enforces single selection.
+
+Reach for something else when the choice differs:
+
+- One or more independent on/off options → `Checkbox`
+- A single boolean toggle → `Switch`
+- A compact set of exclusive options as a joined control → `SegmentedControl`
+- Many options better shown in a menu → `Dropdown`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Radio } from "@/components/shared/Radio";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+`Radio` extends the native input attributes (minus `type`) and adds an optional
+`label`. Use native props like `name`, `checked`, `onChange`, and `disabled`.
+
+**Design tokens**
+
+`Radio` consumes its own Tier 3 `--radio-*` namespace, which aliases Tier 2
+`--color-*`, `--space-*`, and `--radius-*` tokens. Never set raw hex, `rgba()`,
+`--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--radio-size: var(--space-4);
+--radio-dot-size: var(--space-2);
+--radio-radius: var(--radius-full);
+--radio-bg: var(--color-bg-surface);
+--radio-bg-hover: var(--color-bg-subtle);
+--radio-bg-disabled: var(--color-bg-disabled);
+--radio-border: var(--color-border-strong);
+--radio-border-hover: var(--color-border-hover);
+--radio-border-checked: var(--color-border-brand);
+--radio-border-checked-hover: var(--color-action-primary-bg-hover);
+--radio-border-checked-active: var(--color-action-primary-bg-active);
+--radio-border-error: var(--color-border-danger);
+--radio-border-disabled: var(--color-border-disabled);
+--radio-dot-bg: var(--color-bg-brand);
+--radio-dot-bg-hover: var(--color-action-primary-bg-hover);
+--radio-label-fg: var(--color-fg-secondary);
+--radio-label-fg-disabled: var(--color-fg-disabled);
+--radio-focus-ring: var(--focus-ring-color);
+```
+
+The control is a fixed `--radio-size` square with a `--radio-dot-size` inner dot.
+
+---
+
+## Variants
+
+### Group
+
+One story showing a controlled group of three options sharing a `name`, with one
+disabled. `Radio` has no variant union; its states are driven by native props
+(`checked`, `disabled`) and the `aria-invalid` error state.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Give every `Radio` in a group the same `name`.
+- Keep the selection controlled with `checked` and `onChange`.
+- Provide a `label` for each option.
+- Keep option sets short; use `Dropdown` when the list grows long.
+
+**Don't**
+
+- Don't use `Radio` for independent on/off choices; use `Checkbox`.
+- Don't use a single `Radio` for a boolean toggle; use `Switch`.
+- Don't pass raw hex/rgba, `--primitive-*`, or CSS fallbacks.
+- Don't remove the `:focus-visible` outline.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a visually hidden native `<input type="radio">`
+  with a styled control, so it keeps native form, keyboard, and screen-reader
+  behavior.
+- **Responsive:** The control is a fixed size and the row is `inline-flex`, so it
+  sits cleanly next to its label. Labels use `white-space: nowrap`.
+  `user-select: none` avoids accidental text selection on tap.
+- **Theming:** All visual values are token-driven, so a future
+  `[data-theme="dark"]` override applies without a component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The native input carries the accessible name from `label`; add a group label
+  (for example a `fieldset`/`legend`) around related radios.
+- Keyboard: a radio group is reached with `Tab` and arrow keys move selection
+  within it (native behavior). The `:focus-visible` ring on the control must stay
+  visible.
+- `aria-invalid="true"` switches the control to the error border token.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The control transitions `border-color` and `background-color` with
+  `var(--motion-hover-in)` / `var(--motion-ease)`, and a brief `transform`
+  scale on press with `var(--duration-fast)`. Never `transition: all`.
+- When checked, the inner dot scales in with the `radioDotIn` keyframes at
+  `var(--duration-normal)` and `var(--motion-ease-pop)`; no layout shift since
+  the dot occupies reserved space in the control.
+- The dot animation is disabled under
+  `@media (prefers-reduced-motion: reduce)`.

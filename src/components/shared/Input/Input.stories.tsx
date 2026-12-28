@@ -3,15 +3,17 @@ import { MailIcon } from "@/components/shared/Icon";
 import { Input } from "./Input";
 
 const meta: Meta<typeof Input> = {
-  title: "Forms/Input",
+  title: "Components/Forms/Input",
   component: Input,
+  tags: ["!autodocs"],
   parameters: { layout: "padded" },
 };
 
 export default meta;
 type Story = StoryObj<typeof Input>;
 
-export const States: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", width: "360px" }}>
       <Input label="Work email" placeholder="name@company.com" leadingIcon={<MailIcon size="sm" />} hint="We never share your email." />

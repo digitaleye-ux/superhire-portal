@@ -1,0 +1,138 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./IconButton.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# IconButton
+
+## Introduction
+
+`IconButton` is a circular, icon-only trigger. Use it for compact, universally
+understood actions such as close, kebab menu, dismiss, copy, or open external
+link, where a text label would take too much room. Because there is no visible
+label, an `ariaLabel` is required on every instance.
+
+Reach for a different control when the action needs visible text:
+
+- A framed action with a label → `Button`
+- An inline or footer text action → `LinkButton`
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { IconButton } from "@/components/shared/IconButton";
+import { MoreVerticalIcon } from "@/components/shared/Icon";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`IconButton` consumes its own Tier 3 `--icon-button-*` namespace, which aliases
+Tier 2 `--color-*`, `--radius-*`, `--size-*`, and `--focus-ring-*` tokens.
+
+```css
+--icon-button-size-xs: var(--size-control-xs);
+--icon-button-size-sm: var(--size-control-sm);
+--icon-button-size-md: var(--size-control-md);
+--icon-button-size-lg: var(--size-control-lg);
+--icon-button-radius: var(--radius-full);
+--icon-button-bg: var(--color-bg-surface);
+--icon-button-bg-hover: var(--color-bg-subtle);
+--icon-button-bg-active: var(--color-bg-muted);
+--icon-button-bg-disabled: var(--color-bg-disabled);
+--icon-button-fg: var(--color-fg-secondary);
+--icon-button-fg-hover: var(--color-fg-primary);
+--icon-button-fg-active: var(--color-fg-primary);
+--icon-button-fg-disabled: var(--color-fg-disabled);
+--icon-button-border-default: var(--color-border-default);
+--icon-button-border-hover: var(--color-border-strong);
+--icon-button-focus-ring: var(--focus-ring-color);
+```
+
+The button is a square with a `--radius-full` corner, so it renders as a circle.
+Sizes map to fixed dimensions: `xs` 28px (12px icon), `sm` 32px (16px icon,
+default), `md` 36px (20px icon), `lg` 40px (20px icon).
+
+---
+
+## Variants
+
+The single story below groups every IconButton form:
+
+- **Default** — a `bordered` trigger at `sm` size with a kebab icon.
+- **Variants and sizes** — the three closed variants `default` (filled surface,
+  no border), `bordered` (filled surface with a 1px border), and `ghost`
+  (transparent until hover), across the four sizes `xs`, `sm`, `md`, `lg`, with
+  `active` (open menu or toggled state) and disabled examples.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Pass a specific `ariaLabel` that names the exact action (`Close job details`,
+  not `Close`).
+- Pass icons through `@/components/shared/Icon`, never directly from
+  `lucide-react`.
+- Match the icon size to the button size (12px for `xs`, 16px for `sm`, 20px for
+  `md`/`lg`).
+- Use `active` to show that an attached menu or popover is open.
+
+**Don't**
+
+- Don't use `IconButton` when the action needs a visible text label; use
+  `Button` or `LinkButton`.
+- Don't omit `ariaLabel` — it is required and the only accessible name.
+- Don't hand-roll a circular `<button>` with local CSS when `IconButton` exists.
+- Don't remove the `:focus-visible` outline without an equivalent high-contrast
+  indicator.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a native `<button>`, inheriting native
+  keyboard and screen-reader semantics. It spreads `ButtonHTMLAttributes`, so
+  `type`, `onClick`, and `disabled` pass straight through.
+- **Responsive:** Fixed square dimensions sit cleanly in flex and grid parents
+  without overflow. `touch-action: manipulation` and `flex-shrink: 0` keep the
+  hit area stable for pointer and touch.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text/icon contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- `ariaLabel` maps to `aria-label` and is the accessible name; it is required in
+  the type.
+- Keyboard: reachable with `Tab`, activates with `Enter` and `Space` (native
+  button). The `:focus-visible` ring must never be suppressed.
+- Disabled is expressed through the native `disabled` attribute (and
+  `aria-disabled="true"` styling), which removes it from interaction.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The button transitions only `background-color`, `color`, `border-color`, and
+  `transform` using `var(--motion-hover-in)` / `var(--motion-hover-out)` with
+  `var(--motion-ease)`. Never `transition: all`.
+- The active and `:active` states apply a small press scale
+  (`var(--motion-press-scale-icon)`) using `var(--motion-press)`.
+- Hover styles are gated behind `@media (hover: hover) and (pointer: fine)` so
+  touch devices don't get sticky hover states.
+- Motion honors `@media (prefers-reduced-motion: reduce)` through the global
+  token override.

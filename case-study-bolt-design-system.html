@@ -581,6 +581,353 @@
       margin-bottom: 12px;
     }
 
+    /* Code block & tier chain */
+    .code-block {
+      margin: 16px 0;
+      padding: 16px 18px;
+      background: #0F172A;
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+    }
+
+    .code-block pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: #E2E8F0;
+    }
+
+    .code-block .c-comment { color: #94A3B8; }
+    .code-block .c-accent { color: #C4B5FD; }
+
+    /* Annotated button anatomy — button centered, labels in a row below */
+    .btn-anatomy {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 12px 0 4px;
+    }
+
+    .anatomy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      color: #FFFFFF;              /* --button-primary-fg */
+      background: #5925DC;          /* --button-primary-bg-hover */
+      padding: 11px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 0 0 3px #EBE9FE; /* :focus-visible ring */
+    }
+
+    .anatomy-btn .dot {
+      width: 15px; height: 15px; border-radius: 50%;
+      border: 2px solid currentColor;
+    }
+
+    .annot-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+      max-width: 620px;
+    }
+
+    .annot-item {
+      border: 1px solid var(--color-border-default);
+      border-top: 3px solid var(--annot-accent, var(--color-border-strong));
+      border-radius: var(--radius-md);
+      background: var(--color-bg-surface);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .annot-item--bg     { --annot-accent: #6938EF; }
+    .annot-item--fg     { --annot-accent: #059669; }
+    .annot-item--ring   { --annot-accent: #D97706; }
+    .annot-item--radius { --annot-accent: #2563EB; }
+    .annot-item--space  { --annot-accent: #0F172A; }
+    .annot-item--type   { --annot-accent: #64748B; }
+
+    .annot-token {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--color-fg-primary);
+      word-break: break-all;
+    }
+
+    .annot-desc {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--color-fg-tertiary);
+      line-height: 1.4;
+    }
+
+    .annot-swatch {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border-radius: 3px;
+      border: 1px solid var(--color-border-strong);
+      vertical-align: middle;
+      margin-right: 5px;
+    }
+
+    .anatomy-caption {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--color-fg-tertiary);
+      text-align: center;
+    }
+
+    @media (max-width: 560px) {
+      .annot-list { grid-template-columns: 1fr; }
+    }
+
+    /* Three-layer architecture diagram */
+    /* Token propagation tree (animated) — four explicit columns */
+    .token-tree {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      margin: 6px 0 4px;
+      overflow-x: auto;
+    }
+
+    .tt-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      flex: 1 1 0;
+      min-width: 150px;
+    }
+
+    /* the connector gutter between columns */
+    .tt-gutter {
+      flex: 0 0 28px;
+      align-self: stretch;
+      background-image: radial-gradient(circle, var(--color-border-strong) 1px, transparent 1px);
+      background-size: 7px 7px;
+      background-position: center;
+      opacity: 0.5;
+      margin-top: 24px; /* clear the column label row */
+    }
+
+    .tt-col-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--color-fg-tertiary);
+      height: 14px;
+    }
+
+    .tt-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-md);
+      background: var(--color-bg-surface);
+      box-shadow: var(--shadow-xs);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-fg-primary);
+      white-space: nowrap;
+    }
+
+    .tt-global-node { margin: auto 0; }
+
+    .tt-chip {
+      width: 16px; height: 16px; flex-shrink: 0;
+      border-radius: 4px;
+      background: #6938EF;
+      transition: background 600ms ease;
+    }
+
+    .tt-ui-cell { display: flex; align-items: center; justify-content: flex-start; min-height: 38px; }
+    .tt-ui-btn {
+      font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+      color: #fff; background: #6938EF;
+      padding: 8px 16px; border-radius: var(--radius-md);
+      transition: background 600ms ease;
+    }
+    .tt-ui-input {
+      font-family: var(--font-sans); font-size: 11px; color: var(--color-fg-tertiary);
+      background: #fff; padding: 7px 12px; border-radius: var(--radius-md);
+      border: 2px solid #6938EF; transition: border-color 600ms ease; min-width: 96px;
+    }
+    .tt-ui-tab {
+      font-family: var(--font-sans); font-size: 11px; font-weight: 600; color: var(--color-fg-primary);
+      padding-bottom: 6px; border-bottom: 2px solid #6938EF; transition: border-color 600ms ease;
+    }
+    .tt-ui-icon {
+      width: 32px; height: 32px; border-radius: var(--radius-md);
+      border: 1px solid var(--color-border-default);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #6938EF; transition: color 600ms ease;
+    }
+
+    .tree-controls {
+      display: flex; align-items: center; gap: 12px;
+      margin-top: 16px; flex-wrap: wrap;
+    }
+    .tree-btn {
+      font-family: var(--font-sans); font-size: 12.5px; font-weight: 600;
+      color: #fff; background: var(--color-bg-brand);
+      border: 0; border-radius: var(--radius-full);
+      padding: 8px 16px; cursor: pointer;
+    }
+    .tree-btn:hover { background: var(--color-fg-link); }
+    .tree-step { font-size: 12.5px; color: var(--color-fg-tertiary); font-weight: 500; }
+
+    @media (max-width: 680px) {
+      .tt-gutter { flex-basis: 16px; }
+      .tt-node, .tt-ui-input, .tt-ui-btn, .tt-ui-tab { font-size: 10.5px; }
+      .tt-col { min-width: 120px; }
+    }
+
+    /* Priority Matrix 2x2 */
+    .matrix {
+      display: grid;
+      grid-template-columns: 26px 1fr 1fr;
+      grid-template-rows: 22px 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .matrix-axis-x {
+      grid-column: 2 / 4;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .matrix-axis-x span,
+    .matrix-axis-y span {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-fg-tertiary);
+    }
+
+    .matrix-axis-x span {
+      text-align: center;
+    }
+
+    .matrix-axis-y {
+      grid-row: 2 / 4;
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .matrix-axis-y span {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      text-align: center;
+      align-self: center;
+      justify-self: center;
+    }
+
+    .matrix-cell {
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-lg);
+      background: var(--color-bg-subtle);
+      padding: 12px 14px;
+    }
+
+    .matrix-cell--p0 {
+      background: var(--color-bg-brand-subtle);
+      border-color: var(--color-border-brand-subtle);
+    }
+
+    .matrix-priority {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .matrix-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      padding: 1px 7px;
+      border-radius: var(--radius-full);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .matrix-tag--p0 { background: #6938EF; }
+    .matrix-tag--p1 { background: #2563EB; }
+    .matrix-tag--p2 { background: #059669; }
+    .matrix-tag--p3 { background: #94A3B8; }
+
+    .matrix-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-fg-tertiary);
+    }
+
+    .matrix-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .matrix-list li {
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--color-fg-secondary);
+      padding-left: 12px;
+      position: relative;
+    }
+
+    .matrix-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 4px;
+      height: 4px;
+      border-radius: var(--radius-full);
+      background: var(--color-border-strong);
+    }
+
+    .matrix-cell--p0 .matrix-list li::before { background: var(--color-bg-brand); }
+
+    .matrix-new {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--color-fg-brand);
+      vertical-align: super;
+    }
+
+    @media (max-width: 640px) {
+      .matrix {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+      }
+      .matrix-axis-x,
+      .matrix-axis-y { display: none; }
+    }
+
     /* Token Naming Anatomy */
     .anatomy-row {
       display: flex;
@@ -763,83 +1110,6 @@
 
     tr:last-child td {
       border-bottom: none;
-    }
-
-    /* Badge vs Tag Demo */
-    .split-demo {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin: 16px 0;
-    }
-
-    @media (max-width: 640px) {
-      .split-demo {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .demo-panel {
-      padding: 16px 18px;
-      background: var(--color-bg-surface);
-      border: 1px solid var(--color-border-default);
-      border-radius: var(--radius-lg);
-    }
-
-    .demo-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 10px 0 8px;
-    }
-
-    .pill-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 10px;
-      border-radius: var(--radius-full);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .pill-badge--brand {
-      background: var(--color-bg-brand-pill);
-      color: var(--color-fg-link);
-    }
-
-    .pill-badge--success {
-      background: var(--color-bg-success-subtle);
-      color: var(--color-fg-success);
-    }
-
-    .pill-badge--warning {
-      background: var(--color-bg-warning-subtle);
-      color: var(--color-fg-warning);
-    }
-
-    .pill-badge--danger {
-      background: var(--color-bg-danger-subtle);
-      color: var(--color-fg-danger);
-    }
-
-    .pill-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--color-border-strong);
-      background: transparent;
-      color: var(--color-fg-secondary);
-      font-size: 12px;
-      font-weight: 500;
-    }
-
-    .demo-note {
-      margin: 0;
-      font-size: 13px;
-      color: var(--color-fg-tertiary);
-      line-height: 1.4;
     }
 
     /* KPI Strip */
@@ -1088,71 +1358,6 @@
       margin-top: 14px;
     }
 
-    /* Interactive 6-state button preview */
-    .states-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 10px 0 4px;
-    }
-
-    .state-chip {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .state-btn {
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 7px 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid transparent;
-      line-height: 1.2;
-    }
-
-    .state-btn--default {
-      background: #6938EF;
-      color: #FFFFFF;
-    }
-
-    .state-btn--hover {
-      background: #5925DC;
-      color: #FFFFFF;
-    }
-
-    .state-btn--active {
-      background: #4A1FB8;
-      color: #FFFFFF;
-      transform: translateY(1px);
-    }
-
-    .state-btn--focus {
-      background: #6938EF;
-      color: #FFFFFF;
-      box-shadow: 0 0 0 3px #EBE9FE;
-    }
-
-    .state-btn--disabled {
-      background: #F1F5F9;
-      color: #94A3B8;
-      border-color: #E2E8F0;
-    }
-
-    .state-btn--error {
-      background: #FEF2F2;
-      color: #B91C1C;
-      border-color: #FCA5A5;
-    }
-
-    .state-label {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--color-fg-tertiary);
-    }
-
     /* Audit leak pill row */
     .leak-row {
       display: flex;
@@ -1272,7 +1477,7 @@
     <div class="recording-drawer" id="recordingDrawer">
       <div class="recording-drawer-inner">
         <div class="recording-drawer-head">
-          <h2 class="recording-drawer-title">6 Visual Captures · 16:10 · Figma + Zeroheight + Storybook</h2>
+          <h2 class="recording-drawer-title">6 Visual Captures · 16:10 · Figma + Storybook</h2>
           <p class="recording-drawer-note">
             Save into <code>case-study-assets/</code> to auto-replace placeholders.
           </p>
@@ -1285,11 +1490,11 @@
                 class="checklist-file">videos/bolt-01-hero-walkthrough.mp4</span>
             </div>
           </label>
-          <label class="checklist-card" data-clip="b02"><input type="checkbox" />
+          <label class="checklist-card is-done" data-clip="b02"><input type="checkbox" checked />
             <div>
               <div class="checklist-title">02 · Priority Matrix</div>
-              <div class="checklist-meta">Screenshot (readable crop)</div><span
-                class="checklist-file">bolt-04-priority-matrix.png</span>
+              <div class="checklist-meta">Rendered inline — no capture needed</div><span
+                class="checklist-file">drawn in HTML/CSS</span>
             </div>
           </label>
           <label class="checklist-card" data-clip="b03"><input type="checkbox" />
@@ -1301,14 +1506,14 @@
           </label>
           <label class="checklist-card" data-clip="b04"><input type="checkbox" />
             <div>
-              <div class="checklist-title">04 · Zeroheight Color &amp; Token Docs</div>
+              <div class="checklist-title">04 · Figma Color &amp; Token Docs</div>
               <div class="checklist-meta">Screenshot (light mode)</div><span
-                class="checklist-file">bolt-03-zeroheight-color.png</span>
+                class="checklist-file">bolt-03-figma-color.png</span>
             </div>
           </label>
           <label class="checklist-card" data-clip="b05"><input type="checkbox" />
             <div>
-              <div class="checklist-title">05 · Badge vs Tag &amp; States (10-15s)</div>
+              <div class="checklist-title">05 · Interactive States (10-15s)</div>
               <div class="checklist-meta">Autoplay video loop</div><span
                 class="checklist-file">videos/bolt-03-variants-states.mp4</span>
             </div>
@@ -1328,20 +1533,23 @@
   <div class="page-layout">
     <aside class="toc" aria-label="Sections">
       <ul class="toc-list">
-        <li><a class="toc-link is-active" href="#context">Overview</a></li>
+        <li><a class="toc-link is-active" href="#hero">Overview</a></li>
+        <li><a class="toc-link" href="#context">Context</a></li>
         <li><a class="toc-link" href="#tldr">The Short Version</a></li>
-        <li><a class="toc-link" href="#act-1">Act 1 · Moving Fast</a></li>
-        <li><a class="toc-link" href="#act-2">Act 2 · Auditing Reality</a></li>
-        <li><a class="toc-link" href="#act-3">Act 3 · Three Small Rules</a></li>
-        <li><a class="toc-link" href="#act-4">Act 4 · Core + Domain</a></li>
-        <li><a class="toc-link" href="#act-5">Act 5 · Earning Trust</a></li>
-        <li><a class="toc-link" href="#outcome">Three Portals</a></li>
+        <li><a class="toc-link" href="#act-1">The Cost of No System</a></li>
+        <li><a class="toc-link" href="#act-2">The Audit</a></li>
+        <li><a class="toc-link" href="#act-3">Foundation</a></li>
+        <li><a class="toc-link" href="#act-4">How Pieces Became Screens</a></li>
+        <li><a class="toc-link" href="#hardest">The Hardest Part</a></li>
+        <li><a class="toc-link" href="#act-5">Keeping It Honest</a></li>
+        <li><a class="toc-link" href="#outcome">Impact</a></li>
+        <li><a class="toc-link" href="#learnings">Learnings</a></li>
       </ul>
     </aside>
 
     <main class="article-shell">
       <!-- HERO -->
-      <section id="context" class="section-block" style="margin-top: 0">
+      <section id="hero" class="section-block" style="margin-top: 0">
         <span class="eyebrow">SUPERHIRE • BOLT DESIGN SYSTEM</span>
         <h1>One design system to keep three SuperHire portals in sync</h1>
 
@@ -1358,7 +1566,7 @@
           <div>
             <span class="meta-label">System</span>
             <div class="meta-value">1,035 Tokens · 55 Docs</div>
-            <div class="meta-sub">44 core components · Storybook · Zeroheight</div>
+            <div class="meta-sub">44 core components · Figma docs · Storybook</div>
           </div>
         </div>
 
@@ -1392,6 +1600,29 @@
         </figure>
       </section>
 
+      <!-- CONTEXT -->
+      <section id="context" class="section-block">
+        <span class="eyebrow">Context</span>
+        <h2>One system spanning a three-portal ecosystem.</h2>
+        <p>
+          SuperHire helps companies hire double-vetted, interview-ready candidates through freelance
+          recruiters and recruitment agencies. The platform runs on three portals: Recruiter,
+          Employer, and Internal. We started manually, with no software at all. The Recruiter Portal
+          came first, feeding candidates into a basic internal dashboard our developers built without
+          design, and the Employer Portal followed. All three evolved over two years
+          (Jan 2022 - Jan 2024). This case study covers Bolt, the design system that sits underneath
+          all three and keeps them looking and behaving like one product.
+        </p>
+
+        <h3>How I worked.</h3>
+        <p>
+          I was the only designer. I built the entire system in Figma, tokens, components, states, and
+          documentation, working directly with four engineers who consumed it in React. The structure
+          wasn't planned up front. It came from auditing the screens we had already shipped, watching
+          where they drifted, and reworking the system around what the product actually used.
+        </p>
+      </section>
+
       <!-- THE SHORT VERSION -->
       <section id="tldr" class="section-block">
         <span class="eyebrow">TL;DR</span>
@@ -1399,8 +1630,8 @@
         <div class="callout">
           <p>
             Before repeating our v1 guesswork on the Employer and Internal portals, I paused and
-            built <strong>Bolt</strong> from scratch. I audited 27 real screens, separated raw
-            colors from their actual jobs, split status pills from tags, mapped every interactive
+            built <strong>Bolt</strong> from scratch. I audited the Recruiter Portal we had (6 pages
+            and 3 drawer flows), separated raw colors from their actual jobs, mapped every interactive
             state upfront, and paired Figma 1-to-1 with Storybook and written docs. The library
             started with 44 core components and grew to 55 documented pieces across all three
             portals.
@@ -1410,7 +1641,7 @@
 
       <!-- ACT 1: THE TAX OF MOVING FAST -->
       <section id="act-1" class="section-block">
-        <span class="eyebrow">Act 1 · The Tax of Moving Fast</span>
+        <span class="eyebrow">The Cost of No System</span>
         <h2>When moving fast started costing us twice</h2>
         <p>
           Without a shared library, every new screen felt like starting from a blank page.
@@ -1443,38 +1674,48 @@
 
       <!-- ACT 2: AUDITING REALITY -->
       <section id="act-2" class="section-block">
-        <span class="eyebrow">Act 2 · Auditing Reality, Not a Wish List</span>
-        <h2>Auditing 27 real screens instead of guessing</h2>
+        <span class="eyebrow">The Audit</span>
+        <h2>Starting from the screens I already had, page by page.</h2>
+        <div class="callout">
+          <p>My rule was simple: if a pattern showed up on more than one page, it became a component; if it was genuinely one-off, it stayed local.</p>
+        </div>
         <p>
-          When you build a design system from scratch, it is tempting to spend weeks crafting
-          fancy components nobody has asked for yet. I took the opposite route and audited
-          <strong>27 real screens</strong> across the portals to see what actually carried the
-          product.
+          Rather than inventing components up front, I started with the screens I already had: the
+          first version of the Recruiter Portal. I went page by page, looking for the patterns that
+          repeated. The goal was to standardize usage, not to spin up a fresh component for every
+          one-off case.
+        </p>
+        <p>
+          The repetition was the whole argument. Most components repeated across pages, so those
+          earned a place in the library first. The handful that didn't, I turned into components only
+          where they needed to scale to the Employer and Internal portals later. I worked through all
+          <strong>9 views</strong> (6 pages and 3 drawer flows) this way to see which building blocks
+          actually carried the product.
         </p>
 
         <div class="card-grid-2">
           <div class="info-card">
             <h3>Boring pieces did the heavy lifting</h3>
             <div class="audit-bars">
-              <div class="audit-row"><span class="audit-name">Icons</span>
+              <div class="audit-row"><span class="audit-name">Icon</span>
                 <div class="audit-track">
-                  <div class="audit-fill" style="width: 85%"></div>
-                </div><span class="audit-pct">85%</span>
+                  <div class="audit-fill" style="width: 100%"></div>
+                </div><span class="audit-pct">100%</span>
               </div>
-              <div class="audit-row"><span class="audit-name">Badges</span>
+              <div class="audit-row"><span class="audit-name">Button</span>
+                <div class="audit-track">
+                  <div class="audit-fill" style="width: 89%"></div>
+                </div><span class="audit-pct">89%</span>
+              </div>
+              <div class="audit-row"><span class="audit-name">Badge</span>
                 <div class="audit-track">
                   <div class="audit-fill" style="width: 67%"></div>
                 </div><span class="audit-pct">67%</span>
               </div>
-              <div class="audit-row"><span class="audit-name">Icon Buttons</span>
+              <div class="audit-row"><span class="audit-name">Icon Button</span>
                 <div class="audit-track">
-                  <div class="audit-fill" style="width: 59%"></div>
-                </div><span class="audit-pct">59%</span>
-              </div>
-              <div class="audit-row"><span class="audit-name">Buttons</span>
-                <div class="audit-track">
-                  <div class="audit-fill" style="width: 56%"></div>
-                </div><span class="audit-pct">56%</span>
+                  <div class="audit-fill" style="width: 67%"></div>
+                </div><span class="audit-pct">67%</span>
               </div>
             </div>
             <div class="leak-row">
@@ -1499,144 +1740,205 @@
           </div>
         </div>
 
-        <figure class="video-figure" data-mode="image">
-          <div class="video-stage">
-            <img src="case-study-assets/bolt-04-priority-matrix.png" alt="Bolt Design System 2x2 priority matrix" />
-            <div class="video-placeholder">
-              <div class="record-pill"><span class="record-dot record-dot--shot"></span>Shot 02 · Priority Matrix</div>
-              <p class="placeholder-title">2×2 Component Priority Matrix</p>
-              <p class="placeholder-spec">16:10 · readable crop · highlight P0 items</p>
-              <span class="placeholder-path">case-study-assets/bolt-04-priority-matrix.png</span>
+        <p class="note-muted" style="margin: 4px 0 0;">
+          Repetition came in two levels: the atoms above, and domain cards like <code>JobCard</code> and
+          <code>CandidateCard</code> that recur across the listing views and are themselves assembled from those atoms.
+          The atoms earned a spot in the core library; the cards became reusable domain patterns.
+        </p>
+
+        <div class="visual-card">
+          <div class="visual-label">Component priority matrix · Usage × Impact</div>
+          <div class="matrix" role="img" aria-label="2 by 2 priority matrix plotting components by usage and impact">
+            <div></div>
+            <div class="matrix-axis-x">
+              <span>Low impact</span>
+              <span>High impact</span>
+            </div>
+
+            <div class="matrix-axis-y">
+              <span>High usage</span>
+              <span>Low usage</span>
+            </div>
+
+            <!-- High usage · Low impact -->
+            <div class="matrix-cell">
+              <span class="matrix-priority"><span class="matrix-tag matrix-tag--p1">P1</span><span class="matrix-sub">Standardize / build second</span></span>
+              <ul class="matrix-list">
+                <li>Toast (hardening)</li>
+                <li>ActionMenu (portal option)</li>
+              </ul>
+            </div>
+
+            <!-- High usage · High impact -->
+            <div class="matrix-cell matrix-cell--p0">
+              <span class="matrix-priority"><span class="matrix-tag matrix-tag--p0">P0</span><span class="matrix-sub">Must standardize / build first</span></span>
+              <ul class="matrix-list">
+                <li>Tokens + expanded <code>verify:ds</code></li>
+                <li>Button / IconButton / LinkButton</li>
+                <li>Input / Textarea / SearchInput</li>
+                <li>Alert <span class="matrix-new">NEW</span></li>
+                <li>Skeleton &amp; Spinner <span class="matrix-new">NEW</span></li>
+                <li>Badge / Tag / Avatar</li>
+                <li>Dropdown (test &amp; align size)</li>
+              </ul>
+            </div>
+
+            <!-- Low usage · Low impact -->
+            <div class="matrix-cell">
+              <span class="matrix-priority"><span class="matrix-tag matrix-tag--p3">P3</span><span class="matrix-sub">Build later / as needed</span></span>
+              <ul class="matrix-list">
+                <li>Breadcrumb <span class="matrix-new">NEW</span></li>
+                <li>ProgressBar <span class="matrix-new">NEW</span></li>
+                <li>DatePicker (future)</li>
+                <li>RichTextEditor (future)</li>
+                <li>Calendar (future)</li>
+              </ul>
+            </div>
+
+            <!-- Low usage · High impact -->
+            <div class="matrix-cell">
+              <span class="matrix-priority"><span class="matrix-tag matrix-tag--p2">P2</span><span class="matrix-sub">Build third (high leverage)</span></span>
+              <ul class="matrix-list">
+                <li>ConfirmDialog <span class="matrix-new">NEW</span></li>
+                <li>Modal &amp; Drawer (a11y tests)</li>
+                <li>Divider (migrate 12 raw <code>&lt;hr&gt;</code>)</li>
+                <li>Table + Pagination <span class="matrix-new">NEW</span></li>
+                <li>Popover <span class="matrix-new">NEW</span></li>
+                <li>Tab / SegmentedControl tests</li>
+              </ul>
             </div>
           </div>
-          <figcaption class="video-caption-bar">
-            <p class="video-caption"><strong>Focused roadmap:</strong> Everyday controls standardized first, rare
-              components saved for later.</p>
-          </figcaption>
-        </figure>
+          <p class="note-muted" style="margin-top: 14px;">Everyday controls standardized first (P0), rare components saved for later (P3). Grounded in the usage audit across the 9 Recruiter Portal views.</p>
+        </div>
       </section>
 
-      <!-- ACT 3: THREE SMALL RULES -->
+      <!-- THE RULES THAT HELD IT TOGETHER -->
       <section id="act-3" class="section-block">
-        <span class="eyebrow">Act 3 · Three Small Rules That Did the Heavy Lifting</span>
-        <h2>Rules keep a product cohesive, not just pretty components</h2>
+        <span class="eyebrow">Foundation</span>
+        <h2>Three simple layers so one change updates everything.</h2>
         <p>
-          Drawing components is the easy part. Writing clear rules so everyone knows
-          <em>which</em> piece to pick, and <em>why</em>, is what actually stops drift from
-          creeping back in.
+          Instead of painting raw colors directly onto every button and card, Bolt organizes its
+          tokens into three layers that flow in one direction: a private raw value at the bottom, a
+          semantic role in the middle that says what it is <em>for</em>, and a component token at the
+          top that the UI actually uses.
         </p>
 
-        <h3>1. Give every color a job, not a hex code</h3>
-        <p>
-          Think of color like paint in a house. You might buy one bucket of violet paint
-          (<code>#6938EF</code>). If you slap that bucket directly onto buttons, links, and
-          keyboard focus rings, making links darker for readability later means accidentally
-          repainting your buttons too. Bolt splits every color into <strong>the paint bucket</strong>,
-          <strong>its job</strong>, and <strong>the room it goes in</strong>.
-        </p>
-
-        <!-- PLAIN-ENGLISH 1-TO-MANY DIAGRAM -->
+        <!-- ANIMATED TOKEN PROPAGATION TREE -->
         <div class="visual-card">
-          <div class="visual-label">One bucket of paint, three separate jobs</div>
-          <svg viewBox="0 0 840 220" role="img"
-            aria-label="One violet paint bucket feeds three separate jobs: button fills, brand text and icons, and focus rings">
-            <defs>
-              <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
-                orient="auto-start-reverse">
-                <path d="M0 1L10 5L0 9z" fill="#6938EF" />
-              </marker>
-            </defs>
+          <div class="visual-label">One primitive change flows to every component</div>
+          <div class="token-tree" id="tokenTree">
+            <!-- Column 1: one global primitive -->
+            <div class="tt-col" style="flex: 0 0 150px;">
+              <div class="tt-col-label">Global</div>
+              <div class="tt-global-node">
+                <div class="tt-node"><span class="tt-chip" data-tier="0"></span>brand-600</div>
+              </div>
+            </div>
 
-            <text x="16" y="20" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#64748B">1 · THE
-              PAINT BUCKET</text>
-            <text x="282" y="20" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#6938EF">2 · ITS
-              JOB (MEANING)</text>
-            <text x="580" y="20" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#047857">3 ·
-              WHERE IT LIVES</text>
+            <div class="tt-gutter" aria-hidden="true"></div>
 
-            <rect x="16" y="72" width="212" height="86" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
-            <rect x="30" y="90" width="46" height="50" rx="8" fill="#6938EF" />
-            <text x="88" y="112" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#0F172A">Brand
-              Violet</text>
-            <text x="88" y="131" font-family="ui-monospace, monospace" font-size="12" fill="#64748B">#6938EF</text>
+            <!-- Column 2: four semantic roles -->
+            <div class="tt-col">
+              <div class="tt-col-label">Semantic</div>
+              <div class="tt-node"><span class="tt-chip" data-tier="1"></span>border-focus</div>
+              <div class="tt-node"><span class="tt-chip" data-tier="1"></span>border-brand</div>
+              <div class="tt-node"><span class="tt-chip" data-tier="1"></span>action-primary-bg</div>
+              <div class="tt-node"><span class="tt-chip" data-tier="1"></span>fg-brand</div>
+            </div>
 
-            <path d="M228 115 L254 115 L254 58 L276 58" fill="none" stroke="#6938EF" stroke-width="1.6"
-              marker-end="url(#arr-v)" />
-            <line x1="228" y1="115" x2="276" y2="115" stroke="#6938EF" stroke-width="1.6" marker-end="url(#arr-v)" />
-            <path d="M228 115 L254 115 L254 172 L276 172" fill="none" stroke="#6938EF" stroke-width="1.6"
-              marker-end="url(#arr-v)" />
+            <div class="tt-gutter" aria-hidden="true"></div>
 
-            <rect x="282" y="34" width="244" height="48" rx="10" fill="#FAFAFF" stroke="#D9D6FE" stroke-width="1.3" />
-            <text x="298" y="55" font-family="Inter, sans-serif" font-size="13.5" font-weight="600"
-              fill="#0F172A">Action fills</text>
-            <text x="298" y="72" font-family="Inter, sans-serif" font-size="11.5" fill="#64748B">Solid backgrounds
-              people click</text>
+            <!-- Column 3: component tokens -->
+            <div class="tt-col">
+              <div class="tt-col-label">Component</div>
+              <div class="tt-node"><span class="tt-chip" data-tier="2"></span>input-border-focus</div>
+              <div class="tt-node"><span class="tt-chip" data-tier="2"></span>tab-indicator-active</div>
+              <div class="tt-node"><span class="tt-chip" data-tier="2"></span>button-primary-bg</div>
+              <div class="tt-node"><span class="tt-chip" data-tier="2"></span>file-upload-icon-fg</div>
+            </div>
 
-            <rect x="282" y="91" width="244" height="48" rx="10" fill="#FAFAFF" stroke="#D9D6FE" stroke-width="1.3" />
-            <text x="298" y="112" font-family="Inter, sans-serif" font-size="13.5" font-weight="600"
-              fill="#0F172A">Brand text &amp; icons</text>
-            <text x="298" y="129" font-family="Inter, sans-serif" font-size="11.5" fill="#64748B">Can shift darker
-              without breaking fills</text>
+            <div class="tt-gutter" aria-hidden="true"></div>
 
-            <rect x="282" y="148" width="244" height="48" rx="10" fill="#FAFAFF" stroke="#D9D6FE" stroke-width="1.3" />
-            <text x="298" y="169" font-family="Inter, sans-serif" font-size="13.5" font-weight="600"
-              fill="#0F172A">Keyboard focus rings</text>
-            <text x="298" y="186" font-family="Inter, sans-serif" font-size="11.5" fill="#64748B">Clear outlines when
-              tabbing around</text>
+            <!-- Column 4: live UI -->
+            <div class="tt-col" style="gap: 10px;">
+              <div class="tt-col-label">UI</div>
+              <div class="tt-ui-cell"><span class="tt-ui-input" data-tier="3">Search roles</span></div>
+              <div class="tt-ui-cell"><span class="tt-ui-tab" data-tier="3">Candidates</span></div>
+              <div class="tt-ui-cell"><span class="tt-ui-btn" data-tier="3">Button</span></div>
+              <div class="tt-ui-cell"><span class="tt-ui-icon" data-tier="3" aria-label="icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </span></div>
+            </div>
+          </div>
 
-            <line x1="526" y1="58" x2="574" y2="58" stroke="#6938EF" stroke-width="1.6" marker-end="url(#arr-v)" />
-            <line x1="526" y1="115" x2="574" y2="115" stroke="#6938EF" stroke-width="1.6" marker-end="url(#arr-v)" />
-            <line x1="526" y1="172" x2="574" y2="172" stroke="#6938EF" stroke-width="1.6" marker-end="url(#arr-v)" />
+          <div class="tree-controls">
+            <button type="button" class="tree-btn" id="treeBtn">Change the primitive →</button>
+            <span class="tree-step" id="treeStep">Change one primitive, and every semantic token, component token, and screen inherits it.</span>
+          </div>
 
-            <rect x="580" y="34" width="244" height="48" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.3" />
-            <text x="596" y="55" font-family="Inter, sans-serif" font-size="13.5" font-weight="600"
-              fill="#0F172A">Primary buttons</text>
-            <text x="596" y="72" font-family="Inter, sans-serif" font-size="11.5" fill="#047857">Across all 3
-              portals</text>
-
-            <rect x="580" y="91" width="244" height="48" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.3" />
-            <text x="596" y="112" font-family="Inter, sans-serif" font-size="13.5" font-weight="600"
-              fill="#0F172A">Active tab labels</text>
-            <text x="596" y="129" font-family="Inter, sans-serif" font-size="11.5" fill="#047857">Stay crisp and
-              readable</text>
-
-            <rect x="580" y="148" width="244" height="48" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.3" />
-            <text x="596" y="169" font-family="Inter, sans-serif" font-size="13.5" font-weight="600"
-              fill="#0F172A">Interactive controls</text>
-            <text x="596" y="186" font-family="Inter, sans-serif" font-size="11.5" fill="#047857">Consistent keyboard
-              navigation</text>
-          </svg>
+          <p class="note-muted" style="margin-top: 14px;">
+            One primitive feeds four semantic roles, which feed component tokens, which paint the live
+            UI. In all, <strong>1,035 tokens</strong> across three tiers (162 primitive, 237 semantic,
+            643 component), enforced by <code>npm run verify:ds</code>.
+          </p>
         </div>
 
-        <details class="hood-toggle">
-          <summary>Peek under the hood: how the 1,035 tokens are named</summary>
-          <div class="hood-body">
-            <p>
-              Every component token reads left to right like a short sentence.
-              <code>--button-primary-bg-hover</code> simply means
-              <em>"the background of a primary button when hovered."</em>
-            </p>
-            <div class="anatomy-row">
-              <span class="anatomy-dash">--</span>
-              <div class="anatomy-part anatomy-part--comp"><span class="anatomy-code">button</span><span
-                  class="anatomy-role">Component</span></div>
-              <span class="anatomy-dash">-</span>
-              <div class="anatomy-part anatomy-part--var"><span class="anatomy-code">primary</span><span
-                  class="anatomy-role">Variant</span></div>
-              <span class="anatomy-dash">-</span>
-              <div class="anatomy-part anatomy-part--prop"><span class="anatomy-code">bg</span><span
-                  class="anatomy-role">Property</span></div>
-              <span class="anatomy-dash">-</span>
-              <div class="anatomy-part anatomy-part--state"><span class="anatomy-code">hover</span><span
-                  class="anatomy-role">State</span></div>
+        <p>
+          Each token name reads left to right like a sentence,
+          <code>--{component}-{variant}-{property}-{state}</code>, and together they drive every part
+          of a component: fill, label, focus ring, radius, spacing, and type.
+        </p>
+        <div class="visual-card">
+          <div class="visual-label">Every property of the button, mapped to a token</div>
+          <div class="btn-anatomy">
+            <button type="button" class="anatomy-btn" tabindex="-1">
+              <span class="dot" aria-hidden="true"></span>
+              Post new job
+            </button>
+            <div class="annot-list">
+              <div class="annot-item annot-item--bg">
+                <div class="annot-token">--button-primary-bg-hover</div>
+                <div class="annot-desc"><span class="annot-swatch" style="background:#5925DC"></span>fill when hovered · #5925DC</div>
+              </div>
+              <div class="annot-item annot-item--fg">
+                <div class="annot-token">--button-primary-fg</div>
+                <div class="annot-desc"><span class="annot-swatch" style="background:#FFFFFF"></span>label &amp; icon · #FFFFFF</div>
+              </div>
+              <div class="annot-item annot-item--ring">
+                <div class="annot-token">--button-focus-ring-*</div>
+                <div class="annot-desc"><code>:focus-visible</code> ring · 2px</div>
+              </div>
+              <div class="annot-item annot-item--radius">
+                <div class="annot-token">--button-radius</div>
+                <div class="annot-desc">corner radius · 8px</div>
+              </div>
+              <div class="annot-item annot-item--space">
+                <div class="annot-token">--button-height-md · --button-padding-x-md</div>
+                <div class="annot-desc">height 36px · padding-x 12px · gap 8px</div>
+              </div>
+              <div class="annot-item annot-item--type">
+                <div class="annot-token">.text-style · --font-size-14</div>
+                <div class="annot-desc">label type · 14px, medium (500)</div>
+              </div>
             </div>
-            <p style="margin: 12px 0 0; font-size: 13px; color: var(--color-fg-tertiary);">
-              Total: <strong>1,035 tokens</strong> across three tiers: <strong>162</strong> raw
-              primitives, <strong>230</strong> global semantic roles, and <strong>643</strong>
-              component-level tokens.
-            </p>
           </div>
-        </details>
+
+          <div class="anatomy-row" style="justify-content: center;">
+            <span class="anatomy-dash">--</span>
+            <div class="anatomy-part anatomy-part--comp"><span class="anatomy-code">button</span><span
+                class="anatomy-role">Component</span></div>
+            <span class="anatomy-dash">-</span>
+            <div class="anatomy-part anatomy-part--var"><span class="anatomy-code">primary</span><span
+                class="anatomy-role">Variant</span></div>
+            <span class="anatomy-dash">-</span>
+            <div class="anatomy-part anatomy-part--prop"><span class="anatomy-code">bg</span><span
+                class="anatomy-role">Property</span></div>
+            <span class="anatomy-dash">-</span>
+            <div class="anatomy-part anatomy-part--state"><span class="anatomy-code">hover</span><span
+                class="anatomy-role">State</span></div>
+          </div>
+          <p class="anatomy-caption">Read left to right: <strong>the background of a primary button when hovered.</strong></p>
+        </div>
 
         <div class="media-grid-2">
           <figure class="video-figure" data-mode="image">
@@ -1658,109 +1960,32 @@
 
           <figure class="video-figure" data-mode="image">
             <div class="video-stage">
-              <img src="case-study-assets/bolt-03-zeroheight-color.png"
-                alt="Zeroheight documentation showing color swatches and semantic token mapping" />
+              <img src="case-study-assets/bolt-03-figma-color.png"
+                alt="Figma documentation showing color swatches and semantic token mapping" />
               <div class="video-placeholder">
-                <div class="record-pill"><span class="record-dot record-dot--shot"></span>Shot 04 · Zeroheight Docs
+                <div class="record-pill"><span class="record-dot record-dot--shot"></span>Shot 04 · Figma Docs
                 </div>
                 <p class="placeholder-title">Color &amp; token documentation</p>
                 <p class="placeholder-spec">16:10 · light mode · swatch to usage table</p>
-                <span class="placeholder-path">case-study-assets/bolt-03-zeroheight-color.png</span>
+                <span class="placeholder-path">case-study-assets/bolt-03-figma-color.png</span>
               </div>
             </div>
             <figcaption class="video-caption-bar">
-              <p class="video-caption"><strong>Docs:</strong> Every token mapped with swatch, role, and usage rule.</p>
+              <p class="video-caption"><strong>Figma docs:</strong> Every token mapped with swatch, role, and usage rule.</p>
             </figcaption>
           </figure>
         </div>
 
-        <h3 style="margin-top: 28px;">2. End the <code>Badge</code> vs. <code>Tag</code> identity crisis</h3>
-        <p>
-          On early screens, status labels and skill chips started looking nearly identical.
-          Drawing a hard line stopped people from guessing which pill to grab.
-        </p>
-
-        <div class="split-demo">
-          <div class="demo-panel">
-            <h3>Badge (status, priority, count)</h3>
-            <div class="demo-row">
-              <span class="pill-badge pill-badge--brand">Priority</span>
-              <span class="pill-badge pill-badge--success">Paid</span>
-              <span class="pill-badge pill-badge--warning">Pending</span>
-              <span class="pill-badge pill-badge--danger">Failed</span>
-            </div>
-            <p class="demo-note">Soft tinted fill · no border · never removable</p>
-          </div>
-          <div class="demo-panel">
-            <h3>Tag (skill, label, metadata)</h3>
-            <div class="demo-row">
-              <span class="pill-tag">React</span>
-              <span class="pill-tag">10% TDS</span>
-              <span class="pill-tag">Remote ×</span>
-              <span class="pill-tag">TypeScript</span>
-            </div>
-            <p class="demo-note">1px border · transparent fill · removable</p>
-          </div>
-        </div>
-
-        <h3 style="margin-top: 28px;">3. Design the messy states, not just the happy path</h3>
-        <p>
-          Static mockups love the happy path. Real software lives in hovers, focus rings,
-          disabled buttons, and red validation messages. I baked all <strong>6 states</strong>
-          into every interactive control upfront, and enforced <strong>tabular numerals</strong>
-          globally so candidate counts, salaries, and payouts line up neatly without jumping.
-        </p>
-
-        <div class="visual-card">
-          <div class="visual-label">All 6 interactive states designed upfront</div>
-          <div class="states-strip">
-            <div class="state-chip"><span class="state-btn state-btn--default">Submit</span><span
-                class="state-label">Default</span></div>
-            <div class="state-chip"><span class="state-btn state-btn--hover">Submit</span><span
-                class="state-label">Hover</span></div>
-            <div class="state-chip"><span class="state-btn state-btn--active">Submit</span><span
-                class="state-label">Active</span></div>
-            <div class="state-chip"><span class="state-btn state-btn--focus">Submit</span><span
-                class="state-label">Focus</span></div>
-            <div class="state-chip"><span class="state-btn state-btn--disabled">Submit</span><span
-                class="state-label">Disabled</span></div>
-            <div class="state-chip"><span class="state-btn state-btn--error">Required</span><span
-                class="state-label">Error</span></div>
-          </div>
-        </div>
-
-        <div class="callout">
-          <p><strong>The trade-off:</strong> Slowing down briefly before starting the Employer Portal meant wiring every
-            variable upfront. The payoff was never having to rebuild the basics when portals two and three arrived.</p>
-        </div>
-
-        <figure class="video-figure" data-mode="autoplay">
-          <div class="video-stage">
-            <video src="case-study-assets/videos/bolt-03-variants-states.mp4"
-              poster="case-study-assets/bolt-03-badge-tag.png" muted loop playsinline preload="metadata"></video>
-            <div class="video-placeholder">
-              <div class="record-pill"><span class="record-dot"></span>Clip 05 · Variants &amp; States</div>
-              <p class="placeholder-title">Badge vs Tag &amp; interactive states</p>
-              <p class="placeholder-spec">10–15s · 16:10 · 60fps · muted autoplay loop</p>
-              <span class="placeholder-path">case-study-assets/videos/bolt-03-variants-states.mp4</span>
-            </div>
-            <div class="video-controls"><button type="button" class="video-ctrl-btn js-play-toggle">Pause</button></div>
-          </div>
-          <figcaption class="video-caption-bar">
-            <p class="video-caption"><strong>States in action:</strong> <code>Badge</code> vs. <code>Tag</code> split
-              plus button and input states.</p>
-          </figcaption>
-        </figure>
       </section>
 
       <!-- ACT 4: COMPOSABILITY (CORE + DOMAIN) -->
       <section id="act-4" class="section-block">
-        <span class="eyebrow">Act 4 · How Small Pieces Snap Into Whole Screens</span>
-        <h2>Two simple buckets instead of chemistry labels</h2>
+        <span class="eyebrow">How Pieces Became Screens</span>
+        <h2>Two flat buckets, named for what they are</h2>
         <p>
-          Bolt skips labels like <em>atoms</em> and <em>molecules</em>. Every component lives
-          in one of two plain-English buckets, keeping Storybook and Zeroheight flat and easy to
-          search without debating edge cases.
+          Rather than the multi-level <em>atoms / molecules / organisms</em> hierarchy of atomic
+          design, Bolt uses two flat buckets named for their job. It keeps Figma and Storybook easy
+          to search and avoids debates about which tier something belongs to.
         </p>
 
         <div class="card-grid-2">
@@ -1790,45 +2015,159 @@
         </div>
       </section>
 
+      <!-- THE HARDEST PART -->
+      <section id="hardest" class="section-block">
+        <span class="eyebrow">The Hardest Part</span>
+        <h2>Learning as I went, then rebuilding every time Figma caught up.</h2>
+        <p>
+          This was the first design system I had ever built, with no prior experience to lean on. I
+          learned by studying videos and taking apart the systems from well-known companies, and I
+          built mine slowly, by hand, one problem at a time.
+        </p>
+        <p>
+          Then the Figma updates arrived, and I liked them. Component properties at
+          <strong>Config 2022</strong>, then variables and modes at <strong>Config 2023</strong>, each
+          made the work easier than how I had been doing it. The catch was that liking them meant
+          rebuilding: I went back and collapsed hand-drawn variants into component properties, then
+          re-architected color and spacing into tokens. Worth doing, but a lot of time spent catching
+          my own system up to the tools.
+        </p>
+
+        <div class="visual-card">
+          <div class="visual-label">Riding two Figma releases while the system was live</div>
+          <div class="flow-strip" aria-label="Figma releases adopted while building Bolt">
+            <div class="flow-node"><span class="flow-count">Config 2022</span><span class="flow-title">Component properties</span></div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-node"><span class="flow-count">Rebuild</span><span class="flow-title">Collapse hand-drawn variants</span></div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-node"><span class="flow-count">Config 2023</span><span class="flow-title">Variables &amp; modes</span></div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="flow-node flow-node--brand"><span class="flow-count">Rebuild</span><span class="flow-title">Re-architect into tokens</span></div>
+          </div>
+        </div>
+      </section>
+
       <!-- ACT 5: EARNING TRUST -->
       <section id="act-5" class="section-block">
-        <span class="eyebrow">Act 5 · A System Only Works If People Trust It</span>
+        <span class="eyebrow">Keeping It Honest</span>
         <h2>Keeping Figma, code, and docs telling the same story</h2>
         <p>
           A gorgeous Figma file sitting in a forgotten tab is not a design system. For Bolt to
           actually get used, it had to stay honest with the product and easy to check on a busy
           week.
         </p>
-        <div class="flow-strip" aria-label="Rollout flow from Figma to Storybook and Zeroheight">
-          <div class="flow-node"><span class="flow-count">Design</span><span class="flow-title">Figma Variables</span>
-          </div>
+        <div class="flow-strip" aria-label="Documentation flow from Figma to Storybook to shipped code">
+          <div class="flow-node"><span class="flow-count">Document</span><span class="flow-title">Figma</span></div>
           <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="flow-node"><span class="flow-count">Export</span><span class="flow-title">Tokens JSON</span></div>
+          <div class="flow-node"><span class="flow-count">Play</span><span class="flow-title">Storybook</span></div>
           <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="flow-node"><span class="flow-count">Version</span><span class="flow-title">GitHub</span></div>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="flow-node flow-node--brand"><span class="flow-count">Reference</span><span
-              class="flow-title">Zeroheight &amp; Storybook</span></div>
+          <div class="flow-node flow-node--brand"><span class="flow-count">Guard</span><span
+              class="flow-title">verify:ds on every merge</span></div>
         </div>
         <div class="card-grid-2">
           <div class="info-card">
+            <h3>Figma is the home of the docs</h3>
+            <p>Foundations, component usage, variants, and token bindings all live in Figma, where the design work
+              already happens. One place to look, not a forgotten tab.</p>
+          </div>
+          <div class="info-card">
+            <h3>Storybook is the developer playground</h3>
+            <p>Engineers poke the real components, every variant and state, live from the shipped code, with the
+              documentation sitting right alongside them.</p>
+          </div>
+          <div class="info-card">
             <h3>1-to-1 with real code</h3>
-            <p>I skipped invented "concept" variants in Figma. Every variant maps cleanly to what engineers actually
-              ship.</p>
-          </div>
-          <div class="info-card">
-            <h3>Live Storybook previews</h3>
-            <p>Engineers inspect real interactive states and spacing instead of squinting at static screenshots.</p>
-          </div>
-          <div class="info-card">
-            <h3>One home in Zeroheight</h3>
-            <p>Every component has a plain-language doc page so answers stay searchable instead of buried in Slack.</p>
+            <p>I skipped invented "concept" variants in Figma. Every documented variant maps cleanly to what engineers
+              actually ship.</p>
           </div>
           <div class="info-card">
             <h3>A quiet safety net</h3>
             <p>An automated check (<code>npm run verify:ds</code>) catches stray hex codes and broken tokens before
               anything merges.</p>
           </div>
+          <div class="info-card">
+            <h3>0 accessibility errors</h3>
+            <p>Storybook runs 60 Playwright tests with <code>a11y: { test: "error" }</code>. Fixing shared token contrast,
+              nested controls, ARIA roles, and landmarks cleared all 17 WCAG AA violations across 13 components.</p>
+          </div>
+          <div class="info-card">
+            <h3>Consolidated Storybook</h3>
+            <p>49 component story files grouped into 7 standard categories (<code>Actions</code>, <code>Forms</code>,
+              <code>Data Display</code>, <code>Navigation</code>, <code>Layout</code>, <code>Feedback</code>,
+              <code>Overlays</code>), plus a shared <code>&lt;Card variant="compact"&gt;</code> shell and
+              <code>@chromatic-com/storybook</code> for visual checks.</p>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-label">Interaction test coverage · 10 interactive primitives (storybook/test)</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Before</th>
+                  <th>After</th>
+                  <th>What <code>play()</code> verifies</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>ActionMenu</strong></td>
+                  <td>33.9%</td>
+                  <td><strong>76.8%</strong></td>
+                  <td>Escape dismissal, reopen trigger, select menu item (100% functions)</td>
+                </tr>
+                <tr>
+                  <td><strong>Dropdown</strong></td>
+                  <td>32.7%</td>
+                  <td><strong>76.7%</strong></td>
+                  <td>Open listbox, toggle checkbox option, Escape close, clear selection</td>
+                </tr>
+                <tr>
+                  <td><strong>Drawer</strong></td>
+                  <td>47.2%</td>
+                  <td><strong>83.3%</strong></td>
+                  <td>Open portal drawer, assert dialog, close</td>
+                </tr>
+                <tr>
+                  <td><strong>Modal</strong></td>
+                  <td>50.0%</td>
+                  <td><strong>85.3%</strong></td>
+                  <td>Open portal modal, assert dialog, cancel/close</td>
+                </tr>
+                <tr>
+                  <td><strong>Popover</strong></td>
+                  <td>48.5%</td>
+                  <td><strong>86.8%</strong></td>
+                  <td>Open portal popover, assert dialog, Escape dismissal</td>
+                </tr>
+                <tr>
+                  <td><strong>SearchInput</strong></td>
+                  <td>54.2%</td>
+                  <td><strong>91.7%</strong></td>
+                  <td>Assert initial value, clear, type new query (100% functions)</td>
+                </tr>
+                <tr>
+                  <td><strong>Pagination</strong></td>
+                  <td>57.9%</td>
+                  <td><strong>63.2%</strong></td>
+                  <td>Next page, assert <code>aria-current="page"</code>, previous page</td>
+                </tr>
+                <tr>
+                  <td><strong>Toast</strong></td>
+                  <td>26.7%</td>
+                  <td><strong>53.3%</strong></td>
+                  <td>Trigger success toast and verify toast renders</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note-muted" style="margin-top: 12px;">
+            Statement coverage measured via <code>vitest --project=storybook --coverage</code>.
+            <code>SegmentedControl</code> and <code>FilterSortBar</code> also carry <code>play()</code> tests covering
+            option switching and clearing active filters. All 50 test files (60 stories) pass with zero accessibility violations.
+          </p>
         </div>
 
         <figure class="video-figure" data-mode="autoplay">
@@ -1844,20 +2183,27 @@
             <div class="video-controls"><button type="button" class="video-ctrl-btn js-play-toggle">Pause</button></div>
           </div>
           <figcaption class="video-caption-bar">
-            <p class="video-caption"><strong>Single reference:</strong> Storybook previews paired with Zeroheight usage
-              rules.</p>
+            <p class="video-caption"><strong>Developer playground:</strong> Storybook previews with the component
+              documentation alongside.</p>
           </figcaption>
         </figure>
       </section>
 
       <!-- THE PAYOFF -->
       <section id="outcome" class="section-block">
-        <span class="eyebrow">The Payoff</span>
-        <h2>Three portals, one family</h2>
+        <span class="eyebrow">Impact</span>
+        <h2>Less second-guessing for me, less QA for the developers.</h2>
         <p>
-          Once Bolt was in place, designing new Employer and Internal screens stopped feeling like
-          redrawing old modals from memory. All three portals finally felt like rooms in the same
-          house instead of three separate apps stitched together.
+          Bolt sped up both sides. I stopped second-guessing whether to reuse a component or build
+          one from scratch, which cut my decision overhead and brought my design turnaround time down.
+          New Employer and Internal screens became assembly from tested blocks, not redrawing old
+          modals from memory.
+        </p>
+        <p>
+          For the developers, one source of truth plus Storybook meant building and testing each
+          component in isolation instead of interpreting a mockup. The basic questions, which color,
+          what padding, what spacing, stopped coming, because it was all documented, so there was less
+          to catch in QA.
         </p>
 
         <div class="kpi-strip">
@@ -1874,8 +2220,8 @@
             <div class="kpi-label">Design tokens across 3 tiers</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-val">27</div>
-            <div class="kpi-label">Real screens audited</div>
+            <div class="kpi-val">60/60</div>
+            <div class="kpi-label">Storybook tests passing (0 a11y errors)</div>
           </div>
         </div>
 
@@ -1923,6 +2269,18 @@
             </div>
           </div>
         </details>
+      </section>
+
+      <!-- LEARNINGS -->
+      <section id="learnings" class="section-block">
+        <span class="eyebrow">Learnings</span>
+        <h2>Stay current, and don't get attached to your first approach.</h2>
+        <p>
+          My biggest lesson was to stay current and not get attached to how I first built things. I'd
+          designed the system one way before Figma had variables. When variables shipped, I didn't
+          resist the change. I embraced it and reworked the system to adopt them. A design system
+          isn't finished when you ship it. It has to keep pace with the tools it's built on.
+        </p>
       </section>
 
       <footer class="footer">
@@ -2004,6 +2362,59 @@
         });
       }
     });
+
+    // Token propagation animation: primitive -> semantic -> component -> UI
+    (function () {
+      const tree = document.getElementById("tokenTree");
+      const btn = document.getElementById("treeBtn");
+      const step = document.getElementById("treeStep");
+      if (!tree || !btn) return;
+
+      const BRAND = "#6938EF";   // original primitive
+      const NEW = "#0E9F6E";     // changed primitive (emerald), so the flow is visible
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const tier = (n) => Array.from(tree.querySelectorAll(`[data-tier="${n}"]`));
+
+      const applyColor = (el, c) => {
+        if (el.classList.contains("tt-chip") || el.classList.contains("tt-ui-btn")) el.style.background = c;
+        else if (el.classList.contains("tt-ui-input")) el.style.borderColor = c;
+        else if (el.classList.contains("tt-ui-tab")) el.style.borderBottomColor = c;
+        else if (el.classList.contains("tt-ui-icon")) el.style.color = c;
+      };
+
+      const everything = [...tier(0), ...tier(1), ...tier(2), ...tier(3)];
+      const waves = [
+        { els: tier(0), msg: "1 · Changed the primitive — brand-600 is now a new value." },
+        { els: tier(1), msg: "2 · Semantic tokens inherit it: border-focus, border-brand, action-primary-bg, fg-brand." },
+        { els: tier(2), msg: "3 · Component tokens inherit from the semantic layer." },
+        { els: tier(3), msg: "4 · Every component updates: input, tab, button, icon." },
+      ];
+
+      let changed = false;
+      const setAll = (c) => everything.forEach((el) => applyColor(el, c));
+
+      function run() {
+        if (changed) {
+          setAll(BRAND);
+          step.textContent = "Change one primitive, and every semantic token, component token, and screen inherits it.";
+          btn.textContent = "Change the primitive →";
+          changed = false;
+          return;
+        }
+        changed = true;
+        btn.textContent = "Reset";
+        if (prefersReduced) {
+          setAll(NEW);
+          step.textContent = "All layers updated from one primitive change.";
+          return;
+        }
+        waves.forEach((w, i) => setTimeout(() => {
+          w.els.forEach((el) => applyColor(el, NEW));
+          step.textContent = w.msg;
+        }, i * 800));
+      }
+      btn.addEventListener("click", run);
+    })();
   </script>
 </body>
 

@@ -1,0 +1,128 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Checkbox.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Checkbox
+
+## Introduction
+
+`Checkbox` is a single binary control with an optional label. It toggles one
+independent option on or off. It wraps a native checkbox input, so it keeps
+native form and keyboard behavior.
+
+Use it for an independent boolean choice. For mutually exclusive options use
+`Radio`, and for an instant on/off setting use `Switch`.
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Checkbox } from "@/components/shared/Checkbox";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+`CheckboxProps` extends the native input attributes (minus `type`) and adds an
+optional `label`. Use native props such as `checked`, `onChange`, `disabled`,
+and `aria-invalid` directly.
+
+**Design tokens**
+
+`Checkbox` consumes its own Tier 3 `--checkbox-*` namespace, which aliases Tier 2
+`--color-*`, `--radius-*`, and `--focus-ring-*` tokens. Never set raw hex,
+`rgba()`, `--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--checkbox-size: var(--space-4);
+--checkbox-radius: var(--radius-sm);
+--checkbox-bg: var(--color-bg-surface);
+--checkbox-bg-hover: var(--color-bg-subtle);
+--checkbox-bg-checked: var(--color-bg-brand);
+--checkbox-bg-checked-hover: var(--color-action-primary-bg-hover);
+--checkbox-bg-checked-active: var(--color-action-primary-bg-active);
+--checkbox-bg-disabled: var(--color-bg-disabled);
+--checkbox-border: var(--color-border-strong);
+--checkbox-border-hover: var(--color-border-hover);
+--checkbox-border-error: var(--color-border-danger);
+--checkbox-border-disabled: var(--color-border-disabled);
+--checkbox-check-fg: var(--color-fg-on-brand);
+--checkbox-label-fg: var(--color-fg-secondary);
+--checkbox-label-fg-disabled: var(--color-fg-disabled);
+--checkbox-focus-ring: var(--focus-ring-color);
+```
+
+The control is a fixed square sized by `--checkbox-size`.
+
+---
+
+## Variants
+
+### States
+
+`Checkbox` has no variant union. The states come from native attributes:
+checked, unchecked, and disabled in each. An `aria-invalid="true"` input shows
+the error border.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Pass a clear `label` describing the option.
+- Control the value with `checked` and `onChange`, or leave it uncontrolled.
+- Set `aria-invalid` when the field fails validation to show the error border.
+- Use `disabled` for options that are not currently available.
+
+**Don't**
+
+- Don't use `Checkbox` for mutually exclusive choices; use `Radio`.
+- Don't use it for an instant-apply setting; use `Switch`.
+- Don't hand-roll a checkbox with local CSS when `Checkbox` exists.
+- Don't remove the `:focus-visible` outline without an equivalent indicator.
+
+---
+
+## Platform
+
+- **Web (current target):** Wraps a native `<input type="checkbox">` with a
+  styled control box, so it keeps native keyboard, form, and screen-reader
+  behavior. The visual box is `aria-hidden`; the real input carries state.
+- **Responsive:** Renders as an inline-flex row with the control and label; it
+  stays within its parent without horizontal overflow.
+- **Theming:** All visual state is token-driven, so a future
+  `[data-theme="dark"]` override applies automatically with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The accessible name comes from the native input. Pass a `label` or associate an
+  external label.
+- Keyboard: reachable with `Tab` and toggled with `Space` (native checkbox
+  behavior). The `:focus-visible` ring must not be suppressed.
+- The styled control box is `aria-hidden`, so assistive technology reads the
+  native input, not the decorative box. `aria-invalid="true"` drives the error
+  border.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The control transitions `background-color` and `border-color` with
+  `var(--motion-hover-in)` and a `transform` with `var(--duration-fast)` on
+  press. The check mark fades and scales in using `var(--motion-list-enter)` with
+  `var(--motion-ease)` and `var(--motion-ease-pop)`. It never uses
+  `transition: all`.
+- Under `@media (prefers-reduced-motion: reduce)`, the control and check-mark
+  transition durations collapse to `var(--duration-instant)`.

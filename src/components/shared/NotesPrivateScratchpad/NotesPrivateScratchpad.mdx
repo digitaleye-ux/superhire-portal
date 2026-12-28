@@ -1,0 +1,111 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./NotesPrivateScratchpad.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# NotesPrivateScratchpad
+
+## Introduction
+
+`NotesPrivateScratchpad` is a notes panel for internal recruiter and
+hiring-team collaboration. It composes, inline-edits, and deletes notes, and
+toggles each note between "Share with SuperHire" and "Private to me".
+
+Use it inside candidate detail drawers (`CandidateDetail`,
+`EmployerCandidateDetail`). For a single plain text field, use `Textarea` or
+`Input` instead.
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { NotesPrivateScratchpad } from "@/components/shared/NotesPrivateScratchpad";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+`detail` is the only required prop. When no controlled `notes` array is passed,
+the component manages note state through the bundled `useRecruiterNotes` hook,
+seeded from `detail.recruiterNotes`.
+
+**Design tokens**
+
+`NotesPrivateScratchpad` has no dedicated `--notes-*` namespace. Its CSS reads
+shared tokens: spacing (`--space-*`), radii (`--radius-sm`, `--radius-md`),
+typography (`--font-size-12`, `--font-size-16`, `--line-height-20`,
+`--line-height-24`), action and danger surfaces
+(`--color-action-primary-bg`, `--color-bg-danger-subtle`), shadows
+(`--shadow-sm`, `--shadow-md`), and the dropdown stacking token
+(`--z-dropdown`).
+
+---
+
+## Variants
+
+There is no variant prop. The single story below groups both configurations,
+each instance owning its own note state:
+
+- **Default** — recruiter view with the per-note visibility toggle on.
+  `allowVisibilityToggle` defaults to `true` when uncontrolled.
+- **Without visibility toggle** — `allowVisibilityToggle={false}` hides the
+  "Share with SuperHire" / "Private" `SegmentedControl`, with a custom `title`
+  and `description`.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Import `NotesPrivateScratchpad` from
+  `@/components/shared/NotesPrivateScratchpad` or `@/components/shared`.
+- Make note privacy clear to the user (shared with SuperHire vs private).
+- Preserve unsaved draft text when toggling filters.
+
+**Don't**
+
+- Don't reintroduce raw hex colors, `rgba()` shadows, or CSS fallbacks in note
+  styles.
+- Don't use this panel for a single static text field.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a header, an optional `SegmentedControl`
+  filter, a `Textarea` composer, and a `<ul>` notes list. Per-note actions use a
+  kebab `IconButton` opening a `role="menu"` list.
+- **Responsive:** Adapts inside scrollable side panels and tabbed drawers with no
+  horizontal overflow.
+- **Theming:** Surface, shadow, and danger colors are token-driven; a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The notes list carries `aria-label`; the kebab menu uses `role="menu"` with
+  `role="menuitem"` items and `aria-haspopup="menu"` plus `aria-expanded` on its
+  trigger.
+- Edit and composer controls carry explicit `aria-label`s.
+- `:focus-visible` styles are present. Ref forwarding, portals, and focus traps
+  are not used.
+- Verify each story in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- Hover, focus, and active states transition only the properties that change
+  (color, background, border, box-shadow, transform) using `var(--motion-hover-in)`
+  and `var(--motion-release)` with `var(--motion-ease)`. No `transition: all`.
+- All motion honors `@media (prefers-reduced-motion: reduce)` through the global
+  token override.

@@ -1,0 +1,121 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./RollingNumber.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# RollingNumber
+
+## Introduction
+
+`RollingNumber` displays a number or formatted numeric string and animates each
+changed digit when the value updates. Use it for a metric that updates live, such
+as an earnings total or a count, where a brief roll draws attention to the
+change.
+
+Reach for something else when there is no live change:
+
+- A static number or metric with a label → `KpiCard`
+- Plain text that never animates → ordinary text styles
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { RollingNumber } from "@/components/shared/RollingNumber";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+`RollingNumber` takes `value` (a `string` or `number`), an optional
+`rollOnMount` (default true) that animates from a zero mask on first render, and
+an optional `className`. The accepted string can include formatting such as a
+currency symbol and separators; only the digits animate.
+
+**Design tokens**
+
+`RollingNumber` consumes its own Tier 3 `--rolling-number-*` namespace, which
+aliases Tier 2 `--motion-*` tokens. Never set raw hex, `rgba()`,
+`--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--rolling-number-duration: var(--motion-rolling-dur);
+--rolling-number-distance: var(--motion-rolling-distance);
+--rolling-number-blur: var(--motion-rolling-blur);
+--rolling-number-ease: var(--motion-ease);
+--rolling-number-stagger: var(--motion-stagger);
+```
+
+The component sets its own font size from the surrounding text style; the story
+wraps it in `text-style-heading-1`.
+
+---
+
+## Variants
+
+### Interactive
+
+One story with live state. A button increments the value and each changed digit
+rolls to its new figure. There is no variant union; behavior is governed by the
+`value` and `rollOnMount` props.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Use `RollingNumber` for a numeric value that updates while the user watches.
+- Pass pre-formatted strings (currency, separators) as `value`; only digits
+  animate.
+- Inherit size and weight from the surrounding text style.
+- Keep `rollOnMount` on for an initial count-up, or turn it off to render the
+  final value immediately.
+
+**Don't**
+
+- Don't use it for static numbers that never change; use plain text or `KpiCard`.
+- Don't pass raw hex/rgba, `--primitive-*`, or CSS fallbacks.
+- Don't rely on the animation to convey meaning; the value text carries it.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a `<span>` with `aria-label` set to the
+  current value and the per-digit spans marked `aria-hidden`, so assistive tech
+  reads the whole value rather than the animation.
+- **Responsive:** Inline by default and uses `tabular-nums` so digit widths stay
+  stable as values change, avoiding horizontal jitter.
+- **Theming:** The number inherits color from its text context; motion is
+  token-driven, so a future theme override needs no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1 is inherited from the surrounding text
+  style.
+- The root `<span>` carries `aria-label` equal to the current value; the animated
+  digit spans are `aria-hidden` so the value is announced once, not per digit.
+- No keyboard interaction: `RollingNumber` is display-only, not a control.
+- Verify the story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- Each changed digit animates with the `rollingIn` and `rollingOut` keyframes,
+  translating by `var(--rolling-number-distance)`, fading opacity, and easing a
+  `var(--rolling-number-blur)` blur, over `var(--rolling-number-duration)` with
+  `var(--rolling-number-ease)`. Digits stagger by `var(--rolling-number-stagger)`.
+- Unchanged digits do not animate, and `tabular-nums` keeps widths fixed, so
+  there is no layout shift.
+- Under `@media (prefers-reduced-motion: reduce)` the roll is disabled: the new
+  value renders with no animation and the outgoing digits are hidden.

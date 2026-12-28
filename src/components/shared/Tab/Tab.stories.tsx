@@ -3,14 +3,16 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Tab, TabList } from "./Tab";
 
 const meta: Meta<typeof Tab> = {
-  title: "Navigation/Tab",
+  title: "Components/Navigation/Tab",
   component: Tab,
+  tags: ["!autodocs"],
 };
 
 export default meta;
 type Story = StoryObj<typeof Tab>;
 
-export const Interactive: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => {
     const [tab, setTab] = useState("details");
     return (

@@ -1,0 +1,54 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./KpiCard.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# KpiCard
+
+## Introduction
+
+`KpiCard` is a standalone metric tile for headline dashboard numbers (counts,
+rates, earnings, and trends). It uses its own `--kpi-card-*` tokens and does not
+compose `Card`.
+
+Use `Card` for generic containers and record cards (`JobCard`, `CandidateCard`,
+`EmployerJobCard`, `EmployerCandidateCard`).
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { KpiCard } from "@/components/shared/KpiCard";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+---
+
+## Variants
+
+Three surface variants (`default`, `brand`, `subtle`), three sizes (`sm`, `md`,
+`lg`), optional trend indicator, interactive (`onClick` / `href`) states, and a
+`loading` skeleton state.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Use `KpiCard` for dashboard KPIs and summary metrics.
+- Keep `label` concise and uppercase-friendly.
+- Use `loading` to preserve layout while metric data is fetching.
+
+**Don't**
+
+- Don't use `KpiCard` as a generic record card; use `Card` instead.
+- Don't omit trend direction when displaying positive/negative delta values.

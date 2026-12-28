@@ -1,0 +1,150 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./FilterSortBar.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# FilterSortBar
+
+## Introduction
+
+`FilterSortBar` is a config-driven filter and sort toolbar. It renders a row of
+`Dropdown` filters on the left (each multi- or single-select), a single-select
+sort `Dropdown` on the right, and a `Clear all` `LinkButton` that appears once
+two or more filter groups are active.
+
+It is the single source for both the jobs bar and the candidates bar. Pass a
+`config` array and a `sortOptions` list; the shipped domain presets are exported
+from their former modules:
+
+- **Jobs:** `JobCard` grids — `FILTER_OPTIONS` + `SORT_OPTIONS`
+  (`@/components/shared/SortFilterBar`), also wrapped by the `SortFilterBar`
+  preset component.
+- **Candidates:** Track-candidates page — `CANDIDATE_FILTER_OPTIONS` +
+  `CANDIDATE_SORT_OPTIONS` (`@/components/shared/CandidateSortFilterBar`), also
+  wrapped by the `CandidateSortFilterBar` preset component.
+
+For a simple binary toggle use `SegmentedControl` instead.
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { FilterSortBar } from "@/components/shared/FilterSortBar";
+import type { FilterSortGroup, FilterSelections } from "@/components/shared/FilterSortBar";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+The component is controlled: it owns no state and lifts every change through
+`onFiltersChange` (full next selection map) and `onSortChange` (next sort key).
+Each filter group is configured declaratively:
+
+```ts
+export interface FilterSortGroup<K extends string = string> {
+  id: K;              // must match a key in `filters`
+  label: string;      // dropdown trigger label
+  options: DropdownOption[];
+  multiple?: boolean; // default true; set false for single-select
+}
+```
+
+Selections are a simple map: `Record<id, string[]>`. Single-select groups still
+store an array (0 or 1 values), so the state shape stays uniform.
+
+**Presets**
+
+```tsx
+import { SortFilterBar, FILTER_OPTIONS, SORT_OPTIONS } from "@/components/shared/SortFilterBar";
+import { CandidateSortFilterBar, CANDIDATE_FILTER_OPTIONS, CANDIDATE_SORT_OPTIONS } from "@/components/shared/CandidateSortFilterBar";
+
+// equivalent to:
+<FilterSortBar config={FILTER_OPTIONS} sortOptions={SORT_OPTIONS} sortLabel="Recommended" ... />
+<FilterSortBar config={CANDIDATE_FILTER_OPTIONS} sortOptions={CANDIDATE_SORT_OPTIONS} sortLabel="Recently updated" sortFallback="recent-update" ... />
+```
+
+**Design tokens**
+
+`FilterSortBar` has no dedicated namespace. Its CSS (shared with the preset
+modules) reads shared tokens: spacing (`--space-*`), surface
+(`--color-bg-surface`), border (`--color-border-default`), muted hover
+(`--color-bg-muted`), foreground (`--color-fg-primary`, `--color-fg-tertiary`),
+radius (`--radius-md`), font weight (`--font-weight-medium`), and the dropdown
+height (`--dropdown-height-sm`).
+
+---
+
+## Variants
+
+There is no variant prop; behavior is driven by `config` and `sortOptions`. Both
+shipped presets are documented below:
+
+### Jobs
+
+Single-select `commission` plus multi-select `experience` and `location`, shown
+in both empty (default) and active-filter states.
+
+<Canvas of={Stories.Jobs} />
+
+### Candidates
+
+Multi-select `status` and `company`, shown in both empty (default) and
+active-filter states (revealing `Clear all` at 2+ active groups).
+
+<Canvas of={Stories.Candidates} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Describe filters declaratively via `config`; set `multiple: false` on a group
+  for single-select (it shows the chosen value and allows deselect).
+- Reuse the shipped presets (`FILTER_OPTIONS`, `CANDIDATE_FILTER_OPTIONS`) or the
+  `SortFilterBar` / `CandidateSortFilterBar` wrapper components rather than
+  re-declaring configs inline.
+- Provide a scoped `config` when filtering a subset of loaded data.
+- Keep filter and sort state synchronized with the grid's empty-state reset.
+
+**Don't**
+
+- Don't build bespoke filter bars with inline `<select>` elements.
+- Don't add trailing periods to filter or sort labels.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a flex `<div>` bar with a left filter group
+  and a right sort control. Filtering and sorting are delegated to `Dropdown`.
+- **Responsive:** The filter group wraps cleanly onto multiple lines on narrower
+  viewports with no horizontal page overflow.
+- **Theming:** Surface, border, and foreground colors are token-driven; a future
+  `[data-theme="dark"]` override applies with no component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- Roles are delegated to the child `Dropdown` and `LinkButton` components, which
+  supply the menu/listbox ARIA. The decorative divider carries
+  `aria-hidden="true"`.
+- `:focus-visible` styles are inherited from `Dropdown` and `LinkButton`. Ref
+  forwarding, portals, and focus traps are not used by this component.
+- Verify each story in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- The `Clear all` link transitions only `color` and `background-color` on hover
+  using `var(--motion-hover-in)` with `var(--motion-ease)`. No `transition: all`.
+- Dropdown open and close motion is owned by `Dropdown`.
+- All motion honors `@media (prefers-reduced-motion: reduce)` through the global
+  token override.

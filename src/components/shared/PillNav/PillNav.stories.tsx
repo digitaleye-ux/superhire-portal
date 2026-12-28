@@ -3,15 +3,17 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PillNav } from "./PillNav";
 
 const meta: Meta<typeof PillNav> = {
-  title: "Navigation/PillNav",
+  title: "Components/Navigation/PillNav",
   component: PillNav,
+  tags: ["!autodocs"],
   parameters: { layout: "padded" },
 };
 
 export default meta;
 type Story = StoryObj<typeof PillNav>;
 
-export const Interactive: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => {
     const [activeId, setActiveId] = useState("summary");
     return (

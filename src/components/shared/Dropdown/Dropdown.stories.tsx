@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { Dropdown } from "./Dropdown";
 
 const OPTIONS = [
@@ -10,15 +11,17 @@ const OPTIONS = [
 ];
 
 const meta: Meta<typeof Dropdown> = {
-  title: "Forms/Dropdown",
+  title: "Components/Forms/Dropdown",
   component: Dropdown,
+  tags: ["!autodocs"],
   parameters: { layout: "padded" },
 };
 
 export default meta;
 type Story = StoryObj<typeof Dropdown>;
 
-export const FilterAndForm: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => {
     const [multi, setMulti] = useState<string[]>(["eng"]);
     const [single, setSingle] = useState<string[]>(["design"]);
@@ -37,5 +40,18 @@ export const FilterAndForm: Story = {
         />
       </div>
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: /^Department/i });
+    await userEvent.click(trigger);
+    const listbox = canvas.getByRole("listbox");
+    await expect(listbox).toBeInTheDocument();
+    await userEvent.click(within(listbox).getByRole("checkbox", { name: /Product Management/i }));
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("listbox")).toBeNull();
+    const clearBtn = canvas.getByRole("button", { name: /Clear Department/i });
+    await userEvent.click(clearBtn);
+    await expect(canvas.queryByRole("button", { name: /Clear Department/i })).toBeNull();
   },
 };

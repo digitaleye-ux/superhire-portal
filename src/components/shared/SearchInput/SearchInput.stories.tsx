@@ -1,16 +1,19 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { SearchInput } from "./SearchInput";
 
 const meta: Meta<typeof SearchInput> = {
-  title: "Forms/SearchInput",
+  title: "Components/Forms/SearchInput",
   component: SearchInput,
+  tags: ["!autodocs"],
 };
 
 export default meta;
 type Story = StoryObj<typeof SearchInput>;
 
-export const Interactive: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => {
     const [query, setQuery] = useState("Frontend");
     return (
@@ -21,5 +24,15 @@ export const Interactive: Story = {
         onClear={() => setQuery("")}
       />
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("searchbox");
+    await expect(input).toHaveValue("Frontend");
+    const clearBtn = canvas.getByRole("button", { name: /clear/i });
+    await userEvent.click(clearBtn);
+    await expect(input).toHaveValue("");
+    await userEvent.type(input, "Staff Engineer");
+    await expect(input).toHaveValue("Staff Engineer");
   },
 };

@@ -4,6 +4,7 @@ import { ActionMenu } from "@/components/shared/ActionMenu";
 import type { ActionMenuItem } from "@/components/shared/ActionMenu";
 import { Badge, PriorityBadge } from "@/components/shared/Badge";
 import type { BadgeType, BadgeVariant } from "@/components/shared/Badge";
+import { Card } from "@/components/shared/Card";
 import { Divider } from "@/components/shared/Divider";
 import {
   BookmarkXIcon,
@@ -103,6 +104,7 @@ export function CommissionInfoIcon({
   return (
     <Tooltip content={text} placement={placement}>
       <span
+        role="img"
         className={styles.commissionInfo}
         tabIndex={0}
         aria-label={text}
@@ -219,12 +221,7 @@ export function JobCard({
   const hasMenu = !disabled && menuItems.length > 0;
 
   const cardClassName = [
-    styles.card,
     isInteractive ? styles.interactive : "",
-    isClickable ? styles.clickable : "",
-    isSelected ? styles.selected : "",
-    disabled ? styles.disabled : "",
-    menuOpen ? styles.cardMenuOpen : "",
     revealActions ? styles.revealed : "",
     className,
   ]
@@ -265,10 +262,18 @@ export function JobCard({
   const hasCommission = Boolean(commission?.trim());
 
   return (
-    <div
+    <Card
+      as="div"
+      variant="compact"
+      padding="none"
+      interactive={isInteractive}
+      selected={isSelected}
+      disabled={disabled}
+      menuOpen={menuOpen}
+      overflow="visible"
       className={cardClassName}
       tabIndex={isInteractive ? 0 : undefined}
-      role={isClickable ? "button" : isInteractive ? "group" : undefined}
+      role={isInteractive ? "group" : undefined}
       aria-label={isInteractive ? `${roleTitle} at ${company}` : undefined}
       onClick={isClickable ? () => onClick?.() : undefined}
       onKeyDown={
@@ -399,7 +404,7 @@ export function JobCard({
           )}
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
 

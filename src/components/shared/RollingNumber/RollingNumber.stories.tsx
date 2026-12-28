@@ -4,14 +4,16 @@ import { Button } from "@/components/shared/Button";
 import { RollingNumber } from "./RollingNumber";
 
 const meta: Meta<typeof RollingNumber> = {
-  title: "Display/RollingNumber",
+  title: "Components/Data Display/RollingNumber",
   component: RollingNumber,
+  tags: ["!autodocs"],
 };
 
 export default meta;
 type Story = StoryObj<typeof RollingNumber>;
 
-export const Interactive: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => {
     const [val, setVal] = useState(125000);
     return (

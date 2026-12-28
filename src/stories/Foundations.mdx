@@ -1,0 +1,111 @@
+import { Meta, Canvas } from "@storybook/addon-docs/blocks";
+import * as Foundations from "./Foundations.stories";
+
+<Meta of={Foundations} name="Docs" />
+
+# Foundations
+
+The design primitives every component is built on. Bolt uses a three-tier token
+architecture: private **primitives** feed **global semantic** tokens
+(`--color-*`, `--space-*`, `--radius-*`, `--shadow-*`, `--icon-size-*`), which in
+turn feed component tokens. Reference the semantic tokens below in component and
+feature CSS; never reach for `--primitive-*` directly.
+
+This is the single documentation page for the whole Foundations section: color,
+typography, spacing, border radius, elevation, and icons.
+
+---
+
+## Color
+
+Six core ramps (50 lightest to 900 darkest) plus base and alpha scrims, then the
+semantic `--color-bg-*`, `--color-fg-*`, `--color-border-*`, and `--color-action-*`
+tokens that resolve to them. The ramps are private primitives; always consume a
+semantic token so theme overrides keep working.
+
+<Canvas of={Foundations.ColorPalette} />
+
+---
+
+## Typography
+
+The `.text-style-*` classes set font size, weight, line height, and tracking
+together. Pair them with `--color-fg-*` tokens for text color. All numerals use
+tabular figures, so metrics and tables stay aligned.
+
+<Canvas of={Foundations.Typography} />
+
+---
+
+## Spacing
+
+The `--space-*` scale drives padding, gaps, and layout rhythm. Use scale steps
+rather than raw pixels so density stays consistent across views.
+
+<Canvas of={Foundations.Spacing} />
+
+---
+
+## Border Radius
+
+Seven corner-radius tokens, from `--radius-none` (0px) to `--radius-full`
+(9999px, for pills and circular controls). Component tokens such as
+`--button-radius` and `--input-radius` alias these.
+
+<Canvas of={Foundations.Radius} />
+
+---
+
+## Elevation
+
+Layered shadow tokens, from a hairline resting state (`--shadow-xs`) up to
+floating overlays (`--shadow-lg`) and the offset side-drawer shadow
+(`--shadow-drawer`). Pick elevation by stacking context, not size alone. The
+focus-halo shadows are shown separately: they signal `:focus-visible` and
+validation state, not depth.
+
+<Canvas of={Foundations.Elevation} />
+
+---
+
+## Icons
+
+Icons are a foundation, not a component in the catalogue. The shared `Icon`
+component renders from a kebab-case registry (`IconName`), from a Lucide `icon`
+component, or through a named export like `<SearchIcon />`. Icons inherit color
+from `currentColor` and sizing from the four `--icon-size-*` tokens.
+
+**Import**
+
+```tsx
+import { Icon, SearchIcon } from "@/components/shared/Icon";
+
+<Icon name="search" size="md" />
+<SearchIcon size="sm" />
+```
+
+**Props** (`IconProps` / `IconBaseProps`)
+
+- `name?: IconName` — registry name (kebab-case).
+- `icon?: ComponentType<LucideProps>` — direct Lucide/SVG component.
+- `size?: "xs" | "sm" | "md" | "lg" | number` — token (12/16/20/24px) or pixel
+  value. Defaults to `md` (20px).
+- `color?: string` — stroke/fill color. Defaults to `currentColor`.
+- `strokeWidth?: number` — defaults to 2.
+- `label?: string` — accessible label. When omitted, the icon is
+  `aria-hidden="true"`.
+
+**Tokens** (`--icon-size-*`)
+
+```css
+--icon-size-xs: var(--size-icon-xs); /* 12px */
+--icon-size-sm: var(--size-icon-sm); /* 16px */
+--icon-size-md: var(--size-icon-md); /* 20px */
+--icon-size-lg: var(--size-icon-lg); /* 24px */
+```
+
+**Accessibility:** give meaningful icons a `label` so screen readers announce
+them; leave decorative icons unlabeled so they are hidden. For an icon-only
+button, use `IconButton` with an `aria-label` rather than a bare `Icon`.
+
+<Canvas of={Foundations.Icons} />

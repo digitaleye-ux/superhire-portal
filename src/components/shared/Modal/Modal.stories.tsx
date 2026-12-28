@@ -1,17 +1,20 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { Button } from "@/components/shared/Button";
 import { Modal } from "./Modal";
 
 const meta: Meta<typeof Modal> = {
-  title: "Feedback/Modal",
+  title: "Components/Overlays/Modal",
   component: Modal,
+  tags: ["!autodocs"],
 };
 
 export default meta;
 type Story = StoryObj<typeof Modal>;
 
 export const Default: Story = {
+  name: "Default",
   render: () => {
     const [open, setOpen] = useState(false);
     return (
@@ -27,5 +30,14 @@ export const Default: Story = {
         </Modal>
       </>
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Open modal" }));
+    const dialog = body.getByRole("dialog", { name: "Invite member" });
+    await expect(dialog).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await expect(body.queryByRole("dialog", { name: "Invite member" })).toBeNull();
   },
 };

@@ -1,17 +1,20 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { Button } from "@/components/shared/Button";
 import { Drawer } from "./Drawer";
 
 const meta: Meta<typeof Drawer> = {
-  title: "Feedback/Drawer",
+  title: "Components/Overlays/Drawer",
   component: Drawer,
+  tags: ["!autodocs"],
 };
 
 export default meta;
 type Story = StoryObj<typeof Drawer>;
 
-export const OverlayDrawer: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => {
     const [open, setOpen] = useState(false);
     return (
@@ -24,5 +27,14 @@ export const OverlayDrawer: Story = {
         </Drawer.Overlay>
       </>
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Open drawer" }));
+    const dialog = body.getByRole("dialog", { name: "Job details" });
+    await expect(dialog).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    await expect(body.queryByRole("dialog", { name: "Job details" })).toBeNull();
   },
 };

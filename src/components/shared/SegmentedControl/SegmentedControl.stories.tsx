@@ -1,16 +1,19 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { SegmentedControl } from "./SegmentedControl";
 
 const meta: Meta<typeof SegmentedControl> = {
-  title: "Navigation/SegmentedControl",
+  title: "Components/Navigation/SegmentedControl",
   component: SegmentedControl,
+  tags: ["!autodocs"],
 };
 
 export default meta;
 type Story = StoryObj<typeof SegmentedControl>;
 
-export const Interactive: Story = {
+export const Default: Story = {
+  name: "Default",
   render: () => {
     const [value, setValue] = useState("all");
     return (
@@ -25,5 +28,14 @@ export const Interactive: Story = {
         ]}
       />
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const activeTab = canvas.getByRole("radio", { name: /Active/i });
+    await userEvent.click(activeTab);
+    await expect(activeTab).toHaveAttribute("aria-checked", "true");
+    const earnedTab = canvas.getByRole("radio", { name: /Earned/i });
+    await userEvent.click(earnedTab);
+    await expect(earnedTab).toHaveAttribute("aria-checked", "true");
   },
 };

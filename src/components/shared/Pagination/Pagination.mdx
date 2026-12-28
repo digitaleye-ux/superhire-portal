@@ -1,0 +1,127 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Pagination.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Pagination
+
+## Introduction
+
+`Pagination` is the paging bar for tables and lists. It renders a range summary,
+an optional page-size `Dropdown`, previous and next buttons, and a windowed list
+of page buttons with ellipses. Use it when a dataset is split across pages,
+typically beyond 20 items.
+
+Reach for something else when there is no paging:
+
+- A short single-viewport list → no pagination at all
+- Loading more rows without discrete pages → an infinite-scroll or "load more"
+  pattern, not this component
+
+---
+
+## Dev Characteristics
+
+**Import**
+
+```tsx
+import { Pagination } from "@/components/shared/Pagination";
+```
+
+**Props**
+
+<ArgTypes of={Stories} />
+
+**Design tokens**
+
+`Pagination` consumes its own Tier 3 `--pagination-*` namespace, which aliases
+Tier 2 `--color-*`, `--space-*`, `--radius-*`, and `--size-*` tokens. Never set
+raw hex, `rgba()`, `--primitive-*`, or `var(--x, fallback)` values.
+
+```css
+--pagination-border: var(--color-border-default);
+--pagination-gap: var(--space-1);
+--pagination-padding-top: var(--space-4);
+--pagination-height: var(--size-control-sm);
+--pagination-height-sm: var(--size-control-xs);
+--pagination-radius: var(--radius-md);
+--pagination-item-fg: var(--color-fg-secondary);
+--pagination-item-bg-hover: var(--color-bg-muted);
+--pagination-item-fg-hover: var(--color-fg-primary);
+--pagination-item-bg-active: var(--color-bg-brand-subtle);
+--pagination-item-fg-active: var(--color-fg-link);
+--pagination-item-border-active: var(--color-border-brand-subtle);
+--pagination-item-fg-disabled: var(--color-fg-disabled);
+--pagination-summary-fg: var(--color-fg-tertiary);
+--pagination-focus-ring: var(--focus-ring-color);
+```
+
+Page buttons use `--pagination-height`; `compact` switches them to
+`--pagination-height-sm`.
+
+---
+
+## Variants
+
+### Interactive
+
+One story with live state. It pages through 148 items with a page-size dropdown
+of 10, 20, and 50. There is no closed variant union; behavior is driven by the
+`compact` and `disabled` boolean props and the `siblingCount` window.
+
+<Canvas of={Stories.Default} />
+
+---
+
+## Usage Guidelines
+
+**Do**
+
+- Use `Pagination` for datasets split across discrete pages, usually above 20
+  items.
+- Pass a stable `pageSizeOptions` array and reset to page 1 inside
+  `onPageSizeChange`.
+- Keep the range summary visible so users know their position in the dataset.
+- Use `compact` in dense surfaces where vertical and horizontal space is tight.
+
+**Don't**
+
+- Don't hand-roll a paging bar with local CSS when `Pagination` exists.
+- Don't pass raw hex/rgba, `--primitive-*`, or CSS fallbacks.
+- Don't import icons directly from `lucide-react`; use `@/components/shared/Icon`.
+- Don't remove the `:focus-visible` outline on page buttons.
+
+---
+
+## Platform
+
+- **Web (current target):** Renders a `<nav>` landmark with native `<button>`
+  page controls, so keyboard and screen-reader semantics come for free.
+- **Responsive:** Wraps cleanly in flex and grid parents. Below 640px the full
+  page list hides and a compact mobile label takes its place. All numbers use
+  `tabular-nums` so widths stay stable across viewports.
+- **Theming:** Every visual value is token-driven, so a future
+  `[data-theme="dark"]` override applies without a component change.
+
+---
+
+## Accessibility Guidelines
+
+- **WCAG 2.1 AA:** text contrast ≥ 4.5:1, focus-ring contrast ≥ 3:1.
+- The source uses `aria-label`, `aria-live`, `aria-current`, and `aria-hidden`
+  for the range summary, current page, and decorative marks.
+- Keyboard: page buttons are reachable with `Tab` and activate with `Enter` and
+  `Space` (native button behavior). The `:focus-visible` ring must stay visible.
+- Disabled page controls set the native `disabled` state and are skipped by the
+  tab order.
+- Verify each story live in the **Accessibility** panel below the canvas.
+
+---
+
+## Motion Guidelines
+
+- Page buttons transition only `background`, `color`, and `border-color` on hover
+  using `var(--motion-hover-in)` with `var(--motion-ease)`. Never
+  `transition: all`.
+- No layout shift: `tabular-nums` keeps numeric widths fixed as the page changes.
+- Motion is disabled under `@media (prefers-reduced-motion: reduce)`.
