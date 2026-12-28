@@ -2100,7 +2100,7 @@
         </div>
 
         <div class="visual-card">
-          <div class="visual-label">Interaction test coverage · 10 interactive primitives (storybook/test)</div>
+          <div class="visual-label">Interaction test coverage · 18 interactive components (storybook/test)</div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -2143,10 +2143,34 @@
                   <td>Open portal popover, assert dialog, Escape dismissal</td>
                 </tr>
                 <tr>
+                  <td><strong>Tooltip</strong></td>
+                  <td>76.7%</td>
+                  <td><strong>90.0%</strong></td>
+                  <td>Hover trigger, assert portal tooltip appears, unhover</td>
+                </tr>
+                <tr>
                   <td><strong>SearchInput</strong></td>
                   <td>54.2%</td>
-                  <td><strong>91.7%</strong></td>
+                  <td><strong>95.8%</strong></td>
                   <td>Assert initial value, clear, type new query (100% functions)</td>
+                </tr>
+                <tr>
+                  <td><strong>FileUpload</strong></td>
+                  <td>37.0%</td>
+                  <td><strong>59.3%</strong></td>
+                  <td>Upload mock PDF file and assert filename renders</td>
+                </tr>
+                <tr>
+                  <td><strong>Table</strong></td>
+                  <td>67.6%</td>
+                  <td><strong>73.0%</strong></td>
+                  <td>Sort column header, assert <code>aria-sort="descending"</code>, click row</td>
+                </tr>
+                <tr>
+                  <td><strong>Toast</strong></td>
+                  <td>26.7%</td>
+                  <td><strong>73.3%</strong></td>
+                  <td>Trigger success, error, warning, and info toasts</td>
                 </tr>
                 <tr>
                   <td><strong>Pagination</strong></td>
@@ -2154,19 +2178,16 @@
                   <td><strong>63.2%</strong></td>
                   <td>Next page, assert <code>aria-current="page"</code>, previous page</td>
                 </tr>
-                <tr>
-                  <td><strong>Toast</strong></td>
-                  <td>26.7%</td>
-                  <td><strong>53.3%</strong></td>
-                  <td>Trigger success toast and verify toast renders</td>
-                </tr>
               </tbody>
             </table>
           </div>
           <p class="note-muted" style="margin-top: 12px;">
-            Statement coverage measured via <code>vitest --project=storybook --coverage</code>.
-            <code>SegmentedControl</code> and <code>FilterSortBar</code> also carry <code>play()</code> tests covering
-            option switching and clearing active filters. All 50 test files (60 stories) pass with zero accessibility violations.
+            Scoped to <code>src/components/shared/</code> via <code>vitest.config.ts</code>:
+            <strong>62.8% statements</strong>, <strong>56.9% branches</strong>, <strong>54.4% functions</strong>,
+            and <strong>64.3% lines</strong>. <code>SegmentedControl</code>, <code>FilterSortBar</code>,
+            <code>StageCompactBar</code>, <code>PillNav</code>, <code>SideNavbar</code>,
+            <code>CandidateOverviewHeader</code>, and <code>PageHeader</code> also carry <code>play()</code> tests.
+            All 50 test files (60 stories) pass with zero accessibility violations.
           </p>
         </div>
 
@@ -2208,21 +2229,66 @@
 
         <div class="kpi-strip">
           <div class="kpi-card">
-            <div class="kpi-val">3</div>
-            <div class="kpi-label">Connected portals</div>
+            <div class="kpi-val">−96%</div>
+            <div class="kpi-label">Custom CSS per screen (Recruiter → Internal)</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-val">55</div>
-            <div class="kpi-label">Documented components (44 core)</div>
+            <div class="kpi-val">80%</div>
+            <div class="kpi-label">Component carryover (32/40 reused from Recruiter)</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-val">1,035</div>
-            <div class="kpi-label">Design tokens across 3 tiers</div>
+            <div class="kpi-val">301</div>
+            <div class="kpi-label">Shared component imports across 23 screens</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-val">60/60</div>
             <div class="kpi-label">Storybook tests passing (0 a11y errors)</div>
           </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-label">Compounding leverage · Scaling Bolt from 1 portal to 3</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Portal</th>
+                  <th>Screens</th>
+                  <th>Portal-specific CSS</th>
+                  <th>Per screen</th>
+                  <th>Shared component imports</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Recruiter</strong> <em>(built first)</em></td>
+                  <td>8</td>
+                  <td>6,727 lines</td>
+                  <td>~841 lines/screen</td>
+                  <td>91</td>
+                </tr>
+                <tr>
+                  <td><strong>Employer</strong> <em>(built second)</em></td>
+                  <td>7</td>
+                  <td>2,993 lines</td>
+                  <td>~428 lines/screen <strong>(−49%)</strong></td>
+                  <td>104</td>
+                </tr>
+                <tr>
+                  <td><strong>Internal</strong> <em>(built third)</em></td>
+                  <td>8</td>
+                  <td>249 lines</td>
+                  <td>~31 lines/screen <strong>(−96%)</strong></td>
+                  <td>106</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note-muted" style="margin-top: 12px;">
+            Out of 40 shared components used in Employer and Internal, <strong>32 (80%)</strong> already existed from the
+            Recruiter Portal. <strong>22 components</strong> power all 3 portals and <strong>11 more</strong> power 2
+            portals, meaning <strong>33 of 42 (79%)</strong> portal-used shared components serve multiple portals.
+          </p>
         </div>
 
         <details class="hood-toggle">

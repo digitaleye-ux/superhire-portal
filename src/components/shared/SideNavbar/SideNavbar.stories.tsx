@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { BriefcaseBusinessIcon, LayoutGridIcon, UsersRoundIcon } from "@/components/shared/Icon";
 import { SideNavbar } from "./SideNavbar";
 import logoAsset from "./assets/logo.svg";
@@ -36,5 +37,12 @@ export const Default: Story = {
         </div>
       </div>
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Jobs" }));
+    await expect(canvas.getByText("Active section:").parentElement).toHaveTextContent("Active section: jobs");
+    await userEvent.click(canvas.getByRole("button", { name: "Team" }));
+    await expect(canvas.getByText("Active section:").parentElement).toHaveTextContent("Active section: team");
   },
 };

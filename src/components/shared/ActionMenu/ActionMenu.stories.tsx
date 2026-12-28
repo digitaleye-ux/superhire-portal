@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { CopyIcon, EditIcon, MoreVerticalIcon, PauseIcon } from "@/components/shared/Icon";
 import { IconButton } from "@/components/shared/IconButton";
 import { ActionMenu } from "./ActionMenu";
@@ -48,14 +48,19 @@ export const Default: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    // Close via Escape, reopen via trigger, then select an item.
+    // Wait for the menu and its Escape listener to mount.
+    await expect(await canvas.findByRole("menu")).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
-    await expect(canvas.queryByRole("menu")).toBeNull();
+    await waitFor(() => {
+      expect(canvas.queryByRole("menu")).toBeNull();
+    });
     const trigger = canvas.getByRole("button", { name: "Job options" });
     await userEvent.click(trigger);
-    const menu = canvas.getByRole("menu");
+    const menu = await canvas.findByRole("menu");
     await expect(menu).toBeInTheDocument();
     await userEvent.click(within(menu).getByRole("menuitem", { name: /Edit role/i }));
-    await expect(canvas.queryByRole("menu")).toBeNull();
+    await waitFor(() => {
+      expect(canvas.queryByRole("menu")).toBeNull();
+    });
   },
 };

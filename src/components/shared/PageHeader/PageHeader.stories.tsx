@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { Button } from "@/components/shared/Button";
 import { PlusIcon } from "@/components/shared/Icon";
 import { PageHeader } from "./PageHeader";
@@ -19,5 +20,11 @@ export const Default: Story = {
     title: "Explore roles",
     search: { placeholder: "Search roles, skills..." },
     actions: <Button leadingIcon={<PlusIcon size="sm" />}>Post job</Button>,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("searchbox");
+    await userEvent.type(input, "React");
+    await expect(input).toHaveValue("React");
   },
 };

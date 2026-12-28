@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { StageCompactBar } from "./StageCompactBar";
 import type { StagePrototypeProps } from "./types";
 
@@ -74,4 +75,14 @@ export const Default: Story = {
       </div>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const moveRound = canvas.getByRole("button", { name: /Move to Round 3/i });
+    await userEvent.click(moveRound);
+    const cancel = canvas.queryByRole("button", { name: /Cancel/i });
+    if (cancel) {
+      await expect(cancel).toBeInTheDocument();
+      await userEvent.click(cancel);
+    }
+  },
 };

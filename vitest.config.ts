@@ -25,5 +25,14 @@ export default defineConfig({
       instances: [{ browser: "chromium" }],
     },
     setupFiles: [".storybook/vitest.setup.ts"],
+    coverage: {
+      include: ["src/components/shared/**/*.{ts,tsx}"],
+      exclude: [
+        "src/components/shared/**/*.stories.{ts,tsx}",
+        "src/components/shared/**/*.types.ts",
+        "src/components/shared/**/index.ts",
+        "src/components/shared/**/types.ts",
+      ],
+    },
   },
 });

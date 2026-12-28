@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { FileUpload } from "./FileUpload";
 
 const meta: Meta<typeof FileUpload> = {
@@ -34,5 +35,14 @@ export const Default: Story = {
         />
       </div>
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvasElement.querySelector('input[type="file"]') as HTMLInputElement;
+    const mockFile = new File(["resume content"], "aarav-mehta-resume.pdf", {
+      type: "application/pdf",
+    });
+    await userEvent.upload(input, mockFile);
+    await expect(canvas.getByText("aarav-mehta-resume.pdf")).toBeInTheDocument();
   },
 };

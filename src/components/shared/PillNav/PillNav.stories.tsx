@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { PillNav } from "./PillNav";
 
 const meta: Meta<typeof PillNav> = {
@@ -29,5 +30,14 @@ export const Default: Story = {
         ]}
       />
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const expBtn = canvas.getByRole("button", { name: /Experience/i });
+    await userEvent.click(expBtn);
+    await expect(expBtn).toHaveAttribute("aria-current", "location");
+    const skillsBtn = canvas.getByRole("button", { name: "Skills" });
+    await userEvent.click(skillsBtn);
+    await expect(skillsBtn).toHaveAttribute("aria-current", "location");
   },
 };

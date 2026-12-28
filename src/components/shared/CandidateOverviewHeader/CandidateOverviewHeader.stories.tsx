@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { buildDetail } from "@/proto/candidate-panel/data";
 import { DUMMY_CANDIDATE_ITEMS } from "@/proto/candidate-cards/data";
 import { CandidateOverviewHeader } from "./CandidateOverviewHeader";
@@ -58,4 +59,13 @@ export const Default: Story = {
       </div>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const profileTab = canvas.getByRole("tab", { name: /profile/i });
+    await userEvent.click(profileTab);
+    await expect(profileTab).toHaveAttribute("aria-selected", "true");
+    const statusTab = canvas.getByRole("tab", { name: /status/i });
+    await userEvent.click(statusTab);
+    await expect(statusTab).toHaveAttribute("aria-selected", "true");
+  },
 };

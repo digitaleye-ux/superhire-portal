@@ -134,7 +134,7 @@ Figma (document)  →  Storybook (play)  →  verify:ds (guard on every merge)
 - **1-to-1 with real code:** I refused to invent "concept" variants in Figma that did not exist in the codebase. Every documented variant maps directly to what engineers actually ship.
 - **A quiet safety net:** An automated check (`npm run verify:ds`) catches stray hex codes, undefined tokens, or bypassed icons before changes merge, so the rules stay intact even on busy weeks.
 - **Automated accessibility and interaction checks:** Storybook's test runner (`@storybook/addon-vitest` with Playwright Chromium) runs all 60 stories with `@storybook/addon-a11y` set to `"error"`. That surfaced 17 WCAG AA violations across 13 components. Fixing the shared root causes cleared all 17: switching `--avatar-danger-subtle-fg` and `--kpi-card-trend-down-fg` from 4.41:1 (`--color-fg-danger`) to `--color-fg-danger-hover`, moving `Dropdown`'s trigger onto a native `<button>` so the clear button is no longer nested, switching clickable record cards to `role="group"`, replacing bare `aria-label` spans in `RollingNumber` with `.srOnly` text, adding `role="img"` to `MilestoneNode` and `CommissionInfoIcon`, and fixing duplicate landmarks and `BarChart` labels.
-- **Playwright `play()` interaction tests:** Added real user-flow tests using `storybook/test` to 10 core interactive primitives (Escape dismissal, portal dialogs, checkbox toggles, clearing inputs, pagination, and toast triggers), lifting statement coverage on `ActionMenu` (33.9% to 76.8%), `Dropdown` (32.7% to 76.7%), `Drawer` (47.2% to 83.3%), `Modal` (50.0% to 85.3%), `Popover` (48.5% to 86.8%), `SearchInput` (54.2% to 91.7%), `Pagination` (57.9% to 63.2%), and `Toast` (26.7% to 53.3%).
+- **Playwright `play()` interaction tests:** Added real user-flow tests using `storybook/test` to 18 interactive components (Escape dismissal, portal dialogs, checkbox toggles, file upload, tooltips, table sorting, clearing inputs, pagination, tab switching, and toast triggers), lifting scoped design-system coverage (`src/components/shared/`) to **62.8% statements / 64.3% lines**. Highlights include `ActionMenu` (33.9% to 76.8%), `Dropdown` (32.7% to 76.7%), `Drawer` (47.2% to 83.3%), `Modal` (50.0% to 85.3%), `Popover` (48.5% to 86.8%), `Tooltip` (76.7% to 90.0%), `SearchInput` (54.2% to 95.8%), `Toast` (26.7% to 73.3%), `FileUpload` (37.0% to 59.3%), and `Table` (67.6% to 73.0%).
 - **Storybook structure & visual regression:** Grouped all 49 component story files into 7 functional categories (`Actions`, `Forms`, `Data Display`, `Navigation`, `Layout`, `Feedback`, `Overlays`), standardized single-story exports to `Default`, extracted a shared `<Card variant="compact">` shell across 4 domain cards (removing ~210 lines of duplicated CSS), and installed `@chromatic-com/storybook` for visual regression checks.
 
 <!-- VIDEO: 05 Storybook Playground Walkthrough
@@ -151,7 +151,15 @@ Bolt sped up both sides. I stopped second-guessing whether to reuse a component 
 
 For the developers, one source of truth plus Storybook meant building and testing each component in isolation instead of interpreting a mockup. The basic questions, which color, what padding, what spacing, stopped coming, because it was all documented, so there was less to catch in QA.
 
-**3** connected portals · **55** documented components (44 core) · **1,035** design tokens · **60/60** Storybook tests passing (0 a11y errors)
+**−96%** custom CSS per screen (Recruiter → Internal) · **80%** component carryover (32/40 reused from Recruiter) · **301** shared component imports across 23 screens · **60/60** Storybook tests passing (0 a11y errors)
+
+| Portal | Screens | Portal-specific CSS | Per screen | Shared component imports |
+| :--- | :---: | :---: | :---: | :---: |
+| **Recruiter** *(built first)* | 8 | 6,727 lines | ~841 lines/screen | 91 |
+| **Employer** *(built second)* | 7 | 2,993 lines | ~428 lines/screen (−49%) | 104 |
+| **Internal** *(built third)* | 8 | 249 lines | ~31 lines/screen (−96%) | 106 |
+
+Out of 40 shared components used in the Employer and Internal portals, **32 (80%)** already existed from the Recruiter Portal. **22** components power all 3 portals (`Avatar`, `Badge`, `Button`, `CandidateCard`, `Card`, `Divider`, `Drawer`, `Dropdown`, `Icon`, `IconButton`, `Input`, `KpiCard`, `LinkButton`, `NotesPrivateScratchpad`, `PipelineFunnel`, `SearchInput`, `Switch`, `Tab`, `Table`, `Tag`, `Textarea`, `Toast`), and **11** more power 2 portals, meaning **33 of 42 (79%)** portal-used shared components serve multiple portals.
 
 <!-- SCREENSHOT: 06 Three Portals Sharing Bolt
      Capture: Side-by-side crops of Recruiter, Employer, and Internal views reusing the same buttons, badges, tags, tables, and drawers.

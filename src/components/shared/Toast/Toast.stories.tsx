@@ -30,5 +30,11 @@ export const Default: Story = {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(canvas.getByRole("button", { name: "Success" }));
     await expect(await body.findByText("Candidate saved")).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Error" }));
+    await expect(await body.findByText("Failed to save")).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Warning" }));
+    await expect(await body.findByText("1 slot remaining")).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Info" }));
+    await expect(await body.findByText("Review in progress")).toBeInTheDocument();
   },
 };
