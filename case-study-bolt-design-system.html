@@ -1539,9 +1539,9 @@
         <li><a class="toc-link" href="#act-1">The Cost of No System</a></li>
         <li><a class="toc-link" href="#act-2">The Audit</a></li>
         <li><a class="toc-link" href="#act-3">Foundation</a></li>
-        <li><a class="toc-link" href="#act-4">How Pieces Became Screens</a></li>
         <li><a class="toc-link" href="#hardest">The Hardest Part</a></li>
-        <li><a class="toc-link" href="#act-5">Keeping It Honest</a></li>
+        <li><a class="toc-link" href="#scaling">Scaling to 3 Portals</a></li>
+        <li><a class="toc-link" href="#act-5">Hardening the System</a></li>
         <li><a class="toc-link" href="#outcome">Impact</a></li>
         <li><a class="toc-link" href="#learnings">Learnings</a></li>
       </ul>
@@ -1565,20 +1565,20 @@
           </div>
           <div>
             <span class="meta-label">System</span>
-            <div class="meta-value">1,035 Tokens · 55 Docs</div>
-            <div class="meta-sub">44 core components · Figma docs · Storybook</div>
+            <div class="meta-value">1,035 Style Settings · 56 Folders</div>
+            <div class="meta-sub">50 Storybook entries · 60 stories · 60/60 stories passing</div>
           </div>
         </div>
 
         <p>
-          We were building one hiring platform with three different portals: one for
+          We were building one hiring platform with three separate websites: one for
           <strong>recruiters</strong>, one for <strong>employers</strong>, and one for our
           <strong>internal team</strong>.
         </p>
         <p>
-          To get the first version of the Recruiter Portal out the door, we skipped the design
-          system and jumped straight into screens. It worked for shipping v1. Then we looked
-          around at what it actually cost to keep building that way.
+          To launch the first version of the Recruiter Portal quickly, we skipped building a shared
+          kit and jumped straight into designing individual screens. That worked for launch. Then we
+          saw how slow and messy it was to keep building that way.
         </p>
 
         <figure class="video-figure video-figure--hero" data-mode="autoplay">
@@ -1603,23 +1603,25 @@
       <!-- CONTEXT -->
       <section id="context" class="section-block">
         <span class="eyebrow">Context</span>
-        <h2>One system spanning a three-portal ecosystem.</h2>
+        <h2>One kit powering three connected portals.</h2>
         <p>
-          SuperHire helps companies hire double-vetted, interview-ready candidates through freelance
-          recruiters and recruitment agencies. The platform runs on three portals: Recruiter,
-          Employer, and Internal. We started manually, with no software at all. The Recruiter Portal
-          came first, feeding candidates into a basic internal dashboard our developers built without
-          design, and the Employer Portal followed. All three evolved over two years
-          (Jan 2022 - Jan 2024). This case study covers Bolt, the design system that sits underneath
-          all three and keeps them looking and behaving like one product.
+          SuperHire helps companies hire vetted candidates through freelance recruiters and
+          agencies. The platform runs on three portals: Recruiter, Employer, and Internal. We
+          started doing everything by hand, with no software at all. The Recruiter Portal came
+          first, feeding candidates into a basic dashboard our developers built without design, and
+          the Employer Portal followed. All three grew over two years (Jan 2022 - Jan 2024). This
+          case study is about <strong>Bolt</strong>: the shared kit of colors, text styles, buttons,
+          and layouts that sits underneath all three portals so they look and behave like one
+          product.
         </p>
 
         <h3>How I worked.</h3>
         <p>
-          I was the only designer. I built the entire system in Figma, tokens, components, states, and
-          documentation, working directly with four engineers who consumed it in React. The structure
-          wasn't planned up front. It came from auditing the screens we had already shipped, watching
-          where they drifted, and reworking the system around what the product actually used.
+          I was the only designer. I built the entire kit in Figma (colors, reusable pieces, states
+          like hover and error, and written guides) while working directly with four engineers who
+          turned those pieces into real code. The plan didn't start on a whiteboard. It came from
+          looking closely at the screens we had already built, noticing where they didn't match, and
+          cleaning things up as the product grew.
         </p>
       </section>
 
@@ -1629,12 +1631,12 @@
         <h2>The short version</h2>
         <div class="callout">
           <p>
-            Before repeating our v1 guesswork on the Employer and Internal portals, I paused and
-            built <strong>Bolt</strong> from scratch. I audited the Recruiter Portal we had (6 pages
-            and 3 drawer flows), separated raw colors from their actual jobs, mapped every interactive
-            state upfront, and paired Figma 1-to-1 with Storybook and written docs. The library
-            started with 44 core components and grew to 55 documented pieces across all three
-            portals.
+            Before repeating our early guesswork on the Employer and Internal portals, I paused and
+            built <strong>Bolt</strong> from scratch. I checked every screen of the Recruiter Portal
+            (6 pages and 3 pop-over flows), separated raw colors from what they are used for,
+            planned every state upfront, and matched Figma directly with live previews in Storybook.
+            The library grew to 56 shared folders (50 Storybook entries, 60 stories) across all
+            three portals.
           </p>
         </div>
       </section>
@@ -1642,33 +1644,33 @@
       <!-- ACT 1: THE TAX OF MOVING FAST -->
       <section id="act-1" class="section-block">
         <span class="eyebrow">The Cost of No System</span>
-        <h2>When moving fast started costing us twice</h2>
+        <h2>The problem with no shared kit</h2>
         <p>
-          Without a shared library, every new screen felt like starting from a blank page.
-          Engineers had to open static designs and hunt down colors, spacing, font sizes, and
-          button styles by hand. With the <strong>Employer Portal</strong> next in line and the
-          <strong>Internal Portal</strong> right behind it, repeating that habit meant
-          multiplying every small crack across three products.
+          Without a shared library, every new screen felt like starting over. Engineers had to open
+          static designs and look up colors, spacing, font sizes, and button styles by hand every
+          time. With the <strong>Employer Portal</strong> next in line and the
+          <strong>Internal Portal</strong> right behind it, repeating that habit meant every small
+          mistake would get copied across three products.
         </p>
         <div class="card-grid-3">
           <div class="info-card">
-            <h3>Visual drift</h3>
-            <p>Buttons, forms, and spacing shifted slightly from screen to screen. Under tight deadlines, hover, focus,
-              disabled, and error states were easy to forget.</p>
+            <h3>Things stopped matching</h3>
+            <p>Buttons, forms, and spacing looked slightly different from screen to screen. Under tight deadlines,
+              details like hover, disabled, and error states were easy to forget.</p>
           </div>
           <div class="info-card">
-            <h3>Slack ping-pong</h3>
-            <p>Designers and developers lost focus checking the same small questions: <em>Which gray goes here? Is this
-                badge clickable? What happens on error?</em></p>
+            <h3>Constant Slack questions</h3>
+            <p>Designers and developers kept losing focus answering the same small questions: <em>Which gray goes here?
+                Is this label clickable? What happens when this box has an error?</em></p>
           </div>
           <div class="info-card">
-            <h3>Rebuilding the basics</h3>
-            <p>Engineers kept re-coding the same tables, filters, drawers, and modals instead of shipping features. One
-              tiny fix meant touching dozens of places.</p>
+            <h3>Rebuilding the same basics</h3>
+            <p>Engineers kept writing fresh code for the same tables, filters, side panels, and pop-ups instead of
+              building new features. One small visual change meant editing dozens of files.</p>
           </div>
         </div>
         <div class="callout">
-          <p>A design system stops a team from arguing about the basics every single sprint.</p>
+          <p>A shared kit stops a team from having the same tiny debate every single week.</p>
         </div>
       </section>
 
@@ -1878,8 +1880,8 @@
 
           <p class="note-muted" style="margin-top: 14px;">
             One primitive feeds four semantic roles, which feed component tokens, which paint the live
-            UI. In all, <strong>1,035 tokens</strong> across three tiers (162 primitive, 237 semantic,
-            643 component), enforced by <code>npm run verify:ds</code>.
+            UI. In all, <strong>1,035 unique tokens</strong> (1,042 declarations: 162 primitive, 237 semantic,
+            643 component), enforced by <code>npm run verify:ds</code> across 75 CSS files and 280 TS/TSX files.
           </p>
         </div>
 
@@ -1976,43 +1978,28 @@
           </figure>
         </div>
 
-      </section>
-
-      <!-- ACT 4: COMPOSABILITY (CORE + DOMAIN) -->
-      <section id="act-4" class="section-block">
-        <span class="eyebrow">How Pieces Became Screens</span>
-        <h2>Two flat buckets, named for what they are</h2>
+        <h3 style="margin-top: 24px;">Two flat buckets instead of complex tiers</h3>
         <p>
-          Rather than the multi-level <em>atoms / molecules / organisms</em> hierarchy of atomic
-          design, Bolt uses two flat buckets named for their job. It keeps Figma and Storybook easy
-          to search and avoids debates about which tier something belongs to.
+          Instead of multi-level <em>atoms / molecules / organisms</em> folders, Bolt keeps just two
+          buckets named for what they do so anyone can find pieces fast.
         </p>
 
         <div class="card-grid-2">
           <div class="info-card">
-            <h3>Core Components (44)</h3>
+            <h3>Core Components</h3>
             <p>Reusable anywhere across SuperHire: <code>Button</code>, <code>Input</code>, <code>Badge</code>,
               <code>Tag</code>, <code>Modal</code>, <code>Table</code>.
             </p>
           </div>
           <div class="info-card">
-            <h3>Domain Patterns (11)</h3>
+            <h3>Domain Patterns</h3>
             <p>Built by snapping core pieces together for hiring workflows: <code>JobCard</code>,
-              <code>CandidateCard</code>, <code>EmployerJobCard</code>, <code>HiringProgressTracker</code>.
+              <code>CandidateCard</code>, <code>EmployerJobCard</code>, <code>EmployerCandidateCard</code>,
+              <code>HiringProgressTracker</code>, <code>StageCompactBar</code>.
             </p>
           </div>
         </div>
 
-        <div class="flow-strip" aria-label="Progression from tokens to portal screens">
-          <div class="flow-node"><span class="flow-count">1,035</span><span class="flow-title">Tokens</span></div>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="flow-node"><span class="flow-count">44</span><span class="flow-title">Core Components</span></div>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="flow-node flow-node--brand"><span class="flow-count">11</span><span class="flow-title">Domain
-              Patterns</span></div>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="flow-node"><span class="flow-count">3</span><span class="flow-title">Portal Screens</span></div>
-        </div>
       </section>
 
       <!-- THE HARDEST PART -->
@@ -2032,75 +2019,103 @@
           re-architected color and spacing into tokens. Worth doing, but a lot of time spent catching
           my own system up to the tools.
         </p>
+      </section>
+
+      <!-- SCALING FROM ONE PORTAL TO THREE -->
+      <section id="scaling" class="section-block">
+        <span class="eyebrow">Scaling From One Portal to Three</span>
+        <h2>Each new portal needed dramatically less custom code.</h2>
+        <p>
+          Once the Recruiter Portal stabilized on Bolt, the real test was building the
+          <strong>Employer</strong> and <strong>Internal</strong> portals on top of the same
+          library. That is where the payoff became measurable.
+        </p>
 
         <div class="visual-card">
-          <div class="visual-label">Riding two Figma releases while the system was live</div>
-          <div class="flow-strip" aria-label="Figma releases adopted while building Bolt">
-            <div class="flow-node"><span class="flow-count">Config 2022</span><span class="flow-title">Component properties</span></div>
-            <span class="flow-arrow" aria-hidden="true">→</span>
-            <div class="flow-node"><span class="flow-count">Rebuild</span><span class="flow-title">Collapse hand-drawn variants</span></div>
-            <span class="flow-arrow" aria-hidden="true">→</span>
-            <div class="flow-node"><span class="flow-count">Config 2023</span><span class="flow-title">Variables &amp; modes</span></div>
-            <span class="flow-arrow" aria-hidden="true">→</span>
-            <div class="flow-node flow-node--brand"><span class="flow-count">Rebuild</span><span class="flow-title">Re-architect into tokens</span></div>
+          <div class="visual-label">Reusing Bolt across all 3 portals</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Portal</th>
+                  <th>Reused components</th>
+                  <th>New components</th>
+                  <th>Extra styling per screen</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Recruiter</strong> <em>(1st)</em></td>
+                  <td>—</td>
+                  <td>34 built</td>
+                  <td>~841 lines</td>
+                </tr>
+                <tr>
+                  <td><strong>Employer</strong> <em>(2nd)</em></td>
+                  <td><strong>89%</strong> (31/35)</td>
+                  <td>4 new</td>
+                  <td>~428 lines <strong>(−49%)</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Internal</strong> <em>(3rd)</em></td>
+                  <td><strong>86%</strong> (24/28)</td>
+                  <td>4 new</td>
+                  <td>~31 lines <strong>(−96%)</strong></td>
+                </tr>
+              </tbody>
+            </table>
           </div>
+          <p class="note-muted" style="margin-top: 12px;">
+            Each new portal reused almost everything already built. <strong>22 components</strong> appear in all 3 portals.
+            (42 used directly in portal screens + 14 shell and ready-to-use components = 56 total.)
+          </p>
         </div>
       </section>
 
-      <!-- ACT 5: EARNING TRUST -->
+      <!-- ACT 5: HARDENING THE SYSTEM -->
       <section id="act-5" class="section-block">
-        <span class="eyebrow">Keeping It Honest</span>
-        <h2>Keeping Figma, code, and docs telling the same story</h2>
+        <span class="eyebrow">Hardening the System</span>
+        <h2>Scaling exposed duplication and accessibility debt, so I fixed the system itself.</h2>
         <p>
-          A gorgeous Figma file sitting in a forgotten tab is not a design system. For Bolt to
-          actually get used, it had to stay honest with the product and easy to check on a busy
-          week.
+          Adding more components and portals made early shortcuts obvious. One fix led naturally to
+          the next: consolidate duplicated shells, enforce blocking accessibility checks, test real
+          user interactions, and guard every merge visually and automatically.
         </p>
-        <div class="flow-strip" aria-label="Documentation flow from Figma to Storybook to shipped code">
+        <div class="flow-strip" aria-label="Documentation flow from Figma to Storybook to Chromatic to shipped code">
           <div class="flow-node"><span class="flow-count">Document</span><span class="flow-title">Figma</span></div>
           <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="flow-node"><span class="flow-count">Play</span><span class="flow-title">Storybook</span></div>
+          <div class="flow-node"><span class="flow-count">Play &amp; a11y</span><span class="flow-title">Storybook</span></div>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-node"><span class="flow-count">Visual review</span><span class="flow-title">Chromatic</span></div>
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="flow-node flow-node--brand"><span class="flow-count">Guard</span><span
               class="flow-title">verify:ds on every merge</span></div>
         </div>
         <div class="card-grid-2">
           <div class="info-card">
-            <h3>Figma is the home of the docs</h3>
-            <p>Foundations, component usage, variants, and token bindings all live in Figma, where the design work
-              already happens. One place to look, not a forgotten tab.</p>
+            <h3>1. Cleaned up the library</h3>
+            <p>Combined four duplicate card frames into one, cutting <strong>~210 lines</strong> of repeated styling.
+              Organized Storybook into 7 clear groups and added motion guides to every page.</p>
           </div>
           <div class="info-card">
-            <h3>Storybook is the developer playground</h3>
-            <p>Engineers poke the real components, every variant and state, live from the shipped code, with the
-              documentation sitting right alongside them.</p>
+            <h3>2. Fixed 17 accessibility issues</h3>
+            <p>Turned on automatic checks that flagged <strong>17 contrast, label, and keyboard issues</strong>.
+              Fixing the shared colors and controls cleared them all at once.</p>
           </div>
           <div class="info-card">
-            <h3>1-to-1 with real code</h3>
-            <p>I skipped invented "concept" variants in Figma. Every documented variant maps cleanly to what engineers
-              actually ship.</p>
+            <h3>3. Tested real actions</h3>
+            <p>Added automated tests to <strong>18 interactive pieces</strong> (clicking, typing, closing menus,
+              uploading files) so key user flows work reliably.</p>
           </div>
           <div class="info-card">
-            <h3>A quiet safety net</h3>
-            <p>An automated check (<code>npm run verify:ds</code>) catches stray hex codes and broken tokens before
-              anything merges.</p>
-          </div>
-          <div class="info-card">
-            <h3>0 accessibility errors</h3>
-            <p>Storybook runs 60 Playwright tests with <code>a11y: { test: "error" }</code>. Fixing shared token contrast,
-              nested controls, ARIA roles, and landmarks cleared all 17 WCAG AA violations across 13 components.</p>
-          </div>
-          <div class="info-card">
-            <h3>Consolidated Storybook</h3>
-            <p>49 component story files grouped into 7 standard categories (<code>Actions</code>, <code>Forms</code>,
-              <code>Data Display</code>, <code>Navigation</code>, <code>Layout</code>, <code>Feedback</code>,
-              <code>Overlays</code>), plus a shared <code>&lt;Card variant="compact"&gt;</code> shell and
-              <code>@chromatic-com/storybook</code> for visual checks.</p>
+            <h3>4. Checked every visual change</h3>
+            <p>Published all <strong>60 stories</strong> to Chromatic to spot accidental design shifts before
+              launch, backed by an automatic color check on every update.</p>
           </div>
         </div>
 
         <div class="visual-card">
-          <div class="visual-label">Interaction test coverage · 18 interactive components (storybook/test)</div>
+          <div class="visual-label">Highlights · Automated tests across 18 interactive components</div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -2108,88 +2123,86 @@
                   <th>Component</th>
                   <th>Before</th>
                   <th>After</th>
-                  <th>What <code>play()</code> verifies</th>
+                  <th>What the test checks</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>ActionMenu</strong></td>
-                  <td>33.9%</td>
-                  <td><strong>76.8%</strong></td>
-                  <td>Escape dismissal, reopen trigger, select menu item (100% functions)</td>
-                </tr>
-                <tr>
-                  <td><strong>Dropdown</strong></td>
-                  <td>32.7%</td>
-                  <td><strong>76.7%</strong></td>
-                  <td>Open listbox, toggle checkbox option, Escape close, clear selection</td>
-                </tr>
-                <tr>
-                  <td><strong>Drawer</strong></td>
-                  <td>47.2%</td>
-                  <td><strong>83.3%</strong></td>
-                  <td>Open portal drawer, assert dialog, close</td>
-                </tr>
-                <tr>
-                  <td><strong>Modal</strong></td>
-                  <td>50.0%</td>
-                  <td><strong>85.3%</strong></td>
-                  <td>Open portal modal, assert dialog, cancel/close</td>
-                </tr>
-                <tr>
-                  <td><strong>Popover</strong></td>
-                  <td>48.5%</td>
-                  <td><strong>86.8%</strong></td>
-                  <td>Open portal popover, assert dialog, Escape dismissal</td>
+                  <td><strong>SearchInput</strong></td>
+                  <td>54.2%</td>
+                  <td><strong>95.8%</strong></td>
+                  <td>Check starting text, clear it, type a new search</td>
                 </tr>
                 <tr>
                   <td><strong>Tooltip</strong></td>
                   <td>76.7%</td>
                   <td><strong>90.0%</strong></td>
-                  <td>Hover trigger, assert portal tooltip appears, unhover</td>
+                  <td>Hover button, confirm hint appears, move away</td>
                 </tr>
                 <tr>
-                  <td><strong>SearchInput</strong></td>
-                  <td>54.2%</td>
-                  <td><strong>95.8%</strong></td>
-                  <td>Assert initial value, clear, type new query (100% functions)</td>
+                  <td><strong>Popover</strong></td>
+                  <td>48.5%</td>
+                  <td><strong>86.8%</strong></td>
+                  <td>Open floating panel, close with Escape</td>
                 </tr>
                 <tr>
-                  <td><strong>FileUpload</strong></td>
-                  <td>37.0%</td>
-                  <td><strong>59.3%</strong></td>
-                  <td>Upload mock PDF file and assert filename renders</td>
+                  <td><strong>Modal</strong></td>
+                  <td>50.0%</td>
+                  <td><strong>85.3%</strong></td>
+                  <td>Open pop-up, confirm it appears, cancel to close</td>
                 </tr>
                 <tr>
-                  <td><strong>Table</strong></td>
-                  <td>67.6%</td>
-                  <td><strong>73.0%</strong></td>
-                  <td>Sort column header, assert <code>aria-sort="descending"</code>, click row</td>
-                </tr>
-                <tr>
-                  <td><strong>Toast</strong></td>
-                  <td>26.7%</td>
-                  <td><strong>73.3%</strong></td>
-                  <td>Trigger success, error, warning, and info toasts</td>
-                </tr>
-                <tr>
-                  <td><strong>Pagination</strong></td>
-                  <td>57.9%</td>
-                  <td><strong>63.2%</strong></td>
-                  <td>Next page, assert <code>aria-current="page"</code>, previous page</td>
+                  <td><strong>Dropdown</strong></td>
+                  <td>32.7%</td>
+                  <td><strong>76.7%</strong></td>
+                  <td>Open menu, check option, close with Escape, clear</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p class="note-muted" style="margin-top: 12px;">
-            Scoped to <code>src/components/shared/</code> via <code>vitest.config.ts</code>:
-            <strong>62.8% statements</strong>, <strong>56.9% branches</strong>, <strong>54.4% functions</strong>,
-            and <strong>64.3% lines</strong>. <code>SegmentedControl</code>, <code>FilterSortBar</code>,
-            <code>StageCompactBar</code>, <code>PillNav</code>, <code>SideNavbar</code>,
-            <code>CandidateOverviewHeader</code>, and <code>PageHeader</code> also carry <code>play()</code> tests.
-            All 50 test files (60 stories) pass with zero accessibility violations.
+            13 more components also have automated tests (including <code>ActionMenu</code>, <code>Drawer</code>,
+            <code>Toast</code>, <code>Table</code>, <code>FileUpload</code>, and <code>Pagination</code>). Scoped
+            shared-component coverage: <strong>62.75% statements</strong>, <strong>64.31% lines</strong>.
           </p>
         </div>
+
+        <div class="media-grid-2">
+          <figure class="video-figure is-ready" data-mode="image">
+            <div class="video-stage">
+              <img src="case-study-assets/bolt-a11y-before-summary.jpg"
+                alt="Storybook test runner widget showing 60 tests run, Interactions passing, and 17 accessibility violations before fixes" />
+            </div>
+            <figcaption class="video-caption-bar">
+              <p class="video-caption"><strong>Before fix:</strong> Storybook caught 17 WCAG AA violations across 13 components.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="video-figure is-ready" data-mode="image">
+            <div class="video-stage">
+              <img src="case-study-assets/bolt-a11y-avatar-contrast.jpg"
+                alt="Avatar danger subtle color contrast violation at 4.41:1 (#dc2626 on #fef2f2) in Storybook Accessibility panel" />
+            </div>
+            <figcaption class="video-caption-bar">
+              <p class="video-caption"><strong>Token-level fix:</strong> Moving danger subtle text to <code>--color-fg-danger-hover</code> fixed the 4.41:1 miss across components at once.</p>
+            </figcaption>
+          </figure>
+        </div>
+
+        <details class="hood-toggle">
+          <summary>Supporting artifact: Vitest coverage report for <code>src/components/shared/</code></summary>
+          <div class="hood-body">
+            <img src="case-study-assets/bolt-coverage-report.jpg"
+              alt="Vitest Istanbul coverage report scoped to src/components/shared/ showing 62.75% statements and 64.31% lines"
+              style="display: block; width: 100%; height: auto; border-radius: var(--radius-md); border: 1px solid var(--color-border-default);" />
+            <p class="note-muted" style="margin-top: 10px;">
+              Core primitives such as <code>Alert</code>, <code>Badge</code>, <code>Breadcrumb</code>,
+              <code>Button</code>, <code>Checkbox</code>, <code>ConfirmDialog</code>, and <code>Divider</code> hit
+              <strong>100%</strong>, with <code>Card</code> at <strong>92.3%</strong>. Lower rows reflect optional
+              callback branches on domain cards and the deprecated <code>CandidateSortFilterBar</code> preset wrapper.
+            </p>
+          </div>
+        </details>
 
         <figure class="video-figure" data-mode="autoplay">
           <div class="video-stage">
@@ -2230,65 +2243,20 @@
         <div class="kpi-strip">
           <div class="kpi-card">
             <div class="kpi-val">−96%</div>
-            <div class="kpi-label">Custom CSS per screen (Recruiter → Internal)</div>
+            <div class="kpi-label">Less custom CSS in Internal</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-val">80%</div>
-            <div class="kpi-label">Component carryover (32/40 reused from Recruiter)</div>
+            <div class="kpi-label">Reused from Recruiter (32/40)</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-val">301</div>
-            <div class="kpi-label">Shared component imports across 23 screens</div>
+            <div class="kpi-label">Component reuses across 3 portals</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-val">60/60</div>
-            <div class="kpi-label">Storybook tests passing (0 a11y errors)</div>
+            <div class="kpi-label">Stories passing tests &amp; readability</div>
           </div>
-        </div>
-
-        <div class="visual-card">
-          <div class="visual-label">Compounding leverage · Scaling Bolt from 1 portal to 3</div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Portal</th>
-                  <th>Screens</th>
-                  <th>Portal-specific CSS</th>
-                  <th>Per screen</th>
-                  <th>Shared component imports</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Recruiter</strong> <em>(built first)</em></td>
-                  <td>8</td>
-                  <td>6,727 lines</td>
-                  <td>~841 lines/screen</td>
-                  <td>91</td>
-                </tr>
-                <tr>
-                  <td><strong>Employer</strong> <em>(built second)</em></td>
-                  <td>7</td>
-                  <td>2,993 lines</td>
-                  <td>~428 lines/screen <strong>(−49%)</strong></td>
-                  <td>104</td>
-                </tr>
-                <tr>
-                  <td><strong>Internal</strong> <em>(built third)</em></td>
-                  <td>8</td>
-                  <td>249 lines</td>
-                  <td>~31 lines/screen <strong>(−96%)</strong></td>
-                  <td>106</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="note-muted" style="margin-top: 12px;">
-            Out of 40 shared components used in Employer and Internal, <strong>32 (80%)</strong> already existed from the
-            Recruiter Portal. <strong>22 components</strong> power all 3 portals and <strong>11 more</strong> power 2
-            portals, meaning <strong>33 of 42 (79%)</strong> portal-used shared components serve multiple portals.
-          </p>
         </div>
 
         <details class="hood-toggle">

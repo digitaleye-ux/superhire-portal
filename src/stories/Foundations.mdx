@@ -12,7 +12,7 @@ turn feed component tokens. Reference the semantic tokens below in component and
 feature CSS; never reach for `--primitive-*` directly.
 
 This is the single documentation page for the whole Foundations section: color,
-typography, spacing, border radius, elevation, and icons.
+typography, spacing, border radius, elevation, icons, and motion.
 
 ---
 
@@ -109,3 +109,25 @@ them; leave decorative icons unlabeled so they are hidden. For an icon-only
 button, use `IconButton` with an `aria-label` rather than a bare `Icon`.
 
 <Canvas of={Foundations.Icons} />
+
+
+---
+
+## Motion
+
+All interactive timing, easing, press-scale, and overlay transitions are driven
+by shared `--motion-*` tokens defined in `src/tokens/global.css`. Never hardcode
+raw `ms` durations or `transition: all` in component CSS.
+
+| Category | Tokens | Values |
+| :--- | :--- | :--- |
+| **Hover & press** | `--motion-hover-in`, `--motion-hover-out`, `--motion-press`, `--motion-release` | `120ms`, `200ms`, `80ms`, `150ms` |
+| **Press scale** | `--motion-press-scale`, `--motion-press-scale-icon` | `0.97`, `0.95` |
+| **Overlays & sheets** | `--motion-overlay-enter` / `exit`, `--motion-sheet-enter` / `exit` | `250ms` / `150ms`, `400ms` / `250ms` |
+| **Toasts & lists** | `--motion-toast-enter` / `exit`, `--motion-list-enter` / `exit`, `--motion-stagger` | `350ms` / `250ms`, `250ms` / `150ms`, `40ms` |
+| **Easing curves** | `--motion-ease`, `--motion-ease-pop`, `--motion-ease-drawer`, `--motion-ease-swap` | `cubic-bezier(0.22, 1, 0.36, 1)`, `cubic-bezier(0.34, 1.36, 0.64, 1)`, `cubic-bezier(0.32, 0.72, 0, 1)`, `ease-in-out` |
+| **Rolling numbers** | `--motion-rolling-dur`, `--motion-rolling-distance`, `--motion-rolling-blur` | `560ms`, `0.72em`, `0.015em` |
+
+**Reduced motion:** Inside `@media (prefers-reduced-motion: reduce)`, Bolt
+automatically sets press scales to `1` and distances/blurs to `0px` so users who
+prefer less motion get crisp, stationary state changes without losing feedback.

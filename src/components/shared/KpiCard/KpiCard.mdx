@@ -52,3 +52,15 @@ Three surface variants (`default`, `brand`, `subtle`), three sizes (`sm`, `md`,
 
 - Don't use `KpiCard` as a generic record card; use `Card` instead.
 - Don't omit trend direction when displaying positive/negative delta values.
+
+---
+
+## Motion Guidelines
+
+- The card transitions `border-color` and `background-color` using
+  `var(--motion-hover-in)` (120ms) with `var(--motion-ease)`.
+- The top-right arrow indicator transitions `transform` and `color` using
+  `var(--motion-hover-in)` with `var(--motion-ease)`.
+- Metric updates roll via `RollingNumber` (`--motion-rolling-dur`: 560ms).
+- All motion respects `@media (prefers-reduced-motion: reduce)` through the
+  global token overrides in `src/tokens/global.css`.

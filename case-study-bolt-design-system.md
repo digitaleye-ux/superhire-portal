@@ -1,21 +1,21 @@
 ---
 title: "One design system to keep three SuperHire portals in sync"
-description: "How I built the Bolt Design System from scratch so three connected hiring portals could look, feel, and ship like one product."
-date: 2026-12-23
+description: "How I built a shared kit of buttons, forms, colors, and rules so three connected hiring portals looked and worked like one product."
+date: 2026-12-28
 status: "Shipped"
 role: "Founding Product Designer"
-skills: ["Design Systems", "Product Design", "Figma Variables", "Documentation"]
+skills: ["Design Systems", "Product Design", "Figma Variables", "Accessibility", "Documentation"]
 ---
 
 # One design system to keep three SuperHire portals in sync
 
 **SUPERHIRE • BOLT DESIGN SYSTEM**
 
-**Role:** Founding Product Designer · **Scope:** Recruiter, Employer & Internal Portals · **System:** 1,035 tokens, 44 core components (55 documented), documented in Figma with a Storybook playground
+**Role:** Founding Product Designer · **Scope:** Recruiter, Employer & Internal Portals · **System:** 1,035 unique style values · 56 shared component folders (50 Storybook entries, 60 stories) · 60/60 stories passing
 
-We were building one hiring platform with three different portals: one for **recruiters**, one for **employers**, and one for our **internal team**.
+We were building one hiring platform with three separate websites: one for **recruiters**, one for **employers**, and one for our **internal team**.
 
-To get the first version of the Recruiter Portal out the door, we skipped the design system and jumped straight into screens. It worked for shipping v1. Then we looked around at what it actually cost to keep building that way.
+To launch the first version of the Recruiter Portal quickly, we skipped building a shared kit and jumped straight into designing individual screens. That worked for launch. Then we saw how slow and messy it was to keep building that way.
 
 <!-- VIDEO: 01 Hero Walkthrough
      File: case-study-assets/videos/bolt-01-hero-walkthrough.mp4
@@ -25,44 +25,36 @@ To get the first version of the Recruiter Portal out the door, we skipped the de
 
 ## Context
 
-### One system spanning a three-portal ecosystem.
+### One kit powering three connected portals.
 
-SuperHire helps companies hire double-vetted, interview-ready candidates through freelance recruiters and recruitment agencies. The platform runs on three portals: Recruiter, Employer, and Internal. We started manually, with no software at all. The Recruiter Portal came first, feeding candidates into a basic internal dashboard our developers built without design, and the Employer Portal followed. All three evolved over two years (`Jan 2022 - Jan 2024`). This case study covers Bolt, the design system that sits underneath all three and keeps them looking and behaving like one product.
+SuperHire helps companies hire vetted candidates through freelance recruiters and agencies. The platform runs on three portals: Recruiter, Employer, and Internal. We started doing everything by hand, with no software at all. The Recruiter Portal came first, feeding candidates into a basic dashboard our developers built without design, and the Employer Portal followed. All three grew over two years (`Jan 2022 - Jan 2024`). This case study is about **Bolt**: the shared kit of colors, text styles, buttons, and layouts that sits underneath all three portals so they look and behave like one product.
 
 ### How I worked.
 
-I was the only designer. I built the entire system in Figma, tokens, components, states, and documentation, working directly with four engineers who consumed it in React. The structure wasn't planned up front. It came from auditing the screens we had already shipped, watching where they drifted, and reworking the system around what the product actually used.
+I was the only designer. I built the entire kit in Figma (colors, reusable pieces, states like hover and error, and written guides) while working directly with four engineers who turned those pieces into real code. The plan didn't start on a whiteboard. It came from looking closely at the screens we had already built, noticing where they didn't match, and cleaning things up as the product grew.
 
-## The short version
+## The problem with no shared kit
 
-Before repeating our v1 guesswork on the Employer and Internal portals, I paused and built **Bolt** from scratch. I audited the Recruiter Portal we had (6 pages and 3 drawer flows), separated raw colors from their actual jobs, mapped every interactive state upfront, and paired Figma 1-to-1 with Storybook and written docs.
+Without a shared library, every new screen felt like starting over. Engineers had to open static designs and look up colors, spacing, font sizes, and button styles by hand every single time. With the **Employer Portal** next in line and the **Internal Portal** right behind it, repeating that habit meant every small mistake would get copied across three products.
 
-The system started with 44 core shared components and grew to 55 documented components as domain cards joined the library. Today, all three portals share one look, one set of rules, and far fewer back-and-forth Slack messages over tiny UI details.
+Three everyday problems kept slowing us down:
 
-## The cost of no system
+- **Things stopped matching:** Buttons, forms, and spacing looked slightly different from one screen to the next. Under tight deadlines, details like hover, disabled, and error states were easy to forget.
+- **Constant back-and-forth on Slack:** Designers and developers kept losing focus answering the same small questions. *Which gray goes here? Is this label clickable? What happens when this box has an error?*
+- **Rebuilding the same basics:** Engineers kept writing fresh code for the same tables, filters, side panels, and pop-ups instead of building new features. One small visual change meant hunting through dozens of files.
 
-Without a shared library, every new screen felt like starting from a blank page. Engineers had to open static designs and hunt down colors, spacing, font sizes, and button styles by hand. With the **Employer Portal** next in line and the **Internal Portal** right behind it, repeating that habit meant multiplying every small crack across three products.
-
-Three everyday frustrations kept slowing us down:
-
-- **Visual drift:** Buttons, forms, and spacing shifted slightly from one screen to the next. Under tight deadlines, hover, focus, disabled, and error states were easy to forget.
-- **Slack ping-pong:** Designers and developers lost focus checking the same small questions again and again. *Which gray goes here? Is this badge clickable? What happens when this field has an error?*
-- **Rebuilding the basics:** Engineers kept re-coding the same tables, filters, drawers, and modals instead of shipping product features. One tiny fix meant touching dozens of places.
-
-> A design system stops a team from arguing about the basics every single sprint.
+> A shared kit stops a team from having the same tiny debate every single week.
 
 ## The audit
 
-My rule was simple: if a pattern showed up on more than one page, it became a component; if it was genuinely one-off, it stayed local.
+My rule was simple: if something appeared on more than one page, I turned it into a reusable piece. If it only appeared once, I left it alone.
 
-Rather than inventing components up front, I started with the screens I already had: the first version of the Recruiter Portal. I went page by page, looking for the patterns that repeated. The goal was to standardize usage, not to spin up a fresh component for every one-off case.
+Instead of guessing what we might need, I went page by page through all **9 views** of the Recruiter Portal (6 pages and 3 pop-over flows) to see what actually repeated:
 
-The repetition was the whole argument. Most components repeated across views, so those earned a place in the library first. The handful that didn't, I turned into components only where they needed to scale to the Employer and Internal portals later. I worked through all **9 views** (6 pages and 3 drawer flows) this way to see which building blocks actually carried the product:
-
-- **Boring pieces did the heavy lifting:** Icon (`100%`), Button (`89%`), Badge (`67%`), and Icon Button (`67%`) showed up across nearly every view. Getting everyday controls right mattered far more than perfecting a rare chart.
-- **Repetition came in two levels:** the atoms above, and domain cards like `JobCard` and `CandidateCard` that recur across the listing views and are themselves assembled from those atoms. The atoms earned a spot in the core library; the cards became reusable domain patterns.
-- **Ad-hoc leaks surfaced immediately:** The audit caught **34 raw buttons**, **12 raw dividers**, and **5 raw inputs** hiding inside feature screens, ready to drift the next time someone edited them.
-- **8 missing gaps made the list early:** `Alert`, `Skeleton`, `Spinner`, `ConfirmDialog`, `Popover`, `Pagination`, `Breadcrumb`, and `ProgressBar` were specced before future screens had to invent one-off workarounds.
+- **Everyday basics did most of the work:** Icons (`100%`), Buttons (`89%`), status labels (`67%`), and icon-only buttons (`67%`) appeared almost everywhere. Getting those boring pieces right mattered way more than perfecting a rare chart.
+- **Two levels of reuse:** Simple building blocks (like buttons and badges) showed up inside bigger repeated pieces (like job cards and candidate cards).
+- **Hidden one-offs popped right out:** I found **34 custom buttons**, **12 hand-drawn divider lines**, and **5 custom text boxes** sitting inside individual screens, waiting to drift out of sync.
+- **8 missing pieces made the list early:** Alerts, loading placeholders, spinners, confirmation pop-ups, floating panels, page numbers, navigation trails, and progress bars were planned before teams invented their own versions.
 
 <!-- SCREENSHOT: 02 Priority Matrix & Component Inventory
      Capture: Clean 2x2 priority matrix (P0-P3) grounded in docs/design-system/component-inventory-and-prioritization.md.
@@ -72,70 +64,122 @@ The repetition was the whole argument. Most components repeated across views, so
 
 ### Three simple layers so one change updates everything.
 
-Instead of painting raw colors directly onto every button and card, Bolt organizes its tokens into three layers, and everything flows in one direction with no shortcuts. Raw values stay private, global roles give them meaning, and component tokens wire straight into the UI across all three portals.
+Think of styling like paint in a house. Instead of writing a raw color code onto every single button and card, Bolt separates style choices into three layers that flow in one direction:
 
-Take color. One raw violet (`#6938EF`) feeds three separate jobs, solid button fills, brand text and icons, and focus rings, and each job can change on its own. Make brand text darker for readability and the button fills and focus rings stay exactly where they are.
+1. **Raw values** (the actual colors and sizes, kept private in one place).
+2. **Roles** (what a value is *for*, like "brand text" or "danger text").
+3. **Component settings** (exact assignments for each piece, like "primary button background when hovered").
 
-The naming convention is the shape of that chain. Every component token reads left to right like a sentence: `--{component}-{variant}-{property}-{state}`. So `--button-primary-bg-hover` means *"the background of a primary button when hovered."*
+That separation matters because one purple (`#6938EF`) can do different jobs: button fills, link text, and focus outlines. If we need to make link text darker so it is easier to read, the button fills and focus outlines stay exactly the same.
 
-| Segment | `button` | `primary` | `bg` | `hover` |
-| :--- | :--- | :--- | :--- | :--- |
-| Role | Component | Variant | Property | State |
-
-That name never holds a raw color. It points at a semantic role, which points at a primitive:
+Every name reads left to right like a short label: `--{piece}-{style}-{property}-{state}`. For example, `--button-primary-bg-hover` simply means *"the background color of a main button when you hover over it."*
 
 ```text
---button-primary-bg-hover            (Tier 3: component   · 643 tokens)
-  → --color-action-primary-bg-hover  (Tier 2: semantic    · 237 tokens)
-    → --primitive-color-brand-700    (Tier 1: raw value   · 162 tokens, #5925DC)
+--button-primary-bg-hover            (Component layer · 643 entries)
+  → --color-action-primary-bg-hover  (Role layer      · 237 entries)
+    → --primitive-color-brand-700    (Raw value layer · 162 entries, #5925DC)
 ```
 
-Change the brand hover color once at the semantic tier and every primary button across all three portals updates, without touching a single component file. In all, **1,035 tokens** across these three tiers, enforced by `npm run verify:ds`.
+In total, there are **1,035 unique style settings** (1,042 lines across the three layers). An automatic check (`npm run verify:ds`) scans **75 styling files** and **280 code files** to make sure nobody sneaks in random color codes.
 
 <!-- SCREENSHOT: 03 Figma Variables & Bindings
      Capture: Side-by-side of Figma Bolt variable collections (Primitives -> Global -> Component) and a Button instance showing bound variables.
      Specs: 16:10, light mode, clean crop showing variable bindings clearly. -->
 
-## How pieces became screens
+### Two flat buckets instead of complex tiers
 
-### Two flat buckets, named for what they are.
+Instead of multi-level *atoms / molecules / organisms* folders, Bolt keeps just two buckets named for what they do so anyone can find pieces fast:
 
-Rather than the multi-level *atoms / molecules / organisms* hierarchy of atomic design, Bolt uses two flat buckets named for their job:
-
-- **Core Components (44):** Reusable anywhere across SuperHire (`Button`, `Input`, `Badge`, `Tag`, `Modal`, `Table`).
-- **Domain Patterns (11):** Built by snapping core pieces together for real hiring workflows (`JobCard`, `CandidateCard`, `EmployerJobCard`, `HiringProgressTracker`, `StageCompactBar`).
-
-```text
-Tokens (1,035)  →  Core Components (44)  →  Domain Patterns (11)  →  3 Portal Screens
-```
-
-Core pieces compose into domain patterns, which compose into the screens of all three portals.
+- **Core pieces:** Everyday controls used anywhere in SuperHire (`Button`, `Input`, `Badge`, `Tag`, `Modal`, `Table`).
+- **Product cards & flows:** Bigger pieces snapped together from core controls for hiring tasks (`JobCard`, `CandidateCard`, `EmployerJobCard`, `EmployerCandidateCard`, `HiringProgressTracker`, `StageCompactBar`).
 
 ## The hardest part
 
-### Learning as I went, then rebuilding every time Figma caught up.
+### Learning as I went, then rebuilding when Figma improved.
 
-This was the first design system I had ever built, with no prior experience to lean on. I learned by studying videos and taking apart the systems from well-known companies, and I built mine slowly, by hand, one problem at a time.
+This was the first design system I had ever built. I learned by watching tutorials and studying how bigger companies organized their libraries, then built mine step by step.
 
-Then the Figma updates arrived, and I liked them. Component properties at Config 2022, then variables and modes at Config 2023, each made the work easier than how I had been doing it. The catch was that liking them meant rebuilding: I went back and collapsed hand-drawn variants into component properties, then re-architected color and spacing into tokens. Worth doing, but a lot of time spent catching my own system up to the tools.
+Along the way, Figma released major updates: smarter component settings (**Config 2022**) and variables (**Config 2023**). Both made the kit much easier to manage, which meant going back and rebuilding work I had already done. It took extra time, but catching up early made it much easier to build the next two portals.
 
-## Keeping it honest
+## Scaling from one portal to three
 
-### A system only works if it stays in sync with the product.
+### Each new portal needed far less custom work.
 
-A gorgeous Figma file sitting in a forgotten tab is not a design system. For Bolt to actually get used, it had to stay honest with the product and easy to check:
+Once the Recruiter Portal ran on Bolt, the real test was building the **Employer** and **Internal** portals from the same kit. That is where the time savings became obvious:
+
+| Portal | Reused components | New components | Extra styling per screen |
+| :--- | :---: | :---: | :---: |
+| **Recruiter** *(1st)* | — | 34 built | ~841 lines |
+| **Employer** *(2nd)* | **89%** (31/35) | 4 new | ~428 lines (**−49%**) |
+| **Internal** *(3rd)* | **86%** (24/28) | 4 new | ~31 lines (**−96%**) |
+
+Each new portal reused almost everything already built. **22 components** appear in all 3 portals, and Bolt components are reused **301 times** across the platform. *(42 used directly in portal screens + 14 shell and ready-to-use components = 56 total.)*
+
+<!-- SCREENSHOT: 06 Three Portals Sharing Bolt
+     Capture: Side-by-side crops of Recruiter, Employer, and Internal views reusing the same buttons, badges, tags, tables, and drawers.
+     Specs: 16:10, light mode, crisp crop. -->
+
+## Cleaning up and testing the kit
+
+### Growth revealed duplicate code and readability issues, so I fixed them at the source.
+
+As the kit grew across three portals, a few shortcuts started showing up. Each fix led directly to the next:
 
 ```text
-Figma (document)  →  Storybook (play)  →  verify:ds (guard on every merge)
+Figma (design docs)  →  Storybook (live previews & checks)  →  Chromatic (visual checks)  →  verify:ds (code guard)
 ```
 
-- **Figma is the home of the docs:** Foundations, component usage, variants, and token bindings all live in Figma, where the design work already happens. One place to look, not a forgotten tab.
-- **Storybook is the developer playground:** Engineers poke the real components, every variant and state, live from the shipped code, with the documentation sitting right alongside them.
-- **1-to-1 with real code:** I refused to invent "concept" variants in Figma that did not exist in the codebase. Every documented variant maps directly to what engineers actually ship.
-- **A quiet safety net:** An automated check (`npm run verify:ds`) catches stray hex codes, undefined tokens, or bypassed icons before changes merge, so the rules stay intact even on busy weeks.
-- **Automated accessibility and interaction checks:** Storybook's test runner (`@storybook/addon-vitest` with Playwright Chromium) runs all 60 stories with `@storybook/addon-a11y` set to `"error"`. That surfaced 17 WCAG AA violations across 13 components. Fixing the shared root causes cleared all 17: switching `--avatar-danger-subtle-fg` and `--kpi-card-trend-down-fg` from 4.41:1 (`--color-fg-danger`) to `--color-fg-danger-hover`, moving `Dropdown`'s trigger onto a native `<button>` so the clear button is no longer nested, switching clickable record cards to `role="group"`, replacing bare `aria-label` spans in `RollingNumber` with `.srOnly` text, adding `role="img"` to `MilestoneNode` and `CommissionInfoIcon`, and fixing duplicate landmarks and `BarChart` labels.
-- **Playwright `play()` interaction tests:** Added real user-flow tests using `storybook/test` to 18 interactive components (Escape dismissal, portal dialogs, checkbox toggles, file upload, tooltips, table sorting, clearing inputs, pagination, tab switching, and toast triggers), lifting scoped design-system coverage (`src/components/shared/`) to **62.8% statements / 64.3% lines**. Highlights include `ActionMenu` (33.9% to 76.8%), `Dropdown` (32.7% to 76.7%), `Drawer` (47.2% to 83.3%), `Modal` (50.0% to 85.3%), `Popover` (48.5% to 86.8%), `Tooltip` (76.7% to 90.0%), `SearchInput` (54.2% to 95.8%), `Toast` (26.7% to 73.3%), `FileUpload` (37.0% to 59.3%), and `Table` (67.6% to 73.0%).
-- **Storybook structure & visual regression:** Grouped all 49 component story files into 7 functional categories (`Actions`, `Forms`, `Data Display`, `Navigation`, `Layout`, `Feedback`, `Overlays`), standardized single-story exports to `Default`, extracted a shared `<Card variant="compact">` shell across 4 domain cards (removing ~210 lines of duplicated CSS), and installed `@chromatic-com/storybook` for visual regression checks.
+### 1. Merging duplicate card frames and organizing the library
+
+Four different cards (`CandidateCard`, `JobCard`, `EmployerCandidateCard`, and `EmployerJobCard`) each copied the same ~45 lines of box styling (size, border, rounded corners, hover outline, and selected state). At the same time, Storybook (our live preview catalog) had become a long flat list with inconsistent names.
+
+I created one shared card frame (`Card variant="compact"`) and moved all four cards onto it, cutting **~210 lines** of repeated styling without breaking how any card works. I also organized Storybook from **56 → 50** entries (`49` components + `Foundations`, **60 stories** total) into **7 clear groups** (`Actions`, `Forms`, `Data Display`, `Navigation`, `Layout`, `Feedback`, `Overlays`), with every main story named `Default`. All **49 component guide pages** plus **Foundations** now include **Motion Guidelines** backed by shared timing and easing settings (`120ms` hover, `80ms` press, `250ms`/`150ms` pop-up enter/exit, and automatic reduced-motion support).
+
+### 2. Fixing 17 accessibility issues automatically
+
+Once the catalog was organized, I turned on automated accessibility checks that fail the build if a problem appears. That immediately caught **17 readability and keyboard issues across 13 components**.
+
+Instead of patching individual screens, I fixed the shared causes once:
+
+- **Low text contrast:** Two red warning text settings (`#dc2626` on `#fef2f2`) measured **4.41:1**, just below the **4.5:1** readability standard. Darkening one shared setting in `components.css` fixed `Avatar`, `KpiCard`, `CandidateCard`, and `EmployerCandidateCard` at the same time.
+- **Better labels for screen readers:** Updated `RollingNumber` so assistive tools read the full number cleanly instead of individual spinning digits, and added clear descriptions to status dots and info icons.
+- **Fixing buttons inside buttons:** In `Dropdown` and our four cards, smaller buttons were accidentally sitting *inside* larger clickable boxes, which confuses keyboard and screen-reader users. Separating them fixed every warning.
+- **Clearer page sections and chart labels:** Gave chart bars fuller spoken labels (like `"Jan (January): 42"`), gave navigation trails unique names, and removed duplicate section labels.
+
+![Storybook test runner catching 17 accessibility violations before token and ARIA fixes](case-study-assets/bolt-a11y-before-summary.jpg)
+*Before fix: our automated check caught 17 accessibility issues across 13 components, while click tests already passed.*
+
+![Avatar subtle danger contrast violation (4.41:1) caught by axe-core](case-study-assets/bolt-a11y-avatar-contrast.jpg)
+*Example catch: red initials on a soft red circle measured 4.41:1 (just under 4.5:1). Changing one shared color setting fixed it across multiple components at once.*
+
+### 3. Testing real clicks, typing, and keyboard actions
+
+Looking at a picture doesn't prove a dropdown clears or a pop-up closes when you press Escape. So I added automated browser tests to **18 interactive components**: `ActionMenu`, `CandidateOverviewHeader`, `Drawer`, `Dropdown`, `FileUpload`, `FilterSortBar`, `Modal`, `PageHeader`, `Pagination`, `PillNav`, `Popover`, `SearchInput`, `SegmentedControl`, `SideNavbar`, `StageCompactBar`, `Table`, `Toast`, and `Tooltip`.
+
+At first, the test coverage report mixed in non-UI files (like app data), which hid how well the kit itself was tested. I narrowed the report to just our shared components folder (`src/components/shared/`), giving a true picture: **62.75% of statements**, **56.94% of branches**, **54.36% of functions**, and **64.31% of lines** covered — with **60/60 stories passing and 0 accessibility errors**.
+
+| Component | Before | After | What the test checks |
+| :--- | :---: | :---: | :--- |
+| **SearchInput** | 54.2% | **95.8%** | Check starting text, clear it, type a new search |
+| **Tooltip** | 76.7% | **90.0%** | Hover button, confirm hint appears, move away |
+| **Popover** | 48.5% | **86.8%** | Open floating panel, close with Escape |
+| **Modal** | 50.0% | **85.3%** | Open pop-up, confirm it appears, cancel to close |
+| **Dropdown** | 32.7% | **76.7%** | Open menu, check option, close with Escape, clear |
+
+*13 more components also have automated tests (including `ActionMenu`, `Drawer`, `Toast`, `Table`, `FileUpload`, and `Pagination`).*
+
+<details>
+<summary>Proof: full automated test coverage report for shared components</summary>
+
+![Vitest Istanbul coverage report scoped to src/components/shared/](case-study-assets/bolt-coverage-report.jpg)
+
+Everyday pieces like `Alert`, `Badge`, `Breadcrumb`, `Button`, `Checkbox`, `ConfirmDialog`, and `Divider` hit **100%**, and `Card` hit **92.3%**. The lower rows are mostly optional actions on larger cards and an older filter wrapper kept for compatibility.
+
+</details>
+
+### 4. Catching accidental visual changes
+
+Across the 2022 to 2024 build, all **50 Storybook entries (60 stories)** were published to **Chromatic**, a tool that compares before-and-after screenshots every time code changes. Alongside our automatic color and token check (`npm run verify:ds`), that kept accidental shifts out of all three portals even during busy sprints.
 
 <!-- VIDEO: 05 Storybook Playground Walkthrough
      File: case-study-assets/videos/bolt-05-storybook-docs.mp4
@@ -145,40 +189,28 @@ Figma (document)  →  Storybook (play)  →  verify:ds (guard on every merge)
 
 ## Impact
 
-### Less second-guessing for me, less QA for the developers.
+### Less guesswork for me, faster builds and fewer bugs for engineers.
 
-Bolt sped up both sides. I stopped second-guessing whether to reuse a component or build one from scratch, which cut my decision overhead and brought my design turnaround time down. New Employer and Internal screens became assembly from tested blocks, not redrawing old modals from memory.
+Bolt helped both sides immediately. I stopped deciding from scratch whether to reuse a piece or draw a new one. Designing the Employer and Internal portals turned into snapping together trusted pieces instead of redrawing old layouts from memory.
 
-For the developers, one source of truth plus Storybook meant building and testing each component in isolation instead of interpreting a mockup. The basic questions, which color, what padding, what spacing, stopped coming, because it was all documented, so there was less to catch in QA.
+For engineers, having one shared catalog with live previews, automatic visual checks, and accessibility tests meant building and checking pieces in one place instead of guessing from static pictures. Basic styling questions stopped interrupting the day, and there was far less to fix during QA.
 
-**−96%** custom CSS per screen (Recruiter → Internal) · **80%** component carryover (32/40 reused from Recruiter) · **301** shared component imports across 23 screens · **60/60** Storybook tests passing (0 a11y errors)
-
-| Portal | Screens | Portal-specific CSS | Per screen | Shared component imports |
-| :--- | :---: | :---: | :---: | :---: |
-| **Recruiter** *(built first)* | 8 | 6,727 lines | ~841 lines/screen | 91 |
-| **Employer** *(built second)* | 7 | 2,993 lines | ~428 lines/screen (−49%) | 104 |
-| **Internal** *(built third)* | 8 | 249 lines | ~31 lines/screen (−96%) | 106 |
-
-Out of 40 shared components used in the Employer and Internal portals, **32 (80%)** already existed from the Recruiter Portal. **22** components power all 3 portals (`Avatar`, `Badge`, `Button`, `CandidateCard`, `Card`, `Divider`, `Drawer`, `Dropdown`, `Icon`, `IconButton`, `Input`, `KpiCard`, `LinkButton`, `NotesPrivateScratchpad`, `PipelineFunnel`, `SearchInput`, `Switch`, `Tab`, `Table`, `Tag`, `Textarea`, `Toast`), and **11** more power 2 portals, meaning **33 of 42 (79%)** portal-used shared components serve multiple portals.
-
-<!-- SCREENSHOT: 06 Three Portals Sharing Bolt
-     Capture: Side-by-side crops of Recruiter, Employer, and Internal views reusing the same buttons, badges, tags, tables, and drawers.
-     Specs: 16:10, light mode, crisp crop. -->
+**−96%** less custom CSS in Internal (`841 → 31` lines/screen) · **80%** reused from Recruiter (`32/40`) · **301** component reuses across **3 portals** · **60/60** stories passing tests & readability checks
 
 <details>
-<summary>For context: external industry benchmarks (not internal SuperHire data)</summary>
+<summary>For context: external industry studies (not SuperHire data)</summary>
 
-We did not track exact sprint hours before and after Bolt inside SuperHire. To put the scale of a system this size in context, here is what independent industry studies report:
+We did not log exact sprint hours before and after Bolt inside SuperHire. To put a system of this size in context, here is what independent industry studies report:
 
-- **Building from scratch (Industry estimates):** A ~44-component system with tokens, states, and docs typically takes **3 to 4 months (600 to 1,200 hrs)** of design and engineering work.
-- **Developer build speed (Sparkbox x IBM Carbon):** Developers built a standard form **47% faster** with a design system (**4.2 hrs down to 2.0 hrs**), with better consistency and accessibility.
-- **Designer speed (Figma Efficiency Study, 2019):** Designers finished UI tasks **34% faster** using a maintained design system.
-- **Handoff time saved (Forrester TEI, Figma Dev Mode):** Clear specs and shared rules helped developers save **90+ min/week** and lifted output by **20% to 30%**.
+- **Building from scratch (Industry estimates):** A ~44-component kit with colors, states, and guides usually takes **3 to 4 months (600 to 1,200 hrs)** of design and engineering work.
+- **Developer speed (Sparkbox x IBM Carbon):** Developers built a standard form **47% faster** with a shared kit (**4.2 hrs down to 2.0 hrs**).
+- **Designer speed (Figma Efficiency Study, 2019):** Designers finished UI tasks **34% faster** using a maintained library.
+- **Time saved in handoff (Forrester TEI, Figma Dev Mode):** Clear specs saved developers **90+ min/week** and raised output by **20% to 30%**.
 
 </details>
 
 ## Learnings
 
-### Stay current, and don't get attached to your first approach.
+### Keep up with better tools, and don't cling to your first draft.
 
-My biggest lesson was to stay current and not get attached to how I first built things. I'd designed the system one way before Figma had variables. When variables shipped, I didn't resist the change. I embraced it and reworked the system to adopt them. A design system isn't finished when you ship it. It has to keep pace with the tools it's built on.
+My biggest takeaway was to stay open to change. I designed Bolt one way before Figma added variables; when variables arrived, I rebuilt the kit to use them. Later, when scaling across three portals exposed repeated styling and readability gaps, I fixed the shared layer instead of patching individual pages. A design system isn't finished the day you launch it — it works because you keep improving it alongside the product.
