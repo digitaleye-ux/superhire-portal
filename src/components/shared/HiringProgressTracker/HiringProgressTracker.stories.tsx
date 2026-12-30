@@ -5,7 +5,7 @@ import { HiringProgressTracker } from "./HiringProgressTracker";
 const detail = buildDetail(PANEL_CANDIDATES[0]);
 
 const meta: Meta<typeof HiringProgressTracker> = {
-  title: "Components/Data Display/HiringProgressTracker",
+  title: "Domain Patterns/HiringProgressTracker",
   component: HiringProgressTracker,
   tags: ["!autodocs"],
   args: {
@@ -30,6 +30,7 @@ const sectionLabel: React.CSSProperties = {
 
 /** Every HiringProgressTracker view in one place: recruiter, employer, and always-expanded. */
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>

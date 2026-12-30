@@ -4,7 +4,7 @@ import { Button } from "@/components/shared/Button";
 import { Toaster, toast } from "./Toast";
 
 const meta: Meta<typeof Toaster> = {
-  title: "Components/Feedback/Toast",
+  title: "Core Components/Overlays/Toast",
   component: Toaster,
   tags: ["!autodocs"],
 };
@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof Toaster>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <>

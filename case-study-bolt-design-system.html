@@ -75,6 +75,381 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Spreadsheet-style audit sheet */
+    .sheet-card {
+      margin: 18px 0;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-lg);
+      background: var(--color-bg-surface);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sheet-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 14px;
+      background: var(--color-bg-muted);
+      border-bottom: 1px solid var(--color-border-default);
+      font-size: 12px;
+    }
+
+    .sheet-file {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--color-fg-primary);
+    }
+
+    .sheet-badge-xlsx {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #047857;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .sheet-meta {
+      color: var(--color-fg-tertiary);
+      font-weight: 500;
+    }
+
+    .sheet-scroll {
+      overflow-x: auto;
+    }
+
+    .sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 720px;
+    }
+
+    .sheet-table th,
+    .sheet-table td {
+      border-right: 1px solid var(--color-border-default);
+      border-bottom: 1px solid var(--color-border-default);
+      padding: 7px 8px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .sheet-table th:last-child,
+    .sheet-table td:last-child {
+      border-right: 0;
+    }
+
+    .sheet-table thead th {
+      background: var(--color-bg-subtle);
+      color: var(--color-fg-tertiary);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .sheet-table .col-idx {
+      width: 32px;
+      background: var(--color-bg-subtle);
+      color: #94A3B8;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .sheet-table .col-name {
+      text-align: left;
+      font-weight: 600;
+      color: var(--color-fg-primary);
+      padding-left: 10px;
+      min-width: 120px;
+    }
+
+    .sheet-table .col-count {
+      font-weight: 700;
+      color: var(--color-fg-primary);
+    }
+
+    .sheet-table tbody tr:hover td:not(.col-idx) {
+      background: #FAFAFF;
+    }
+
+    .cell-yes {
+      color: #047857;
+      background: #ECFDF5;
+      font-weight: 700;
+    }
+
+    .cell-no {
+      color: #CBD5E1;
+    }
+
+    .sheet-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .sheet-pill--p0 {
+      background: #EBE9FE;
+      color: #5925DC;
+    }
+
+    .sheet-pill--p1 {
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+
+    .sheet-pill--p2 {
+      background: #FFFBEB;
+      color: #B45309;
+    }
+
+    .sheet-pill--miss {
+      background: #FEF2F2;
+      color: #B91C1C;
+    }
+
+    .sheet-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--color-bg-subtle);
+      font-size: 12px;
+      color: var(--color-fg-secondary);
+    }
+
+    /* Audit donut chart */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin: 14px 0 16px;
+    }
+
+    .donut-svg {
+      width: 112px;
+      height: 112px;
+      flex-shrink: 0;
+    }
+
+    .donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dl-row {
+      display: grid;
+      grid-template-columns: 10px 22px 1fr;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12.5px;
+      line-height: 1.3;
+    }
+
+    .dl-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      align-self: center;
+    }
+
+    .dl-count {
+      font-weight: 700;
+      color: var(--color-fg-primary);
+      text-align: right;
+    }
+
+    .dl-label {
+      color: var(--color-fg-secondary);
+      font-weight: 500;
+    }
+
+    .dl-sub {
+      color: var(--color-fg-tertiary);
+      font-weight: 400;
+      font-size: 11.5px;
+    }
+
+    @media (max-width: 480px) {
+      .donut-wrap {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    /* Audit visual charts */
+    .dot-matrix {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+
+    .dm-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 44px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dm-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-fg-primary);
+    }
+
+    .dm-dots {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .dm-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      background: var(--color-bg-muted);
+      border: 1px solid var(--color-border-default);
+    }
+
+    .dm-dot.is-on {
+      background: var(--color-bg-brand);
+      border-color: var(--color-bg-brand);
+    }
+
+    .dm-stat {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-fg-tertiary);
+      text-align: right;
+    }
+
+    .leak-chart {
+      padding-top: 12px;
+      border-top: 1px solid var(--color-border-subtle);
+    }
+
+    .leak-chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--color-fg-tertiary);
+      margin-bottom: 6px;
+    }
+
+    .leak-stacked {
+      display: flex;
+      height: 10px;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      gap: 2px;
+      background: var(--color-bg-surface);
+    }
+
+    .leak-seg-btn {
+      flex: 34;
+      background: #D97706;
+    }
+
+    .leak-seg-div {
+      flex: 12;
+      background: #F59E0B;
+    }
+
+    .leak-seg-inp {
+      flex: 5;
+      background: #FCD34D;
+    }
+
+    .leak-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--color-fg-secondary);
+    }
+
+    .leak-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .leak-legend i {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .gap-groups {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .gap-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-fg-tertiary);
+      margin-bottom: 6px;
+    }
+
+    .gap-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 9px;
+      margin-bottom: 6px;
+      border-radius: var(--radius-md);
+      background: var(--color-bg-subtle);
+      border: 1px solid var(--color-border-default);
+      font-size: 12.5px;
+      color: var(--color-fg-primary);
+      font-weight: 500;
+    }
+
+    .gap-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .gap-hint {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--color-fg-tertiary);
+    }
+
+    @media (max-width: 520px) {
+      .gap-groups {
+        grid-template-columns: 1fr;
+      }
+    }
+
     /* Reading Progress */
     .progress-track {
       position: fixed;
@@ -598,8 +973,13 @@
       color: #E2E8F0;
     }
 
-    .code-block .c-comment { color: #94A3B8; }
-    .code-block .c-accent { color: #C4B5FD; }
+    .code-block .c-comment {
+      color: #94A3B8;
+    }
+
+    .code-block .c-accent {
+      color: #C4B5FD;
+    }
 
     /* Annotated button anatomy — button centered, labels in a row below */
     .btn-anatomy {
@@ -617,15 +997,20 @@
       font-family: var(--font-sans);
       font-size: 15px;
       font-weight: 600;
-      color: #FFFFFF;              /* --button-primary-fg */
-      background: #5925DC;          /* --button-primary-bg-hover */
+      color: #FFFFFF;
+      /* --button-primary-fg */
+      background: #5925DC;
+      /* --button-primary-bg-hover */
       padding: 11px 20px;
       border-radius: var(--radius-md);
-      box-shadow: 0 0 0 3px #EBE9FE; /* :focus-visible ring */
+      box-shadow: 0 0 0 3px #EBE9FE;
+      /* :focus-visible ring */
     }
 
     .anatomy-btn .dot {
-      width: 15px; height: 15px; border-radius: 50%;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
       border: 2px solid currentColor;
     }
 
@@ -646,12 +1031,29 @@
       box-shadow: var(--shadow-xs);
     }
 
-    .annot-item--bg     { --annot-accent: #6938EF; }
-    .annot-item--fg     { --annot-accent: #059669; }
-    .annot-item--ring   { --annot-accent: #D97706; }
-    .annot-item--radius { --annot-accent: #2563EB; }
-    .annot-item--space  { --annot-accent: #0F172A; }
-    .annot-item--type   { --annot-accent: #64748B; }
+    .annot-item--bg {
+      --annot-accent: #6938EF;
+    }
+
+    .annot-item--fg {
+      --annot-accent: #059669;
+    }
+
+    .annot-item--ring {
+      --annot-accent: #D97706;
+    }
+
+    .annot-item--radius {
+      --annot-accent: #2563EB;
+    }
+
+    .annot-item--space {
+      --annot-accent: #0F172A;
+    }
+
+    .annot-item--type {
+      --annot-accent: #64748B;
+    }
 
     .annot-token {
       font-family: var(--font-mono);
@@ -670,7 +1072,8 @@
 
     .annot-swatch {
       display: inline-block;
-      width: 10px; height: 10px;
+      width: 10px;
+      height: 10px;
       border-radius: 3px;
       border: 1px solid var(--color-border-strong);
       vertical-align: middle;
@@ -685,7 +1088,9 @@
     }
 
     @media (max-width: 560px) {
-      .annot-list { grid-template-columns: 1fr; }
+      .annot-list {
+        grid-template-columns: 1fr;
+      }
     }
 
     /* Three-layer architecture diagram */
@@ -715,7 +1120,8 @@
       background-size: 7px 7px;
       background-position: center;
       opacity: 0.5;
-      margin-top: 24px; /* clear the column label row */
+      margin-top: 24px;
+      /* clear the column label row */
     }
 
     .tt-col-label {
@@ -743,55 +1149,116 @@
       white-space: nowrap;
     }
 
-    .tt-global-node { margin: auto 0; }
+    .tt-global-node {
+      margin: auto 0;
+    }
 
     .tt-chip {
-      width: 16px; height: 16px; flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
       border-radius: 4px;
       background: #6938EF;
       transition: background 600ms ease;
     }
 
-    .tt-ui-cell { display: flex; align-items: center; justify-content: flex-start; min-height: 38px; }
+    .tt-ui-cell {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 38px;
+    }
+
     .tt-ui-btn {
-      font-family: var(--font-sans); font-size: 12px; font-weight: 600;
-      color: #fff; background: #6938EF;
-      padding: 8px 16px; border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      background: #6938EF;
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
       transition: background 600ms ease;
     }
+
     .tt-ui-input {
-      font-family: var(--font-sans); font-size: 11px; color: var(--color-fg-tertiary);
-      background: #fff; padding: 7px 12px; border-radius: var(--radius-md);
-      border: 2px solid #6938EF; transition: border-color 600ms ease; min-width: 96px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--color-fg-tertiary);
+      background: #fff;
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid #6938EF;
+      transition: border-color 600ms ease;
+      min-width: 96px;
     }
+
     .tt-ui-tab {
-      font-family: var(--font-sans); font-size: 11px; font-weight: 600; color: var(--color-fg-primary);
-      padding-bottom: 6px; border-bottom: 2px solid #6938EF; transition: border-color 600ms ease;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-fg-primary);
+      padding-bottom: 6px;
+      border-bottom: 2px solid #6938EF;
+      transition: border-color 600ms ease;
     }
+
     .tt-ui-icon {
-      width: 32px; height: 32px; border-radius: var(--radius-md);
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
       border: 1px solid var(--color-border-default);
-      display: inline-flex; align-items: center; justify-content: center;
-      color: #6938EF; transition: color 600ms ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #6938EF;
+      transition: color 600ms ease;
     }
 
     .tree-controls {
-      display: flex; align-items: center; gap: 12px;
-      margin-top: 16px; flex-wrap: wrap;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
     }
+
     .tree-btn {
-      font-family: var(--font-sans); font-size: 12.5px; font-weight: 600;
-      color: #fff; background: var(--color-bg-brand);
-      border: 0; border-radius: var(--radius-full);
-      padding: 8px 16px; cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--color-bg-brand);
+      border: 0;
+      border-radius: var(--radius-full);
+      padding: 8px 16px;
+      cursor: pointer;
     }
-    .tree-btn:hover { background: var(--color-fg-link); }
-    .tree-step { font-size: 12.5px; color: var(--color-fg-tertiary); font-weight: 500; }
+
+    .tree-btn:hover {
+      background: var(--color-fg-link);
+    }
+
+    .tree-step {
+      font-size: 12.5px;
+      color: var(--color-fg-tertiary);
+      font-weight: 500;
+    }
 
     @media (max-width: 680px) {
-      .tt-gutter { flex-basis: 16px; }
-      .tt-node, .tt-ui-input, .tt-ui-btn, .tt-ui-tab { font-size: 10.5px; }
-      .tt-col { min-width: 120px; }
+      .tt-gutter {
+        flex-basis: 16px;
+      }
+
+      .tt-node,
+      .tt-ui-input,
+      .tt-ui-btn,
+      .tt-ui-tab {
+        font-size: 10.5px;
+      }
+
+      .tt-col {
+        min-width: 120px;
+      }
     }
 
     /* Priority Matrix 2x2 */
@@ -871,10 +1338,21 @@
       color: #FFFFFF;
     }
 
-    .matrix-tag--p0 { background: #6938EF; }
-    .matrix-tag--p1 { background: #2563EB; }
-    .matrix-tag--p2 { background: #059669; }
-    .matrix-tag--p3 { background: #94A3B8; }
+    .matrix-tag--p0 {
+      background: #6938EF;
+    }
+
+    .matrix-tag--p1 {
+      background: #2563EB;
+    }
+
+    .matrix-tag--p2 {
+      background: #059669;
+    }
+
+    .matrix-tag--p3 {
+      background: #94A3B8;
+    }
 
     .matrix-sub {
       font-size: 11px;
@@ -910,7 +1388,9 @@
       background: var(--color-border-strong);
     }
 
-    .matrix-cell--p0 .matrix-list li::before { background: var(--color-bg-brand); }
+    .matrix-cell--p0 .matrix-list li::before {
+      background: var(--color-bg-brand);
+    }
 
     .matrix-new {
       font-size: 9.5px;
@@ -924,8 +1404,11 @@
         grid-template-columns: 1fr;
         grid-template-rows: none;
       }
+
       .matrix-axis-x,
-      .matrix-axis-y { display: none; }
+      .matrix-axis-y {
+        display: none;
+      }
     }
 
     /* Token Naming Anatomy */
@@ -1012,6 +1495,247 @@
       }
     }
 
+    /* Bento Grids */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .bento-card {
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .bento-card--pad {
+      padding: 18px 20px;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bento-card--brand {
+      background: var(--color-bg-brand-subtle);
+      border-color: var(--color-border-brand-subtle);
+    }
+
+    .bento-card--muted {
+      background: var(--color-bg-subtle);
+    }
+
+    .bento-span-2 {
+      grid-column: span 2;
+    }
+
+    .bento-row-2 {
+      grid-row: span 2;
+    }
+
+    .bento-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .bento-stack > .bento-card {
+      flex: 1;
+    }
+
+    .bento-media {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .bento-media .video-stage {
+      flex: 1;
+      aspect-ratio: 16 / 10;
+      min-height: 200px;
+    }
+
+    .bento-media--compact .video-stage {
+      aspect-ratio: 16 / 11;
+      min-height: 150px;
+    }
+
+    .bento-media .video-caption-bar {
+      padding: 10px 14px;
+    }
+
+    .bento-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-fg-tertiary);
+    }
+
+    .bento-kicker--brand {
+      color: var(--color-fg-brand);
+    }
+
+    .bento-stat {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: var(--color-fg-primary);
+      margin-top: 4px;
+    }
+
+    .bento-stat--sm {
+      font-size: 26px;
+    }
+
+    .bento-stat--brand {
+      color: var(--color-fg-brand);
+    }
+
+    .bento-sub {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--color-fg-secondary);
+      margin: 4px 0 0;
+    }
+
+    .bento-sub--muted {
+      color: var(--color-fg-tertiary);
+    }
+
+    .bento-ratio-bar {
+      display: flex;
+      height: 10px;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      gap: 2px;
+      margin: 8px 0 10px;
+      background: var(--color-bg-muted);
+    }
+
+    .bento-seg-prim {
+      flex: 162;
+      background: #94A3B8;
+    }
+
+    .bento-seg-sem {
+      flex: 237;
+      background: #8B5CF6;
+    }
+
+    .bento-seg-comp {
+      flex: 643;
+      background: #6938EF;
+    }
+
+    .bento-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--color-fg-secondary);
+    }
+
+    .bento-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bento-legend-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .bento-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .bento-syntax {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 9px;
+      border-radius: var(--radius-md);
+      background: var(--color-bg-muted);
+      border: 1px solid var(--color-border-default);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-fg-primary);
+      word-break: break-word;
+    }
+
+    .bento-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .bento-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border-default);
+      color: var(--color-fg-primary);
+    }
+
+    .bento-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--color-fg-link);
+      text-decoration: none;
+    }
+
+    .bento-link:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 860px) {
+      .bento-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .bento-span-2 {
+        grid-column: span 2;
+      }
+
+      .bento-row-2 {
+        grid-row: span 1;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .bento-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .bento-span-2 {
+        grid-column: span 1;
+      }
+    }
+
     /* Audit Bars */
     .audit-bars {
       display: flex;
@@ -1093,7 +1817,7 @@
       text-align: left;
       padding: 11px 16px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 500;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--color-fg-tertiary);
@@ -1105,7 +1829,22 @@
       padding: 13px 16px;
       border-bottom: 1px solid var(--color-border-subtle);
       vertical-align: top;
+      font-weight: 500;
       color: var(--color-fg-secondary);
+    }
+
+    .tbl-portal {
+      color: var(--color-fg-primary);
+    }
+
+    .tbl-muted {
+      color: var(--color-fg-tertiary);
+    }
+
+    .tbl-delta {
+      margin-left: 6px;
+      color: var(--color-fg-success);
+      font-size: 13px;
     }
 
     tr:last-child td {
@@ -1378,63 +2117,91 @@
       font-weight: 600;
     }
 
-    /* Progression Flow Strip */
-    .flow-strip {
+    /* Horizontal Stepper */
+    .stepper {
+      position: relative;
       display: grid;
-      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin: 22px 0 24px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .stepper::before {
+      content: "";
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: calc(25% - 14px);
+      height: 1px;
+      background: var(--color-border-strong);
+      z-index: 0;
+    }
+
+    .stepper-item {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
       gap: 8px;
-      align-items: center;
-      margin: 16px 0;
     }
 
-    .flow-node {
-      padding: 12px 14px;
+    .stepper-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
       background: var(--color-bg-surface);
-      border: 1px solid var(--color-border-default);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-xs);
-      text-align: center;
+      border: 1.5px solid var(--color-border-strong);
+      color: var(--color-fg-primary);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .flow-node--brand {
-      background: var(--color-bg-brand-subtle);
-      border-color: var(--color-border-brand-subtle);
+    .stepper-item--last .stepper-dot {
+      background: var(--color-bg-brand);
+      border-color: var(--color-bg-brand);
+      color: #FFFFFF;
     }
 
-    .flow-count {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--color-fg-brand);
-      margin-bottom: 2px;
-    }
-
-    .flow-title {
-      display: block;
-      font-size: 13px;
+    .stepper-title {
+      font-size: 14px;
       font-weight: 600;
       color: var(--color-fg-primary);
       line-height: 1.3;
     }
 
-    .flow-arrow {
-      font-size: 16px;
-      font-weight: 600;
+    .stepper-desc {
+      font-size: 13px;
+      font-weight: 400;
       color: var(--color-fg-tertiary);
-      text-align: center;
+      line-height: 1.4;
+      margin-top: 2px;
     }
 
     @media (max-width: 720px) {
-      .flow-strip {
+      .stepper {
         grid-template-columns: 1fr;
-        gap: 6px;
+        gap: 14px;
       }
 
-      .flow-arrow {
-        transform: rotate(90deg);
-        line-height: 1;
+      .stepper::before {
+        top: 14px;
+        bottom: 14px;
+        left: 13.5px;
+        right: auto;
+        width: 1px;
+        height: auto;
+      }
+
+      .stepper-item {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 12px;
       }
     }
 
@@ -1493,22 +2260,22 @@
           <label class="checklist-card is-done" data-clip="b02"><input type="checkbox" checked />
             <div>
               <div class="checklist-title">02 · Priority Matrix</div>
-              <div class="checklist-meta">Rendered inline — no capture needed</div><span
-                class="checklist-file">drawn in HTML/CSS</span>
+              <div class="checklist-meta">Rendered inline — no capture needed</div><span class="checklist-file">drawn in
+                HTML/CSS</span>
             </div>
           </label>
-          <label class="checklist-card" data-clip="b03"><input type="checkbox" />
+          <label class="checklist-card is-done" data-clip="b03"><input type="checkbox" checked />
             <div>
               <div class="checklist-title">03 · Figma Variables &amp; Bindings</div>
-              <div class="checklist-meta">Screenshot (light mode)</div><span
-                class="checklist-file">bolt-02-token-variables.png</span>
+              <div class="checklist-meta">Embedded in Foundation bento</div><span
+                class="checklist-file">bolt-figma-variables.jpg</span>
             </div>
           </label>
-          <label class="checklist-card" data-clip="b04"><input type="checkbox" />
+          <label class="checklist-card is-done" data-clip="b04"><input type="checkbox" checked />
             <div>
-              <div class="checklist-title">04 · Figma Color &amp; Token Docs</div>
-              <div class="checklist-meta">Screenshot (light mode)</div><span
-                class="checklist-file">bolt-03-figma-color.png</span>
+              <div class="checklist-title">04 · Storybook Color Ramps</div>
+              <div class="checklist-meta">Embedded in Foundation bento</div><span
+                class="checklist-file">bolt-storybook-colors.jpg</span>
             </div>
           </label>
           <label class="checklist-card" data-clip="b05"><input type="checkbox" />
@@ -1533,17 +2300,18 @@
   <div class="page-layout">
     <aside class="toc" aria-label="Sections">
       <ul class="toc-list">
-        <li><a class="toc-link is-active" href="#hero">Overview</a></li>
-        <li><a class="toc-link" href="#context">Context</a></li>
-        <li><a class="toc-link" href="#tldr">The Short Version</a></li>
-        <li><a class="toc-link" href="#act-1">The Cost of No System</a></li>
-        <li><a class="toc-link" href="#act-2">The Audit</a></li>
-        <li><a class="toc-link" href="#act-3">Foundation</a></li>
-        <li><a class="toc-link" href="#hardest">The Hardest Part</a></li>
-        <li><a class="toc-link" href="#scaling">Scaling to 3 Portals</a></li>
-        <li><a class="toc-link" href="#act-5">Hardening the System</a></li>
-        <li><a class="toc-link" href="#outcome">Impact</a></li>
-        <li><a class="toc-link" href="#learnings">Learnings</a></li>
+        <li><a class="toc-link is-active" href="#hero">Three portals, one kit</a></li>
+        <li><a class="toc-link" href="#context">Where we started</a></li>
+        <li><a class="toc-link" href="#tldr">The short version</a></li>
+        <li><a class="toc-link" href="#act-1">Why we needed a kit</a></li>
+        <li><a class="toc-link" href="#act-2">Counting what we had</a></li>
+        <li><a class="toc-link" href="#act-3">Setting up Figma</a></li>
+        <li><a class="toc-link" href="#storybook">Moving it to Storybook</a></li>
+        <li><a class="toc-link" href="#hardest">Rebuilding along the way</a></li>
+        <li><a class="toc-link" href="#scaling">Using it on 3 portals</a></li>
+        <li><a class="toc-link" href="#act-5">Making sure nothing breaks</a></li>
+        <li><a class="toc-link" href="#outcome">What changed</a></li>
+        <li><a class="toc-link" href="#learnings">What I learned</a></li>
       </ul>
     </aside>
 
@@ -1571,14 +2339,12 @@
         </div>
 
         <p>
-          We were building one hiring platform with three separate websites: one for
-          <strong>recruiters</strong>, one for <strong>employers</strong>, and one for our
-          <strong>internal team</strong>.
+          SuperHire is one hiring website split into three parts. One is for <strong>recruiters</strong>, one is for
+          <strong>employers</strong>, and one is for our <strong>own team</strong>.
         </p>
         <p>
-          To launch the first version of the Recruiter Portal quickly, we skipped building a shared
-          kit and jumped straight into designing individual screens. That worked for launch. Then we
-          saw how slow and messy it was to keep building that way.
+          To launch the first part quickly, we jumped straight into building screens without a shared box of building
+          blocks. That helped us launch fast, but soon keeping everything matching became really hard.
         </p>
 
         <figure class="video-figure video-figure--hero" data-mode="autoplay">
@@ -1594,7 +2360,7 @@
             <div class="video-controls"><button type="button" class="video-ctrl-btn js-play-toggle">Pause</button></div>
           </div>
           <figcaption class="video-caption-bar">
-            <p class="video-caption"><strong>Bolt in action:</strong> Shared Figma components and variables powering the
+            <p class="video-caption"><strong>Bolt in action.</strong> Shared Figma components and variables powering the
               Recruiter, Employer, and Internal portals.</p>
           </figcaption>
         </figure>
@@ -1602,151 +2368,134 @@
 
       <!-- CONTEXT -->
       <section id="context" class="section-block">
-        <span class="eyebrow">Context</span>
-        <h2>One kit powering three connected portals.</h2>
+        <span class="eyebrow">Where we started</span>
+        <h2>One box of building blocks for three websites.</h2>
         <p>
-          SuperHire helps companies hire vetted candidates through freelance recruiters and
-          agencies. The platform runs on three portals: Recruiter, Employer, and Internal. We
-          started doing everything by hand, with no software at all. The Recruiter Portal came
-          first, feeding candidates into a basic dashboard our developers built without design, and
-          the Employer Portal followed. All three grew over two years (Jan 2022 - Jan 2024). This
-          case study is about <strong>Bolt</strong>: the shared kit of colors, text styles, buttons,
-          and layouts that sits underneath all three portals so they look and behave like one
-          product.
-        </p>
-
-        <h3>How I worked.</h3>
-        <p>
-          I was the only designer. I built the entire kit in Figma (colors, reusable pieces, states
-          like hover and error, and written guides) while working directly with four engineers who
-          turned those pieces into real code. The plan didn't start on a whiteboard. It came from
-          looking closely at the screens we had already built, noticing where they didn't match, and
-          cleaning things up as the product grew.
+          SuperHire helps companies find great workers with help from recruiters. Over two years (Jan 2022 – Jan 2024),
+          I was the only designer working with four engineers. I built <strong>Bolt</strong>, which is one shared box of
+          colors, text styles, buttons, and cards that all three websites share so they always look and feel like the
+          same product.
         </p>
       </section>
 
       <!-- THE SHORT VERSION -->
       <section id="tldr" class="section-block">
-        <span class="eyebrow">TL;DR</span>
+        <span class="eyebrow">The short version</span>
         <h2>The short version</h2>
         <div class="callout">
           <p>
-            Before repeating our early guesswork on the Employer and Internal portals, I paused and
-            built <strong>Bolt</strong> from scratch. I checked every screen of the Recruiter Portal
-            (6 pages and 3 pop-over flows), separated raw colors from what they are used for,
-            planned every state upfront, and matched Figma directly with live previews in Storybook.
-            The library grew to 56 shared folders (50 Storybook entries, 60 stories) across all
-            three portals.
+            Before building the Employer and Internal websites, I paused and looked at the 9 Recruiter screens we
+            already had. I built <strong>Bolt</strong> in Figma and Storybook, and added automatic checks to catch
+            mistakes. By the time we built the third website, each screen needed <strong>96% less extra styling</strong>
+            and <strong>86% of its pieces</strong> were already ready to use.
           </p>
         </div>
       </section>
 
       <!-- ACT 1: THE TAX OF MOVING FAST -->
       <section id="act-1" class="section-block">
-        <span class="eyebrow">The Cost of No System</span>
-        <h2>The problem with no shared kit</h2>
+        <span class="eyebrow">Why we needed a kit</span>
+        <h2>What happens without shared blocks</h2>
         <p>
-          Without a shared library, every new screen felt like starting over. Engineers had to open
-          static designs and look up colors, spacing, font sizes, and button styles by hand every
-          time. With the <strong>Employer Portal</strong> next in line and the
-          <strong>Internal Portal</strong> right behind it, repeating that habit meant every small
-          mistake would get copied across three products.
+          Without a shared kit, every new screen felt like starting from zero. People had to guess or look up colors,
+          spacing, and button sizes by hand, and with two more websites coming every small mistake would get copied
+          everywhere.
         </p>
         <div class="card-grid-3">
           <div class="info-card">
             <h3>Things stopped matching</h3>
-            <p>Buttons, forms, and spacing looked slightly different from screen to screen. Under tight deadlines,
-              details like hover, disabled, and error states were easy to forget.</p>
+            <p>Buttons, boxes, and spaces looked a little different on every page. Sometimes hover or error styles got
+              forgotten.</p>
           </div>
           <div class="info-card">
-            <h3>Constant Slack questions</h3>
-            <p>Designers and developers kept losing focus answering the same small questions: <em>Which gray goes here?
-                Is this label clickable? What happens when this box has an error?</em></p>
+            <h3>The same questions every day</h3>
+            <p>Designers and engineers kept asking each other the same things. <em>Which gray is this? Can you click this? What does an
+                error look like?</em></p>
           </div>
           <div class="info-card">
-            <h3>Rebuilding the same basics</h3>
-            <p>Engineers kept writing fresh code for the same tables, filters, side panels, and pop-ups instead of
-              building new features. One small visual change meant editing dozens of files.</p>
+            <h3>Building the same thing twice</h3>
+            <p>Engineers kept rebuilding the same tables, menus, and pop-ups instead of making new features.</p>
           </div>
-        </div>
-        <div class="callout">
-          <p>A shared kit stops a team from having the same tiny debate every single week.</p>
         </div>
       </section>
 
       <!-- ACT 2: AUDITING REALITY -->
       <section id="act-2" class="section-block">
-        <span class="eyebrow">The Audit</span>
-        <h2>Starting from the screens I already had, page by page.</h2>
+        <span class="eyebrow">Counting what we had</span>
+        <h2>Counting what we already had.</h2>
         <div class="callout">
-          <p>My rule was simple: if a pattern showed up on more than one page, it became a component; if it was genuinely one-off, it stayed local.</p>
+          <p>My simple rule was easy. If a piece showed up on more than one page, it went into our shared box. If it only showed
+            up once, it stayed on that page.</p>
         </div>
         <p>
-          Rather than inventing components up front, I started with the screens I already had: the
-          first version of the Recruiter Portal. I went page by page, looking for the patterns that
-          repeated. The goal was to standardize usage, not to spin up a fresh component for every
-          one-off case.
-        </p>
-        <p>
-          The repetition was the whole argument. Most components repeated across pages, so those
-          earned a place in the library first. The handful that didn't, I turned into components only
-          where they needed to scale to the Employer and Internal portals later. I worked through all
-          <strong>9 views</strong> (6 pages and 3 drawer flows) this way to see which building blocks
-          actually carried the product.
+          I didn't guess what we needed. I opened all <strong>9 Recruiter screens</strong> (6 pages and 3 side panels)
+          and counted every button, badge, box, and line. That showed me what repeated the most and what we were still
+          building by hand.
         </p>
 
-        <div class="card-grid-2">
-          <div class="info-card">
-            <h3>Boring pieces did the heavy lifting</h3>
-            <div class="audit-bars">
-              <div class="audit-row"><span class="audit-name">Icon</span>
-                <div class="audit-track">
-                  <div class="audit-fill" style="width: 100%"></div>
-                </div><span class="audit-pct">100%</span>
+        <div class="bento-grid" aria-label="v1 Recruiter Portal audit snapshot">
+          <div class="bento-card bento-span-2 bento-row-2">
+            <figure class="video-figure bento-media is-ready" data-mode="image">
+              <div class="video-stage">
+                <img src="case-study-assets/bolt-audit-executive-summary.png"
+                  alt="Recruiter Portal v1 Initial UI and Component Audit executive summary spreadsheet" />
               </div>
-              <div class="audit-row"><span class="audit-name">Button</span>
-                <div class="audit-track">
-                  <div class="audit-fill" style="width: 89%"></div>
-                </div><span class="audit-pct">89%</span>
-              </div>
-              <div class="audit-row"><span class="audit-name">Badge</span>
-                <div class="audit-track">
-                  <div class="audit-fill" style="width: 67%"></div>
-                </div><span class="audit-pct">67%</span>
-              </div>
-              <div class="audit-row"><span class="audit-name">Icon Button</span>
-                <div class="audit-track">
-                  <div class="audit-fill" style="width: 67%"></div>
-                </div><span class="audit-pct">67%</span>
-              </div>
-            </div>
-            <div class="leak-row">
-              <span class="leak-pill">34 raw buttons found</span>
-              <span class="leak-pill">12 raw dividers</span>
-              <span class="leak-pill">5 raw inputs</span>
+              <figcaption class="video-caption-bar">
+                <p class="video-caption"><strong>v1 Audit Executive Summary.</strong> Every pattern catalogued across the Recruiter Portal before standardizing Bolt.</p>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="bento-card bento-card--pad">
+            <div>
+              <div class="bento-kicker">Views audited</div>
+              <div class="bento-stat">9</div>
+              <p class="bento-sub bento-sub--muted">6 pages · 3 drawers</p>
             </div>
           </div>
-          <div class="info-card">
-            <h3>8 missing gaps made the list early</h3>
-            <p>Specced before future screens had to invent one-off workarounds.</p>
-            <div class="chip-wrap">
-              <span class="chip-code">Alert</span>
-              <span class="chip-code">Skeleton</span>
-              <span class="chip-code">Spinner</span>
-              <span class="chip-code">ConfirmDialog</span>
-              <span class="chip-code">Popover</span>
-              <span class="chip-code">Pagination</span>
-              <span class="chip-code">Breadcrumb</span>
-              <span class="chip-code">ProgressBar</span>
+
+          <div class="bento-card bento-card--pad bento-card--brand">
+            <div>
+              <div class="bento-kicker bento-kicker--brand">Repeated patterns</div>
+              <div class="bento-stat bento-stat--brand">38</div>
+              <p class="bento-sub">Qualified to become shared library components</p>
             </div>
+          </div>
+
+          <div class="bento-card bento-card--pad bento-span-2">
+            <div>
+              <div class="bento-kicker">Hand-coded one-offs found</div>
+              <div class="bento-stat bento-stat--sm">51 raw HTML leaks</div>
+              <div class="leak-stacked" style="margin-top: 12px;" role="img"
+                aria-label="51 raw HTML leaks: 34 buttons, 12 dividers, 5 inputs">
+                <span class="leak-seg-btn"></span>
+                <span class="leak-seg-div"></span>
+                <span class="leak-seg-inp"></span>
+              </div>
+              <div class="leak-legend">
+                <span><i style="background:#D97706"></i>34 raw buttons</span>
+                <span><i style="background:#F59E0B"></i>12 raw dividers</span>
+                <span><i style="background:#FCD34D"></i>5 raw inputs</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-card bento-card--pad bento-card--muted">
+            <div>
+              <div class="bento-kicker">Missing gaps</div>
+              <div class="bento-stat bento-stat--sm">8</div>
+              <div class="bento-chips">
+                <span class="bento-chip">Alert</span>
+                <span class="bento-chip">Skeleton</span>
+                <span class="bento-chip">Table</span>
+                <span class="bento-chip">Popover</span>
+              </div>
+            </div>
+            <a class="bento-link" href="case-study-assets/bolt-recruiter-audit.xlsx" download>
+              Download 6-tab workbook (.xlsx) →
+            </a>
           </div>
         </div>
-
-        <p class="note-muted" style="margin: 4px 0 0;">
-          Repetition came in two levels: the atoms above, and domain cards like <code>JobCard</code> and
-          <code>CandidateCard</code> that recur across the listing views and are themselves assembled from those atoms.
-          The atoms earned a spot in the core library; the cards became reusable domain patterns.
-        </p>
 
         <div class="visual-card">
           <div class="visual-label">Component priority matrix · Usage × Impact</div>
@@ -1764,7 +2513,8 @@
 
             <!-- High usage · Low impact -->
             <div class="matrix-cell">
-              <span class="matrix-priority"><span class="matrix-tag matrix-tag--p1">P1</span><span class="matrix-sub">Standardize / build second</span></span>
+              <span class="matrix-priority"><span class="matrix-tag matrix-tag--p1">P1</span><span
+                  class="matrix-sub">Standardize / build second</span></span>
               <ul class="matrix-list">
                 <li>Toast (hardening)</li>
                 <li>ActionMenu (portal option)</li>
@@ -1773,7 +2523,8 @@
 
             <!-- High usage · High impact -->
             <div class="matrix-cell matrix-cell--p0">
-              <span class="matrix-priority"><span class="matrix-tag matrix-tag--p0">P0</span><span class="matrix-sub">Must standardize / build first</span></span>
+              <span class="matrix-priority"><span class="matrix-tag matrix-tag--p0">P0</span><span
+                  class="matrix-sub">Must standardize / build first</span></span>
               <ul class="matrix-list">
                 <li>Tokens + expanded <code>verify:ds</code></li>
                 <li>Button / IconButton / LinkButton</li>
@@ -1787,7 +2538,8 @@
 
             <!-- Low usage · Low impact -->
             <div class="matrix-cell">
-              <span class="matrix-priority"><span class="matrix-tag matrix-tag--p3">P3</span><span class="matrix-sub">Build later / as needed</span></span>
+              <span class="matrix-priority"><span class="matrix-tag matrix-tag--p3">P3</span><span
+                  class="matrix-sub">Build later / as needed</span></span>
               <ul class="matrix-list">
                 <li>Breadcrumb <span class="matrix-new">NEW</span></li>
                 <li>ProgressBar <span class="matrix-new">NEW</span></li>
@@ -1799,7 +2551,8 @@
 
             <!-- Low usage · High impact -->
             <div class="matrix-cell">
-              <span class="matrix-priority"><span class="matrix-tag matrix-tag--p2">P2</span><span class="matrix-sub">Build third (high leverage)</span></span>
+              <span class="matrix-priority"><span class="matrix-tag matrix-tag--p2">P2</span><span
+                  class="matrix-sub">Build third (high leverage)</span></span>
               <ul class="matrix-list">
                 <li>ConfirmDialog <span class="matrix-new">NEW</span></li>
                 <li>Modal &amp; Drawer (a11y tests)</li>
@@ -1810,28 +2563,59 @@
               </ul>
             </div>
           </div>
-          <p class="note-muted" style="margin-top: 14px;">Everyday controls standardized first (P0), rare components saved for later (P3). Grounded in the usage audit across the 9 Recruiter Portal views.</p>
+          <p class="note-muted" style="margin-top: 14px;">Everyday controls standardized first (P0), rare components
+            saved for later (P3). Grounded in the audit across all 9 Recruiter Portal views (6 pages + 3 drawers).</p>
         </div>
       </section>
 
       <!-- THE RULES THAT HELD IT TOGETHER -->
       <section id="act-3" class="section-block">
-        <span class="eyebrow">Foundation</span>
-        <h2>Three simple layers so one change updates everything.</h2>
+        <span class="eyebrow">Setting up Figma</span>
+        <h2>One shared set of rules for how everything looks and moves.</h2>
         <p>
-          Instead of painting raw colors directly onto every button and card, Bolt organizes its
-          tokens into three layers that flow in one direction: a private raw value at the bottom, a
-          semantic role in the middle that says what it is <em>for</em>, and a component token at the
-          top that the UI actually uses.
+          Before designing new screens, I wrote down the basic rules every page would share. We call each saved rule a
+          <strong>token</strong>, which is just a reusable name for a color, size, space, or speed instead of typing
+          the raw value by hand.
         </p>
+        <div class="chip-wrap" aria-label="Token categories in Bolt" style="margin-bottom: 24px;">
+          <span class="chip-code">Colors</span>
+          <span class="chip-code">Text &amp; fonts</span>
+          <span class="chip-code">Spacing</span>
+          <span class="chip-code">Corner radius</span>
+          <span class="chip-code">Borders</span>
+          <span class="chip-code">Shadows</span>
+          <span class="chip-code">Icons</span>
+          <span class="chip-code">Motion &amp; timing</span>
+          <span class="chip-code">Layering (z-index)</span>
+        </div>
+
+        <h3>How the three layers connect</h3>
+        <p>
+          We connected those rules in three simple layers like dominoes. When you change something in the first layer,
+          every piece connected to it updates automatically.
+        </p>
+        <div class="card-grid-3" style="margin: 14px 0 18px;">
+          <div class="info-card">
+            <h3>1. Primitives</h3>
+            <p>A simple name for a raw value, like naming <code>#6938EF</code> as <code>brand-600</code>.</p>
+          </div>
+          <div class="info-card">
+            <h3>2. Global Semantics</h3>
+            <p>Names what that value is used for, like <code>action-primary-bg</code> pointing to <code>brand-600</code>.</p>
+          </div>
+          <div class="info-card">
+            <h3>3. Component Semantics</h3>
+            <p>Connects that job to a real piece, like <code>button-primary-bg</code> for the default button.</p>
+          </div>
+        </div>
 
         <!-- ANIMATED TOKEN PROPAGATION TREE -->
         <div class="visual-card">
-          <div class="visual-label">One primitive change flows to every component</div>
+          <div class="visual-label">Click to see one change flow through all three layers</div>
           <div class="token-tree" id="tokenTree">
-            <!-- Column 1: one global primitive -->
+            <!-- Column 1: one primitive -->
             <div class="tt-col" style="flex: 0 0 150px;">
-              <div class="tt-col-label">Global</div>
+              <div class="tt-col-label">Primitives</div>
               <div class="tt-global-node">
                 <div class="tt-node"><span class="tt-chip" data-tier="0"></span>brand-600</div>
               </div>
@@ -1839,9 +2623,9 @@
 
             <div class="tt-gutter" aria-hidden="true"></div>
 
-            <!-- Column 2: four semantic roles -->
+            <!-- Column 2: four global semantic roles -->
             <div class="tt-col">
-              <div class="tt-col-label">Semantic</div>
+              <div class="tt-col-label">Global Semantics</div>
               <div class="tt-node"><span class="tt-chip" data-tier="1"></span>border-focus</div>
               <div class="tt-node"><span class="tt-chip" data-tier="1"></span>border-brand</div>
               <div class="tt-node"><span class="tt-chip" data-tier="1"></span>action-primary-bg</div>
@@ -1850,9 +2634,9 @@
 
             <div class="tt-gutter" aria-hidden="true"></div>
 
-            <!-- Column 3: component tokens -->
+            <!-- Column 3: component semantic tokens -->
             <div class="tt-col">
-              <div class="tt-col-label">Component</div>
+              <div class="tt-col-label">Component Semantics</div>
               <div class="tt-node"><span class="tt-chip" data-tier="2"></span>input-border-focus</div>
               <div class="tt-node"><span class="tt-chip" data-tier="2"></span>tab-indicator-active</div>
               <div class="tt-node"><span class="tt-chip" data-tier="2"></span>button-primary-bg</div>
@@ -1868,30 +2652,29 @@
               <div class="tt-ui-cell"><span class="tt-ui-tab" data-tier="3">Candidates</span></div>
               <div class="tt-ui-cell"><span class="tt-ui-btn" data-tier="3">Button</span></div>
               <div class="tt-ui-cell"><span class="tt-ui-icon" data-tier="3" aria-label="icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              </span></div>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                </span></div>
             </div>
           </div>
 
           <div class="tree-controls">
             <button type="button" class="tree-btn" id="treeBtn">Change the primitive →</button>
-            <span class="tree-step" id="treeStep">Change one primitive, and every semantic token, component token, and screen inherits it.</span>
+            <span class="tree-step" id="treeStep">One change at the start updates every piece on the right.</span>
           </div>
-
-          <p class="note-muted" style="margin-top: 14px;">
-            One primitive feeds four semantic roles, which feed component tokens, which paint the live
-            UI. In all, <strong>1,035 unique tokens</strong> (1,042 declarations: 162 primitive, 237 semantic,
-            643 component), enforced by <code>npm run verify:ds</code> across 75 CSS files and 280 TS/TSX files.
-          </p>
         </div>
 
+        <h3 style="margin-top: 28px;">One real example</h3>
         <p>
-          Each token name reads left to right like a sentence,
-          <code>--{component}-{variant}-{property}-{state}</code>, and together they drive every part
-          of a component: fill, label, focus ring, radius, spacing, and type.
+          Here is a primary button up close. Every part of it gets its own simple name so anyone on the team can tell
+          what it controls right away.
         </p>
         <div class="visual-card">
-          <div class="visual-label">Every property of the button, mapped to a token</div>
+          <div class="visual-label">Every part of the button mapped to its rule</div>
           <div class="btn-anatomy">
             <button type="button" class="anatomy-btn" tabindex="-1">
               <span class="dot" aria-hidden="true"></span>
@@ -1900,11 +2683,13 @@
             <div class="annot-list">
               <div class="annot-item annot-item--bg">
                 <div class="annot-token">--button-primary-bg-hover</div>
-                <div class="annot-desc"><span class="annot-swatch" style="background:#5925DC"></span>fill when hovered · #5925DC</div>
+                <div class="annot-desc"><span class="annot-swatch" style="background:#5925DC"></span>fill when hovered ·
+                  #5925DC</div>
               </div>
               <div class="annot-item annot-item--fg">
                 <div class="annot-token">--button-primary-fg</div>
-                <div class="annot-desc"><span class="annot-swatch" style="background:#FFFFFF"></span>label &amp; icon · #FFFFFF</div>
+                <div class="annot-desc"><span class="annot-swatch" style="background:#FFFFFF"></span>label &amp; icon ·
+                  #FFFFFF</div>
               </div>
               <div class="annot-item annot-item--ring">
                 <div class="annot-token">--button-focus-ring-*</div>
@@ -1939,96 +2724,140 @@
             <div class="anatomy-part anatomy-part--state"><span class="anatomy-code">hover</span><span
                 class="anatomy-role">State</span></div>
           </div>
-          <p class="anatomy-caption">Read left to right: <strong>the background of a primary button when hovered.</strong></p>
+          <p class="anatomy-caption">Read left to right, it means <strong>the background of a primary button when
+              hovered.</strong></p>
         </div>
 
-        <div class="media-grid-2">
-          <figure class="video-figure" data-mode="image">
-            <div class="video-stage">
-              <img src="case-study-assets/bolt-02-token-variables.png"
-                alt="Figma Bolt variable collections and component bindings" />
-              <div class="video-placeholder">
-                <div class="record-pill"><span class="record-dot record-dot--shot"></span>Shot 03 · Figma Variables
-                </div>
-                <p class="placeholder-title">Primitives → Global → Component</p>
-                <p class="placeholder-spec">16:10 · light mode · variable bindings</p>
-                <span class="placeholder-path">case-study-assets/bolt-02-token-variables.png</span>
-              </div>
-            </div>
-            <figcaption class="video-caption-bar">
-              <p class="video-caption"><strong>Figma:</strong> Variables wired straight to component properties.</p>
-            </figcaption>
-          </figure>
-
-          <figure class="video-figure" data-mode="image">
-            <div class="video-stage">
-              <img src="case-study-assets/bolt-03-figma-color.png"
-                alt="Figma documentation showing color swatches and semantic token mapping" />
-              <div class="video-placeholder">
-                <div class="record-pill"><span class="record-dot record-dot--shot"></span>Shot 04 · Figma Docs
-                </div>
-                <p class="placeholder-title">Color &amp; token documentation</p>
-                <p class="placeholder-spec">16:10 · light mode · swatch to usage table</p>
-                <span class="placeholder-path">case-study-assets/bolt-03-figma-color.png</span>
-              </div>
-            </div>
-            <figcaption class="video-caption-bar">
-              <p class="video-caption"><strong>Figma docs:</strong> Every token mapped with swatch, role, and usage rule.</p>
-            </figcaption>
-          </figure>
-        </div>
-
-        <h3 style="margin-top: 24px;">Two flat buckets instead of complex tiers</h3>
+        <h3 style="margin-top: 28px;">How I built it in Figma</h3>
         <p>
-          Instead of multi-level <em>atoms / molecules / organisms</em> folders, Bolt keeps just two
-          buckets named for what they do so anyone can find pieces fast.
+          Inside Figma, I assigned every rule to a variable instead of hardcoding colors or numbers on each screen.
+          Every variable sits in one of the three collections so designers can pick the right role fast, and a
+          companion documentation page explains when to use each one.
+        </p>
+        <figure class="video-figure is-ready" data-mode="image" style="margin: 18px 0;">
+          <div class="video-stage" style="aspect-ratio: auto; background: #1E1E1E;">
+            <img src="case-study-assets/bolt-figma-variables.jpg"
+              alt="Figma Bolt Design System variables panel showing 200 Primitives, 231 Global Semantics, and 469 Component Semantics"
+              style="width: 100%; height: auto; object-fit: contain;" />
+          </div>
+          <figcaption class="video-caption-bar">
+            <p class="video-caption"><strong>Figma Variables (900).</strong> Organized into 3 layers, with 200 Primitives, 231 Global Semantics, and 469 Component Semantics covering colors, spacing, radius, fonts, borders, and motion.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="video-figure is-ready" data-mode="image" style="margin: 18px 0;">
+          <div class="video-stage" style="aspect-ratio: auto; background: #F4F5F7;">
+            <img src="case-study-assets/bolt-figma-documentation.jpg"
+              alt="Figma Button documentation covering Introduction, Props and Tokens, Variations and States, Usage Guidelines, Accessibility, Motion Guidelines, and Component Matrix"
+              style="width: 100%; height: auto; object-fit: contain;" />
+          </div>
+          <figcaption class="video-caption-bar">
+            <p class="video-caption"><strong>Figma Documentation.</strong> 7 clear frames covering props, states, usage rules, accessibility, motion, and the full matrix.</p>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- STORYBOOK & CODE -->
+      <section id="storybook" class="section-block">
+        <span class="eyebrow">Moving it to Storybook</span>
+        <h2>The same rules, live for engineers.</h2>
+        <p>
+          To keep code matching Figma, engineers didn't have to read static designs and guess. Every token and
+          component lives inside <strong>Storybook</strong> with clear guides, and an automatic check makes sure no
+          one slips a hardcoded value into production.
         </p>
 
-        <div class="card-grid-2">
-          <div class="info-card">
-            <h3>Core Components</h3>
-            <p>Reusable anywhere across SuperHire: <code>Button</code>, <code>Input</code>, <code>Badge</code>,
-              <code>Tag</code>, <code>Modal</code>, <code>Table</code>.
-            </p>
+        <div class="bento-grid" aria-label="Storybook foundations and CSS token inventory">
+          <div class="bento-card bento-span-2">
+            <figure class="video-figure bento-media is-ready" data-mode="image">
+              <div class="video-stage">
+                <img src="case-study-assets/bolt-storybook-colors.jpg"
+                  alt="Storybook Color Palette page showing Electric Violet brand ramp, Neutral ramp, and Success ramp alongside categorized components" />
+              </div>
+              <figcaption class="video-caption-bar">
+                <p class="video-caption"><strong>Storybook Foundations.</strong> Colors, typography, spacing, radius, elevation, and icons documented right beside live components.</p>
+              </figcaption>
+            </figure>
           </div>
-          <div class="info-card">
-            <h3>Domain Patterns</h3>
-            <p>Built by snapping core pieces together for hiring workflows: <code>JobCard</code>,
-              <code>CandidateCard</code>, <code>EmployerJobCard</code>, <code>EmployerCandidateCard</code>,
-              <code>HiringProgressTracker</code>, <code>StageCompactBar</code>.
-            </p>
+
+          <div class="bento-stack">
+            <div class="bento-card bento-card--pad">
+              <div>
+                <div class="bento-kicker bento-kicker--brand">CSS token inventory</div>
+                <div class="bento-stat">1,035</div>
+                <p class="bento-sub bento-sub--muted">unique tokens (1,042 declarations)</p>
+                <div class="bento-ratio-bar" role="img"
+                  aria-label="162 primitive, 237 semantic, and 643 component token declarations">
+                  <span class="bento-seg-prim"></span>
+                  <span class="bento-seg-sem"></span>
+                  <span class="bento-seg-comp"></span>
+                </div>
+                <div class="bento-legend">
+                  <div class="bento-legend-row">
+                    <span class="bento-legend-label"><i class="bento-swatch" style="background:#94A3B8"></i>Primitive</span>
+                    <strong>162</strong>
+                  </div>
+                  <div class="bento-legend-row">
+                    <span class="bento-legend-label"><i class="bento-swatch" style="background:#8B5CF6"></i>Semantic</span>
+                    <strong>237</strong>
+                  </div>
+                  <div class="bento-legend-row">
+                    <span class="bento-legend-label"><i class="bento-swatch" style="background:#6938EF"></i>Component</span>
+                    <strong>643</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bento-card bento-card--pad bento-card--brand">
+              <div>
+                <div class="bento-kicker bento-kicker--brand">Automated guard</div>
+                <div class="bento-stat bento-stat--sm">verify:ds</div>
+                <p class="bento-sub">Checks <strong>75 CSS</strong> and <strong>287 TS/TSX</strong> files on every merge.</p>
+              </div>
+            </div>
           </div>
         </div>
 
+        <h3 style="margin-top: 28px;">How the library is organized</h3>
+        <p>
+          Beyond the <strong>7 Foundations</strong> (colors, typography, spacing, icons, border radius, elevation, and motion), both Figma and Storybook split all <strong>56 components</strong> into two simple groups so pieces are easy to find.
+        </p>
+        <div class="card-grid-2">
+          <div class="info-card">
+            <h3>Core Components (44)</h3>
+            <p>Reusable anywhere across six categories — like <code>Button</code>, <code>Input</code>, <code>Badge</code>,
+              <code>Tag</code>, <code>Modal</code>, and <code>Table</code>.
+            </p>
+          </div>
+          <div class="info-card">
+            <h3>Domain Patterns (12)</h3>
+            <p>Hiring-specific compositions built from those core pieces — like <code>JobCard</code>, <code>CandidateCard</code>,
+              <code>EmployerJobCard</code>, and <code>HiringProgressTracker</code>.
+            </p>
+          </div>
+        </div>
       </section>
 
       <!-- THE HARDEST PART -->
       <section id="hardest" class="section-block">
-        <span class="eyebrow">The Hardest Part</span>
-        <h2>Learning as I went, then rebuilding every time Figma caught up.</h2>
+        <span class="eyebrow">Rebuilding along the way</span>
+        <h2>Rebuilding as our tools got better.</h2>
         <p>
-          This was the first design system I had ever built, with no prior experience to lean on. I
-          learned by studying videos and taking apart the systems from well-known companies, and I
-          built mine slowly, by hand, one problem at a time.
-        </p>
-        <p>
-          Then the Figma updates arrived, and I liked them. Component properties at
-          <strong>Config 2022</strong>, then variables and modes at <strong>Config 2023</strong>, each
-          made the work easier than how I had been doing it. The catch was that liking them meant
-          rebuilding: I went back and collapsed hand-drawn variants into component properties, then
-          re-architected color and spacing into tokens. Worth doing, but a lot of time spent catching
-          my own system up to the tools.
+          This was the first design system I ever made, so I learned as I went. When Figma released new features like
+          <strong>component properties</strong> in 2022 and <strong>variables</strong> in 2023, they made life much
+          easier. But using them meant going back and rebuilding what I had already made. It took extra time, yet it
+          kept the whole kit clean and easy to use.
         </p>
       </section>
 
       <!-- SCALING FROM ONE PORTAL TO THREE -->
       <section id="scaling" class="section-block">
-        <span class="eyebrow">Scaling From One Portal to Three</span>
-        <h2>Each new portal needed dramatically less custom code.</h2>
+        <span class="eyebrow">Using it on 3 portals</span>
+        <h2>Each new website needed way less work.</h2>
         <p>
-          Once the Recruiter Portal stabilized on Bolt, the real test was building the
-          <strong>Employer</strong> and <strong>Internal</strong> portals on top of the same
-          library. That is where the payoff became measurable.
+          Once the first website used Bolt, building the second and third ones got much faster because most of the
+          pieces were already waiting in the box.
         </p>
 
         <div class="visual-card">
@@ -2045,28 +2874,29 @@
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Recruiter</strong> <em>(1st)</em></td>
+                  <td><span class="tbl-portal">Recruiter</span> <em>(1st)</em></td>
                   <td>—</td>
                   <td>34 built</td>
                   <td>~841 lines</td>
                 </tr>
                 <tr>
-                  <td><strong>Employer</strong> <em>(2nd)</em></td>
-                  <td><strong>89%</strong> (31/35)</td>
+                  <td><span class="tbl-portal">Employer</span> <em>(2nd)</em></td>
+                  <td>31/35 <span class="tbl-muted">(89%)</span></td>
                   <td>4 new</td>
-                  <td>~428 lines <strong>(−49%)</strong></td>
+                  <td>~428 lines <span class="tbl-delta">↓ 49%</span></td>
                 </tr>
                 <tr>
-                  <td><strong>Internal</strong> <em>(3rd)</em></td>
-                  <td><strong>86%</strong> (24/28)</td>
+                  <td><span class="tbl-portal">Internal</span> <em>(3rd)</em></td>
+                  <td>24/28 <span class="tbl-muted">(86%)</span></td>
                   <td>4 new</td>
-                  <td>~31 lines <strong>(−96%)</strong></td>
+                  <td>~31 lines <span class="tbl-delta">↓ 96%</span></td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p class="note-muted" style="margin-top: 12px;">
-            Each new portal reused almost everything already built. <strong>22 components</strong> appear in all 3 portals.
+            Each new portal reused almost everything already built. <strong>22 components</strong> appear in all 3
+            portals.
             (42 used directly in portal screens + 14 shell and ready-to-use components = 56 total.)
           </p>
         </div>
@@ -2074,170 +2904,92 @@
 
       <!-- ACT 5: HARDENING THE SYSTEM -->
       <section id="act-5" class="section-block">
-        <span class="eyebrow">Hardening the System</span>
-        <h2>Scaling exposed duplication and accessibility debt, so I fixed the system itself.</h2>
+        <span class="eyebrow">Making sure nothing breaks</span>
+        <h2>Small fixes and checks that keep Bolt clean.</h2>
         <p>
-          Adding more components and portals made early shortcuts obvious. One fix led naturally to
-          the next: consolidate duplicated shells, enforce blocking accessibility checks, test real
-          user interactions, and guard every merge visually and automatically.
+          As the kit grew, small problems showed up like duplicate code and hard-to-read text colors. So we cleaned them
+          up and added automatic checks before anything goes live.
         </p>
-        <div class="flow-strip" aria-label="Documentation flow from Figma to Storybook to Chromatic to shipped code">
-          <div class="flow-node"><span class="flow-count">Document</span><span class="flow-title">Figma</span></div>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="flow-node"><span class="flow-count">Play &amp; a11y</span><span class="flow-title">Storybook</span></div>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="flow-node"><span class="flow-count">Visual review</span><span class="flow-title">Chromatic</span></div>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="flow-node flow-node--brand"><span class="flow-count">Guard</span><span
-              class="flow-title">verify:ds on every merge</span></div>
-        </div>
+        <ol class="stepper" aria-label="How every change is checked from Figma to shipped code">
+          <li class="stepper-item">
+            <span class="stepper-dot">1</span>
+            <div>
+              <div class="stepper-title">Figma</div>
+              <div class="stepper-desc">Write the rules</div>
+            </div>
+          </li>
+          <li class="stepper-item">
+            <span class="stepper-dot">2</span>
+            <div>
+              <div class="stepper-title">Storybook</div>
+              <div class="stepper-desc">Test clicks and reading</div>
+            </div>
+          </li>
+          <li class="stepper-item">
+            <span class="stepper-dot">3</span>
+            <div>
+              <div class="stepper-title">Chromatic</div>
+              <div class="stepper-desc">Catch look changes</div>
+            </div>
+          </li>
+          <li class="stepper-item stepper-item--last">
+            <span class="stepper-dot">4</span>
+            <div>
+              <div class="stepper-title">Auto check</div>
+              <div class="stepper-desc">Guard every update</div>
+            </div>
+          </li>
+        </ol>
         <div class="card-grid-2">
           <div class="info-card">
-            <h3>1. Cleaned up the library</h3>
-            <p>Combined four duplicate card frames into one, cutting <strong>~210 lines</strong> of repeated styling.
-              Organized Storybook into 7 clear groups and added motion guides to every page.</p>
+            <h3>Removed copies</h3>
+            <p>Combined 4 copycat card frames into 1, deleting <strong>~210 lines</strong> of extra styling.</p>
           </div>
           <div class="info-card">
-            <h3>2. Fixed 17 accessibility issues</h3>
-            <p>Turned on automatic checks that flagged <strong>17 contrast, label, and keyboard issues</strong>.
-              Fixing the shared colors and controls cleared them all at once.</p>
+            <h3>Fixed 17 readability issues</h3>
+            <p>Fixed colors, labels, and keyboard controls so everyone can read and use all 13 affected pieces.</p>
           </div>
           <div class="info-card">
-            <h3>3. Tested real actions</h3>
-            <p>Added automated tests to <strong>18 interactive pieces</strong> (clicking, typing, closing menus,
-              uploading files) so key user flows work reliably.</p>
+            <h3>Tested real clicks</h3>
+            <p>Added robot checks to <strong>18 interactive pieces</strong> for clicking buttons, typing, and closing menus.</p>
           </div>
           <div class="info-card">
-            <h3>4. Checked every visual change</h3>
-            <p>Published all <strong>60 stories</strong> to Chromatic to spot accidental design shifts before
-              launch, backed by an automatic color check on every update.</p>
+            <h3>Checked every look</h3>
+            <p><strong>Chromatic</strong> snapshots all <strong>60 stories</strong> to catch unwanted look changes.</p>
           </div>
         </div>
 
-        <div class="visual-card">
-          <div class="visual-label">Highlights · Automated tests across 18 interactive components</div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Component</th>
-                  <th>Before</th>
-                  <th>After</th>
-                  <th>What the test checks</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>SearchInput</strong></td>
-                  <td>54.2%</td>
-                  <td><strong>95.8%</strong></td>
-                  <td>Check starting text, clear it, type a new search</td>
-                </tr>
-                <tr>
-                  <td><strong>Tooltip</strong></td>
-                  <td>76.7%</td>
-                  <td><strong>90.0%</strong></td>
-                  <td>Hover button, confirm hint appears, move away</td>
-                </tr>
-                <tr>
-                  <td><strong>Popover</strong></td>
-                  <td>48.5%</td>
-                  <td><strong>86.8%</strong></td>
-                  <td>Open floating panel, close with Escape</td>
-                </tr>
-                <tr>
-                  <td><strong>Modal</strong></td>
-                  <td>50.0%</td>
-                  <td><strong>85.3%</strong></td>
-                  <td>Open pop-up, confirm it appears, cancel to close</td>
-                </tr>
-                <tr>
-                  <td><strong>Dropdown</strong></td>
-                  <td>32.7%</td>
-                  <td><strong>76.7%</strong></td>
-                  <td>Open menu, check option, close with Escape, clear</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="note-muted" style="margin-top: 12px;">
-            13 more components also have automated tests (including <code>ActionMenu</code>, <code>Drawer</code>,
-            <code>Toast</code>, <code>Table</code>, <code>FileUpload</code>, and <code>Pagination</code>). Scoped
-            shared-component coverage: <strong>62.75% statements</strong>, <strong>64.31% lines</strong>.
-          </p>
-        </div>
+        <p style="margin-top: 18px;">
+          Before any change goes live, our automatic check catches off-brand colors and sizes, shortcuts or typos in
+          rule names, and messy animations. It works like a spell checker. First it loads every saved rule from our
+          three layers, then it scans the project files and flags the exact line whenever something breaks a rule.
+        </p>
 
-        <div class="media-grid-2">
-          <figure class="video-figure is-ready" data-mode="image">
-            <div class="video-stage">
-              <img src="case-study-assets/bolt-a11y-before-summary.jpg"
-                alt="Storybook test runner widget showing 60 tests run, Interactions passing, and 17 accessibility violations before fixes" />
-            </div>
-            <figcaption class="video-caption-bar">
-              <p class="video-caption"><strong>Before fix:</strong> Storybook caught 17 WCAG AA violations across 13 components.</p>
-            </figcaption>
-          </figure>
-
-          <figure class="video-figure is-ready" data-mode="image">
-            <div class="video-stage">
-              <img src="case-study-assets/bolt-a11y-avatar-contrast.jpg"
-                alt="Avatar danger subtle color contrast violation at 4.41:1 (#dc2626 on #fef2f2) in Storybook Accessibility panel" />
-            </div>
-            <figcaption class="video-caption-bar">
-              <p class="video-caption"><strong>Token-level fix:</strong> Moving danger subtle text to <code>--color-fg-danger-hover</code> fixed the 4.41:1 miss across components at once.</p>
-            </figcaption>
-          </figure>
-        </div>
-
-        <details class="hood-toggle">
-          <summary>Supporting artifact: Vitest coverage report for <code>src/components/shared/</code></summary>
-          <div class="hood-body">
-            <img src="case-study-assets/bolt-coverage-report.jpg"
-              alt="Vitest Istanbul coverage report scoped to src/components/shared/ showing 62.75% statements and 64.31% lines"
-              style="display: block; width: 100%; height: auto; border-radius: var(--radius-md); border: 1px solid var(--color-border-default);" />
-            <p class="note-muted" style="margin-top: 10px;">
-              Core primitives such as <code>Alert</code>, <code>Badge</code>, <code>Breadcrumb</code>,
-              <code>Button</code>, <code>Checkbox</code>, <code>ConfirmDialog</code>, and <code>Divider</code> hit
-              <strong>100%</strong>, with <code>Card</code> at <strong>92.3%</strong>. Lower rows reflect optional
-              callback branches on domain cards and the deprecated <code>CandidateSortFilterBar</code> preset wrapper.
-            </p>
-          </div>
-        </details>
-
-        <figure class="video-figure" data-mode="autoplay">
+        <figure class="video-figure" data-mode="autoplay" style="margin-top: 20px;">
           <div class="video-stage">
-            <video src="case-study-assets/videos/bolt-05-storybook-docs.mp4" poster="case-study-assets/bolt-05-docs.png"
-              muted loop playsinline preload="metadata"></video>
+            <video src="case-study-assets/videos/bolt-06-test-report.mp4"
+              poster="case-study-assets/bolt-coverage-report.jpg" muted loop playsinline preload="metadata"></video>
             <div class="video-placeholder">
-              <div class="record-pill"><span class="record-dot"></span>Clip 06 · Storybook &amp; Docs</div>
-              <p class="placeholder-title">Interactive previews &amp; component documentation</p>
+              <div class="record-pill"><span class="record-dot"></span>Clip · Test &amp; Readability Report</div>
+              <p class="placeholder-title">Running tests, readability checks, and coverage in Storybook</p>
               <p class="placeholder-spec">15–20s · 16:10 · 60fps · muted autoplay loop</p>
-              <span class="placeholder-path">case-study-assets/videos/bolt-05-storybook-docs.mp4</span>
+              <span class="placeholder-path">case-study-assets/videos/bolt-06-test-report.mp4</span>
             </div>
             <div class="video-controls"><button type="button" class="video-ctrl-btn js-play-toggle">Pause</button></div>
           </div>
           <figcaption class="video-caption-bar">
-            <p class="video-caption"><strong>Developer playground:</strong> Storybook previews with the component
-              documentation alongside.</p>
+            <p class="video-caption"><strong>Checks in action.</strong> Core pieces like buttons, alerts, and badges hit 100% test coverage, with about two-thirds of the shared kit checked automatically.</p>
           </figcaption>
         </figure>
       </section>
 
       <!-- THE PAYOFF -->
       <section id="outcome" class="section-block">
-        <span class="eyebrow">Impact</span>
-        <h2>Less second-guessing for me, less QA for the developers.</h2>
+        <span class="eyebrow">What changed</span>
+        <h2>Faster to design, easier to build.</h2>
         <p>
-          Bolt sped up both sides. I stopped second-guessing whether to reuse a component or build
-          one from scratch, which cut my decision overhead and brought my design turnaround time down.
-          New Employer and Internal screens became assembly from tested blocks, not redrawing old
-          modals from memory.
-        </p>
-        <p>
-          For the developers, one source of truth plus Storybook meant building and testing each
-          component in isolation instead of interpreting a mockup. The basic questions, which color,
-          what padding, what spacing, stopped coming, because it was all documented, so there was less
-          to catch in QA.
+          With one shared box of blocks, I spent less time redrawing old pieces and engineers spent less time asking
+          which color or size to use. New screens became putting tested pieces together instead of starting over.
         </p>
 
         <div class="kpi-strip">
@@ -2258,62 +3010,15 @@
             <div class="kpi-label">Stories passing tests &amp; readability</div>
           </div>
         </div>
-
-        <details class="hood-toggle">
-          <summary>For context: external industry benchmarks (not internal SuperHire data)</summary>
-          <div class="hood-body">
-            <p>
-              SuperHire did not log sprint hours before and after Bolt. These external studies
-              help put the scale of a system this size in context:
-            </p>
-            <div class="table-wrap" style="margin-top: 10px;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>What was measured</th>
-                    <th>Source</th>
-                    <th>Takeaway</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>Building from scratch</strong></td>
-                    <td>Industry estimates</td>
-                    <td>~44 components, tokens, and docs usually take <strong>3 to 4 months (600 to 1,200 hrs)</strong>.
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Developer build speed</strong></td>
-                    <td><strong>Sparkbox × IBM Carbon</strong></td>
-                    <td>Standard form built <strong>47% faster</strong> (<strong>4.2 hrs down to 2.0 hrs</strong>).</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Designer speed</strong></td>
-                    <td><strong>Figma Efficiency Study (2019)</strong></td>
-                    <td>UI tasks finished <strong>34% faster</strong> with a maintained system.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Handoff time saved</strong></td>
-                    <td><strong>Forrester TEI (Figma Dev Mode)</strong></td>
-                    <td><strong>90+ min/week saved</strong> per developer; <strong>20% to 30%</strong> higher output.
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </details>
       </section>
 
       <!-- LEARNINGS -->
       <section id="learnings" class="section-block">
-        <span class="eyebrow">Learnings</span>
-        <h2>Stay current, and don't get attached to your first approach.</h2>
+        <span class="eyebrow">What I learned</span>
+        <h2>Keep learning and don't be afraid to redo it.</h2>
         <p>
-          My biggest lesson was to stay current and not get attached to how I first built things. I'd
-          designed the system one way before Figma had variables. When variables shipped, I didn't
-          resist the change. I embraced it and reworked the system to adopt them. A design system
-          isn't finished when you ship it. It has to keep pace with the tools it's built on.
+          A design system is never really "done." When Figma added variables, rebuilding early work took effort, but it
+          made everything faster and easier for the whole team after.
         </p>
       </section>
 
@@ -2418,10 +3123,10 @@
 
       const everything = [...tier(0), ...tier(1), ...tier(2), ...tier(3)];
       const waves = [
-        { els: tier(0), msg: "1 · Changed the primitive — brand-600 is now a new value." },
-        { els: tier(1), msg: "2 · Semantic tokens inherit it: border-focus, border-brand, action-primary-bg, fg-brand." },
-        { els: tier(2), msg: "3 · Component tokens inherit from the semantic layer." },
-        { els: tier(3), msg: "4 · Every component updates: input, tab, button, icon." },
+        { els: tier(0), msg: "1 · Changed the Primitive brand-600 to a new value." },
+        { els: tier(1), msg: "2 · Global Semantics inherit it." },
+        { els: tier(2), msg: "3 · Component Semantics inherit from Global Semantics." },
+        { els: tier(3), msg: "4 · Every UI piece updates automatically." },
       ];
 
       let changed = false;

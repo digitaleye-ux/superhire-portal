@@ -9,7 +9,7 @@ import type { CandidatePanelTab } from "./CandidateOverviewHeader";
 const detail = buildDetail(DUMMY_CANDIDATE_ITEMS[0]);
 
 const meta: Meta<typeof CandidateOverviewHeader> = {
-  title: "Components/Data Display/CandidateOverviewHeader",
+  title: "Domain Patterns/CandidateOverviewHeader",
   component: CandidateOverviewHeader,
   tags: ["!autodocs"],
 };
@@ -41,6 +41,7 @@ function WithTabsExample() {
 
 /** Every CandidateOverviewHeader layout in one view: default and with tabs. */
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>

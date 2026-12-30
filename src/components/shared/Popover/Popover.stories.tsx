@@ -4,7 +4,7 @@ import { Button } from "@/components/shared/Button";
 import { Popover } from "./Popover";
 
 const meta: Meta<typeof Popover> = {
-  title: "Components/Overlays/Popover",
+  title: "Core Components/Overlays/Popover",
   component: Popover,
   tags: ["!autodocs"],
 };
@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof Popover>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <Popover

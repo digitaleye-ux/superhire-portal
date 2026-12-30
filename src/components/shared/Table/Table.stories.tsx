@@ -19,7 +19,7 @@ const ROWS: Row[] = [
 ];
 
 const meta: Meta<typeof Table> = {
-  title: "Components/Data Display/Table",
+  title: "Core Components/Data & Status/Table",
   component: Table,
   tags: ["!autodocs"],
   parameters: { layout: "padded" },
@@ -29,6 +29,7 @@ export default meta;
 type Story = StoryObj<typeof Table<Row>>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => {
     const [sortKey, setSortKey] = useState<string>("name");

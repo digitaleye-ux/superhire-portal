@@ -1,0 +1,25 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./SortFilterBar.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# SortFilterBar
+
+## Introduction
+
+Jobs preset over `FilterSortBar` used on **Explore roles** and **Claimed roles**. Pairs Commission (single-select), Experience, and Location filters with a Recommended sort dropdown.
+
+<Canvas of={Stories.Default} />
+
+## Props
+
+<ArgTypes of={Stories} />
+
+## Usage Guidelines
+
+- **Do:** Reuse `SortFilterBar` across job listing screens so filter labels stay consistent.
+- **Don't:** Fork this bar for candidate lists — use `CandidateSortFilterBar` instead.
+
+## Motion Guidelines
+
+Inherits dropdown reveal and active chip swap tokens (`var(--motion-swap)`, `150ms`) from `FilterSortBar` and `Dropdown`.

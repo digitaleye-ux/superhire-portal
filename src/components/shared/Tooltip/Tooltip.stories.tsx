@@ -4,7 +4,7 @@ import { Button } from "@/components/shared/Button";
 import { Tooltip } from "./Tooltip";
 
 const meta: Meta<typeof Tooltip> = {
-  title: "Components/Overlays/Tooltip",
+  title: "Core Components/Overlays/Tooltip",
   component: Tooltip,
   tags: ["!autodocs"],
 };
@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof Tooltip>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "flex", gap: "var(--space-6)", padding: "var(--space-8)" }}>

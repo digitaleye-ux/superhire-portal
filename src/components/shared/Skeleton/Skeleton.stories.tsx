@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Skeleton } from "./Skeleton";
 
 const meta: Meta<typeof Skeleton> = {
-  title: "Components/Feedback/Skeleton",
+  title: "Core Components/Data & Status/Skeleton",
   component: Skeleton,
   tags: ["!autodocs"],
   parameters: { layout: "padded" },
@@ -12,6 +12,7 @@ export default meta;
 type Story = StoryObj<typeof Skeleton>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div

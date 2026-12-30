@@ -1,0 +1,32 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./JobCard.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# JobCard
+
+## Introduction
+
+Domain pattern card displaying a recruiter role listing across **Explore roles** and **Claimed roles**. Composes `Card`, `Badge`, `IconButton`, `ActionMenu`, `Divider`, and `LinkButton`.
+
+<Canvas of={Stories.Default} />
+
+## Props
+
+<ArgTypes of={Stories} />
+
+## Usage Guidelines
+
+- **Do:** Keep one primary footer CTA (`Claim role` or `Submit candidate`) paired with the earning model. Tuck secondary tasks into the kebab `ActionMenu`.
+- **Don't:** Stack multiple lifecycle badges in the top-right slot; show at most one (`priority`, `just-in`, `paused`, or `closed`).
+
+## Accessibility Guidelines
+
+- Uses semantic headings and readable metadata contrast (≥ 4.5:1 AA on `#FFFFFF`).
+- Status badges always pair color with explicit text labels.
+
+## Motion Guidelines
+
+- Hover elevate: `var(--motion-hover-in)` (`120ms`) with `var(--motion-ease)`.
+- Hover settle: `var(--motion-hover-out)` (`200ms`).
+- Drawer launch: `var(--motion-overlay-enter)` (`250ms`).

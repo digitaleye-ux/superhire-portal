@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { FileUpload } from "./FileUpload";
 
 const meta: Meta<typeof FileUpload> = {
-  title: "Components/Forms/FileUpload",
+  title: "Core Components/Forms/FileUpload",
   component: FileUpload,
   tags: ["!autodocs"],
   parameters: { layout: "padded" },
@@ -14,6 +14,7 @@ export default meta;
 type Story = StoryObj<typeof FileUpload>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => {
     const [file, setFile] = useState<File | null>(null);

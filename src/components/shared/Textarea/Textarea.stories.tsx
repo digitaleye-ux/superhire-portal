@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Textarea } from "./Textarea";
 
 const meta: Meta<typeof Textarea> = {
-  title: "Components/Forms/Textarea",
+  title: "Core Components/Forms/Textarea",
   component: Textarea,
   tags: ["!autodocs"],
   parameters: { layout: "padded" },
@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof Textarea>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => {
     const [val, setVal] = useState("Strong React and TypeScript background with design systems experience.");

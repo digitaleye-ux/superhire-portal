@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { KpiCard } from "./KpiCard";
 
 const meta: Meta<typeof KpiCard> = {
-  title: "Components/Data Display/KpiCard",
+  title: "Core Components/Data & Status/KpiCard",
   component: KpiCard,
   tags: ["!autodocs"],
   parameters: { layout: "padded" },
@@ -12,6 +12,7 @@ export default meta;
 type Story = StoryObj<typeof KpiCard>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(200px, 1fr))", gap: "var(--space-4)" }}>

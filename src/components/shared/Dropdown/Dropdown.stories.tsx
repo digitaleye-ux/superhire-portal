@@ -11,7 +11,7 @@ const OPTIONS = [
 ];
 
 const meta: Meta<typeof Dropdown> = {
-  title: "Components/Forms/Dropdown",
+  title: "Core Components/Forms/Dropdown",
   component: Dropdown,
   tags: ["!autodocs"],
   parameters: { layout: "padded" },
@@ -21,6 +21,7 @@ export default meta;
 type Story = StoryObj<typeof Dropdown>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => {
     const [multi, setMulti] = useState<string[]>(["eng"]);

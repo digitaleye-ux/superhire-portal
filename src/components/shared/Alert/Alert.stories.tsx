@@ -3,7 +3,7 @@ import { Button } from "@/components/shared/Button";
 import { Alert } from "./Alert";
 
 const meta: Meta<typeof Alert> = {
-  title: "Components/Feedback/Alert",
+  title: "Core Components/Data & Status/Alert",
   component: Alert,
   tags: ["!autodocs"],
   parameters: { layout: "padded" },
@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof Alert>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", maxWidth: "560px" }}>

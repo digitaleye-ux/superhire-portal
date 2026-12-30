@@ -1,0 +1,26 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./EmployerCandidateCard.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# EmployerCandidateCard
+
+## Introduction
+
+Employer Portal candidate review card designed for rapid screening lists and split-pane selection.
+
+<Canvas of={Stories.Default} />
+
+## Props
+
+<ArgTypes of={Stories} />
+
+## Usage Guidelines
+
+- **Do:** Keep agency attribution and stage badge visible so hiring managers have full review context.
+- **Don't:** Hide key selection states; always pass `isSelected` when driving a split-pane detail drawer.
+
+## Motion Guidelines
+
+- Press feedback: `var(--motion-press)` (`80ms`).
+- Stage/selection update: `var(--motion-swap)` (`150ms`).

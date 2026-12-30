@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { PillNav } from "./PillNav";
 
 const meta: Meta<typeof PillNav> = {
-  title: "Components/Navigation/PillNav",
+  title: "Core Components/Navigation/PillNav",
   component: PillNav,
   tags: ["!autodocs"],
   parameters: { layout: "padded" },
@@ -14,6 +14,7 @@ export default meta;
 type Story = StoryObj<typeof PillNav>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => {
     const [activeId, setActiveId] = useState("summary");

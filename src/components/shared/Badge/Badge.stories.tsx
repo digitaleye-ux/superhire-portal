@@ -3,7 +3,7 @@ import { Badge } from "./Badge";
 import { PriorityBadge } from "./PriorityBadge";
 
 const meta: Meta<typeof Badge> = {
-  title: "Components/Data Display/Badge",
+  title: "Core Components/Data & Status/Badge",
   component: Badge,
   tags: ["!autodocs"],
 };
@@ -18,6 +18,7 @@ const sectionLabel: React.CSSProperties = {
 
 /** Every Badge form in one view: semantic variants, counters, and the Priority preset. */
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>

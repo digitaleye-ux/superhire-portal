@@ -3,7 +3,7 @@ import { MoreVerticalIcon, PlusIcon, XIcon } from "@/components/shared/Icon";
 import { IconButton } from "./IconButton";
 
 const meta: Meta<typeof IconButton> = {
-  title: "Components/Actions/IconButton",
+  title: "Core Components/Actions/IconButton",
   component: IconButton,
   tags: ["!autodocs"],
 };
@@ -18,6 +18,7 @@ const sectionLabel: React.CSSProperties = {
 
 /** Every IconButton form in one view: the default bordered trigger and the full variant, size, active, and disabled set. */
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>

@@ -1,25 +1,6 @@
 import { Meta } from "@storybook/addon-docs/blocks";
+import { WelcomeIndex } from "./WelcomeIndex";
 
 <Meta title="Welcome" />
 
-# Bolt Design System
-
-Welcome to the interactive **Bolt Design System** documentation hub for **SuperHire Portal**.
-
-## Architecture
-
-Bolt follows a strict 3-tier token architecture (**1,035 tokens**):
-
-1. **Primitives (`src/tokens/primitives.css`)** — Private raw color ramps, typography scales, spacing units, radii, durations, and z-layers.
-2. **Global Semantics (`src/tokens/global.css`)** — Intent-based aliases (`--color-bg-*`, `--color-fg-*`, `--color-border-*`, `--space-*`, `--radius-*`, `.text-style-*`).
-3. **Component Semantics (`src/tokens/components.css`)** — Dedicated `--{component}-*` namespaces for shared components.
-
-## What's Inside
-
-- **Foundations** — Live color surfaces, foregrounds, typography scale, and spacing tokens.
-- **Components** — All 55 shared components, listed alphabetically under `Components/`. Each has a dedicated **Docs** page with seven sections: Introduction, Dev Characteristics, Variants, Usage Guidelines, Platform, Accessibility Guidelines, and Motion Guidelines.
-- **Accessibility** — Every story is audited with `@storybook/addon-a11y`. Open the **Accessibility** panel below any story to inspect WCAG checks live.
-
-## Automated Quality Gate
-
-Run `npm run verify:ds && npm run build` before merging UI changes.
+<WelcomeIndex />

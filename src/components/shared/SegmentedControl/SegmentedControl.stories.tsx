@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { SegmentedControl } from "./SegmentedControl";
 
 const meta: Meta<typeof SegmentedControl> = {
-  title: "Components/Navigation/SegmentedControl",
+  title: "Core Components/Navigation/SegmentedControl",
   component: SegmentedControl,
   tags: ["!autodocs"],
 };
@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof SegmentedControl>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => {
     const [value, setValue] = useState("all");

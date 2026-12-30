@@ -6,7 +6,7 @@ import { IconButton } from "@/components/shared/IconButton";
 import { ActionMenu } from "./ActionMenu";
 
 const meta: Meta<typeof ActionMenu> = {
-  title: "Components/Actions/ActionMenu",
+  title: "Core Components/Actions/ActionMenu",
   component: ActionMenu,
   tags: ["!autodocs"],
 };
@@ -16,6 +16,7 @@ type Story = StoryObj<typeof ActionMenu>;
 
 export const Default: Story = {
   name: "Default",
+  tags: ["!dev"],
   parameters: { layout: "padded" },
   render: () => {
     const [open, setOpen] = useState(true);

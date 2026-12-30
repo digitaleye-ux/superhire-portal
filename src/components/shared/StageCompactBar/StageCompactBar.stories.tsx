@@ -4,7 +4,7 @@ import { StageCompactBar } from "./StageCompactBar";
 import type { StagePrototypeProps } from "./types";
 
 const meta: Meta<typeof StageCompactBar> = {
-  title: "Components/Data Display/StageCompactBar",
+  title: "Domain Patterns/StageCompactBar",
   component: StageCompactBar,
   tags: ["!autodocs"],
   args: {
@@ -51,6 +51,7 @@ const baseProps: StagePrototypeProps = {
 
 /** Every StageCompactBar status in one view: shortlisted, interview, and on hold. */
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>

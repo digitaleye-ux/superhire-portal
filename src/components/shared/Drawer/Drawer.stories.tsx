@@ -5,7 +5,7 @@ import { Button } from "@/components/shared/Button";
 import { Drawer } from "./Drawer";
 
 const meta: Meta<typeof Drawer> = {
-  title: "Components/Overlays/Drawer",
+  title: "Core Components/Containers/Drawer",
   component: Drawer,
   tags: ["!autodocs"],
 };
@@ -14,6 +14,7 @@ export default meta;
 type Story = StoryObj<typeof Drawer>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => {
     const [open, setOpen] = useState(false);

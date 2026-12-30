@@ -4,7 +4,7 @@ import { Button } from "@/components/shared/Button";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 const meta: Meta<typeof ConfirmDialog> = {
-  title: "Components/Overlays/ConfirmDialog",
+  title: "Core Components/Overlays/ConfirmDialog",
   component: ConfirmDialog,
   tags: ["!autodocs"],
 };
@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof ConfirmDialog>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => {
     const [open, setOpen] = useState(false);

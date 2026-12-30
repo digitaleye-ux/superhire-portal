@@ -5,7 +5,7 @@ import { ProfileHorizontalPills } from "./ProfileHorizontalPills";
 const detail = buildDetail(PANEL_CANDIDATES[0]);
 
 const meta: Meta<typeof ProfileHorizontalPills> = {
-  title: "Components/Data Display/ProfileHorizontalPills",
+  title: "Domain Patterns/ProfileHorizontalPills",
   component: ProfileHorizontalPills,
   tags: ["!autodocs"],
   args: {
@@ -24,4 +24,5 @@ export default meta;
 type Story = StoryObj<typeof ProfileHorizontalPills>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",};

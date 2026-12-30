@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Tab, TabList } from "./Tab";
 
 const meta: Meta<typeof Tab> = {
-  title: "Components/Navigation/Tab",
+  title: "Core Components/Navigation/Tab",
   component: Tab,
   tags: ["!autodocs"],
 };
@@ -12,6 +12,7 @@ export default meta;
 type Story = StoryObj<typeof Tab>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => {
     const [tab, setTab] = useState("details");

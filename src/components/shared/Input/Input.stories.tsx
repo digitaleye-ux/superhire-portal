@@ -3,7 +3,7 @@ import { MailIcon } from "@/components/shared/Icon";
 import { Input } from "./Input";
 
 const meta: Meta<typeof Input> = {
-  title: "Components/Forms/Input",
+  title: "Core Components/Forms/Input",
   component: Input,
   tags: ["!autodocs"],
   parameters: { layout: "padded" },
@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof Input>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", width: "360px" }}>

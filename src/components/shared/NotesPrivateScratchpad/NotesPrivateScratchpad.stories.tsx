@@ -5,7 +5,7 @@ import { NotesPrivateScratchpad } from "./NotesPrivateScratchpad";
 const detail = buildDetail(PANEL_CANDIDATES[0]);
 
 const meta: Meta<typeof NotesPrivateScratchpad> = {
-  title: "Components/Data Display/NotesPrivateScratchpad",
+  title: "Domain Patterns/NotesPrivateScratchpad",
   component: NotesPrivateScratchpad,
   tags: ["!autodocs"],
   args: {
@@ -30,6 +30,7 @@ const sectionLabel: React.CSSProperties = {
 
 /** Both NotesPrivateScratchpad configurations in one view; each instance owns its own note state. */
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>

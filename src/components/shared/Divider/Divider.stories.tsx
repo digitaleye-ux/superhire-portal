@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Divider } from "./Divider";
 
 const meta: Meta<typeof Divider> = {
-  title: "Components/Data Display/Divider",
+  title: "Core Components/Containers/Divider",
   component: Divider,
   tags: ["!autodocs"],
   parameters: { layout: "padded" },
@@ -12,6 +12,7 @@ export default meta;
 type Story = StoryObj<typeof Divider>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)", width: "360px" }}>

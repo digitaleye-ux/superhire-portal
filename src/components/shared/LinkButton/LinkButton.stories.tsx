@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { LinkButton } from "./LinkButton";
 
 const meta: Meta<typeof LinkButton> = {
-  title: "Components/Actions/LinkButton",
+  title: "Core Components/Actions/LinkButton",
   component: LinkButton,
   tags: ["!autodocs"],
 };
@@ -17,6 +17,7 @@ const sectionLabel: React.CSSProperties = {
 
 /** Every LinkButton form in one view: the default brand link with an arrow and the full set of color, underline, anchor, and disabled variants. */
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>

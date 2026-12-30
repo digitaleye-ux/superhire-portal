@@ -49,9 +49,9 @@ Three everyday problems kept slowing us down:
 
 My rule was simple: if something appeared on more than one page, I turned it into a reusable piece. If it only appeared once, I left it alone.
 
-Instead of guessing what we might need, I went page by page through all **9 views** of the Recruiter Portal (6 pages and 3 pop-over flows) to see what actually repeated:
+Instead of guessing what we might need, I went page by page through all **9 views** of the Recruiter Portal (6 pages and 3 drawers) to see what actually repeated:
 
-- **Everyday basics did most of the work:** Icons (`100%`), Buttons (`89%`), status labels (`67%`), and icon-only buttons (`67%`) appeared almost everywhere. Getting those boring pieces right mattered way more than perfecting a rare chart.
+- **How often each component appeared (across 27 screen files):** **4** showed up almost everywhere (50%+), **8** were common (30–49%), **9** were occasional (10–29%), and **15** were rare (<10%) — showing why we fixed the everyday pieces before rare charts.
 - **Two levels of reuse:** Simple building blocks (like buttons and badges) showed up inside bigger repeated pieces (like job cards and candidate cards).
 - **Hidden one-offs popped right out:** I found **34 custom buttons**, **12 hand-drawn divider lines**, and **5 custom text boxes** sitting inside individual screens, waiting to drift out of sync.
 - **8 missing pieces made the list early:** Alerts, loading placeholders, spinners, confirmation pop-ups, floating panels, page numbers, navigation trails, and progress bars were planned before teams invented their own versions.

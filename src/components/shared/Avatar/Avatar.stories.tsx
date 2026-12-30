@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Avatar } from "./Avatar";
 
 const meta: Meta<typeof Avatar> = {
-  title: "Components/Data Display/Avatar",
+  title: "Core Components/Data & Status/Avatar",
   component: Avatar,
   tags: ["!autodocs"],
 };
@@ -21,6 +21,7 @@ const sectionLabel: React.CSSProperties = {
  * assigned per person by getAvatarVariant(name), so all six variants appear.
  */
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>

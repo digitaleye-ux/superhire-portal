@@ -15,7 +15,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test-storybook": "vitest --project=storybook",
-    "test-storybook:run": "vitest run --project=storybook"
+    "test-storybook:run": "vitest run --project=storybook",
+    "chromatic": "npx chromatic --project-token=chpt_d3c60e818e9dd1d"
   },
   "dependencies": {
     "lucide-react": "^1.77.0",
@@ -40,6 +41,7 @@
     "@vitest/browser": "^4.1.12",
     "@vitest/browser-playwright": "^4.1.12",
     "@vitest/coverage-v8": "^4.1.12",
+    "chromatic": "^19.0.3",
     "playwright": "^1.65.2",
     "storybook": "^11.1.0",
     "typescript": "^5.6.3",

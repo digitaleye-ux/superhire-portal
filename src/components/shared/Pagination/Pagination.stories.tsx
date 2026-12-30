@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { Pagination } from "./Pagination";
 
 const meta: Meta<typeof Pagination> = {
-  title: "Components/Navigation/Pagination",
+  title: "Core Components/Navigation/Pagination",
   component: Pagination,
   tags: ["!autodocs"],
   parameters: { layout: "padded" },
@@ -14,6 +14,7 @@ export default meta;
 type Story = StoryObj<typeof Pagination>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => {
     const [page, setPage] = useState(1);

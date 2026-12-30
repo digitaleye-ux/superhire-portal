@@ -10,4 +10,217 @@ body,
 
 body {
   background: var(--color-bg-surface);
+  color: var(--color-fg-primary);
+  font-family: var(--font-family-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================================
+ * Bolt Design System — Storybook Docs theme
+ * Aligns all MDX Docs pages with Figma's Bolt documentation frames using
+ * exact semantic color, spacing, radius, and typography tokens.
+ * ========================================================================= */
+
+.sbdocs.sbdocs-wrapper {
+  background: var(--color-bg-surface);
+  padding: var(--space-10) var(--space-6);
+}
+
+.sbdocs.sbdocs-content {
+  max-width: 1048px;
+  font-family: var(--font-family-sans);
+  color: var(--color-fg-secondary);
+}
+
+/* Headings */
+.sbdocs.sbdocs-title,
+.sbdocs h1 {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-32);
+  line-height: var(--line-height-40);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-tight, -0.02em);
+  color: var(--color-fg-primary);
+  margin: 0 0 var(--space-3);
+}
+
+.sbdocs h2 {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-28);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.015em;
+  color: var(--color-fg-primary);
+  margin: var(--space-10) 0 var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-width-thin) solid var(--color-border-default);
+}
+
+.sbdocs h3 {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-24);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-primary);
+  margin: var(--space-6) 0 var(--space-2);
+}
+
+/* Body & lists */
+.sbdocs p,
+.sbdocs li {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-24);
+  color: var(--color-fg-secondary);
+}
+
+.sbdocs p {
+  margin: 0 0 var(--space-3);
+}
+
+.sbdocs ul,
+.sbdocs ol {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-5);
+}
+
+.sbdocs li {
+  margin-bottom: var(--space-1);
+}
+
+.sbdocs strong {
+  color: var(--color-fg-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Links */
+.sbdocs a {
+  color: var(--color-fg-link);
+  text-decoration: none;
+  font-weight: var(--font-weight-medium);
+}
+
+.sbdocs a:hover {
+  color: var(--color-fg-link-hover);
+  text-decoration: underline;
+}
+
+/* Inline code */
+.sbdocs p code,
+.sbdocs li code,
+.sbdocs td code,
+.sbdocs blockquote code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: var(--font-size-12);
+  color: var(--color-fg-link);
+  background: var(--color-bg-brand-subtle);
+  border: var(--border-width-thin) solid var(--color-border-brand-subtle);
+  border-radius: var(--radius-xs);
+  padding: 1px var(--space-1-5, 6px);
+}
+
+/* Code blocks */
+.sbdocs.sbdocs-preview .os-content pre,
+.sbdocs pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-20);
+  background: var(--color-bg-subtle);
+  border: var(--border-width-thin) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  color: var(--color-fg-primary);
+}
+
+/* Horizontal rules */
+.sbdocs hr {
+  border: 0;
+  border-top: var(--border-width-thin) solid var(--color-border-default);
+  margin: var(--space-8) 0;
+}
+
+/* Blockquotes / callouts */
+.sbdocs blockquote {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-brand-subtle);
+  border-left: 3px solid var(--color-border-brand);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  color: var(--color-fg-secondary);
+}
+
+.sbdocs blockquote p {
+  margin: 0;
+}
+
+/* Canvas preview frames — dot-grid specimen matching Figma 01 Introduction */
+.sbdocs.sbdocs-preview {
+  background-color: var(--color-bg-subtle);
+  background-image: radial-gradient(var(--color-border-strong) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: var(--border-width-thin) solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+  margin: var(--space-4) 0 var(--space-6);
+  overflow: hidden;
+}
+
+.sbdocs.sbdocs-preview > div:first-child {
+  padding: var(--space-6);
+}
+
+/* Markdown & ArgTypes / Props tables */
+.sbdocs table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: var(--space-4) 0 var(--space-6);
+  border: var(--border-width-thin) solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-bg-surface);
+  font-family: var(--font-family-sans);
+}
+
+.sbdocs thead th {
+  background: var(--color-bg-subtle);
+  border-bottom: var(--border-width-thin) solid var(--color-border-default);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: var(--color-fg-tertiary);
+  text-align: left;
+}
+
+.sbdocs tbody td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  color: var(--color-fg-secondary);
+  vertical-align: top;
+}
+
+.sbdocs tbody tr:last-child td {
+  border-bottom: var(--border-width-none);
+}
+
+/* Story action bar inside Canvas */
+.sbdocs .docblock-code-toggle {
+  border-top: var(--border-width-thin) solid var(--color-border-default);
+  border-left: var(--border-width-thin) solid var(--color-border-default);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-secondary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-medium);
+}
+
+.sbdocs .docblock-code-toggle:hover {
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-primary);
 }

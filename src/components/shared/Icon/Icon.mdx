@@ -1,0 +1,26 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./Icon.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# Icon
+
+## Introduction
+
+Shared Lucide-backed icon wrapper enforcing Bolt's `--icon-size-*` tokens (`xs` 12px, `sm` 16px, `md` 20px, `lg` 24px) and `currentColor` inheritance. See **Foundations → Icons** for the full browsable registry.
+
+<Canvas of={Stories.Default} />
+
+## Props
+
+<ArgTypes of={Stories} />
+
+## Accessibility Guidelines
+
+- Omit `label` for decorative icons so they render with `aria-hidden="true"`.
+- Provide a short `label` for standalone meaningful icons.
+- For interactive icon-only actions, use `IconButton` with an `aria-label` instead of a bare clickable `Icon`.
+
+## Motion Guidelines
+
+Icons are static; interactive wrappers (`Button`, `IconButton`) apply `--motion-hover-in` (`120ms`), `--motion-hover-out` (`200ms`), and `--motion-swap-icon` (`250ms`) on state changes.

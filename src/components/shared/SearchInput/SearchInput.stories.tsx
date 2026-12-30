@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { SearchInput } from "./SearchInput";
 
 const meta: Meta<typeof SearchInput> = {
-  title: "Components/Forms/SearchInput",
+  title: "Core Components/Forms/SearchInput",
   component: SearchInput,
   tags: ["!autodocs"],
 };
@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof SearchInput>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => {
     const [query, setQuery] = useState("Frontend");

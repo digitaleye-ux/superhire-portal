@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Breadcrumb } from "./Breadcrumb";
 
 const meta: Meta<typeof Breadcrumb> = {
-  title: "Components/Navigation/Breadcrumb",
+  title: "Core Components/Navigation/Breadcrumb",
   component: Breadcrumb,
   tags: ["!autodocs"],
 };
@@ -17,6 +17,7 @@ const sectionLabel: React.CSSProperties = {
 
 /** Every Breadcrumb form in one view: a default trail and a collapsed long trail with an ellipsis. */
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>

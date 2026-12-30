@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Milestone, MilestoneTimeline } from "./Milestone";
 
 const meta: Meta<typeof Milestone> = {
-  title: "Components/Data Display/Milestone",
+  title: "Core Components/Data & Status/Milestone",
   component: Milestone,
   tags: ["!autodocs"],
   parameters: { layout: "padded" },
@@ -12,6 +12,7 @@ export default meta;
 type Story = StoryObj<typeof Milestone>;
 
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ width: "360px" }}>

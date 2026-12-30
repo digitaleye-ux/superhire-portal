@@ -1,0 +1,26 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./EmployerJobCard.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# EmployerJobCard
+
+## Introduction
+
+Employer Portal role card surfacing live pipeline counts (`needsReviewCount`, `activePipelineCount`), team ownership, and hiring status controls.
+
+<Canvas of={Stories.Default} />
+
+## Props
+
+<ArgTypes of={Stories} />
+
+## Usage Guidelines
+
+- **Do:** Emphasize actionable candidate counts so hiring managers know where review attention is needed.
+- **Don't:** Mix recruiter commission fee metadata onto employer-facing cards.
+
+## Motion Guidelines
+
+- Hover elevate: `var(--motion-hover-in)` (`120ms`).
+- Counter update: `var(--motion-swap)` (`150ms`).

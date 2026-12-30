@@ -1,0 +1,25 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./CandidateSortFilterBar.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# CandidateSortFilterBar
+
+## Introduction
+
+Candidate preset over `FilterSortBar` used on **Track candidates**. Pairs multi-select Status and Company filters with a Recently updated sort dropdown.
+
+<Canvas of={Stories.Default} />
+
+## Props
+
+<ArgTypes of={Stories} />
+
+## Usage Guidelines
+
+- **Do:** Default sort to `recent-update` so recruiters see fresh pipeline changes first.
+- **Don't:** Fork this bar for job lists — use `SortFilterBar` instead.
+
+## Motion Guidelines
+
+Inherits dropdown reveal and active chip swap tokens (`var(--motion-swap)`, `150ms`) from `FilterSortBar` and `Dropdown`.

@@ -3,7 +3,7 @@ import { PlusIcon, ArrowRightIcon } from "@/components/shared/Icon";
 import { Button } from "./Button";
 
 const meta: Meta<typeof Button> = {
-  title: "Components/Actions/Button",
+  title: "Core Components/Actions/Button",
   component: Button,
   tags: ["!autodocs"],
   argTypes: {
@@ -30,6 +30,7 @@ const sectionLabel: React.CSSProperties = {
 
 /** Every Button form in one view: the five variants, the size scale, and the icon, loading, and disabled states. */
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>

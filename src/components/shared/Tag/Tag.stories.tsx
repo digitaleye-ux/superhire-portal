@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Tag } from "./Tag";
 
 const meta: Meta<typeof Tag> = {
-  title: "Components/Data Display/Tag",
+  title: "Core Components/Data & Status/Tag",
   component: Tag,
   tags: ["!autodocs"],
 };
@@ -17,6 +17,7 @@ const sectionLabel: React.CSSProperties = {
 
 /** Every Tag form in one view: the default tag and the full semantic variant set with a removable example. */
 export const Default: Story = {
+  tags: ["!dev"],
   name: "Default",
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>

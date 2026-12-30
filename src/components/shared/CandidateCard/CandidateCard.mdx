@@ -1,0 +1,26 @@
+import { Meta, Canvas, ArgTypes } from "@storybook/addon-docs/blocks";
+import * as Stories from "./CandidateCard.stories";
+
+<Meta of={Stories} name="Docs" />
+
+# CandidateCard
+
+## Introduction
+
+Domain pattern card summarizing a submitted candidate in **Track candidates**. Composes `Card`, `Avatar`, `Badge`, `Divider`, `IconButton`, `ActionMenu`, and `LinkButton`.
+
+<Canvas of={Stories.Default} />
+
+## Props
+
+<ArgTypes of={Stories} />
+
+## Usage Guidelines
+
+- **Do:** Include `rejectedAtStage` / `droppedAtStage` qualifiers so recruiters see where exits happened.
+- **Don't:** Overload the quick-scan metadata row; keep detailed feedback and private notes inside `CandidateDetail`.
+
+## Motion Guidelines
+
+- Hover feedback: `var(--motion-hover-in)` (`120ms`).
+- Detail drawer open: `var(--motion-overlay-enter)` (`250ms`).
